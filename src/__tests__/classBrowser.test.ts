@@ -246,13 +246,14 @@ describe("ClassBrowser — supportsClassDef={true} (active state)", () => {
 
   it("includes the visible class name, description, and token in the button name", () => {
     const html = render({ supportsClassDef: true });
-    const start = html.indexOf('title="Click to copy :::primary"');
+    const start = html.indexOf('aria-label="Copy usage primary Primary node style :::primary"');
     const button = html.slice(start, html.indexOf("</button>", start));
+    expect(button).toContain('title="Click to copy :::primary"');
     expect(button).toContain('class="sr-only">Copy usage ');
     expect(button).toContain("Primary node style");
     expect(button).toContain(":::primary");
     expect(button).not.toContain("aria-hidden");
-    expect(button).not.toContain("aria-label");
+    expect(button).toContain('aria-label="Copy usage primary Primary node style :::primary"');
   });
 });
 
