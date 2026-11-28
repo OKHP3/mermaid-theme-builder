@@ -59,6 +59,18 @@ test("changes only actual catalog users and fails on missing entries", () => {
   assert.throws(() => updateCatalog(source, new Map([["missing", "1.0.0"]])));
 });
 
+test("updated workspace catalog declarations use LF line endings", () => {
+  const workspace = readFileSync(new URL("../pnpm-workspace.yaml", import.meta.url), "utf8");
+  const currentPin = /^  tailwindcss: (\d+\.\d+)\.(\d+)$/m.exec(workspace);
+  assert.ok(currentPin, "Expected an exact Tailwind CSS catalog pin");
+  const nextPin = `${currentPin[1]}.${Number(currentPin[2]) + 1}`;
+  const updated = updateCatalog(workspace, new Map([["tailwindcss", nextPin]]));
+  const declaration = updated.split("\n").find((line) => line.startsWith("  tailwindcss: "));
+
+  assert.equal(declaration, `  tailwindcss: ${nextPin}`);
+  assert.ok(!workspace.includes("\r"), "pnpm-workspace.yaml must use LF line endings");
+});
+
 test("Replit launch and validation entry points use the exact-pin launcher", () => {
   const replit = readFileSync(new URL("../.replit", import.meta.url), "utf8");
   assert.doesNotMatch(replit, /^args = "pnpm /m);
