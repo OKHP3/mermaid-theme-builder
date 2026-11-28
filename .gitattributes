@@ -1,1 +1,2 @@
 *.sh text eol=lf
+/pnpm-workspace.yaml text eol=lf
