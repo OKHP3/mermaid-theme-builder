@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// These checks require actual rendering, not detection or a tolerated error.
+// Require visible diagram content from the installed renderer.
 const cases = [
   { name: "flowchart", marker: "ReviewFlow", code: "flowchart TD\n  A[ReviewFlow] --> B[Done]" },
   {
@@ -28,7 +28,7 @@ const cases = [
     marker: "ReviewUseCase",
     code: "usecase-beta\n  actor Reader\n  Read(ReviewUseCase)\n  Reader --> Read",
   },
-  { name: "ZenUML adapter", marker: "ReviewActor", code: "zenuml\n  ReviewActor.method()" },
+  { name: "built-in ZenUML", marker: "ReviewActor", code: "zenuml\n  ReviewActor.method()" },
   {
     name: "mindmap labels",
     marker: "ReviewMindmap",
@@ -64,7 +64,7 @@ const cases = [
 ];
 
 for (const item of cases) {
-  test(`Mermaid 12 renders ${item.name} through the Apply pipeline`, async ({ page }) => {
+  test(`Mermaid 13 renders ${item.name} through the Apply pipeline`, async ({ page }) => {
     const pageErrors: string[] = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.addInitScript(() => {
@@ -75,9 +75,9 @@ for (const item of cases) {
     await page.goto("./#apply");
     await page.getByLabel("Mermaid diagram code input").fill(item.code);
     const preview = page.locator('section[aria-label="Diagram preview"] [id^="mermaid-preview-"]');
-    // Mermaid labels its root SVG; exclude controls and nested ZenUML arrow SVGs.
-    const svg = preview.locator("svg[aria-roledescription]");
+    const svg = preview.locator("svg[data-mermaid-version]");
     await expect(svg).toBeVisible({ timeout: 30000 });
+    await expect(svg).toHaveAttribute("data-mermaid-version", /^13\./);
     await expect(svg).toContainText(item.marker, { timeout: 30000 });
     const dimensions = await svg.evaluate((element) => {
       const bounds = element.getBoundingClientRect();
@@ -85,6 +85,21 @@ for (const item of cases) {
     });
     expect(dimensions.width).toBeGreaterThan(0);
     expect(dimensions.height).toBeGreaterThan(0);
+    if (item.name === "circle label sizing") {
+      const circle = svg.locator('g.node[data-id="A"] > circle');
+      const label = svg.getByText(item.marker, { exact: true });
+      const labelBounds = await label.boundingBox();
+      const circleBounds = await circle.boundingBox();
+      expect(circleBounds!.width).toBeGreaterThan(labelBounds!.width);
+    }
+    if (item.name === "adjacent edge IDs") {
+      await expect(svg.locator('.flowchart-link[data-id="e1"] > path[d]')).not.toHaveCount(0);
+      await expect(svg.locator('.flowchart-link[data-id="e2"] > path[d]')).not.toHaveCount(0);
+    }
+    if (item.name === "BPMN shapes within a flowchart") {
+      await expect(svg.locator("g.node")).toHaveCount(9);
+      await expect(svg.locator(".flowchart-link")).toHaveCount(6);
+    }
     await expect(preview.getByText("Render Error", { exact: true })).toHaveCount(0);
     expect(pageErrors).toEqual([]);
   });
@@ -102,34 +117,71 @@ async function renderSteps(page: Page) {
   return svg;
 }
 
-test("Mermaid 12.3 preserves ordered step animation through strict preview rendering", async ({
+test("Mermaid 13 applies the Hand Drawn look to actual node geometry", async ({ page }) => {
+  await page.goto("./#apply");
+  await page.getByLabel("Mermaid diagram code input").fill("flowchart LR\n  A[ReviewSketch] --> B");
+  const svg = page.locator('section[aria-label="Diagram preview"] svg[aria-roledescription]');
+  await expect(svg).toContainText("ReviewSketch", { timeout: 30_000 });
+  const node = svg.locator('g.node[data-id="A"]');
+  await expect(node.locator(":scope > rect")).toHaveCount(1);
+
+  await page.getByRole("button", { name: "Hand Drawn", exact: true }).click();
+  const sketch = node.locator(":scope > g > path[d]").first();
+  await expect(sketch).toBeVisible({ timeout: 30_000 });
+  const length = await sketch.evaluate((path) =>
+    (path as unknown as SVGPathElement).getTotalLength()
+  );
+  expect(length).toBeGreaterThan(0);
+  await expect(node.locator(":scope > rect")).toHaveCount(0);
+});
+
+test("Mermaid 13 animates the two steps in order through strict preview rendering", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const svg = await renderSteps(page);
-  await expect(svg.locator("circle.edge-step-dot animateMotion")).toHaveCount(2);
-  expect(
-    await svg
-      .locator("circle.edge-step-dot")
-      .evaluateAll((dots) => dots.map((dot) => dot.getAttribute("data-step")))
-  ).toEqual(["1", "2"]);
+  const first = svg.locator('circle.edge-step-dot[data-step="1"]');
+  const second = svg.locator('circle.edge-step-dot[data-step="2"]');
+  await expect(first).not.toHaveCSS("display", "none");
+  await expect(second).not.toHaveCSS("display", "none");
+  // Compare the moving dots against their respective starting points while
+  // the first step plays and the second step is still waiting.
+  const movement = await svg.evaluate((element) => {
+    const diagram = element as unknown as SVGSVGElement;
+    const dots = [...diagram.querySelectorAll<SVGCircleElement>("circle.edge-step-dot")];
+    diagram.pauseAnimations();
+    diagram.setCurrentTime(0);
+    const start = dots.map((dot) => dot.getCTM()!.e);
+    diagram.setCurrentTime(0.5);
+    return dots.map((dot, index) => ({
+      step: dot.getAttribute("data-step"),
+      distance: dot.getCTM()!.e - start[index],
+    }));
+  });
+  expect(movement.map(({ step }) => step)).toEqual(["1", "2"]);
+  expect(movement[0].distance).toBeGreaterThan(0);
+  expect(movement[1].distance).toBeCloseTo(0);
 });
 
-test("Mermaid 12.3 hides step animation when reduced motion is requested", async ({ page }) => {
+test("Mermaid 13 hides step animation when reduced motion is requested", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const svg = await renderSteps(page);
   const dots = svg.locator("circle.edge-step-dot");
   await expect(dots).toHaveCount(2);
   for (const dot of await dots.all()) await expect(dot).toHaveCSS("display", "none");
+  const highlights = svg.locator("path.edge-step-highlight");
+  await expect(highlights).toHaveCount(2);
+  for (const highlight of await highlights.all())
+    await expect(highlight).toHaveCSS("display", "none");
   await expect(svg).toBeVisible();
 });
 
-test("Mermaid 12.3 renders nested ELK edges in Original and preserves themed output", async ({
+test("Mermaid 13 renders nested ELK edges in Original and preserves themed Dagre output", async ({
   page,
 }) => {
   await page.goto("./#apply");
-  await page.getByLabel("Mermaid diagram code input").fill(`%%{init: {"layout":"elk"}}%%
-flowchart TB
+  const input = page.getByLabel("Mermaid diagram code input");
+  const body = `flowchart TB
   subgraph outer[ReviewOuter]
     subgraph inner[ReviewInner]
       da[ReviewSource]
@@ -137,35 +189,47 @@ flowchart TB
     a[ReviewTarget]
   end
   outer --> a
-  da --> a`);
+  da --> a`;
+  const dagreSource = `%%{init: {"layout":"dagre"}}%%\n${body}`;
+  const elkSource = `%%{init: {"layout":"elk"}}%%\n${body}`;
+  await input.fill(dagreSource);
   const svg = page.locator('section[aria-label="Diagram preview"] svg[aria-roledescription]');
+  const positions = () =>
+    svg
+      .locator("g.node")
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("transform")));
+  const edgePaths = svg.locator(".flowchart-link > path[d]:not(.marker)");
   await expect(svg).toContainText("ReviewTarget", { timeout: 30000 });
+  await expect(edgePaths).toHaveCount(2);
+  const themedPositions = await positions();
   const themedId = await svg.getAttribute("id");
   expect(themedId).toBeTruthy();
   await page.getByRole("tab", { name: "original", exact: true }).click();
   await expect(svg).not.toHaveAttribute("id", themedId!);
   await expect(svg).toContainText("ReviewTarget");
-  await expect(svg.locator("path.flowchart-link")).toHaveCount(2);
-  const positions = () =>
-    svg
-      .locator("g.node")
-      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("transform")));
-  const originalPositions = await positions();
-  expect(originalPositions.length).toBe(2);
-  const originalId = await svg.getAttribute("id");
-  expect(originalId).toBeTruthy();
+  await expect(edgePaths).toHaveCount(2);
+  const originalDagreId = await svg.getAttribute("id");
+  const originalDagrePositions = await positions();
+  expect(originalDagrePositions).toHaveLength(2);
+
+  await input.fill(elkSource);
+  await expect(svg).not.toHaveAttribute("id", originalDagreId!);
+  await expect(svg).toContainText("ReviewTarget");
+  await expect(edgePaths).toHaveCount(2);
+  const elkPositions = await positions();
+  expect(elkPositions).toHaveLength(2);
+  expect(elkPositions).not.toEqual(originalDagrePositions);
+  const originalElkId = await svg.getAttribute("id");
+
   await page.getByRole("tab", { name: "themed", exact: true }).click();
-  await expect(svg).not.toHaveAttribute("id", originalId!);
+  await expect(svg).not.toHaveAttribute("id", originalElkId!);
   await expect(svg).toContainText("ReviewTarget", { timeout: 30000 });
-  await expect(svg.locator("path.flowchart-link")).toHaveCount(2);
-  // The explicit ELK source layout differs from the preserved themed Dagre default.
-  // SVG identity above waits for replacement; geometry proves the layout difference.
-  // No assertion depends on vendor chunk names or specific generated ID values.
-  await expect.poll(positions).not.toEqual(originalPositions);
-  await expect(page.getByLabel("Mermaid diagram code input")).toHaveValue(/ReviewSource/);
+  await expect(edgePaths).toHaveCount(2);
+  expect(await positions()).toEqual(themedPositions);
+  await expect(input).toHaveValue(elkSource);
 });
 
-test("Mermaid 12.3 preserves rejected edge IDs and recovers after an explicit correction", async ({
+test("Mermaid 13 preserves rejected edge IDs and recovers after an explicit correction", async ({
   page,
 }) => {
   await page.goto("./#apply");
@@ -179,5 +243,6 @@ test("Mermaid 12.3 preserves rejected edge IDs and recovers after an explicit co
   await expect(preview.locator("svg[aria-roledescription]")).toContainText("ReviewCorrected", {
     timeout: 30000,
   });
+  await expect(preview.locator('.flowchart-link[data-id="e1"] > path[d]')).not.toHaveCount(0);
   await expect(preview.getByText("Render Error", { exact: true })).toHaveCount(0);
 });

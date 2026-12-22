@@ -14,7 +14,7 @@
  *   pie        — pie1–pie5, pieTitleTextColor, pieSectionTextColor, …
  *   stateDiagram — stateBkg, stateLabelColor, transitionColor, compositeBackground, …
  *   gitGraph   — git0–git3, gitBranchLabel0–gitBranchLabel1, commit label colors
- *   classDiagram — classText, classBorder, relation colors
+ *   classDiagram class text and edge label colors
  *   journey    — section, task, and label colors
  *   quadrantChart — quadrant fills, title, and point colors
  *   timeline   — cScale0–cScale11 palette cycling
@@ -277,20 +277,18 @@ const REMAINING_FAMILY_OVERLAY_MAPPINGS = [
     family: "classDiagram" as const,
     mappings: {
       classText: "primaryTextColor",
-      classBorder: "primaryBorderColor",
-      relationColor: "lineColor",
-      relationLabelColor: "titleColor",
+      classEdgeLabelColor: "titleColor",
     },
   },
   {
     id: "journey-idea-to-shipped-tool",
     family: "journey" as const,
     mappings: {
-      sectionBkgColor: "mainBkg",
-      altSectionBkgColor: "tertiaryColor",
-      taskBkgColor: "primaryColor",
-      taskTextColor: "primaryTextColor",
-      labelColor: "titleColor",
+      fillType0: "primaryColor",
+      fillType1: "secondaryColor",
+      fillType2: "tertiaryColor",
+      fillType3: "mainBkg",
+      fillType4: "primaryColor",
     },
   },
   {

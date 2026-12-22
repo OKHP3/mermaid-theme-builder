@@ -46,7 +46,7 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     url: "https://mermaid.live",
     sourceUrl: "https://mermaid.js.org/config/theming.html",
     notes:
-      "Reference renderer. Always runs the latest published Mermaid. All looks, themeVariables, and CSS injection are fully supported. Use this to validate before committing to other renderers.",
+      "The Builder generates Mermaid 13 configuration for this editor. Verify the deployed editor version and plugin support before sharing a diagram.",
     looksSupported: { classic: "full", neo: "full", handDrawn: "full" },
     initDirectiveSupport: "full",
     themeVariableSupport: "full",

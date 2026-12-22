@@ -450,17 +450,22 @@ export function ComposeTab({
     () =>
       generateThemedCode(sampleEntry.content, {
         ...exportOptions,
+        configTarget: "mermaid-13",
         diagramFamily: detectDiagram(sampleEntry.content).family,
       }),
     [sampleEntry, exportOptions]
   );
 
   const handleCopyBootstrap = useCallback(async () => {
-    const text = generateMarkdownExport(sampleThemedCode, selectedPalette, exportOptions);
+    const portableCode = generateThemedCode(sampleEntry.content, {
+      ...exportOptions,
+      diagramFamily: detectDiagram(sampleEntry.content).family,
+    });
+    const text = generateMarkdownExport(portableCode, selectedPalette, exportOptions);
     await writeToClipboard(text);
     setCopiedBootstrap(true);
     setTimeout(() => setCopiedBootstrap(false), 2000);
-  }, [sampleThemedCode, selectedPalette, exportOptions]);
+  }, [sampleEntry, selectedPalette, exportOptions]);
 
   const handleScaffoldCopy = useCallback(
     async (format: ScaffoldFormat) => {
@@ -1334,10 +1339,8 @@ export function ComposeTab({
                     </button>
                   </div>
                   <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
-                    Emits{" "}
-                    <code className="font-mono bg-muted rounded px-0.5">"htmlLabels": true</code> at
-                    the root <code className="font-mono bg-muted rounded px-0.5">config</code>{" "}
-                    level. Flowchart / graph families only — ignored by other diagram types.
+                    Applies to older export targets only. Mermaid 13 previews use SVG text. Full
+                    HTML labels require a plugin enabled by the destination.
                   </p>
                 </div>
 

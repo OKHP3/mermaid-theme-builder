@@ -1,4 +1,5 @@
-export const MERMAID_VERSION_VERIFIED = "12.3.0";
+// Reviewed against the 13.0.0 first-party registry on 2026-12-22.
+export const MERMAID_VERSION_VERIFIED = "13.0.0";
 
 export type DiagramFamily =
   | "flowchart"
@@ -33,6 +34,9 @@ export type DiagramFamily =
   | "zenuml"
   | "radar"
   | "usecase"
+  | "agentflow"
+  | "json"
+  | "info"
   | "unknown";
 
 export type DiagramStability = "stable" | "beta" | "experimental" | "unknown";
@@ -72,7 +76,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "flowchart",
     displayName: "Flowchart",
-    declarations: /^\s*(flowchart|graph)\s+(TD|TB|BT|LR|RL)\b/im,
+    declarations: /^\s*(?:flowchart(?:-elk)?|graph)(?=\s|;|$)/im,
     stability: "stable",
     styleStrategy: "full",
     supportsClassDef: true,
@@ -296,7 +300,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "requirementDiagram",
     displayName: "Requirement Diagram",
-    declarations: /^\s*requirementDiagram\b/im,
+    declarations: /^\s*requirement(?:Diagram)?(?=\s|;|$)/im,
     stability: "stable",
     styleStrategy: "partial",
     supportsClassDef: false,
@@ -345,7 +349,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "c4Diagram",
     displayName: "C4 Diagram",
-    declarations: /^\s*c4(Context|Container|Component|Dynamic|Deployment)\b/im,
+    declarations: /^\s*c4(?:Context|Container|Component|Dynamic|Deployment|-beta)(?=\s|;|$)/im,
     stability: "stable",
     styleStrategy: "partial",
     supportsClassDef: false,
@@ -445,7 +449,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "sankey",
     displayName: "Sankey Diagram",
-    declarations: /^\s*sankey-beta\b/im,
+    declarations: /^\s*sankey(?:-beta)?(?=\s|;|$)/im,
     stability: "beta",
     styleStrategy: "partial",
     supportsClassDef: false,
@@ -471,7 +475,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "xychart",
     displayName: "XY Chart",
-    declarations: /^\s*xychart-beta\b/im,
+    declarations: /^\s*xychart(?:-beta)?(?=\s|;|$)/im,
     stability: "beta",
     styleStrategy: "partial",
     supportsClassDef: false,
@@ -494,7 +498,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "block",
     displayName: "Block Diagram",
-    declarations: /^\s*block-beta\b/im,
+    declarations: /^\s*block(?:-beta)?(?=\s|;|$)/im,
     stability: "beta",
     styleStrategy: "partial",
     supportsClassDef: true,
@@ -568,7 +572,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "architectureBeta",
     displayName: "Architecture",
-    declarations: /^\s*architecture-beta\b/im,
+    declarations: /^\s*architecture(?:-beta)?(?=\s|;|$)/im,
     stability: "beta",
     styleStrategy: "limited",
     supportsClassDef: false,
@@ -593,7 +597,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "radar",
     displayName: "Radar Chart",
-    declarations: /^\s*radar-beta\b/im,
+    declarations: /^\s*radar(?:-beta)?(?=\s|;|$)/im,
     stability: "experimental",
     styleStrategy: "limited",
     supportsClassDef: false,
@@ -618,7 +622,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "treemap",
     displayName: "Treemap",
-    declarations: /^\s*treemap-beta\b/im,
+    declarations: /^\s*treemap(?:-beta)?(?=\s|;|$)/im,
     stability: "experimental",
     styleStrategy: "limited",
     supportsClassDef: false,
@@ -642,7 +646,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "venn",
     displayName: "Venn Diagram",
-    declarations: /^\s*venn-beta\b/im,
+    declarations: /^\s*venn(?:-beta)?(?=\s|;|$)/im,
     stability: "experimental",
     styleStrategy: "limited",
     supportsClassDef: false,
@@ -690,7 +694,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "wardley",
     displayName: "Wardley Map",
-    declarations: /^\s*wardley-beta\b/im,
+    declarations: /^\s*wardley(?:-beta)?(?=\s|;|$)/im,
     stability: "beta",
     styleStrategy: "limited",
     supportsClassDef: false,
@@ -715,7 +719,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "treeView",
     displayName: "Tree View",
-    declarations: /^\s*treeView-beta\b/im,
+    declarations: /^\s*treeView(?:-beta)?(?=\s|;|$)/im,
     stability: "experimental",
     styleStrategy: "limited",
     supportsClassDef: false,
@@ -767,7 +771,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "cynefin",
     displayName: "Cynefin Framework",
-    declarations: /^\s*cynefin-beta\b/im,
+    declarations: /^\s*cynefin(?:-beta)?(?=\s|:|$)/im,
     stability: "beta",
     styleStrategy: "limited",
     supportsClassDef: false,
@@ -793,7 +797,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "railroad",
     displayName: "Railroad Diagram",
-    declarations: /^\s*railroad-beta\b/im,
+    declarations: /^\s*railroad(?:-(?:ebnf|abnf|peg))?(?:-beta)?(?=\s|;|$)/im,
     stability: "beta",
     styleStrategy: "limited",
     supportsClassDef: false,
@@ -819,7 +823,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "swimlane",
     displayName: "Swimlane Diagram",
-    declarations: /^\s*swimlane-beta\b/im,
+    declarations: /^\s*swimlane(?:-beta)?(?=\s|;|$)/im,
     stability: "beta",
     styleStrategy: "limited",
     supportsClassDef: false,
@@ -845,14 +849,14 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
   {
     id: "usecase",
     displayName: "Use Case Diagram",
-    declarations: /^\s*usecase-beta\b/im,
+    declarations: /^\s*usecase(?:-beta)?(?=\s|$)/im,
     stability: "beta",
     styleStrategy: "limited",
     supportsClassDef: true,
     supportsLinkStyle: false,
     supportsSubgraphStyle: false,
     notes:
-      "Mermaid 12 beta family. Family-specific actor and use case colors need target-renderer validation; full palette coverage is not promised.",
+      "Use case diagrams accept usecase and usecase-beta in Mermaid 13. Check actor and use case colors in the destination renderer.",
     supportStatus: "partial",
     themeConfidence: "low",
     notationCompliance: "mermaid-native",
@@ -865,6 +869,76 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
     minMermaidVersion: "12.0.0",
     supportedLooks: ["classic"],
     unsupportedLooks: [],
+  },
+  {
+    id: "agentflow",
+    displayName: "Agentflow",
+    declarations: /^\s*agentflow(?:-beta)?(?=\s|;|$)/im,
+    stability: "beta",
+    styleStrategy: "limited",
+    supportsClassDef: false,
+    supportsLinkStyle: false,
+    supportsSubgraphStyle: false,
+    notes:
+      "The Theme Builder applies its generic palette. Verify agent-specific shapes and colors in the destination renderer.",
+    supportStatus: "partial",
+    themeConfidence: "low",
+    notationCompliance: "mermaid-native",
+    description: "Shows agents, tasks, and how control and data pass between them.",
+    bestUsedFor: "Documenting agent workflows and review steps.",
+    warning:
+      "The agentflow header requires Mermaid 12.3 or newer. Check the target renderer before sharing.",
+    exampleFile: "agentflow-review.mmd",
+    examplePending: false,
+    minMermaidVersion: "12.0.0",
+    supportedLooks: ["classic"],
+    unsupportedLooks: ["neo", "handDrawn"],
+  },
+  {
+    id: "json",
+    displayName: "JSON & YAML",
+    declarations: /^\s*(?:json|yaml)(?:-beta)?(?=\s|$)/im,
+    stability: "beta",
+    styleStrategy: "limited",
+    supportsClassDef: true,
+    supportsLinkStyle: false,
+    supportsSubgraphStyle: false,
+    notes:
+      "JSON and YAML share a renderer. Their diagram syntax supports classDef, class, and style statements.",
+    supportStatus: "partial",
+    themeConfidence: "low",
+    notationCompliance: "mermaid-native",
+    description: "Shows keys, values, arrays, and nested records as linked cards.",
+    bestUsedFor: "Explaining API payloads and configuration files.",
+    warning: "Requires Mermaid 13 or newer. JSON and YAML diagram syntax is in beta.",
+    exampleFile: "json-service-manifest.mmd",
+    examplePending: false,
+    minMermaidVersion: "13.0.0",
+    supportedLooks: ["classic"],
+    unsupportedLooks: ["neo", "handDrawn"],
+  },
+  {
+    id: "info",
+    displayName: "Mermaid Version",
+    declarations: /^\s*info(?=\s|$)/im,
+    stability: "stable",
+    styleStrategy: "none",
+    supportsClassDef: false,
+    supportsLinkStyle: false,
+    supportsSubgraphStyle: false,
+    notes:
+      "Treat the version display as a diagnostic. The Theme Builder has no dedicated palette controls for it.",
+    supportStatus: "native",
+    themeConfidence: "not-applicable",
+    notationCompliance: "mermaid-native",
+    description: "Displays the Mermaid version used by the renderer.",
+    bestUsedFor: "Identifying the Mermaid version in a viewing environment.",
+    warning: null,
+    exampleFile: "info-mermaid-version.mmd",
+    examplePending: false,
+    minMermaidVersion: "10.0.0",
+    supportedLooks: ["classic"],
+    unsupportedLooks: ["neo", "handDrawn"],
   },
 ];
 

@@ -1028,13 +1028,23 @@ describe("integration: c4Diagram family overrides are present in generateThemedC
     expect(themedCode).toContain('"themeVariables"');
   });
 
-  it("c4Diagram: personBkg equals the palette's primaryColor", () => {
+  it("extracts Mermaid 13 person colors from the generated C4 diagram", () => {
     const vars = extractTheme(themedCode).themeVariables;
-    expect(vars["personBkg"]).toBe(primaryColorExpected);
+    expect(vars["c4PersonBgColor"]).toBe(primaryColorExpected);
+    expect(vars["c4PersonBorderColor"]).toBe(primaryBorderExpected);
   });
 
-  it("c4Diagram: personBorder equals the palette's primaryBorderColor", () => {
-    const vars = extractTheme(themedCode).themeVariables;
+  it("preserves both C4 person colors for older destinations", () => {
+    const vars = extractTheme(
+      generateThemedCode(C4_STUB, {
+        palette,
+        diagramFamily: "c4Diagram",
+        configTarget: "legacy",
+        includeMetaComments: false,
+        includeBadge: false,
+      })
+    ).themeVariables;
+    expect(vars["personBkg"]).toBe(primaryColorExpected);
     expect(vars["personBorder"]).toBe(primaryBorderExpected);
   });
 });

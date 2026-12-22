@@ -111,8 +111,8 @@ describe("generatePromptScaffoldWithFormat — format-specific output", () => {
   describe("both", () => {
     it("includes both Format A and Format B section headings", () => {
       const result = generatePromptScaffoldWithFormat(palette, BASE_OPTIONS, "both");
-      expect(result).toContain("Format A —");
-      expect(result).toContain("Format B —");
+      expect(result).toContain("### Format A (`%%{init}%%` directive)");
+      expect(result).toContain("### Format B (YAML frontmatter)");
     });
 
     it("includes the %%{init}%% directive block", () => {
@@ -128,7 +128,7 @@ describe("generatePromptScaffoldWithFormat — format-specific output", () => {
 
     it("instructs AI never to use both in the same diagram", () => {
       const result = generatePromptScaffoldWithFormat(palette, BASE_OPTIONS, "both");
-      expect(result).toContain("Never use both in the same diagram");
+      expect(result).toContain("Use one config block per diagram.");
     });
 
     it("update-prompt restore text is format-agnostic (A or B)", () => {

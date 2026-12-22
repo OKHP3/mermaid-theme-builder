@@ -1,13 +1,25 @@
-// Diagram patterns aligned to mermaid v11.16.0. Update when new types ship.
 import {
   DIAGRAM_CAPABILITIES,
-  getCapabilityById,
   type DiagramFamily,
   type DiagramCapability,
 } from "@/data/mermaid-capabilities";
 
 export type { DiagramFamily } from "@/data/mermaid-capabilities";
 export type { DiagramCapability } from "@/data/mermaid-capabilities";
+
+const FRONTMATTER = /^---[^\S\r\n]*\r?\n(?:[\s\S]*?\r?\n)?---[^\S\r\n]*(?:\r?\n|$)/;
+const LEADING_COMMENTS = /^(?:\s+|%%\{[\s\S]*?\}%%|%%(?!\{)[^\r\n]*)*/;
+const LEGACY_FISHBONE = /^fishbone(?=[\t ]*(?:\r?\n|$))/i;
+
+export function normalizeDiagramDeclaration(code: string): string {
+  const trimmed = code.trimStart();
+  const frontmatterLength = FRONTMATTER.exec(trimmed)?.[0].length ?? 0;
+  const body = trimmed.slice(frontmatterLength);
+  const preambleLength = LEADING_COMMENTS.exec(body)?.[0].length ?? 0;
+  const declarationStart = code.length - trimmed.length + frontmatterLength + preambleLength;
+  const normalized = code.slice(declarationStart).replace(LEGACY_FISHBONE, "ishikawa");
+  return code.slice(0, declarationStart) + normalized;
+}
 
 export interface DetectionResult {
   family: DiagramFamily;
@@ -32,20 +44,22 @@ export function detectDiagram(code: string): DetectionResult {
   }
 
   const hasThemeInit = /%%\s*\{.*?init.*?\}.*?%%/s.test(trimmed);
-  const hasYamlFrontmatter = /^---\s*\n[\s\S]*?\n---/.test(trimmed);
+  const frontmatter = FRONTMATTER.exec(trimmed);
+  const body = frontmatter ? trimmed.slice(frontmatter[0].length) : trimmed;
 
-  let family: DiagramFamily = "unknown";
-  let label = "Unknown";
+  let capability: DiagramCapability | null = null;
+  let declarationIndex = Infinity;
 
   for (const cap of DIAGRAM_CAPABILITIES) {
-    if (cap.declarations.test(trimmed)) {
-      family = cap.id;
-      label = cap.displayName;
-      break;
+    const declaration = cap.declarations.exec(body);
+    if (declaration && declaration.index < declarationIndex) {
+      declarationIndex = declaration.index;
+      capability = cap;
     }
   }
 
-  const capability = family !== "unknown" ? getCapabilityById(family) : null;
+  const family = capability?.id ?? "unknown";
+  const label = capability?.displayName ?? "Unknown";
 
   if (family === "unknown") {
     warnings.push(
@@ -59,7 +73,7 @@ export function detectDiagram(code: string): DetectionResult {
     );
   }
 
-  if (hasYamlFrontmatter) {
+  if (frontmatter) {
     warnings.push(
       "YAML frontmatter detected — config directives (layout, theme) will be replaced when this palette theme is applied."
     );

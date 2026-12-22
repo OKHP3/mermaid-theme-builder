@@ -18,7 +18,7 @@
  *
  * For all three fixtures these tests verify that:
  *   1. The %%{init:...}%% directive is injected for every BRAND_PALETTE.
- *   2. All C4-family themeVariable keys (personBkg, personBorder, mainBkg,
+ *   2. All C4-family themeVariable keys (c4PersonBgColor, c4PersonBorderColor, mainBkg,
  *      nodeBorder, lineColor) appear in the output for every BRAND_PALETTE.
  *   3. The palette's own color values appear in the output.
  *   4. The original C4 keyword is preserved in the diagram body.
@@ -37,7 +37,13 @@ import { EXAMPLE_CATALOG } from "@/data/example-library";
  * C4-specific themeVariable keys emitted by familyTheming.ts for "c4Diagram".
  * If any key is dropped or renamed, the corresponding test will fail.
  */
-const C4_THEME_KEYS = ["personBkg", "personBorder", "mainBkg", "nodeBorder", "lineColor"] as const;
+const C4_THEME_KEYS = [
+  "c4PersonBgColor",
+  "c4PersonBorderColor",
+  "mainBkg",
+  "nodeBorder",
+  "lineColor",
+] as const;
 
 /**
  * Primary fixtures are the task #292 targets.

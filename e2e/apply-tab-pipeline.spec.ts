@@ -273,8 +273,7 @@ test("'Markdown' copy preserves YAML frontmatter when the YAML format is selecte
   );
 
   expect(clipText).toContain("```mermaid");
-  expect(clipText).toContain("---\n# Mermaid v10.5+ preferred format");
-  expect(clipText).toContain("config:\n  theme: base");
+  expect(clipText).toContain("---\nconfig:\n  theme: base");
   expect(clipText).toContain("themeVariables:");
   expect(clipText).toContain("flowchart TD");
   expect(clipText).not.toContain("%%{init:");
@@ -379,7 +378,7 @@ test("sequence preview renders with the selected palette styles", async ({ page 
 
   // Sequence diagrams use Mermaid's family-specific CSS selectors rather than
   // flowchart node attributes, so assert the computed styles users see.
-  const actor = sequenceSvg.locator("rect.actor.actor-top").first();
+  const actor = sequenceSvg.locator(".actor-top rect.actor").first();
   await expect(actor).toBeVisible();
   await expect(actor).toHaveCSS("fill", "rgb(26, 79, 138)");
   await expect(actor).toHaveCSS("stroke", "rgb(13, 48, 96)");

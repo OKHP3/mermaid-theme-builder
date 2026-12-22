@@ -50,10 +50,9 @@ describe("generateThemedCode", () => {
     expect(result.toLowerCase()).toContain("theme");
   });
 
-  it("includes look: neo when neo look is set", () => {
+  it("selects the Neo theme when the saved look is Neo", () => {
     const result = generateThemedCode(SIMPLE_FLOWCHART, { ...BASE_OPTIONS, look: "neo" });
-    expect(result).toContain('"look"');
-    expect(result).toContain("neo");
+    expect(result).toContain('"theme": "neo"');
   });
 
   it("includes look: handDrawn when handDrawn is set", () => {
@@ -66,16 +65,19 @@ describe("generateThemedCode", () => {
     expect(result).toContain("18px");
   });
 
-  it("pins the selected classic look instead of inheriting renderer defaults", () => {
+  it("selects the base theme for the saved Classic look", () => {
     const result = generateThemedCode(SIMPLE_FLOWCHART, { ...BASE_OPTIONS, look: "classic" });
-    expect(result).toContain('"look": "classic"');
-    expect(result).toContain('"layout": "dagre"');
+    expect(result).toContain('"theme": "base"');
   });
 
   it.each(["init-directive", "frontmatter"] as const)(
-    "keeps the default classic appearance and Dagre layout in %s output",
+    "keeps the default classic appearance and Dagre layout for legacy %s output",
     (outputFormat) => {
-      const result = generateThemedCode(SIMPLE_FLOWCHART, { ...BASE_OPTIONS, outputFormat });
+      const result = generateThemedCode(SIMPLE_FLOWCHART, {
+        ...BASE_OPTIONS,
+        rendererTarget: "github",
+        outputFormat,
+      });
       if (outputFormat === "frontmatter") {
         expect(result).toContain("  look: classic\n");
         expect(result).toContain("  layout: dagre\n");
@@ -107,7 +109,7 @@ describe("generateThemedCode", () => {
     });
   }
 
-  it("emits look and fontSize in frontmatter when provided", () => {
+  it("emits handDrawn and fontSize in frontmatter when provided", () => {
     const result = generateThemedCode(SIMPLE_FLOWCHART, {
       ...BASE_OPTIONS,
       outputFormat: "frontmatter",
@@ -115,7 +117,7 @@ describe("generateThemedCode", () => {
       fontSize: "18px",
     });
 
-    expect(result).toContain("  look: handDrawn");
+    expect(result).toContain("  handDrawn: true");
     expect(result).toContain('fontSize: "18px"');
   });
 
@@ -151,10 +153,10 @@ describe("generateThemedCode", () => {
     const init = extractTheme(generateThemedCode(c4Diagram, options));
     const frontmatter = extractTheme(result);
 
-    expect(result).toContain("personBkg:");
-    expect(result).toContain("personBorder:");
-    expect(frontmatter.themeVariables.personBkg).toBe(primaryColorOf(testPalette));
-    expect(frontmatter.themeVariables.personBorder).toBe(
+    expect(result).toContain("c4PersonBgColor:");
+    expect(result).toContain("c4PersonBorderColor:");
+    expect(frontmatter.themeVariables.c4PersonBgColor).toBe(primaryColorOf(testPalette));
+    expect(frontmatter.themeVariables.c4PersonBorderColor).toBe(
       testPalette.colors.find((color) => color.key === "primaryBorderColor")!.value
     );
     expect(frontmatter.themeVariables).toEqual(init.themeVariables);
@@ -174,7 +176,7 @@ describe("generateThemedCode", () => {
     {
       family: "erDiagram",
       diagram: "erDiagram\n  USER ||--o{ ORDER : places",
-      overlayKey: "entityFill",
+      overlayKey: "rowOdd",
     },
     {
       family: "classDiagram",
@@ -189,7 +191,7 @@ describe("generateThemedCode", () => {
     {
       family: "journey",
       diagram: "journey\n  title User journey\n  section Work\n    Task: 5: User",
-      overlayKey: "taskBkgColor",
+      overlayKey: "fillType0",
     },
     {
       family: "pie",
@@ -1147,6 +1149,7 @@ describe("typography → init directive mapping", () => {
   it("sequence diagram family emits sequence.fontSize in the init block when typography is active", () => {
     const result = generateThemedCode("sequenceDiagram\n  Alice->>Bob: hello", {
       ...BASE_OPTIONS,
+      configTarget: "legacy",
       diagramFamily: "sequenceDiagram",
       typography: DEFAULT_TYPOGRAPHY,
     });
@@ -1158,6 +1161,7 @@ describe("typography → init directive mapping", () => {
     const customTypography = { ...DEFAULT_TYPOGRAPHY, nodeLabel: { fontSize: 18, fontFamily: "" } };
     const result = generateThemedCode("sequenceDiagram\n  Alice->>Bob: hello", {
       ...BASE_OPTIONS,
+      configTarget: "legacy",
       diagramFamily: "sequenceDiagram",
       typography: customTypography,
     });
@@ -1530,8 +1534,9 @@ describe("buildClassDefLibrary — font-size rule in scaffold classDef block", (
 // BOTH themeVariables.fontSize AND sequence.fontSize.  The two numeric values
 // must always match — any split-brain would silently desync actor font sizes
 // from node label sizes.
-describe("sequence.fontSize sync rule", () => {
+describe("legacy sequence.fontSize sync rule", () => {
   const SEQUENCE_DIAGRAM = "sequenceDiagram\n  Alice->>Bob: Hello";
+  const LEGACY_OPTIONS = { ...BASE_OPTIONS, configTarget: "legacy" as const };
 
   const TYPOGRAPHY_14 = {
     ...DEFAULT_TYPOGRAPHY,
@@ -1540,7 +1545,7 @@ describe("sequence.fontSize sync rule", () => {
 
   it("sequence.fontSize equals the explicit fontSize override (20), not the typography value (14)", () => {
     const result = generateThemedCode(SEQUENCE_DIAGRAM, {
-      ...BASE_OPTIONS,
+      ...LEGACY_OPTIONS,
       diagramFamily: "sequenceDiagram",
       typography: TYPOGRAPHY_14,
       fontSize: "20px",
@@ -1554,7 +1559,7 @@ describe("sequence.fontSize sync rule", () => {
 
   it("themeVariables.fontSize and sequence.fontSize carry the same numeric value", () => {
     const result = generateThemedCode(SEQUENCE_DIAGRAM, {
-      ...BASE_OPTIONS,
+      ...LEGACY_OPTIONS,
       diagramFamily: "sequenceDiagram",
       typography: TYPOGRAPHY_14,
       fontSize: "20px",
@@ -1573,7 +1578,7 @@ describe("sequence.fontSize sync rule", () => {
 
   it("both sequence and themeVariables fontSize keys appear in the same init directive", () => {
     const result = generateThemedCode(SEQUENCE_DIAGRAM, {
-      ...BASE_OPTIONS,
+      ...LEGACY_OPTIONS,
       diagramFamily: "sequenceDiagram",
       typography: TYPOGRAPHY_14,
       fontSize: "20px",
@@ -1592,7 +1597,7 @@ describe("sequence.fontSize sync rule", () => {
       nodeLabel: { fontSize: 18, fontFamily: "" },
     };
     const result = generateThemedCode(SEQUENCE_DIAGRAM, {
-      ...BASE_OPTIONS,
+      ...LEGACY_OPTIONS,
       diagramFamily: "sequenceDiagram",
       typography: typography18,
     });
@@ -1604,7 +1609,7 @@ describe("sequence.fontSize sync rule", () => {
 
   it("does NOT emit sequence.fontSize when typography is absent", () => {
     const result = generateThemedCode(SEQUENCE_DIAGRAM, {
-      ...BASE_OPTIONS,
+      ...LEGACY_OPTIONS,
       diagramFamily: "sequenceDiagram",
       fontSize: "20px",
     });
@@ -1616,7 +1621,7 @@ describe("sequence.fontSize sync rule", () => {
     // DEFAULT_TYPOGRAPHY.nodeLabel.fontSize is 14. Without an explicit fontSize
     // override both the themeVariable string and the sequence numeric must be 14.
     const result = generateThemedCode(SEQUENCE_DIAGRAM, {
-      ...BASE_OPTIONS,
+      ...LEGACY_OPTIONS,
       diagramFamily: "sequenceDiagram",
       typography: DEFAULT_TYPOGRAPHY,
     });
@@ -1631,7 +1636,7 @@ describe("sequence.fontSize sync rule", () => {
     // is smaller than the typography value, both fields must use the override.
     const typography18 = { ...DEFAULT_TYPOGRAPHY, nodeLabel: { fontSize: 18, fontFamily: "" } };
     const result = generateThemedCode(SEQUENCE_DIAGRAM, {
-      ...BASE_OPTIONS,
+      ...LEGACY_OPTIONS,
       diagramFamily: "sequenceDiagram",
       typography: typography18,
       fontSize: "12px",
@@ -1648,7 +1653,7 @@ describe("sequence.fontSize sync rule", () => {
     // Result should be identical to the no-override case — no split-brain.
     const typography14 = { ...DEFAULT_TYPOGRAPHY, nodeLabel: { fontSize: 14, fontFamily: "" } };
     const result = generateThemedCode(SEQUENCE_DIAGRAM, {
-      ...BASE_OPTIONS,
+      ...LEGACY_OPTIONS,
       diagramFamily: "sequenceDiagram",
       typography: typography14,
       fontSize: "14px",
@@ -1676,7 +1681,7 @@ describe("sequence.fontSize sync rule", () => {
         nodeLabel: { fontSize: typographySize, fontFamily: "" },
       };
       const result = generateThemedCode(SEQUENCE_DIAGRAM, {
-        ...BASE_OPTIONS,
+        ...LEGACY_OPTIONS,
         diagramFamily: "sequenceDiagram",
         typography,
         ...(override ? { fontSize: override } : {}),
@@ -1789,7 +1794,7 @@ describe("architectureBeta config block", () => {
     });
   }
 
-  it("architectureBeta and sequenceDiagram config blocks coexist without interference (separate calls)", () => {
+  it("keeps architecture config and Mermaid 13 sequence typography separate", () => {
     const archResult = generateThemedCode(ARCH_DIAGRAM, {
       ...BASE_OPTIONS,
       diagramFamily: "architectureBeta",
@@ -1804,8 +1809,8 @@ describe("architectureBeta config block", () => {
     expect(archResult).toContain('"architecture": {"randomize": false}');
     expect(seqResult).not.toContain('"architecture"');
 
-    // Sequence block present only in seq result
-    expect(seqResult).toContain('"sequence"');
+    expect(seqResult).toContain('"fontSize": "14px"');
+    expect(seqResult).not.toContain('"sequence"');
     expect(archResult).not.toContain('"sequence"');
   });
 });

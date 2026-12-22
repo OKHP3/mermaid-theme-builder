@@ -1,4 +1,5 @@
 import type { Palette } from "./palettes";
+import { renderDiagram } from "./mermaid-renderer";
 import { PALETTE_TOOL_VERSION, REQUIRED_COLOR_KEYS, KNOWN_COLOR_KEYS } from "./palettes";
 import { type TypographySettings, generateTypographyCss, isDefaultTypography } from "./typography";
 
@@ -31,23 +32,15 @@ function triggerDownload(filename: string, blob: Blob): void {
 
 /**
  * Render a Mermaid diagram to an SVG string off-screen.
- * Reuses the singleton mermaid instance loaded by MermaidPreview, but does its
- * own initialize() call to avoid coupling.
+ * Use the preview renderer so downloads keep the same geometry and plugins.
  *
  * When `typography` is supplied, the generated typography CSS is embedded in a
  * `<style>` block inside the SVG so that downloaded files visually match the
  * live preview at all 5 typography tiers.
  */
 export async function renderToSvg(code: string, typography?: TypographySettings): Promise<string> {
-  const mod = await import("mermaid");
-  const mermaid = mod.default;
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: "strict",
-    suppressErrorRendering: true,
-  });
   const id = `mtb-export-${Date.now().toString(36)}`;
-  const { svg } = await mermaid.render(id, code);
+  const { svg } = await renderDiagram(id, code);
   if (!typography || isDefaultTypography(typography)) return svg;
   const css = generateTypographyCss(typography);
   if (!css.trim()) return svg;
@@ -68,8 +61,9 @@ export async function svgStringToPngBlob(svgString: string, scale = 2): Promise<
   }
 
   // Extract the intrinsic width/height from the SVG element.
-  const widthMatch = svg.match(/<svg[^>]*\swidth=["']([\d.]+)/);
-  const heightMatch = svg.match(/<svg[^>]*\sheight=["']([\d.]+)/);
+  // Percentages describe the host container. Use the viewBox for responsive SVGs.
+  const widthMatch = svg.match(/<svg[^>]*\swidth=["']([\d.]+)(?:px)?["']/);
+  const heightMatch = svg.match(/<svg[^>]*\sheight=["']([\d.]+)(?:px)?["']/);
   const viewBoxMatch = svg.match(/<svg[^>]*\sviewBox=["']([\d.\s-]+)["']/);
 
   let width = widthMatch ? parseFloat(widthMatch[1]) : 0;

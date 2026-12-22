@@ -236,7 +236,8 @@ export function ApplyTab({
       look,
       fontSize || undefined,
       typography,
-      Object.keys(advancedMermaidConfig).length > 0 ? advancedMermaidConfig : undefined
+      Object.keys(advancedMermaidConfig).length > 0 ? advancedMermaidConfig : undefined,
+      rendererTarget
     );
     const check = checkInitDirectiveLength(dirLength, rendererProfile);
     if (check.status !== "caution") return null;
@@ -245,6 +246,7 @@ export function ApplyTab({
   }, [
     inputCode,
     rendererProfile,
+    rendererTarget,
     selectedPalette,
     effectiveDetection.family,
     look,
@@ -351,7 +353,7 @@ export function ApplyTab({
   );
 
   const previewOptions = useMemo(
-    (): ExportOptions => ({ ...exportOptions, includeBadge: false }),
+    (): ExportOptions => ({ ...exportOptions, configTarget: "mermaid-13", includeBadge: false }),
     [exportOptions]
   );
 

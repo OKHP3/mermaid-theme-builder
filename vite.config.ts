@@ -56,11 +56,6 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      mermaid: path.resolve(import.meta.dirname, "node_modules/mermaid/dist/mermaid.core.mjs"),
-      "@mermaid-js/mermaid-zenuml": path.resolve(
-        import.meta.dirname,
-        "node_modules/@mermaid-js/mermaid-zenuml/dist/mermaid-zenuml.core.mjs"
-      ),
       "@": path.resolve(import.meta.dirname, "src"),
     },
     dedupe: ["react", "react-dom"],

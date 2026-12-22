@@ -7,7 +7,7 @@ Mermaid Theme Builder maintains an explicit capability registry that is separate
 - How well each diagram responds to `%%{init}%%` theme variables
 - Which advanced Mermaid features (classDef, linkStyle, subgraph) are supported
 
-**Review candidate:** `12.3.0`. Release acceptance and Replit synchronization are not inferred from this pin. See the [12.3 compatibility review](mermaid-12-3-review.md), [foundation maintenance](foundation-maintenance.md), and retained [12.0 upgrade review](mermaid-12-review-2026-10-26.md).
+**Registry version:** `13.0.0`, reviewed on December 22, 2026 against the [tagged Mermaid registry](https://github.com/mermaid-js/mermaid/blob/mermaid@13.0.0/packages/mermaid/src/generated/registry.gen.ts). See the [12.3 compatibility review](mermaid-12-3-review.md) and [foundation maintenance](foundation-maintenance.md) for the previous release.
 **Registry file:** `src/data/mermaid-capabilities.ts`
 
 The app uses Mermaid as an npm dependency for rendering. It does not auto-detect new diagram types at runtime — the registry is updated manually when Mermaid releases new or promoted diagram types.
@@ -42,8 +42,34 @@ The app uses Mermaid as an npm dependency for rendering. It does not auto-detect
 | `treemap` | Treemap | experimental | limited | — | — | — |
 | `venn` | Venn Diagram | experimental | limited | — | — | — |
 | `ishikawa` | Ishikawa (Fishbone) | experimental | limited | — | — | — |
-| `wardley` | Wardley Map | experimental | limited | — | — | — |
+| `wardley` | Wardley Map | beta | limited | No | No | No |
 | `treeView` | Tree View | experimental | limited | — | — | — |
+| `zenuml` | ZenUML | stable | partial | No | No | No |
+| `radar` | Radar Chart | experimental | limited | No | No | No |
+| `eventModeling` | Event Modeling | experimental | limited | No | No | No |
+| `cynefin` | Cynefin Framework | beta | limited | No | No | No |
+| `railroad` | Railroad Diagram | beta | limited | No | No | No |
+| `swimlane` | Swimlane Diagram | beta | limited | No | No | No |
+| `agentflow` | Agentflow | beta | limited | No | No | No |
+| `json` | JSON & YAML | beta | limited | Yes | No | No |
+| `info` | Mermaid Version | stable | none | No | No | No |
+
+The app has 35 registry entries. It gives standalone Swimlane its own entry
+while Mermaid registers it with the flowchart renderer. JSON and YAML share one
+entry and one renderer. Railroad notation variants and C4 variants also share
+their respective app entries. The version display has no dedicated theme controls.
+
+Mermaid 13 accepts unqualified declarations for Architecture, Block, Sankey,
+XY Chart, Radar, Treemap, Venn, Wardley, Tree View, Cynefin, Railroad, Swimlane,
+and Use Case. The app recognizes their legacy `-beta` spellings as well.
+Railroad also recognizes `railroad-ebnf`, `railroad-abnf`, `railroad-peg`, and
+their `-beta` variants. The short `requirement` and `c4-beta` declarations
+resolve to the same app families as their established variants. The registry's
+stability labels continue to reflect the app's conservative renderer guidance.
+
+The Mermaid 13 standard package includes native ZenUML rendering. The
+previous standalone ZenUML adapter applied to Mermaid 12 and earlier.
+See the [Mermaid 13 migration guide](https://mermaid.ai/open-source/config/migration.html).
 
 ---
 

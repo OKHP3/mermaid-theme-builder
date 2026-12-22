@@ -92,7 +92,7 @@ jobs:
             tail -100 "$RUNNER_TEMP/mtb-dev-preview.log"
             exit 1
           fi
-          pnpm exec playwright test e2e/mermaid-12-compatibility.spec.ts
+          pnpm exec playwright test e2e/mermaid-12-compatibility.spec.ts e2e/renderer-feedback.spec.ts
 
       - name: Upload Playwright report on failure
         if: failure()

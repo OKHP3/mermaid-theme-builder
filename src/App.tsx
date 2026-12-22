@@ -1108,6 +1108,7 @@ export function AppShell() {
         palette: selectedPalette,
         diagramFamily: detectDiagram(inputCode).family,
         outputFormat: format,
+        rendererTarget: rendererId,
         look: effectiveLook,
         fontSize: effectiveFontSize,
         typography: effectiveTypography,

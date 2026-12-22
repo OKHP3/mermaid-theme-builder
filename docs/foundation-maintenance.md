@@ -28,6 +28,8 @@ not prerelease package installations.
 
 ## Mermaid compatibility review
 
+The [Mermaid 13 review](mermaid-13-review.md) covers the current renderer, plugin pins, and external host limits. The sections below describe earlier migrations.
+
 The [12.3 review](mermaid-12-3-review.md) records the owner-authorized manual
 upgrade before the automated proposal cooldown expired. The one-day installer
 policy and three-day automatic proposal cooldown remain unchanged. No other

@@ -4,10 +4,10 @@
  * Purpose
  * -------
  * The c4ThemedOutput.test.ts integration tests confirm that the %%{init} block
- * is injected and all C4 themeVariable keys (personBkg, personBorder, mainBkg,
+ * is injected and all C4 themeVariable keys (c4PersonBgColor, c4PersonBorderColor, mainBkg,
  * nodeBorder, lineColor) appear in the output — but they do NOT pin the exact
  * color values or full structure of the init directive. A subtle mutation such
- * as personBkg receiving the wrong palette color, a key being swapped between
+ * as c4PersonBgColor receiving the wrong palette color, a key being swapped between
  * C4 fixtures, or the JSON serialisation format changing would still pass the
  * integration tests.
  *
@@ -37,7 +37,7 @@ import { EXAMPLE_CATALOG } from "@/data/example-library";
  * The two primary C4 fixtures targeted by this task.
  * c4-dynamic-user-login is covered by c4ThemedOutput.test.ts and not snapshotted
  * here to avoid duplication; the container and component views exercise the full
- * C4 overlay (personBkg, personBorder, mainBkg, nodeBorder, lineColor, titleColor).
+ * C4 overlay (c4PersonBgColor, c4PersonBorderColor, mainBkg, nodeBorder, lineColor, titleColor).
  */
 const C4_SNAPSHOT_FIXTURES = [
   { id: "c4-container-learning-platform", keyword: "C4Container" },
@@ -114,8 +114,8 @@ for (const fixture of C4_SNAPSHOT_FIXTURES) {
 // 3. Structural invariants — C4 overlay keys resolve from the correct palette
 //    colors (mirrors the mapping in src/lib/family-theming.ts, case "c4Diagram")
 //
-//    personBkg    → primaryColor
-//    personBorder → primaryBorderColor
+//    c4PersonBgColor    → primaryColor
+//    c4PersonBorderColor → primaryBorderColor
 //    mainBkg      → mainBkg
 //    nodeBorder   → nodeBorder
 //    lineColor    → lineColor
@@ -127,15 +127,15 @@ for (const fixture of C4_SNAPSHOT_FIXTURES) {
 
   describe(`C4 overlay invariants — ${fixture.id}`, () => {
     for (const palette of BRAND_PALETTES) {
-      it(`"${palette.name}": personBkg = primaryColor`, () => {
+      it(`"${palette.name}": c4PersonBgColor = primaryColor`, () => {
         const output = generateThemedCode(content, c4Options(palette));
-        expect(output).toContain(`"personBkg": "${paletteColor(palette, "primaryColor")}"`);
+        expect(output).toContain(`"c4PersonBgColor": "${paletteColor(palette, "primaryColor")}"`);
       });
 
-      it(`"${palette.name}": personBorder = primaryBorderColor`, () => {
+      it(`"${palette.name}": c4PersonBorderColor = primaryBorderColor`, () => {
         const output = generateThemedCode(content, c4Options(palette));
         expect(output).toContain(
-          `"personBorder": "${paletteColor(palette, "primaryBorderColor")}"`
+          `"c4PersonBorderColor": "${paletteColor(palette, "primaryBorderColor")}"`
         );
       });
 
@@ -168,8 +168,8 @@ for (const fixture of C4_SNAPSHOT_FIXTURES) {
 // ---------------------------------------------------------------------------
 
 const C4_OVERLAY_ISOLATION_KEYS = [
-  { overlayKey: "personBkg", paletteKey: "primaryColor" },
-  { overlayKey: "personBorder", paletteKey: "primaryBorderColor" },
+  { overlayKey: "c4PersonBgColor", paletteKey: "primaryColor" },
+  { overlayKey: "c4PersonBorderColor", paletteKey: "primaryBorderColor" },
   { overlayKey: "mainBkg", paletteKey: "mainBkg" },
   { overlayKey: "nodeBorder", paletteKey: "nodeBorder" },
   { overlayKey: "lineColor", paletteKey: "lineColor" },

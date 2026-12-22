@@ -37,7 +37,7 @@ const SEQUENCE_DIAGRAM =
 
 /**
  * Minimal ER diagram — exercises the erDiagram family overlay
- * (entityFill, entityBorder, entityLabelColor, relationColor, etc.).
+ * (row colors, edge label colors, and shared node and line colors).
  */
 const ER_DIAGRAM =
   "erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER ||--|{ LINE-ITEM : contains";
@@ -288,22 +288,19 @@ describe("generateThemedCode — each BRAND_PALETTE produces a distinct ER outpu
 
 describe("generateThemedCode — erDiagram overlay variables resolve from palette", () => {
   for (const palette of BRAND_PALETTES) {
-    it(`palette "${palette.name}" ER output contains entityFill = primaryColor`, () => {
+    it(`palette "${palette.name}" ER output contains rowOdd = mainBkg`, () => {
       const output = generateThemedCode(ER_DIAGRAM, baseOptions(palette, "erDiagram"));
-      const primary = paletteColor(palette, "primaryColor");
-      expect(output).toContain(`"entityFill": "${primary}"`);
+      expect(output).toContain(`"rowOdd": "${paletteColor(palette, "mainBkg")}"`);
     });
 
-    it(`palette "${palette.name}" ER output contains entityBorder = primaryBorderColor`, () => {
+    it(`palette "${palette.name}" ER output contains rowEven = tertiaryColor`, () => {
       const output = generateThemedCode(ER_DIAGRAM, baseOptions(palette, "erDiagram"));
-      const border = paletteColor(palette, "primaryBorderColor");
-      expect(output).toContain(`"entityBorder": "${border}"`);
+      expect(output).toContain(`"rowEven": "${paletteColor(palette, "tertiaryColor")}"`);
     });
 
-    it(`palette "${palette.name}" ER output contains relationColor = lineColor`, () => {
+    it(`palette "${palette.name}" ER output contains erEdgeLabelColor = titleColor`, () => {
       const output = generateThemedCode(ER_DIAGRAM, baseOptions(palette, "erDiagram"));
-      const line = paletteColor(palette, "lineColor");
-      expect(output).toContain(`"relationColor": "${line}"`);
+      expect(output).toContain(`"erEdgeLabelColor": "${paletteColor(palette, "titleColor")}"`);
     });
 
     it(`palette "${palette.name}" ER output does not contain another palette's primaryColor`, () => {
@@ -544,7 +541,7 @@ describe("generateThemedCode — pie diagram body is preserved", () => {
 
 /**
  * Minimal state diagram — exercises the stateDiagram family overlay
- * (stateBkg, transitionColor, compositeBorder, labelColor, etc.).
+ * (stateBkg, transitionColor, compositeBackground, and label colors).
  */
 const STATE_DIAGRAM =
   "stateDiagram-v2\n  [*] --> Idle\n  Idle --> Running : start\n  Running --> Idle : stop\n  Running --> [*]";
@@ -602,10 +599,9 @@ describe("generateThemedCode — stateDiagram overlay variables resolve from pal
       expect(output).toContain(`"transitionColor": "${line}"`);
     });
 
-    it(`palette "${palette.name}" state output contains compositeBorder = primaryBorderColor`, () => {
+    it(`palette "${palette.name}" state output contains compositeBackground = clusterBkg`, () => {
       const output = generateThemedCode(STATE_DIAGRAM, baseOptions(palette, "stateDiagram"));
-      const border = paletteColor(palette, "primaryBorderColor");
-      expect(output).toContain(`"compositeBorder": "${border}"`);
+      expect(output).toContain(`"compositeBackground": "${paletteColor(palette, "clusterBkg")}"`);
     });
 
     it(`palette "${palette.name}" state output does not contain another palette's primaryColor`, () => {
@@ -708,7 +704,7 @@ describe(`generateThemedCode — customThemeName "${CUSTOM_THEME_NAME}" does not
 
 /**
  * Minimal class diagram — exercises the classDiagram family overlay
- * (classBorder, relationColor, classText, relationLabelColor).
+ * (nodeBorder, lineColor, classText, classEdgeLabelColor).
  */
 const CLASS_DIAGRAM =
   "classDiagram\n  class Animal {\n    +String name\n    +makeSound() void\n  }\n  class Dog {\n    +fetch() void\n  }\n  Animal <|-- Dog";
@@ -740,16 +736,14 @@ describe("generateThemedCode — each BRAND_PALETTE produces a distinct classDia
 
 describe("generateThemedCode — classDiagram overlay variables resolve from palette", () => {
   for (const palette of BRAND_PALETTES) {
-    it(`palette "${palette.name}" classDiagram output contains classBorder = primaryBorderColor`, () => {
+    it(`palette "${palette.name}" classDiagram output contains nodeBorder`, () => {
       const output = generateThemedCode(CLASS_DIAGRAM, baseOptions(palette, "classDiagram"));
-      const border = paletteColor(palette, "primaryBorderColor");
-      expect(output).toContain(`"classBorder": "${border}"`);
+      expect(output).toContain(`"nodeBorder": "${paletteColor(palette, "nodeBorder")}"`);
     });
 
-    it(`palette "${palette.name}" classDiagram output contains relationColor = lineColor`, () => {
+    it(`palette "${palette.name}" classDiagram output contains lineColor`, () => {
       const output = generateThemedCode(CLASS_DIAGRAM, baseOptions(palette, "classDiagram"));
-      const line = paletteColor(palette, "lineColor");
-      expect(output).toContain(`"relationColor": "${line}"`);
+      expect(output).toContain(`"lineColor": "${paletteColor(palette, "lineColor")}"`);
     });
 
     it(`palette "${palette.name}" classDiagram output contains classText = primaryTextColor`, () => {
@@ -1203,7 +1197,7 @@ describe("generateThemedCode — xychart body is preserved", () => {
 
 /**
  * Minimal journey diagram — exercises the journey family overlay
- * (taskBkgColor = primaryColor, sectionBkgColor = mainBkg, labelColor = titleColor,
+ * (fillType0 = primaryColor, fillType3 = mainBkg, fillType4 = primaryColor,
  * altSectionBkgColor = tertiaryColor, taskTextColor = primaryTextColor).
  */
 const JOURNEY_DIAGRAM =
@@ -1236,22 +1230,21 @@ describe("generateThemedCode — each BRAND_PALETTE produces a distinct journey 
 
 describe("generateThemedCode — journey overlay variables resolve from palette", () => {
   for (const palette of BRAND_PALETTES) {
-    it(`palette "${palette.name}" journey output contains taskBkgColor = primaryColor`, () => {
+    it(`palette "${palette.name}" journey output contains fillType0 = primaryColor`, () => {
       const output = generateThemedCode(JOURNEY_DIAGRAM, baseOptions(palette, "journey"));
       const primary = paletteColor(palette, "primaryColor");
-      expect(output).toContain(`"taskBkgColor": "${primary}"`);
+      expect(output).toContain(`"fillType0": "${primary}"`);
     });
 
-    it(`palette "${palette.name}" journey output contains sectionBkgColor = mainBkg`, () => {
+    it(`palette "${palette.name}" journey output contains fillType3 = mainBkg`, () => {
       const output = generateThemedCode(JOURNEY_DIAGRAM, baseOptions(palette, "journey"));
       const mainBkg = paletteColor(palette, "mainBkg");
-      expect(output).toContain(`"sectionBkgColor": "${mainBkg}"`);
+      expect(output).toContain(`"fillType3": "${mainBkg}"`);
     });
 
-    it(`palette "${palette.name}" journey output contains labelColor = titleColor`, () => {
+    it(`palette "${palette.name}" journey output contains fillType4 = primaryColor`, () => {
       const output = generateThemedCode(JOURNEY_DIAGRAM, baseOptions(palette, "journey"));
-      const titleColor = paletteColor(palette, "titleColor");
-      expect(output).toContain(`"labelColor": "${titleColor}"`);
+      expect(output).toContain(`"fillType4": "${paletteColor(palette, "primaryColor")}"`);
     });
 
     it(`palette "${palette.name}" journey output does not contain another palette's primaryColor`, () => {
@@ -1287,7 +1280,7 @@ describe("generateThemedCode — journey body is preserved", () => {
 
 /**
  * Minimal C4 context diagram — exercises the c4Diagram family overlay
- * (personBkg = primaryColor, personBorder = primaryBorderColor,
+ * (c4PersonBgColor = primaryColor, c4PersonBorderColor = primaryBorderColor,
  * mainBkg = mainBkg, nodeBorder = nodeBorder, lineColor = lineColor).
  */
 const C4_DIAGRAM =
@@ -1320,16 +1313,16 @@ describe("generateThemedCode — each BRAND_PALETTE produces a distinct c4Diagra
 
 describe("generateThemedCode — c4Diagram overlay variables resolve from palette", () => {
   for (const palette of BRAND_PALETTES) {
-    it(`palette "${palette.name}" c4Diagram output contains personBkg = primaryColor`, () => {
+    it(`palette "${palette.name}" c4Diagram output contains c4PersonBgColor = primaryColor`, () => {
       const output = generateThemedCode(C4_DIAGRAM, baseOptions(palette, "c4Diagram"));
       const primary = paletteColor(palette, "primaryColor");
-      expect(output).toContain(`"personBkg": "${primary}"`);
+      expect(output).toContain(`"c4PersonBgColor": "${primary}"`);
     });
 
-    it(`palette "${palette.name}" c4Diagram output contains personBorder = primaryBorderColor`, () => {
+    it(`palette "${palette.name}" c4Diagram output contains c4PersonBorderColor = primaryBorderColor`, () => {
       const output = generateThemedCode(C4_DIAGRAM, baseOptions(palette, "c4Diagram"));
       const primaryBorder = paletteColor(palette, "primaryBorderColor");
-      expect(output).toContain(`"personBorder": "${primaryBorder}"`);
+      expect(output).toContain(`"c4PersonBorderColor": "${primaryBorder}"`);
     });
 
     it(`palette "${palette.name}" c4Diagram output contains lineColor = lineColor`, () => {
