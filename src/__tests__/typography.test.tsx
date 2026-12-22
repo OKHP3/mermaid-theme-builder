@@ -17,6 +17,7 @@ import { vi, describe, it, expect, afterEach } from "vitest";
 // vi.mock is hoisted by vitest — must appear before any imports.
 vi.mock("mermaid", () => ({
   default: {
+    registerPlugins: vi.fn(),
     initialize: vi.fn(),
     render: vi.fn().mockResolvedValue({ svg: "<svg><g></g></svg>", bindFunctions: undefined }),
   },
@@ -364,14 +365,12 @@ describe("loadGoogleFont", () => {
 describe("generateTypographyCss — header comment", () => {
   it("always includes the header comment line as the first line", () => {
     const result = generateTypographyCss(DEFAULT_TYPOGRAPHY);
-    expect(result.split("\n")[0]).toBe(
-      "/* Mermaid typography hierarchy — flowchart/subgraph targets */"
-    );
+    expect(result.split("\n")[0]).toBe("/* Mermaid typography hierarchy for flowcharts */");
   });
 
   it("returns only the header comment when all tiers match defaults", () => {
     const result = generateTypographyCss(DEFAULT_TYPOGRAPHY);
-    expect(result).toBe("/* Mermaid typography hierarchy — flowchart/subgraph targets */");
+    expect(result).toBe("/* Mermaid typography hierarchy for flowcharts */");
   });
 });
 
@@ -391,7 +390,7 @@ describe("generateTypographyCss — font-size rules", () => {
       edgeLabel: { fontSize: 10, fontFamily: "" },
     };
     const result = generateTypographyCss(settings);
-    expect(result).toContain(".edgeLabel { font-size: 10px; }");
+    expect(result).toContain(".edgeLabels :is(.edgeLabel, .label, text) { font-size: 10px; }");
   });
 
   it("skips the rule entirely when both size and family match defaults", () => {
@@ -437,14 +436,65 @@ describe("generateTypographyCss — all tiers modified", () => {
       edgeLabel: { fontSize: 11, fontFamily: "JetBrains Mono" },
     };
     const result = generateTypographyCss(settings);
-    expect(result).toContain(".label { font-size: 24px; font-family: Alfa Slab One; }");
+    expect(result).toContain(
+      ".flowchartTitleText { font-size: 24px; font-family: Alfa Slab One; }"
+    );
     expect(result).toContain(".cluster-label { font-size: 20px; font-family: DM Sans; }");
     expect(result).toContain(
-      ".cluster-label .nodeLabel { font-size: 16px; font-family: DM Sans; }"
+      ".cluster .cluster > .cluster-label { font-size: 16px; font-family: DM Sans; }"
     );
-    expect(result).toContain(".node .label { font-size: 13px; font-family: JetBrains Mono; }");
-    expect(result).toContain(".edgeLabel { font-size: 11px; font-family: JetBrains Mono; }");
+    expect(result).toContain(
+      ".node :is(.label, text) { font-size: 13px; font-family: JetBrains Mono; }"
+    );
+    expect(result).toContain(
+      ".edgeLabels :is(.edgeLabel, .label, text) { font-size: 11px; font-family: JetBrains Mono; }"
+    );
   });
+});
+
+it("targets each visible label in the Mermaid flowchart SVG within the preview scope", async () => {
+  const { default: mermaid } = await vi.importActual<typeof import("mermaid")>("mermaid");
+  const { svg } = await mermaid.render(
+    "typography-selectors",
+    `---
+title: Diagram title
+---
+flowchart TD
+  subgraph Outer [Outer title]
+    A[Node A] -->|Edge label| B[Node B]
+    subgraph Inner [Inner title]
+      B
+    end
+  end
+  click B "https://example.com"`
+  );
+  const host = document.createElement("div");
+  host.innerHTML = `<div id="preview">${svg}</div><div>${svg}</div>`;
+
+  const css = generateTypographyCss({
+    diagramTitle: { fontSize: 24, fontFamily: "serif" },
+    subgraphTitle: { fontSize: 20, fontFamily: "serif" },
+    nestedSubgraphTitle: { fontSize: 16, fontFamily: "serif" },
+    nodeLabel: { fontSize: 13, fontFamily: "serif" },
+    edgeLabel: { fontSize: 11, fontFamily: "serif" },
+  });
+  const selectors = css
+    .split("\n")
+    .filter((line) => line.includes(" { "))
+    .map((line) => line.split(" { ", 1)[0]);
+  const matchedText = selectors.map((selector) =>
+    Array.from(host.querySelectorAll(`#preview ${selector}`))
+      .filter((element) => element.localName === "text")
+      .map((element) => element.textContent)
+  );
+
+  expect(matchedText).toEqual([
+    ["Diagram title"],
+    ["Outer title", "Inner title"],
+    [],
+    ["Node A", "Node B"],
+    ["Edge label"],
+  ]);
 });
 
 // ---------------------------------------------------------------------------
@@ -473,7 +523,7 @@ describe("generateTypographyCss — CSS validity: font-family with spaces", () =
       nodeLabel: { fontSize: 14, fontFamily: "DM Sans" },
     };
     const result = generateTypographyCss(settings);
-    expect(result).toContain(".node .label { font-family: DM Sans; }");
+    expect(result).toContain(".node :is(.label, text) { font-family: DM Sans; }");
   });
 
   it("'Alfa Slab One' (two spaces) emits the value verbatim for diagramTitle", () => {
@@ -482,7 +532,7 @@ describe("generateTypographyCss — CSS validity: font-family with spaces", () =
       diagramTitle: { fontSize: 20, fontFamily: "Alfa Slab One" },
     };
     const result = generateTypographyCss(settings);
-    expect(result).toContain(".label { font-family: Alfa Slab One; }");
+    expect(result).toContain(".flowchartTitleText { font-family: Alfa Slab One; }");
   });
 
   it("'JetBrains Mono' paired with a non-default font-size emits both declarations in one rule", () => {
@@ -491,7 +541,9 @@ describe("generateTypographyCss — CSS validity: font-family with spaces", () =
       edgeLabel: { fontSize: 10, fontFamily: "JetBrains Mono" },
     };
     const result = generateTypographyCss(settings);
-    expect(result).toContain(".edgeLabel { font-size: 10px; font-family: JetBrains Mono; }");
+    expect(result).toContain(
+      ".edgeLabels :is(.edgeLabel, .label, text) { font-size: 10px; font-family: JetBrains Mono; }"
+    );
   });
 });
 
@@ -540,7 +592,7 @@ describe("generateTypographyCss — CSS validity: brace balance on fully-modifie
 
   it("every CSS rule line ends with '}' — no dangling declarations", () => {
     const result = generateTypographyCss(fullyModified);
-    const ruleLines = result.split("\n").filter((l) => l.startsWith("."));
+    const ruleLines = result.split("\n").filter((line) => line.includes(" { "));
     expect(ruleLines.length).toBeGreaterThan(0);
     for (const line of ruleLines) {
       expect(line.trim(), `Rule line should end with '}': ${line}`).toMatch(/\}$/);
@@ -549,7 +601,7 @@ describe("generateTypographyCss — CSS validity: brace balance on fully-modifie
 
   it("every CSS rule line contains exactly one '{' and one '}'", () => {
     const result = generateTypographyCss(fullyModified);
-    const ruleLines = result.split("\n").filter((l) => l.startsWith("."));
+    const ruleLines = result.split("\n").filter((line) => line.includes(" { "));
     for (const line of ruleLines) {
       expect(countChar(line, "{"), `Expected exactly 1 opening brace in: ${line}`).toBe(1);
       expect(countChar(line, "}"), `Expected exactly 1 closing brace in: ${line}`).toBe(1);
@@ -558,7 +610,7 @@ describe("generateTypographyCss — CSS validity: brace balance on fully-modifie
 
   it("emits exactly five CSS rule lines — one per tier", () => {
     const result = generateTypographyCss(fullyModified);
-    const ruleLines = result.split("\n").filter((l) => l.startsWith("."));
+    const ruleLines = result.split("\n").filter((line) => line.includes(" { "));
     expect(ruleLines).toHaveLength(5);
   });
 });
@@ -650,7 +702,7 @@ describe("generateTypographyCss — sanitizes fontFamily on export", () => {
       diagramTitle: { fontSize: 20, fontFamily: "Bad{Font}" },
     };
     const result = generateTypographyCss(settings);
-    const ruleLines = result.split("\n").filter((l) => l.startsWith("."));
+    const ruleLines = result.split("\n").filter((line) => line.includes(" { "));
     expect(ruleLines.length).toBeGreaterThan(0);
     for (const line of ruleLines) {
       expect(line.trim()).toMatch(/\}$/);
@@ -827,7 +879,7 @@ describe("typographyToScaffoldSection — pipe character escaping", () => {
 describe("generateTypographyCss — snapshots", () => {
   it("default settings: only the header comment is emitted", () => {
     expect(generateTypographyCss(DEFAULT_TYPOGRAPHY)).toMatchInlineSnapshot(
-      `"/* Mermaid typography hierarchy — flowchart/subgraph targets */"`
+      `"/* Mermaid typography hierarchy for flowcharts */"`
     );
   });
 
@@ -837,9 +889,9 @@ describe("generateTypographyCss — snapshots", () => {
       edgeLabel: { fontSize: 10, fontFamily: "JetBrains Mono" },
     };
     expect(generateTypographyCss(settings)).toMatchInlineSnapshot(`
-      "/* Mermaid typography hierarchy — flowchart/subgraph targets */
+      "/* Mermaid typography hierarchy for flowcharts */
       /* Edge Label */
-      .edgeLabel { font-size: 10px; font-family: JetBrains Mono; }"
+      .edgeLabels :is(.edgeLabel, .label, text) { font-size: 10px; font-family: JetBrains Mono; }"
     `);
   });
 
@@ -851,9 +903,9 @@ describe("generateTypographyCss — snapshots", () => {
       nodeLabel: { fontSize: 14, fontFamily: "DM Sans" },
     };
     expect(generateTypographyCss(settings)).toMatchInlineSnapshot(`
-      "/* Mermaid typography hierarchy — flowchart/subgraph targets */
+      "/* Mermaid typography hierarchy for flowcharts */
       /* Node Label */
-      .node .label { font-family: DM Sans; }"
+      .node :is(.label, text) { font-family: DM Sans; }"
     `);
   });
 
@@ -863,9 +915,9 @@ describe("generateTypographyCss — snapshots", () => {
       diagramTitle: { fontSize: 20, fontFamily: "Alfa Slab One" },
     };
     expect(generateTypographyCss(settings)).toMatchInlineSnapshot(`
-      "/* Mermaid typography hierarchy — flowchart/subgraph targets */
+      "/* Mermaid typography hierarchy for flowcharts */
       /* Diagram Title */
-      .label { font-family: Alfa Slab One; }"
+      .flowchartTitleText { font-family: Alfa Slab One; }"
     `);
   });
 
@@ -875,7 +927,7 @@ describe("generateTypographyCss — snapshots", () => {
       subgraphTitle: { fontSize: 16, fontFamily: "Space Grotesk" },
     };
     expect(generateTypographyCss(settings)).toMatchInlineSnapshot(`
-      "/* Mermaid typography hierarchy — flowchart/subgraph targets */
+      "/* Mermaid typography hierarchy for flowcharts */
       /* Subgraph Title */
       .cluster-label { font-family: Space Grotesk; }"
     `);
@@ -887,9 +939,9 @@ describe("generateTypographyCss — snapshots", () => {
       nestedSubgraphTitle: { fontSize: 14, fontFamily: "Source Serif" },
     };
     expect(generateTypographyCss(settings)).toMatchInlineSnapshot(`
-      "/* Mermaid typography hierarchy — flowchart/subgraph targets */
+      "/* Mermaid typography hierarchy for flowcharts */
       /* Nested Subgraph */
-      .cluster-label .nodeLabel { font-family: Source Serif; }"
+      .cluster .cluster > .cluster-label { font-family: Source Serif; }"
     `);
   });
 
@@ -899,9 +951,9 @@ describe("generateTypographyCss — snapshots", () => {
       edgeLabel: { fontSize: 12, fontFamily: "JetBrains Mono" },
     };
     expect(generateTypographyCss(settings)).toMatchInlineSnapshot(`
-      "/* Mermaid typography hierarchy — flowchart/subgraph targets */
+      "/* Mermaid typography hierarchy for flowcharts */
       /* Edge Label */
-      .edgeLabel { font-family: JetBrains Mono; }"
+      .edgeLabels :is(.edgeLabel, .label, text) { font-family: JetBrains Mono; }"
     `);
   });
 
@@ -914,17 +966,17 @@ describe("generateTypographyCss — snapshots", () => {
       edgeLabel: { fontSize: 11, fontFamily: "Inter, sans-serif" },
     };
     expect(generateTypographyCss(settings)).toMatchInlineSnapshot(`
-      "/* Mermaid typography hierarchy — flowchart/subgraph targets */
+      "/* Mermaid typography hierarchy for flowcharts */
       /* Diagram Title */
-      .label { font-size: 24px; font-family: Alfa Slab One; }
+      .flowchartTitleText { font-size: 24px; font-family: Alfa Slab One; }
       /* Subgraph Title */
       .cluster-label { font-size: 20px; font-family: 'DM Sans', sans-serif; }
       /* Nested Subgraph */
-      .cluster-label .nodeLabel { font-size: 16px; font-family: DM Sans; }
+      .cluster .cluster > .cluster-label { font-size: 16px; font-family: DM Sans; }
       /* Node Label */
-      .node .label { font-size: 13px; font-family: JetBrains Mono, monospace; }
+      .node :is(.label, text) { font-size: 13px; font-family: JetBrains Mono, monospace; }
       /* Edge Label */
-      .edgeLabel { font-size: 11px; font-family: Inter, sans-serif; }"
+      .edgeLabels :is(.edgeLabel, .label, text) { font-size: 11px; font-family: Inter, sans-serif; }"
     `);
   });
 });
@@ -947,19 +999,19 @@ describe("typographyToScaffoldSection — full output pin for DEFAULT_TYPOGRAPHY
       "",
       "| Tier | Target | Size | Font Family |",
       "|------|--------|------|-------------|",
-      "| Diagram Title | %%{init}%% title / diagram heading | 20px | (palette fontFamily) |",
-      "| Subgraph Title | Top-level subgraph / cluster header | 16px | (palette fontFamily) |",
-      "| Nested Subgraph | Inner subgraph header labels | 14px | (palette fontFamily) |",
+      "| Diagram Title | Flowchart title | 20px | (palette fontFamily) |",
+      "| Subgraph Title | Cluster headers, including nested clusters when rendered as siblings | 16px | (palette fontFamily) |",
+      "| Nested Subgraph | Inner cluster headers when the renderer preserves nesting | 14px | (palette fontFamily) |",
       "| Node Label | Text inside nodes and shapes | 14px | (palette fontFamily) |",
       "| Edge Label | Text on edge connectors | 12px | (palette fontFamily) |",
       "",
-      "**Hierarchy rule:** Each tier's size must be ≤ the tier above it. If you nest subgraphs, inner headings must be smaller than outer headings.",
+      "**Hierarchy rule:** Each tier's size must be ≤ the tier above it. Use a separate size for inner subgraph headings when the renderer preserves cluster nesting. Mermaid 13 renders clusters as siblings, so the subgraph tier applies to all cluster headings.",
       "",
       "**CSS targets (flowchart):**",
-      "- Diagram title: `.label`",
+      "- Diagram title: `.flowchartTitleText`",
       "- Subgraph title: `.cluster-label`",
-      "- Node label: `.node .label`",
-      "- Edge label: `.edgeLabel`",
+      "- Node label: `.node text` (Mermaid 13) or `.node .label` (legacy)",
+      "- Edge label: `.edgeLabel text` (Mermaid 13) or `.edgeLabel` (legacy)",
     ].join("\n");
     expect(typographyToScaffoldSection(DEFAULT_TYPOGRAPHY)).toEqual(expected);
   });

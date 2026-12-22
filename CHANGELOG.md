@@ -2,6 +2,22 @@
 
 ---
 
+## [0.12.0] - 2026-12-22
+
+### Added
+- Preview Mermaid 13 diagrams with built-in ZenUML, ELK layouts, and hand-drawn outlines. Inspect renderer warnings without losing the diagram.
+- Recognize Agentflow, JSON and YAML diagrams, the version display, and additional declaration aliases in pasted diagrams. Try four new examples.
+
+### Changed
+- Share a strict renderer across previews and image downloads. Use Mermaid 13 theme settings for generic and Mermaid Live exports and retain legacy settings for other destinations.
+- Refresh the application, Workbench, test tools, and CI runtime pins. Preserve saved themes and the one-day installation policy.
+
+### Fixed
+- Use the full SVG viewBox for responsive PNG downloads, keep diagram titles accessible, and apply typography to Mermaid 13 labels.
+- Update the test environment to ws 8.23.4 for GHSA-37g9-w4hg-h9qr.
+
+---
+
 ## [0.11.1] - 2026-11-04
 
 ### Fixed
@@ -189,7 +205,8 @@ Phase 2 P0 capability fixes, plus documentation truth sync across all public sur
 
 **Verdict: v0.6.0.** v1.0.0 remains blocked by its other roadmap gates; the WCAG 2.1 AA automated audit gate now passes.
 
-[Unreleased]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.11.1...HEAD
+[Unreleased]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.10.0...v0.10.1

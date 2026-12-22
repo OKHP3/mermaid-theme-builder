@@ -190,9 +190,11 @@ test("fixing a class typo refreshes the rendered diagram preview", async ({ page
 
   // Wait for the visible class assignment to render before exercising Fix.
   const preview = page.locator('section[aria-label="Diagram preview"] [id^="mermaid-preview-"]');
-  const renderedDiagram = preview.locator("svg.flowchart");
-  await expect(renderedDiagram).toBeVisible({ timeout: 10_000 });
-  const initialMarkup = await renderedDiagram.evaluate((svg) => svg.outerHTML);
+  const node = preview.locator('svg[aria-roledescription="flowchart"] g.node[data-id="A"]');
+  await expect(node).toBeVisible({ timeout: 10_000 });
+  await expect(node).toHaveClass(/\bprmary\b/);
+  const shape = node.locator(":scope > rect");
+  await expect(shape).not.toHaveCSS("fill", "rgb(18, 52, 86)");
 
   await openClassLibrary(page);
   const fixButton = page.getByRole("button", { name: "Fix :::prmary → :::primary" });
@@ -203,19 +205,10 @@ test("fixing a class typo refreshes the rendered diagram preview", async ({ page
   // preview's visible state.
   await openApplyTab(page);
 
-  // This assertion is intentionally independent of the source textarea and
-  // Fix-button state: the corrected source must produce a fresh SVG preview.
-  await expect
-    .poll(
-      async () => {
-        const currentDiagram = preview.locator("svg.flowchart");
-        if (!(await currentDiagram.count())) return null;
-        return currentDiagram.first().evaluate((svg) => svg.outerHTML);
-      },
-      { timeout: 10_000 }
-    )
-    .not.toBe(initialMarkup);
-  await expect(renderedDiagram).toBeVisible();
+  // Compare the rendered node so an unrelated remount cannot satisfy the test.
+  await expect(node).toHaveClass(/\bprimary\b/, { timeout: 10_000 });
+  await expect(shape).toHaveCSS("fill", "rgb(18, 52, 86)");
+  await expect(shape).toHaveCSS("stroke", "rgb(196, 106, 44)");
   await expect(page.getByText("Render Error", { exact: true })).toHaveCount(0);
 });
 
@@ -253,12 +246,12 @@ test("fixed class assignment keeps its classDef styling after page reload", asyn
   await openApplyTab(page);
 
   const preview = page.locator('section[aria-label="Diagram preview"] [id^="mermaid-preview-"]');
-  const primaryNode = preview.locator("svg.flowchart .node").first();
+  const primaryNode = preview.locator('svg[aria-roledescription="flowchart"] g.node[data-id="A"]');
   await expect(primaryNode).toBeVisible({ timeout: 10_000 });
 
   // This is intentionally a reload-only assertion: the corrected assignment
   // must still receive the classDef's concrete fill and stroke values.
-  const primaryNodeShape = primaryNode.locator("rect.label-container");
+  const primaryNodeShape = primaryNode.locator(":scope > rect");
   await expect(primaryNodeShape).toHaveCSS("fill", "rgb(18, 52, 86)");
   await expect(primaryNodeShape).toHaveCSS("stroke", "rgb(196, 106, 44)");
 });

@@ -27,25 +27,30 @@ export const TIER_META: Record<
 > = {
   diagramTitle: {
     label: "Diagram Title",
-    description: "%%{init}%% title / diagram heading",
-    cssProp: ".label",
+    description: "Flowchart title",
+    cssProp: ".flowchartTitleText",
   },
   subgraphTitle: {
     label: "Subgraph Title",
-    description: "Top-level subgraph / cluster header",
+    description: "Cluster headers, including nested clusters when rendered as siblings",
     cssProp: ".cluster-label",
   },
   nestedSubgraphTitle: {
     label: "Nested Subgraph",
-    description: "Inner subgraph header labels",
-    cssProp: ".cluster-label .nodeLabel",
+    description: "Inner cluster headers when the renderer preserves nesting",
+    // Mermaid 13 draws clusters as siblings with no depth marker.
+    cssProp: ".cluster .cluster > .cluster-label",
   },
   nodeLabel: {
     label: "Node Label",
     description: "Text inside nodes and shapes",
-    cssProp: ".node .label",
+    cssProp: ".node :is(.label, text)",
   },
-  edgeLabel: { label: "Edge Label", description: "Text on edge connectors", cssProp: ".edgeLabel" },
+  edgeLabel: {
+    label: "Edge Label",
+    description: "Text on edge connectors",
+    cssProp: ".edgeLabels :is(.edgeLabel, .label, text)",
+  },
 };
 
 export const TIER_ORDER: TypographyTierKey[] = [
@@ -159,7 +164,7 @@ export function sanitizeFontFamily(value: string): string {
 }
 
 export function generateTypographyCss(settings: TypographySettings): string {
-  const lines: string[] = ["/* Mermaid typography hierarchy — flowchart/subgraph targets */"];
+  const lines: string[] = ["/* Mermaid typography hierarchy for flowcharts */"];
   for (const key of TIER_ORDER) {
     const tier = settings[key];
     const meta = TIER_META[key];
@@ -192,11 +197,11 @@ The following 5-tier type scale applies to this diagram. Do not alter font sizes
 |------|--------|------|-------------|
 ${rows.join("\n")}
 
-**Hierarchy rule:** Each tier's size must be ≤ the tier above it. If you nest subgraphs, inner headings must be smaller than outer headings.
+**Hierarchy rule:** Each tier's size must be ≤ the tier above it. Use a separate size for inner subgraph headings when the renderer preserves cluster nesting. Mermaid 13 renders clusters as siblings, so the subgraph tier applies to all cluster headings.
 
 **CSS targets (flowchart):**
-- Diagram title: \`.label\`
+- Diagram title: \`.flowchartTitleText\`
 - Subgraph title: \`.cluster-label\`
-- Node label: \`.node .label\`
-- Edge label: \`.edgeLabel\``;
+- Node label: \`.node text\` (Mermaid 13) or \`.node .label\` (legacy)
+- Edge label: \`.edgeLabel text\` (Mermaid 13) or \`.edgeLabel\` (legacy)`;
 }

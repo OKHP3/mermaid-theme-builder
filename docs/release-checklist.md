@@ -21,8 +21,8 @@ Use this checklist before tagging and deploying any release.
 - [ ] Capability registry reviewed against Mermaid release notes for this version
 - [ ] Any new or promoted diagram types added to `DIAGRAM_CAPABILITIES` and to `DiagramFamily` union
 - [ ] `CAPABILITY_GAPS` reviewed — no gap entries have moved to native support
-- [ ] `docs/MERMAID_CAPABILITY_REGISTRY.md` table updated to match
-- [ ] `DEPENDENCY_GOVERNANCE.lastCapabilityRegistryUpdate` date updated
+- [ ] `docs/mermaid-capability-registry.md` table updated to match
+- [ ] Record the review date in the capability registry and its documentation
 
 ---
 
@@ -64,7 +64,7 @@ Run the following manual test scenarios:
 ### Test G — Diagram Inventory
 - [ ] Click "Inventory" button in header
 - [ ] Full-screen inventory panel opens
-- [ ] Shows "27 Mermaid families · 10 gaps tracked" in header
+- [ ] Shows "35 Mermaid families · 10 gaps tracked" in header
 - [ ] "All" tab shows both Mermaid Families and Capability Gaps sections
 - [ ] "Native" tab shows only native support entries
 - [ ] "Gaps & Unsupported" tab shows only CAPABILITY_GAPS entries
@@ -99,7 +99,10 @@ Run the following manual test scenarios:
 - [ ] Applying a theme to the Showcase strips the YAML frontmatter and renders the flowchart with the selected palette's %%{init}%% applied
 - [ ] Showcase renders or fails gracefully with an actionable Mermaid error
 
-### Test F — Original vs Themed preview
+### Test F. Original and themed previews
+- [ ] Check the generated SVG has an accessible name and preserves an explicit `accTitle`.
+- [ ] Verify an ignored setting shows a warning in Original and correcting the source clears it.
+- [ ] Check hand-drawn outlines, explicit ELK layouts, actual palette colors, and responsive PNG dimensions.
 - [ ] "Original" tab shows unstyled Mermaid diagram
 - [ ] "Themed" tab shows diagram with applied theme colors
 
@@ -168,7 +171,7 @@ updates merge automatically after required checks and approvals pass.
 - [ ] **CHANGELOG.md** — move all items from `[Unreleased]` into a new `## [x.y.z] — YYYY-MM-DD` section; add the comparison link in the footer block (e.g. `[x.y.z]: https://github.com/OKHP3/mermaid-theme-builder/compare/vPREV...vNEXT`); confirm an empty `[Unreleased]` section remains for future development items
 - [ ] README.md reflects current feature list
 - [ ] ROADMAP.md updated with released / deferred items
-- [ ] docs/MERMAID_CAPABILITY_REGISTRY.md version tag updated
+- [ ] docs/mermaid-capability-registry.md version tag updated
 - [ ] AGENTS.md current
 
 ---
@@ -193,6 +196,6 @@ updates merge automatically after required checks and approvals pass.
 
 ## Post-release
 
-- [ ] Update `TOOL_VERSION` in `src/lib/themeEngine.ts` if version changed
+- [ ] Update `TOOL_VERSION` in `src/lib/theme-engine.ts` if version changed
 - [ ] Note the release in ROADMAP.md under completed milestones
 - [ ] Confirm Dependabot is active (`.github/dependabot.yml`)

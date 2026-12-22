@@ -1,6 +1,8 @@
 # Roadmap
 
-## Revitalization status (2026-11-04)
+## Revitalization status (2026-12-22)
+
+Version 0.12.0 brings Mermaid 13 to Compose, Apply, Extract, and image downloads. It adds renderer warnings and gallery checks while keeping existing saved themes and older destination formats. See [compatibility and release tasks](mermaid-13-review.md).
 
 - Foundation modernization: v0.7.0, followed by the reviewed pin refresh in PR #134.
 - Increment 1: theme-first workspace, released as v0.8.0.

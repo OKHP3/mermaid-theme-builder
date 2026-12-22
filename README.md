@@ -6,7 +6,7 @@
 [![Deploy](https://github.com/OKHP3/mermaid-theme-builder/actions/workflows/deploy-pages.yml/badge.svg?branch=main)](https://github.com/OKHP3/mermaid-theme-builder/actions/workflows/deploy-pages.yml)
 [![Release Gate](https://github.com/OKHP3/mermaid-theme-builder/actions/workflows/release-gate.yml/badge.svg)](https://github.com/OKHP3/mermaid-theme-builder/actions/workflows/release-gate.yml)
 
-Visual governance for AI-generated Mermaid diagrams — paste, theme, preview, and export with renderer-aware scaffolding. Reduces follow-on AI prompts with pre-prompt scaffold exports tuned for your target renderer.
+Build a visual style once and reuse it across Mermaid diagrams. Compose a theme, apply it to pasted code, or extract one from an existing diagram. Check the preview and export styled code, images, or a prompt scaffold for your next diagram.
 
 **[Live Tool](https://okhp3.github.io/mermaid-theme-builder/)** · **[Project Page](https://overkillhill.com/projects/mermaid-theme-builder/)** · **[Article](https://overkillhill.com/writings/first-diagram-is-a-liar/)**
 
@@ -16,8 +16,8 @@ Visual governance for AI-generated Mermaid diagrams — paste, theme, preview, a
 
 ## Features
 
-- **32 diagram families** detected (18 native, 14 partial/beta; 10 additional capability gaps documented). Use case diagrams have limited support and no bundled example yet.
-- **3 rendering looks** - Classic, Neo, Hand-Drawn. Classic and Dagre are explicit output defaults so a renderer upgrade does not silently change the selected appearance.
+- **35 diagram families** detected, with 19 native and 16 partial entries. The registry tracks 10 additional gaps.
+- **3 rendering looks** include Classic, Neo, and Hand-Drawn. The preview reports settings that Mermaid ignores.
 - **8 renderer profiles** - mermaid.live, GitHub, GitLab, Notion, Obsidian, Confluence, CLI, Microsoft Loop/M365 - with parity matrix and contextual look warnings
 - **5-tier typography hierarchy** — Diagram Title → Subgraph → Nested Subgraph → Node Label → Edge Label — with enforced parent-child sizing constraints
 - **Renderer-aware output format** — toggle between `%%{init}%%` directive and YAML frontmatter; defaults to the recommended format per renderer
@@ -75,23 +75,23 @@ rollback limits. Release tags and Pages runs provide deployment evidence.
 
 ---
 
-## Looks (Mermaid v12.3.0)
+## Looks in Mermaid 13.0.0
 
-The app requires an ES2024-capable browser, including Safari 17.4 or newer.
-Renderer destinations may use different Mermaid versions; validate exported
-diagrams in the destination rather than assume preview parity.
+The browser preview, SVG, and PNG downloads use the same strict renderer. Expand a renderer warning to see which settings or optional features were skipped. Supply an accessible title with `accTitle` where supported. For unnamed diagrams the Builder uses a short selection of visible labels.
 
-| Look | Keyword | Renderer support |
-|------|---------|-----------------|
-| Classic | `"look": "classic"` (explicit default) | Validate in the target renderer |
-| Neo | `"look": "neo"` | mermaid.live, GitHub (partial), CLI, Obsidian (partial) |
-| Hand-Drawn | `"look": "handDrawn"` | mermaid.live, CLI, Obsidian (partial) — requires Rough.js |
+| Look | Mermaid 13 output | Destination requirement |
+|---|---|---|
+| Classic | `theme: base` with your palette | Theme variables |
+| Neo | `theme: neo` with your palette | Neo theme |
+| Hand-Drawn | `handDrawn: true` with your palette | Hand-drawn plugin |
 
-> **Note:** Notion and Confluence plugin renderers support Classic only. GitHub's pinned Mermaid version determines Neo look availability.
+Generic and Mermaid Live exports use the Mermaid 13 configuration. Other named profiles keep legacy keys for compatibility. Check the destination before publishing. Browser-only plugins and custom fonts can differ by host. See the [migration review](docs/mermaid-13-review.md).
 
 ---
 
 ## Renderer Parity Matrix (summary)
+
+Use this matrix as destination guidance. A local preview cannot verify which Mermaid version or optional plugins a host has installed.
 
 | Renderer | Classic | Neo | Hand-Drawn | themeVars | CSS inject | Default format |
 |----------|---------|-----|------------|-----------|-----------|---------------|
@@ -108,15 +108,15 @@ Full parity matrix with caveats is available in the **Reference** tab of the liv
 
 ---
 
-## Supported Diagram Families (32 + 10 gaps)
+## Supported Diagram Families (35 + 10 gaps)
 
-**Native support (18):** Flowchart, Sequence, Class, State, ER, Gantt, Pie, Git Graph, Mindmap, Timeline, Quadrant Chart, User Journey, Requirement, ZenUML, Kanban, Cynefin, Railroad, Swimlane.
+**Native support (19):** Flowchart, Sequence, Class, State, ER, Gantt, Pie, Git Graph, Mindmap, Timeline, Quadrant Chart, User Journey, Requirement, ZenUML, Kanban, Cynefin, Railroad, Swimlane, Mermaid Version.
 
-**Partial/beta support (14):** C4, Architecture Beta, Block, Sankey, XY Chart, Packet, Radar, Treemap, Venn, Ishikawa, Wardley, Tree View, Event Modeling, Use Case.
+**Partial support (16):** C4, Architecture Beta, Block, Sankey, XY Chart, Packet, Radar, Treemap, Venn, Ishikawa, Wardley, Tree View, Event Modeling, Use Case, Agentflow, JSON and YAML (one family).
 
 **Documented capability gaps (10):** BPMN 2.0, ArchiMate, SysML, Value-Stream Map, Service Blueprint, OKR Alignment Map, DFD, Decision Tree, Org Chart, Threat Model DFD — tracked with "not natively supported" status so users know why they render as generic flowcharts.
 
-> The in-app **Reference** tab is the canonical source of truth: 32 families total (18 native, 14 partial/beta) and 10 tracked as explicit capability gaps.
+> See the **Reference** tab for the current capability notes and known gaps.
 
 Capabilities documented per family: stability, look support, themeVariable confidence, classDef support, linkStyle support, subgraph support, `minMermaidVersion`.
 
@@ -185,12 +185,12 @@ pnpm test:e2e
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | React 19.3.1 + Vite 8.3.5 |
-| Styling | Tailwind CSS 4.3.3 |
-| Rendering | Mermaid.js 12.3.0 |
-| Type checking | TypeScript 7.0.2 (strict) |
-| Testing | Vitest 5.0.5 + Playwright 1.64.1 |
-| Package manager | pnpm 12.16.1 (workspaces) |
+| Framework | React 19.3.1 + Vite 8.4.5 |
+| Styling | Tailwind CSS 4.3.5 |
+| Rendering | Mermaid.js 13.0.0 |
+| Type checking | TypeScript 7.1.2 (strict) |
+| Testing | Vitest 5.1.2 + Playwright 1.66.1 |
+| Package manager | pnpm 12.30.1 (workspaces) |
 | Hosting | GitHub Pages (static) |
 
 See [stable foundation maintenance](docs/foundation-maintenance.md) for the daily

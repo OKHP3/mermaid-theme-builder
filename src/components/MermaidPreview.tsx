@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useId } from "react";
 import { type TypographySettings, generateTypographyCss } from "@/lib/typography";
+import { renderDiagram } from "@/lib/mermaid-renderer";
 import { createStyleCapture } from "@/lib/style-cleanup";
 import { queuePreviewRender } from "@/lib/preview-render-queue";
 
@@ -9,42 +10,9 @@ interface MermaidPreviewProps {
   typography?: TypographySettings;
 }
 
-type MermaidType = typeof import("mermaid").default;
-
 const MIN_SCALE = 0.1;
 const MAX_SCALE = 8;
 const ZOOM_STEP = 0.15;
-
-let mermaidInstance: MermaidType | null = null;
-let initializationDone = false;
-
-async function getMermaid(): Promise<MermaidType> {
-  if (!mermaidInstance) {
-    const mod = await import("mermaid");
-    mermaidInstance = mod.default;
-  }
-  if (!initializationDone) {
-    // ZenUML (@mermaid-js/mermaid-zenuml, Vue-based) injects Vue-scoped <style>
-    // nodes using [data-v-*] selectors — these only match Vue component DOM and
-    // are harmless to Mermaid's own SVG output.  Do NOT capture/remove them at
-    // init time: doing so also strips Mermaid's own base CSS (font metrics, size
-    // constraints) which causes the layout engine to produce wrong SVG dimensions
-    // for every subsequent non-ZenUML render, breaking zoom-to-fit.
-    const zenuml = await import("@mermaid-js/mermaid-zenuml");
-    await mermaidInstance.registerExternalDiagrams([zenuml.default]);
-    mermaidInstance.initialize({
-      startOnLoad: false,
-      securityLevel: "strict",
-      suppressErrorRendering: true,
-      theme: "default",
-      look: "classic",
-      layout: "dagre",
-    });
-
-    initializationDone = true;
-  }
-  return mermaidInstance;
-}
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -220,6 +188,7 @@ export function MermaidPreview({ code, className, typography }: MermaidPreviewPr
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [svgContent, setSvgContent] = useState<string>("");
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [injectedCss, setInjectedCss] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [scale, setScale] = useState(1);
@@ -428,6 +397,7 @@ export function MermaidPreview({ code, className, typography }: MermaidPreviewPr
 
   // Diagram rendering
   useEffect(() => {
+    setWarnings([]);
     if (!code.trim()) {
       setSvgContent("");
       setInjectedCss("");
@@ -443,20 +413,12 @@ export function MermaidPreview({ code, className, typography }: MermaidPreviewPr
     void queuePreviewRender(async () => {
       if (canceled) return;
       try {
-        const mermaid = await getMermaid();
-
-        // Watch for any styles injected into document.head during render.
-        // Confirmed injectors at render time: vennDiagram chunk (d3 layout CSS),
-        // ganttDiagram chunk (grid/task-bar CSS), and shared dagre/layout chunks.
-        // All captured styles are removed from document.head and re-injected as
-        // scoped <style> inside the preview container so they cannot leak into
-        // other diagram renders or the app UI. The finally block ensures the
-        // observer is always disconnected — even if mermaid.render() throws.
+        // Keep any styles from optional renderers scoped to this preview.
         const renderCapture = createStyleCapture();
-        let svg: string;
+        let result: Awaited<ReturnType<typeof renderDiagram>>;
         let renderCapturedCss = "";
         try {
-          ({ svg } = await mermaid.render(diagramId, code));
+          result = await renderDiagram(diagramId, code);
         } finally {
           renderCapturedCss = renderCapture.finish();
         }
@@ -464,13 +426,17 @@ export function MermaidPreview({ code, className, typography }: MermaidPreviewPr
         const capturedCss = renderCapturedCss;
 
         if (!canceled) {
-          setSvgContent(svg);
+          const messages = [...new Set((result.warnings ?? []).map((warning) => warning.message))];
+          setWarnings(messages);
+          setSvgContent(result.svg);
           setInjectedCss(
             capturedCss ? scopeInjectedCss(capturedCss, `mermaid-preview-${uniqueId}`) : ""
           );
           setError(null);
           setLoading(false);
-          setStatusAnnouncement("Diagram rendered");
+          setStatusAnnouncement(
+            messages.length ? "Diagram rendered with warnings" : "Diagram rendered"
+          );
         }
       } catch (err) {
         if (!canceled) {
@@ -571,7 +537,7 @@ export function MermaidPreview({ code, className, typography }: MermaidPreviewPr
         </div>
       ) : error ? (
         <div className="w-full h-full flex flex-col items-center justify-center gap-3">
-          <div className="w-full max-w-lg rounded-lg border border-destructive/30 bg-destructive/8 p-4">
+          <div className="w-full max-w-lg max-h-full overflow-auto rounded-lg border border-destructive/30 bg-destructive/8 p-4">
             <p className="text-sm font-semibold text-destructive mb-1">Render Error</p>
             <pre className="text-xs text-destructive/80 whitespace-pre-wrap font-mono">{error}</pre>
           </div>
@@ -600,6 +566,19 @@ export function MermaidPreview({ code, className, typography }: MermaidPreviewPr
               dangerouslySetInnerHTML={{ __html: svgContent }}
             />
           </div>
+
+          {warnings.length > 0 && (
+            <details className="absolute top-2 left-2 z-10 max-h-[60%] max-w-[90%] overflow-auto rounded-md border border-border bg-background px-3 py-2 text-xs text-foreground shadow-sm">
+              <summary className="cursor-pointer font-medium">
+                {warnings.length} renderer {warnings.length === 1 ? "warning" : "warnings"}
+              </summary>
+              <ul className="mt-2 max-w-md list-disc space-y-1 pl-4 break-words">
+                {warnings.map((message) => (
+                  <li key={message}>{message}</li>
+                ))}
+              </ul>
+            </details>
+          )}
 
           {/* Controls overlay */}
           <div

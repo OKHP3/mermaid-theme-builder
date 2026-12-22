@@ -14,6 +14,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 //    picks up the stub instead of the real library (vi.mock is hoisted).
 vi.mock("mermaid", () => ({
   default: {
+    registerPlugins: vi.fn(),
     initialize: vi.fn(),
     render: vi.fn().mockResolvedValue({ svg: "<svg><text>mock</text></svg>" }),
   },
@@ -58,16 +59,18 @@ describe("renderToSvg", () => {
     vi.clearAllMocks();
   });
 
-  it("returns the SVG string produced by mermaid.render", async () => {
-    const result = await renderToSvg("flowchart LR\n  A --> B");
-    expect(result).toBe("<svg><text>mock</text></svg>");
-  });
-
-  it("calls mermaid.initialize before render", async () => {
-    await renderToSvg("graph TD\n  A --> B");
+  it("shares one strict renderer across simultaneous exports", async () => {
+    const results = await Promise.all([
+      renderToSvg("graph LR\n A --> B"),
+      renderToSvg("graph TD\n B --> C"),
+    ]);
+    expect(results).toEqual(["<svg><text>mock</text></svg>", "<svg><text>mock</text></svg>"]);
+    expect(mermaid.registerPlugins).toHaveBeenCalledTimes(1);
+    expect(mermaid.initialize).toHaveBeenCalledTimes(1);
     expect(mermaid.initialize).toHaveBeenCalledWith(
-      expect.objectContaining({ startOnLoad: false })
+      expect.objectContaining({ startOnLoad: false, securityLevel: "strict" })
     );
+    expect(mermaid.initialize).toHaveBeenCalledBefore(mermaid.render);
   });
 
   it("passes the diagram code to mermaid.render", async () => {
@@ -136,6 +139,7 @@ describe("renderToSvg", () => {
 // ── svgStringToPngBlob ────────────────────────────────────────────────────────
 
 describe("svgStringToPngBlob", () => {
+  let canvasSize: { width: number; height: number };
   let restoreCreateElement: () => void;
   let restoreObjectUrl: () => void;
 
@@ -181,6 +185,7 @@ describe("svgStringToPngBlob", () => {
         cb(new Blob(["fake-png"], { type: "image/png" }));
       }),
     };
+    canvasSize = mockCanvas;
 
     const origCreateElement = document.createElement.bind(document);
     const spy = vi
@@ -219,6 +224,11 @@ describe("svgStringToPngBlob", () => {
   it("reads width/height from viewBox when explicit attributes are absent", async () => {
     const blob = await svgStringToPngBlob('<svg viewBox="0 0 300 150"></svg>');
     expect(blob).toBeInstanceOf(Blob);
+  });
+
+  it("uses the full viewBox for Mermaid 13 responsive SVGs", async () => {
+    await svgStringToPngBlob('<svg width="100%" viewBox="0 0 426 65"></svg>');
+    expect(canvasSize).toMatchObject({ width: 852, height: 130 });
   });
 
   it("falls back to 800×600 when no dimension info is present", async () => {

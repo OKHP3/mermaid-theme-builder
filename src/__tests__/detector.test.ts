@@ -1,13 +1,27 @@
 import { describe, it, expect } from "vitest";
-import { detectDiagram } from "@/lib/detector";
+import { detectDiagram, normalizeDiagramDeclaration } from "@/lib/detector";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
 import { EXAMPLE_CATALOG } from "@/data/example-library";
 
-describe("detectDiagram — family detection", () => {
-  it("preserves the established primary family order when adding beta support", () => {
-    expect(DIAGRAM_CAPABILITIES[0].id).toBe("flowchart");
-    expect(DIAGRAM_CAPABILITIES.at(-1)?.id).toBe("usecase");
+describe("normalizeDiagramDeclaration", () => {
+  it("updates the legacy fishbone declaration while preserving preamble and body bytes", () => {
+    const preamble =
+      ' \r\n---\r\ntitle: fishbone\r\n---\r\n%% fishbone\r\n%%{init:\r\n  {"theme": "base"}\r\n}%%\r\n  ';
+    const body = "\t\r\n  the fishbone label\r\n";
+    expect(normalizeDiagramDeclaration(preamble + "fishbone" + body)).toBe(
+      preamble + "ishikawa" + body
+    );
   });
+
+  it.each([
+    "ishikawa\n  fishbone",
+    "yaml\nfishbone: true",
+    "flowchart LR\n  fishbone",
+    "fishbone-other",
+  ])("preserves %s", (code) => expect(normalizeDiagramDeclaration(code)).toBe(code));
+});
+
+describe("detectDiagram family detection", () => {
   it("detects Mermaid 12 use case input with conservative capability guidance", () => {
     const result = detectDiagram(
       "usecase-beta\n  actor Reader\n  Read(Read guide)\n  Reader --> Read"
@@ -230,11 +244,46 @@ describe("detectDiagram — family detection", () => {
   });
 
   it.each([
+    ["flowchart-elk LR", "flowchart"],
+    ["requirement", "requirementDiagram"],
+    ["c4-beta", "c4Diagram"],
+    ["architecture", "architectureBeta"],
+    ["block", "block"],
+    ["sankey", "sankey"],
+    ["xychart", "xychart"],
+    ["radar", "radar"],
+    ["treemap", "treemap"],
+    ["venn", "venn"],
+    ["wardley", "wardley"],
+    ["treeView", "treeView"],
+    ["cynefin", "cynefin"],
     ["cynefin-beta", "cynefin"],
+    ["railroad", "railroad"],
     ["railroad-beta", "railroad"],
+    ["railroad-ebnf", "railroad"],
+    ["railroad-abnf-beta", "railroad"],
+    ["railroad-peg", "railroad"],
+    ["swimlane", "swimlane"],
     ["swimlane-beta", "swimlane"],
+    ["usecase", "usecase"],
+    ["agentflow LR", "agentflow"],
+    ["agentflow-beta", "agentflow"],
+    ["json", "json"],
+    ["json-beta", "json"],
+    ["yaml", "json"],
+    ["yaml-beta", "json"],
+    ["info", "info"],
   ])("detects %s as the %s family", (syntax, family) => {
     expect(detectDiagram(syntax).family).toBe(family);
+  });
+
+  it("detects a YAML diagram before interpreting diagram-like keys in its body", () => {
+    expect(detectDiagram("yaml\n  mindmap: example\n  stateDiagram: true").family).toBe("json");
+  });
+
+  it("skips frontmatter values that begin with a diagram keyword", () => {
+    const code = "---\ntitle: |\n  agentflow LR\n---\nflowchart LR\n  A --> B";
+    expect(detectDiagram(code).family).toBe("flowchart");
   });
 
   it("strips %%{init:...}%% directive before detecting family", () => {
@@ -249,8 +298,8 @@ describe("detectDiagram — family detection", () => {
 });
 
 describe("DIAGRAM_CAPABILITIES registry", () => {
-  it("has at least 27 entries", () => {
-    expect(DIAGRAM_CAPABILITIES.length).toBeGreaterThanOrEqual(27);
+  it("represents the Mermaid 13 catalog and exposes standalone Swimlane separately", () => {
+    expect(DIAGRAM_CAPABILITIES).toHaveLength(35);
   });
 
   it("every entry has a unique id", () => {

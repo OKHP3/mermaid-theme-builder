@@ -21,7 +21,8 @@ function pick(palette: Palette, key: string, fallback: string): string {
  */
 export function familyThemeOverlay(
   palette: Palette,
-  family: DiagramFamily
+  family: DiagramFamily,
+  mermaid13 = false
 ): Record<string, ThemeVariableValue> {
   const primary = pick(palette, "primaryColor", "#1f2937");
   const primaryText = pick(palette, "primaryTextColor", "#ffffff");
@@ -57,6 +58,18 @@ export function familyThemeOverlay(
       };
 
     case "stateDiagram":
+      if (mermaid13) {
+        return {
+          altBackground: secondary,
+          compositeBackground: clusterBkg,
+          compositeTitleBackground: primary,
+          transitionColor: lineColor,
+          transitionLabelColor: titleColor,
+          stateLabelColor: titleColor,
+          stateBkg: primary,
+          stateEdgeLabelBackground: background,
+        };
+      }
       return {
         labelColor: titleColor,
         altBackground: secondary,
@@ -73,6 +86,14 @@ export function familyThemeOverlay(
       };
 
     case "erDiagram":
+      if (mermaid13) {
+        return {
+          rowOdd: mainBkg,
+          rowEven: tertiary,
+          erEdgeLabelBackground: background,
+          erEdgeLabelColor: titleColor,
+        };
+      }
       return {
         attributeBackgroundColorOdd: mainBkg,
         attributeBackgroundColorEven: tertiary,
@@ -85,6 +106,9 @@ export function familyThemeOverlay(
       };
 
     case "classDiagram":
+      if (mermaid13) {
+        return { classText: primaryText, classEdgeLabelColor: titleColor };
+      }
       return {
         classText: primaryText,
         classBorder: primaryBorder,
@@ -99,7 +123,7 @@ export function familyThemeOverlay(
         sectionBkgColor2: secondary,
         taskBkgColor: primary,
         taskTextColor: primaryText,
-        taskTextLightColor: primaryText,
+        ...(mermaid13 ? { taskBorderColor: primaryBorder } : { taskTextLightColor: primaryText }),
         taskTextOutsideColor: titleColor,
         taskTextDarkColor: titleColor,
         activeTaskBkgColor: secondary,
@@ -114,6 +138,15 @@ export function familyThemeOverlay(
       };
 
     case "journey":
+      if (mermaid13) {
+        const sectionColors = [primary, secondary, tertiary, mainBkg];
+        return Object.fromEntries(
+          Array.from({ length: 8 }, (_, index) => [
+            `fillType${index}`,
+            sectionColors[index % sectionColors.length],
+          ])
+        );
+      }
       return {
         sectionBkgColor: mainBkg,
         altSectionBkgColor: tertiary,
@@ -201,6 +234,19 @@ export function familyThemeOverlay(
       };
 
     case "c4Diagram":
+      if (mermaid13) {
+        return {
+          c4PersonBgColor: primary,
+          c4PersonBorderColor: primaryBorder,
+          c4SystemBgColor: secondary,
+          c4SystemBorderColor: nodeBorder,
+          c4ContainerBgColor: tertiary,
+          c4ContainerBorderColor: nodeBorder,
+          c4ElementTextColor: primaryText,
+          c4RelationColor: lineColor,
+          c4TitleColor: titleColor,
+        };
+      }
       // C4 diagrams have partial themeVariable support. personBkg and
       // personBorder are the only C4-specific themeVariables (used for Person
       // and Person_Ext shapes). System and boundary shapes fall back to the

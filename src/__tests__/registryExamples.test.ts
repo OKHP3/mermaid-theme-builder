@@ -1,10 +1,33 @@
 import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
-import { DIAGRAM_CAPABILITIES, type DiagramFamily } from "@/data/mermaid-capabilities";
+import mermaid from "mermaid";
+import {
+  DIAGRAM_CAPABILITIES,
+  MERMAID_VERSION_VERIFIED,
+  type DiagramFamily,
+} from "@/data/mermaid-capabilities";
 import { EXAMPLE_CATALOG } from "@/data/example-library";
 
 const EXAMPLES_DIR = path.resolve(import.meta.dirname, "../../examples");
+
+describe("Mermaid 13 example rendering", () => {
+  it.each([
+    ["agentflow-review", "Diagram review"],
+    ["json-service-manifest", "formats"],
+    ["yaml-preview-settings", "layered"],
+    ["info-mermaid-version", `v${MERMAID_VERSION_VERIFIED}`],
+  ])("renders %s with its expected label", async (exampleId, label) => {
+    const entry = EXAMPLE_CATALOG.find((example) => example.id === exampleId);
+    const source = fs.readFileSync(path.join(EXAMPLES_DIR, `${exampleId}.mmd`), "utf8");
+    expect(entry?.content.trim()).toBe(source.trim().replaceAll("\r\n", "\n"));
+
+    const { svg, warnings } = await mermaid.render(exampleId, source);
+    expect(svg).toContain("<svg");
+    expect(svg).toContain(label);
+    expect(warnings).toEqual([]);
+  });
+});
 
 // ── .mmd authoring files ─────────────────────────────────────────────────────
 
@@ -117,6 +140,9 @@ const FAMILY_ALIAS_TO_REGISTRY_ID: Record<string, DiagramFamily> = {
   zenuml: "zenuml",
   venn: "venn",
   ishikawa: "ishikawa",
+  agentflow: "agentflow",
+  json: "json",
+  info: "info",
 };
 
 describe("EXAMPLE_CATALOG — registry consistency guard", () => {

@@ -36,6 +36,28 @@ export interface ExampleGroup {
   entries: ExampleEntry[];
 }
 
+const AGENTFLOW_REVIEW = `agentflow LR
+    flow review["Diagram review"]
+        inspect["Inspect the diagram"]@{ shape: task }
+        verify["Verify the labels"]@{ shape: task }
+        inspect --> verify
+    end`;
+
+const JSON_SERVICE_MANIFEST = `json
+{
+    "service": "preview",
+    "formats": ["svg", "png"],
+    "offline": true
+}`;
+
+const YAML_PREVIEW_SETTINGS = `yaml
+preview:
+    layout: layered
+    labels: svg
+exports:
+    - svg
+    - png`;
+
 const FLOWCHART_BASIC = `flowchart TD
     A[Start] --> B{Decision}
     B -->|Yes| C[Process A]
@@ -740,7 +762,7 @@ Campaign F: [0.35, 0.78]`;
 const SANKEY_MERMAID_BASIC = `sankey-beta
 Net Primary production %,Consumed energy %,85
 Net Primary production %,Detritus %,15
-Consumed energy %,Egested energy %,20%
+Consumed energy %,Egested energy %,20
 Consumed energy %,Assimilated Energy %,65
 Assimilated Energy %, Energy for Growth %, 25
 Assimilated Energy %, Respired energy %, 40
@@ -2000,6 +2022,45 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       "governance",
       "visual governance",
     ],
+  },
+  {
+    id: "agentflow-review",
+    label: "Agentflow review steps",
+    family: "agentflow",
+    category: "flow",
+    content: AGENTFLOW_REVIEW,
+    badge: "Beta",
+    description: "Two tasks grouped into a diagram review flow.",
+    tags: ["agentflow", "workflow"],
+  },
+  {
+    id: "json-service-manifest",
+    label: "JSON service manifest",
+    family: "json",
+    category: "specialty",
+    content: JSON_SERVICE_MANIFEST,
+    badge: "Beta",
+    description: "A JSON object with export formats and an offline setting.",
+    tags: ["json", "data"],
+  },
+  {
+    id: "yaml-preview-settings",
+    label: "YAML preview settings",
+    family: "json",
+    category: "specialty",
+    content: YAML_PREVIEW_SETTINGS,
+    badge: "Beta",
+    description: "A YAML configuration with nested preview and export settings.",
+    tags: ["yaml", "configuration"],
+  },
+  {
+    id: "info-mermaid-version",
+    label: "Mermaid version",
+    family: "info",
+    category: "specialty",
+    content: "info",
+    description: "Displays the Mermaid version for the current renderer.",
+    tags: ["mermaid", "version", "diagnostics"],
   },
 ];
 

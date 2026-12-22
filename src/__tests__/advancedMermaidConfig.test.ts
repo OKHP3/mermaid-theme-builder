@@ -2,8 +2,8 @@
  * Tests for AdvancedMermaidConfig — root-level config key emission.
  *
  * Verified invariants:
- * - htmlLabels and deterministicIds are emitted at the root config level in
- *   both %%{init}%% and YAML frontmatter formats.
+ * - Legacy output emits htmlLabels at the root config level in both formats.
+ * - Mermaid 13 removes htmlLabels and accepts the deterministic ID keys.
  * - The deprecated flowchart.htmlLabels path is never emitted.
  * - deterministicIDSeed is only emitted when deterministicIds is true.
  * - GovernanceProfile round-trip preserves advancedMermaidConfig.
@@ -62,6 +62,7 @@ describe("AdvancedMermaidConfig — init-directive output", () => {
   it("emits htmlLabels at root config level when true", () => {
     const result = generateThemedCode(SIMPLE_FLOWCHART, {
       ...BASE_EXPORT_OPTIONS,
+      rendererTarget: "github",
       advancedMermaidConfig: { htmlLabels: true },
     });
     expect(result).toContain('"htmlLabels": true');
@@ -76,6 +77,7 @@ describe("AdvancedMermaidConfig — init-directive output", () => {
   it("emits htmlLabels: false at root config level", () => {
     const result = generateThemedCode(SIMPLE_FLOWCHART, {
       ...BASE_EXPORT_OPTIONS,
+      rendererTarget: "github",
       advancedMermaidConfig: { htmlLabels: false },
     });
     expect(result).toContain('"htmlLabels": false');
@@ -98,7 +100,7 @@ describe("AdvancedMermaidConfig — init-directive output", () => {
     expect(result).toContain('"deterministicIds": true');
     const directiveLine = result.split("\n")[0];
     const pos = directiveLine.indexOf('"deterministicIds"');
-    const themePos = directiveLine.indexOf('"theme"');
+    const themePos = directiveLine.indexOf('"themeVariables"');
     expect(pos).toBeGreaterThan(-1);
     expect(pos).toBeLessThan(themePos);
   });
@@ -126,9 +128,10 @@ describe("AdvancedMermaidConfig — init-directive output", () => {
     expect(result).not.toContain("deterministicIDSeed");
   });
 
-  it("emits all three fields when fully specified", () => {
+  it("emits all three fields when fully specified for a legacy destination", () => {
     const result = generateThemedCode(SIMPLE_FLOWCHART, {
       ...BASE_EXPORT_OPTIONS,
+      rendererTarget: "github",
       advancedMermaidConfig: {
         htmlLabels: true,
         deterministicIds: true,
@@ -160,6 +163,7 @@ describe("AdvancedMermaidConfig — frontmatter output", () => {
   it("emits htmlLabels under config block (root level, before themeVariables)", () => {
     const result = generateThemedCode(SIMPLE_FLOWCHART, {
       ...FM_OPTIONS,
+      rendererTarget: "github",
       advancedMermaidConfig: { htmlLabels: true },
     });
     expect(result).toContain("  htmlLabels: true");
@@ -201,6 +205,7 @@ describe("AdvancedMermaidConfig — frontmatter output", () => {
       advancedMermaidConfig: { htmlLabels: true },
     });
     expect(result).not.toMatch(/^\s+flowchart:/m);
+    expect(result).not.toContain("htmlLabels");
   });
 });
 
@@ -215,7 +220,7 @@ describe("computeInitDirectiveLength with AdvancedMermaidConfig", () => {
       undefined,
       undefined,
       undefined,
-      { htmlLabels: true }
+      { deterministicIds: true }
     );
     expect(withAdvanced).toBeGreaterThan(base);
   });

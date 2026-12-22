@@ -1,0 +1,61 @@
+import { detectDiagram, normalizeDiagramDeclaration } from "./detector";
+
+async function loadRenderer() {
+  const [{ default: mermaid }, { default: elk }, { default: handDrawn }] = await Promise.all([
+    import("mermaid"),
+    import("@mermaid-js/layout-elk"),
+    import("@mermaid-js/plugin-hand-drawn"),
+  ]);
+  // The ELK loaders defer the layout engine until a diagram requests it.
+  await mermaid.registerPlugins([elk, handDrawn]);
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: "strict",
+    theme: "classic",
+    flowchart: { curve: "basis" },
+  });
+  return mermaid;
+}
+
+let renderer: ReturnType<typeof loadRenderer> | undefined;
+
+// Mermaid emits role="img" even for diagrams without an accessible title.
+// Keep author-provided names and use a short selection of visible labels otherwise.
+function nameDiagram(svg: string, code: string): string {
+  const root = svg.match(/^<svg\b[^>]*>/)?.[0];
+  if (
+    !root?.includes('role="img"') ||
+    /\baria-label(?:ledby)?=/.test(root) ||
+    /<title\b/.test(svg)
+  ) {
+    return svg;
+  }
+  const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+  const title = doc.querySelector("[class$='TitleText']")?.textContent?.trim();
+  const labels = new Set<string>();
+  for (const text of doc.querySelectorAll("text")) {
+    const label = text.textContent?.trim();
+    if (label) labels.add(label);
+    if (labels.size === 4) break;
+  }
+  const summary = title || [...labels].join(", ");
+  const name = [detectDiagram(code).label, summary.slice(0, 160)].filter(Boolean).join(". ");
+  const escaped = name
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+  return svg.replace(/^<svg\b/, () => `<svg aria-label="${escaped}"`);
+}
+
+/** Preview and download share the same plugins and host-owned settings. */
+export async function renderDiagram(id: string, code: string) {
+  renderer ??= loadRenderer().catch((error) => {
+    // A failed lazy request while offline must not poison the next online render.
+    renderer = undefined;
+    throw error;
+  });
+  const mermaid = await renderer;
+  const result = await mermaid.render(id, normalizeDiagramDeclaration(code));
+  return { ...result, svg: nameDiagram(result.svg, code) };
+}

@@ -16,6 +16,7 @@ import { vi, describe, it, expect, afterEach, beforeAll } from "vitest";
 
 vi.mock("mermaid", () => ({
   default: {
+    registerPlugins: vi.fn(),
     initialize: vi.fn(),
     render: vi.fn().mockResolvedValue({ svg: "<svg><g></g></svg>", bindFunctions: undefined }),
   },

@@ -1,0 +1,6 @@
+agentflow LR
+    flow review["Diagram review"]
+        inspect["Inspect the diagram"]@{ shape: task }
+        verify["Verify the labels"]@{ shape: task }
+        inspect --> verify
+    end

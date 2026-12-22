@@ -6,6 +6,7 @@ import {
   generateMarkdownExport,
   generatePromptScaffoldWithFormat,
   computeInitDirectiveLength,
+  resolveMermaidConfigTarget,
   type ExportOptions,
   type ScaffoldFormat,
 } from "@/lib/theme-engine";
@@ -152,7 +153,8 @@ export function ExportToolbar({
       exportOptions.look,
       exportOptions.fontSize,
       exportOptions.typography,
-      exportOptions.advancedMermaidConfig
+      exportOptions.advancedMermaidConfig,
+      exportOptions.rendererTarget
     );
     return { ...checkInitDirectiveLength(len, rendererProfile), ceiling };
   }, [rendererProfile, outputFormat, exportOptions]);
@@ -366,6 +368,13 @@ export function ExportToolbar({
               </button>
             </div>
           </div>
+
+          {resolveMermaidConfigTarget(exportOptions) === "legacy" && rendererProfile && (
+            <p className="px-3 py-2 text-xs text-muted-foreground border-b border-border">
+              The preview uses Mermaid 13. Code for {rendererProfile.shortName} uses older
+              configuration keys. Check the colors and layout there before publishing.
+            </p>
+          )}
 
           {/* Directive-length advisory — shown inline when the output would exceed the renderer ceiling */}
           {directiveLengthAdvisory && (

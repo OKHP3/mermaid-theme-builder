@@ -1,5 +1,5 @@
 import type { Palette } from "./palettes";
-import type { DiagramFamily } from "./detector";
+import { normalizeDiagramDeclaration, type DiagramFamily } from "./detector";
 import { familyThemeOverlay, type ThemeVariableValue } from "./family-theming";
 import {
   typographyToScaffoldSection,
@@ -67,14 +67,14 @@ function sanitizeSourceUrl(u: string): string | null {
 }
 
 export type MermaidLook = "classic" | "neo" | "handDrawn";
+export type MermaidConfigTarget = "mermaid-13" | "legacy";
 
 /**
  * Advanced Mermaid config overrides emitted at the **root** `config` level
  * (not nested under a family sub-key like `flowchart.htmlLabels`).
  *
- * - `htmlLabels` — render node labels as HTML.  Meaningful for flowchart/graph
- *   families only; Mermaid ignores it for other families.  Emit at root level;
- *   the deprecated `flowchart.htmlLabels` path is never used.
+ * - `htmlLabels` requests HTML node labels in legacy exports. Native Mermaid 13
+ *   output uses SVG labels because HTML labels require host configuration.
  * - `deterministicIds` — generate stable, deterministic SVG node IDs instead
  *   of sequential counters.  Useful when diffing or embedding Mermaid SVGs.
  * - `deterministicIDSeed` — seed string for the deterministic ID generator.
@@ -102,6 +102,8 @@ export interface ExportOptions {
   fontSize?: string;
   typography?: TypographySettings;
   rendererTarget?: string;
+  /** Override destination detection when rendering locally. */
+  configTarget?: MermaidConfigTarget;
   /**
    * Output format for the theme directive.
    * - "init-directive" (default): universal %%{init}%% format, Mermaid v9+.
@@ -125,7 +127,16 @@ export interface ExportOptions {
 }
 
 const TOOL_URL = "https://overkillhill.com/projects/mermaid-theme-builder/";
-const TOOL_VERSION = "0.11.1";
+const TOOL_VERSION = "0.12.0";
+
+export function resolveMermaidConfigTarget(
+  options: Pick<ExportOptions, "rendererTarget" | "configTarget">
+): MermaidConfigTarget {
+  const { configTarget, rendererTarget } = options;
+  return (
+    configTarget ?? (!rendererTarget || rendererTarget === "mermaid-live" ? "mermaid-13" : "legacy")
+  );
+}
 
 const BADGE_SAFE_FAMILIES: DiagramFamily[] = [
   "flowchart",
@@ -164,9 +175,8 @@ function buildThemeVars(palette: Palette): Record<string, string> {
  * | nodeLabel         | `fontSize` themeVariable   | universal          |
  * | edgeLabel         | (CSS only: .edgeLabel)     | flowchart only     |
  *
- * Additionally, for sequence diagrams `config.sequence.fontSize` is emitted
- * and must always match the resolved `fontSize` themeVariable to stay
- * consistent (see buildInitDirective for resolution order).
+ * Legacy init output emits `config.sequence.fontSize` with typography enabled.
+ * Mermaid 13 reads the resolved `fontSize` theme variable directly.
  *
  * Per-tier fontFamily overrides: only `nodeLabel.fontFamily` is mapped to the
  * universal `fontFamily` themeVariable; tier-specific overrides for other tiers
@@ -214,16 +224,15 @@ function buildAdvancedFrontmatterLines(advanced?: AdvancedMermaidConfig): string
   return lines.length > 0 ? lines.join("\n") + "\n" : "";
 }
 
-function buildInitDirective(
+function resolveThemeVariables(
   palette: Palette,
-  family: DiagramFamily = "flowchart",
-  look?: MermaidLook,
+  family: DiagramFamily,
+  configTarget: MermaidConfigTarget,
   fontSize?: string,
-  typography?: TypographySettings,
-  advanced?: AdvancedMermaidConfig
-): string {
+  typography?: TypographySettings
+): Record<string, ThemeVariableValue> {
   const baseVars = buildThemeVars(palette);
-  const overlay = familyThemeOverlay(palette, family);
+  const overlay = familyThemeOverlay(palette, family, configTarget === "mermaid-13");
   // Base palette tokens win over family-derived defaults so user edits propagate.
   const vars = { ...overlay, ...baseVars };
 
@@ -234,10 +243,33 @@ function buildInitDirective(
 
   // Explicit fontSize override has highest priority — always wins if set.
   if (fontSize) vars["fontSize"] = fontSize;
+  return vars;
+}
 
-  // --- vars["fontSize"] is now the single resolved effective font size ---
-  // All downstream references (themeVariables + family config) must read from
-  // vars["fontSize"] so explicit and typography-derived sizes never conflict.
+function buildMermaid13Config(
+  look?: MermaidLook,
+  advanced?: AdvancedMermaidConfig
+): Record<string, string | boolean> {
+  const config: Record<string, string | boolean> = { theme: look === "neo" ? "neo" : "base" };
+  // The host must register Mermaid's hand-drawn plugin to honor this option.
+  if (look === "handDrawn") config.handDrawn = true;
+  if (advanced?.deterministicIds !== undefined) config.deterministicIds = advanced.deterministicIds;
+  if (advanced?.deterministicIds && advanced.deterministicIDSeed) {
+    config.deterministicIDSeed = advanced.deterministicIDSeed;
+  }
+  return config;
+}
+
+function buildInitDirective(
+  palette: Palette,
+  family: DiagramFamily,
+  look: MermaidLook | undefined,
+  fontSize: string | undefined,
+  typography: TypographySettings | undefined,
+  advanced: AdvancedMermaidConfig | undefined,
+  configTarget: MermaidConfigTarget
+): string {
+  const vars = resolveThemeVariables(palette, family, configTarget, fontSize, typography);
 
   const varEntries = Object.entries(vars)
     .filter(([k]) => k !== "fontFamily")
@@ -249,9 +281,17 @@ function buildInitDirective(
     typeof fontFamily === "string" ? `"fontFamily": "${sanitizeFontFamily(fontFamily)}"` : null;
   const themeVarsStr = [varEntries, fontFamilyEntry].filter(Boolean).join(", ");
 
+  const archEntry = family === "architectureBeta" ? `"architecture": {"randomize": false}, ` : "";
+
+  if (configTarget === "mermaid-13") {
+    const configEntries = Object.entries(buildMermaid13Config(look, advanced))
+      .map(([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`)
+      .join(", ");
+    return `%%{init: {${configEntries}, ${archEntry}"themeVariables": {${themeVarsStr}}}}%%`;
+  }
+
   // Pin the UI selection across renderer versions with different defaults.
   const lookEntry = `"look": "${look ?? "classic"}", "layout": "dagre", `;
-  const archEntry = family === "architectureBeta" ? `"architecture": {"randomize": false}, ` : "";
 
   // Sequence-specific config: emit `sequence.fontSize` using the SAME resolved
   // effective fontSize as themeVariables.fontSize so both always agree.
@@ -294,9 +334,18 @@ export function computeInitDirectiveLength(
   look?: MermaidLook,
   fontSize?: string,
   typography?: TypographySettings,
-  advanced?: AdvancedMermaidConfig
+  advanced?: AdvancedMermaidConfig,
+  rendererTarget?: string
 ): number {
-  return buildInitDirective(palette, family, look, fontSize, typography, advanced).length;
+  return buildInitDirective(
+    palette,
+    family,
+    look,
+    fontSize,
+    typography,
+    advanced,
+    resolveMermaidConfigTarget({ rendererTarget })
+  ).length;
 }
 
 function buildMetaComments(palette: Palette, themeName: string): string {
@@ -345,6 +394,7 @@ function buildBadgeNode(palette: Palette, themeName: string, diagramFamily: Diag
 export function generateThemedCode(originalCode: string, options: ExportOptions): string {
   const { palette, diagramFamily, includeMetaComments, includeBadge, customThemeName } = options;
   const themeName = customThemeName?.trim() || palette.name;
+  const configTarget = resolveMermaidConfigTarget(options);
 
   const strippedCode = originalCode
     .replace(/^---\s*\n[\s\S]*?\n---\s*\n?/, "")
@@ -366,7 +416,8 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
           options.look,
           options.fontSize,
           options.typography,
-          options.advancedMermaidConfig
+          options.advancedMermaidConfig,
+          configTarget
         )
       : buildInitDirective(
           palette,
@@ -374,14 +425,17 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
           options.look,
           options.fontSize,
           options.typography,
-          options.advancedMermaidConfig
+          options.advancedMermaidConfig,
+          configTarget
         );
   const metaComments = includeMetaComments ? buildMetaComments(palette, themeName) : null;
   const badge = includeBadge ? buildBadgeNode(palette, themeName, diagramFamily) : null;
 
   const parts = [themeDirective];
   if (metaComments) parts.push(metaComments);
-  parts.push(strippedCode.trimEnd());
+  const diagram =
+    configTarget === "mermaid-13" ? normalizeDiagramDeclaration(strippedCode) : strippedCode;
+  parts.push(diagram.trimEnd());
   if (badge) parts.push(badge);
 
   return parts.join("\n");
@@ -416,7 +470,10 @@ export function generateMarkdownExport(
     ? `\n**Use for:** ${sanitizeMdText(palette.themeIntent)}`
     : "";
 
-  const warningNote = `\n> ⚠️ **Renderer note:** The \`%%{init}%%\` directive is supported by Mermaid.js v9+ and most modern renderers (including [mermaid.live](https://mermaid.live)). GitHub Markdown, Notion, and some other tools may strip or ignore theme variables. The \`look\` parameter (\`neo\`, \`handDrawn\`) requires Mermaid.js v11+.`;
+  const warningNote =
+    resolveMermaidConfigTarget(options) === "mermaid-13"
+      ? `\n> **Renderer note:** This code targets Mermaid 13. YAML frontmatter is the preferred format. Hand-Drawn requires the host to register Mermaid's hand-drawn plugin.`
+      : `\n> **Renderer note:** This code uses legacy Mermaid configuration for the selected destination. Some hosts may ignore theme variables. The \`look\` option for Neo and Hand-Drawn requires Mermaid.js v11+ and host support.`;
 
   const disclaimerNote = `\n> _Mermaid Theme Builder is a personal [OverKill Hill P³](https://overkillhill.com) project by Jamie Hill. All transformations are local — your diagram code never leaves the browser._`;
 
@@ -505,27 +562,23 @@ Do NOT use this theme for:
  */
 function buildFrontmatter(
   palette: Palette,
-  family: DiagramFamily = "flowchart",
-  look?: MermaidLook,
-  fontSize?: string,
-  typography?: TypographySettings,
-  advanced?: AdvancedMermaidConfig
+  family: DiagramFamily,
+  look: MermaidLook | undefined,
+  fontSize: string | undefined,
+  typography: TypographySettings | undefined,
+  advanced: AdvancedMermaidConfig | undefined,
+  configTarget: MermaidConfigTarget
 ): string {
-  const baseVars = buildThemeVars(palette);
-  const overlay = familyThemeOverlay(palette, family);
-  const vars: Record<string, ThemeVariableValue> = { ...overlay, ...baseVars };
-
-  if (typography) applyTypographyToVars(vars, typography);
-  if (fontSize) vars["fontSize"] = fontSize;
+  const vars = resolveThemeVariables(palette, family, configTarget, fontSize, typography);
 
   const varEntries = Object.entries(vars)
     .filter(([k]) => k !== "fontFamily")
     .flatMap(([k, v]) => {
-      if (typeof v === "string") return [`    ${k}: "${v}"`];
+      if (typeof v === "string") return [`    ${k}: ${JSON.stringify(v)}`];
       return [
         `    ${k}:`,
         ...Object.entries(v).map(
-          ([nestedKey, nestedValue]) => `      ${nestedKey}: "${nestedValue}"`
+          ([nestedKey, nestedValue]) => `      ${nestedKey}: ${JSON.stringify(nestedValue)}`
         ),
       ];
     })
@@ -536,8 +589,15 @@ function buildFrontmatter(
     typeof fontFamily === "string" ? `    fontFamily: "${sanitizeFontFamily(fontFamily)}"` : null;
 
   const themeLines = [varEntries, fontFamilyLine].filter(Boolean).join("\n");
-  const lookLine = `  look: ${look ?? "classic"}\n  layout: dagre\n`;
   const archLine = family === "architectureBeta" ? `  architecture:\n    randomize: false\n` : "";
+  if (configTarget === "mermaid-13") {
+    const configLines = Object.entries(buildMermaid13Config(look, advanced))
+      .map(([key, value]) => `  ${key}: ${key === "theme" ? value : JSON.stringify(value)}`)
+      .join("\n");
+    return `---\nconfig:\n${configLines}\n${archLine}  themeVariables:\n${themeLines}\n---`;
+  }
+
+  const lookLine = `  look: ${look ?? "classic"}\n  layout: dagre\n`;
   const advancedLines = buildAdvancedFrontmatterLines(advanced);
 
   return `---\n# Mermaid v10.5+ preferred format — use instead of %%{init}%% where supported\nconfig:\n  theme: base\n${advancedLines}${lookLine}${archLine}  themeVariables:\n${themeLines}\n---`;
@@ -810,6 +870,7 @@ function buildScaffold(
   scaffoldFormat: ScaffoldFormat
 ): string {
   const { diagramFamily, customThemeName } = options;
+  const configTarget = resolveMermaidConfigTarget(options);
   const themeName = sanitizeMdText(customThemeName?.trim() || palette.name);
   // isCustom is true whenever the caller supplies any non-empty customThemeName,
   // even if it happens to match the palette's own name exactly.
@@ -839,14 +900,18 @@ function buildScaffold(
     diagramFamily,
     options.look,
     options.fontSize,
-    options.typography
+    options.typography,
+    undefined,
+    configTarget
   );
   const frontmatterBlock = buildFrontmatter(
     palette,
     diagramFamily,
     options.look,
     options.fontSize,
-    options.typography
+    options.typography,
+    undefined,
+    configTarget
   );
   const classDefBlock = buildClassDefLibrary(palette, options.typography, options.strokeWidth);
   const subgraphBlock = buildSubgraphTiers(palette);
@@ -866,11 +931,23 @@ function buildScaffold(
       ? `\n\n> ⚠ **Partial themeVariable support on ${rendererProfile.shortName}:** Only a subset of the color tokens in the directive will take effect — some values may be ignored. Validate in this renderer before publishing.`
       : "";
 
+  const nativeConfig = configTarget === "mermaid-13";
+  const initDescription = nativeConfig
+    ? "Use the `%%{init}%%` directive (Format A) if your Mermaid 13 renderer expects a directive. Mermaid also accepts YAML frontmatter."
+    : "Use the `%%{init}%%` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.";
+  const frontmatterDescription = nativeConfig
+    ? "Use YAML frontmatter (Format B), the preferred format for Mermaid 13."
+    : "Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.";
+  const handDrawnNote =
+    nativeConfig && options.look === "handDrawn"
+      ? "\n\nHand-Drawn requires the host to register Mermaid's hand-drawn plugin."
+      : "";
+
   const themeDirectiveSection =
     scaffoldFormat === "formatA"
       ? `## Required: Theme directive
 
-Use the \`%%{init}%%\` directive (Format A) — compatible with Mermaid v9+, Microsoft Loop, Notion, and most renderers.
+${initDescription}${handDrawnNote}
 
 \`\`\`
 ${initBlock}
@@ -878,26 +955,26 @@ ${initBlock}
       : scaffoldFormat === "formatB"
         ? `## Required: Theme directive
 
-Use YAML frontmatter (Format B) — the preferred format for Mermaid v10.5+, Mermaid Live Editor, VS Code, and GitHub (where supported).
+${frontmatterDescription}${handDrawnNote}
 
 \`\`\`
 ${frontmatterBlock}
 \`\`\`${rendererThemeVarCaveat}`
         : `## Required: Theme directive
 
-Choose ONE of the two formats below based on your renderer. Never use both in the same diagram.
+Choose one format based on your renderer. Use one config block per diagram.${handDrawnNote}
 
-### Format A — \`%%{init}%%\` directive (universal, Mermaid v9+)
+### Format A (\`%%{init}%%\` directive)
 
-> Use this for: Microsoft Loop, Notion, older renderers, or anywhere YAML frontmatter is not supported.
+${initDescription}
 
 \`\`\`
 ${initBlock}
 \`\`\`${rendererInitCaveat}
 
-### Format B — YAML frontmatter (preferred, Mermaid v10.5+)
+### Format B (YAML frontmatter)
 
-> Use this for: Mermaid Live Editor, VS Code with Mermaid extension, GitHub (where supported). This format is the current Mermaid standard and deprecates \`%%{init}%%\`.
+${frontmatterDescription}
 
 \`\`\`
 ${frontmatterBlock}
