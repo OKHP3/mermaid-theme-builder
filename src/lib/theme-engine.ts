@@ -127,7 +127,7 @@ export interface ExportOptions {
 }
 
 const TOOL_URL = "https://overkillhill.com/projects/mermaid-theme-builder/";
-const TOOL_VERSION = "0.12.0";
+const TOOL_VERSION = "0.12.1";
 
 export function resolveMermaidConfigTarget(
   options: Pick<ExportOptions, "rendererTarget" | "configTarget">

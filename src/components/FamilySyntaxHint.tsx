@@ -48,7 +48,7 @@ export function FamilySyntaxHint({ family, resetToken, onDismiss }: FamilySyntax
 
   return (
     <div
-      className="flex-none border-b border-sky-400/25 bg-sky-500/6 dark:bg-sky-500/8 px-3 py-2 print-hide"
+      className="@container flex-none border-b border-sky-400/25 bg-sky-500/6 dark:bg-sky-500/8 px-3 py-2 print-hide"
       role="note"
       aria-label={`Syntax tips for ${hint.family}`}
     >
@@ -62,21 +62,21 @@ export function FamilySyntaxHint({ family, resetToken, onDismiss }: FamilySyntax
           <path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8zm6.5-1.5A.75.75 0 017.25 6h1a.75.75 0 01.75.75v3.75h.25a.75.75 0 010 1.5h-2a.75.75 0 010-1.5h.25V7.5h-.25a.75.75 0 01-.75-.75zM8 4a1 1 0 110 2 1 1 0 010-2z" />
         </svg>
 
-        <div className="flex-1 min-w-0 flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-3">
+        <div className="flex-1 min-w-0 flex flex-col gap-3 @min-[32rem]:flex-row">
           <div className="flex-1 min-w-0">
-            <p className="forge-eyebrow text-sky-700 dark:text-sky-300/80 mb-1">
+            <p className="forge-eyebrow wrap-anywhere text-sky-700 dark:text-sky-300/80 mb-1">
               {hint.family} syntax
             </p>
             <pre
               tabIndex={0}
               aria-label={`${hint.family} syntax example`}
-              className="text-[10px] leading-relaxed text-foreground/80 font-mono whitespace-pre overflow-x-auto scrollbar-thin"
+              className="max-w-full text-[10px] leading-relaxed text-foreground/80 font-mono whitespace-pre overflow-x-auto scrollbar-thin"
             >
               {hint.keyIdiom}
             </pre>
           </div>
 
-          <div className="flex flex-row sm:flex-col gap-3 sm:gap-1.5 sm:shrink-0 sm:min-w-[160px]">
+          <div className="flex flex-col min-w-0 gap-1.5 @min-[32rem]:w-48">
             <div className="flex items-center gap-1.5">
               <span className="forge-eyebrow text-muted-foreground/70 shrink-0">classDef</span>
               <span
@@ -86,7 +86,7 @@ export function FamilySyntaxHint({ family, resetToken, onDismiss }: FamilySyntax
               </span>
             </div>
 
-            <p className="text-[10px] text-muted-foreground leading-snug sm:max-w-[200px]">
+            <p className="text-xs text-muted-foreground leading-snug wrap-anywhere">
               {hint.themingNote}
             </p>
           </div>

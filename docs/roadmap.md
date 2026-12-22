@@ -2,6 +2,8 @@
 
 ## Revitalization status (2026-12-22)
 
+The 0.12.1 patch keeps destination controls and syntax guidance readable in narrow source panes. It retains the 0.12.0 renderer and stored themes.
+
 Version 0.12.0 brings Mermaid 13 to Compose, Apply, Extract, and image downloads. It adds renderer warnings and gallery checks while keeping existing saved themes and older destination formats. See [compatibility and release tasks](mermaid-13-review.md).
 
 - Foundation modernization: v0.7.0, followed by the reviewed pin refresh in PR #134.
