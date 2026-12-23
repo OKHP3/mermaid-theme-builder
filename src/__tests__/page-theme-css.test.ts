@@ -68,6 +68,7 @@ describe("page theme variables against the installed Mermaid", () => {
 describe("buildPageThemeCss", () => {
   const light = palette("Day", {
     primaryColor: "#112233",
+    lineColor: "#2255aa",
     edgeLabelBackground: "#eeeeee",
   });
   const dark = palette("Night", { primaryColor: "#ddeeff" });
@@ -75,7 +76,7 @@ describe("buildPageThemeCss", () => {
   it("writes one :root block with exact names when there is no dark theme", () => {
     const css = buildPageThemeCss(light);
     expect(block(css, ":root")).toContain("--mermaid-primaryColor: #112233;");
-    expect(block(css, ":root")).toContain("--mermaid-actorBkg: #112233;");
+    expect(block(css, ":root")).toContain("--mermaid-signalColor: #2255aa;");
     expect(css).toContain('[fill="#fdf4ff"]');
     expect(css).not.toContain("@media");
     expect(css).toContain("Needs Mermaid 13");

@@ -26,8 +26,10 @@
       "textColor"
     ],
     "c4Diagram": [
+      "background",
       "edgeLabelBackground",
       "lineColor",
+      "mainBkg",
       "nodeBorder",
       "primaryBorderColor",
       "primaryColor",
@@ -45,12 +47,37 @@
       "primaryTextColor",
       "titleColor"
     ],
+    "cynefin": [
+      "background",
+      "lineColor",
+      "nodeBorder",
+      "primaryBorderColor",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "tertiaryColor",
+      "textColor",
+      "titleColor"
+    ],
     "erDiagram": [
       "background",
       "lineColor",
       "mainBkg",
       "nodeBorder",
       "primaryTextColor",
+      "tertiaryColor",
+      "textColor",
+      "titleColor"
+    ],
+    "eventModeling": [
+      "background",
+      "clusterBkg",
+      "lineColor",
+      "nodeBorder",
+      "primaryBorderColor",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
       "tertiaryColor",
       "textColor",
       "titleColor"
@@ -68,6 +95,7 @@
       "titleColor"
     ],
     "gantt": [
+      "background",
       "lineColor",
       "mainBkg",
       "primaryBorderColor",
@@ -99,6 +127,7 @@
       "textColor"
     ],
     "journey": [
+      "background",
       "mainBkg",
       "primaryColor",
       "primaryTextColor",
@@ -107,32 +136,53 @@
       "textColor"
     ],
     "json": [
-      "clusterBkg",
+      "background",
       "lineColor",
       "mainBkg",
+      "nodeBorder",
       "primaryBorderColor",
+      "primaryColor",
       "primaryTextColor",
-      "textColor"
+      "textColor",
+      "titleColor"
     ],
     "kanban": [
       "background",
+      "lineColor",
       "nodeBorder",
-      "primaryColor",
-      "primaryTextColor",
-      "tertiaryColor",
-      "textColor"
-    ],
-    "mindmap": [
-      "mainBkg",
+      "primaryBorderColor",
       "primaryColor",
       "primaryTextColor",
       "secondaryColor",
-      "tertiaryColor"
+      "tertiaryColor",
+      "textColor",
+      "titleColor"
     ],
-    "packet": [],
+    "mindmap": [
+      "background",
+      "lineColor",
+      "mainBkg",
+      "nodeBorder",
+      "primaryBorderColor",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "tertiaryColor",
+      "titleColor"
+    ],
+    "packet": [
+      "background",
+      "lineColor",
+      "mainBkg",
+      "primaryTextColor",
+      "textColor",
+      "titleColor"
+    ],
     "pie": [
+      "background",
       "lineColor",
       "nodeBorder",
+      "primaryBorderColor",
       "primaryColor",
       "primaryTextColor",
       "secondaryColor",
@@ -140,6 +190,7 @@
       "titleColor"
     ],
     "quadrantChart": [
+      "background",
       "lineColor",
       "mainBkg",
       "primaryBorderColor",
@@ -147,48 +198,92 @@
       "primaryTextColor",
       "secondaryColor",
       "tertiaryColor",
+      "textColor",
       "titleColor"
     ],
     "radar": [
+      "background",
       "lineColor",
+      "nodeBorder",
+      "primaryBorderColor",
       "primaryColor",
       "primaryTextColor",
       "secondaryColor",
       "tertiaryColor",
-      "textColor"
+      "textColor",
+      "titleColor"
+    ],
+    "railroad": [
+      "background",
+      "clusterBkg",
+      "lineColor",
+      "mainBkg",
+      "nodeBorder",
+      "primaryBorderColor",
+      "primaryTextColor",
+      "textColor",
+      "titleColor"
     ],
     "requirementDiagram": [
+      "background",
       "edgeLabelBackground",
       "lineColor",
       "mainBkg",
       "nodeBorder",
       "primaryTextColor",
-      "textColor"
+      "textColor",
+      "titleColor"
     ],
     "sankey": [
-      "primaryTextColor",
-      "textColor"
-    ],
-    "sequenceDiagram": [
+      "background",
       "lineColor",
+      "nodeBorder",
       "primaryBorderColor",
       "primaryColor",
       "primaryTextColor",
       "secondaryColor",
       "tertiaryColor",
+      "textColor",
+      "titleColor"
+    ],
+    "sequenceDiagram": [
+      "background",
+      "lineColor",
+      "mainBkg",
+      "primaryBorderColor",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "tertiaryColor",
+      "textColor",
       "titleColor"
     ],
     "stateDiagram": [
       "background",
       "clusterBkg",
+      "edgeLabelBackground",
       "lineColor",
+      "mainBkg",
       "nodeBorder",
       "primaryColor",
       "primaryTextColor",
       "textColor",
       "titleColor"
     ],
+    "swimlane": [
+      "clusterBkg",
+      "edgeLabelBackground",
+      "lineColor",
+      "mainBkg",
+      "nodeBorder",
+      "primaryTextColor",
+      "tertiaryBorderColor",
+      "tertiaryColor",
+      "textColor",
+      "titleColor"
+    ],
     "timeline": [
+      "background",
       "clusterBkg",
       "lineColor",
       "mainBkg",
@@ -199,14 +294,39 @@
       "tertiaryColor",
       "textColor"
     ],
+    "treeView": [
+      "background",
+      "lineColor",
+      "mainBkg",
+      "primaryTextColor",
+      "textColor",
+      "titleColor"
+    ],
     "treemap": [
       "background",
+      "lineColor",
       "primaryColor",
       "primaryTextColor",
-      "secondaryColor"
+      "secondaryColor",
+      "tertiaryColor",
+      "textColor"
+    ],
+    "usecase": [
+      "background",
+      "clusterBkg",
+      "lineColor",
+      "mainBkg",
+      "nodeBorder",
+      "primaryBorderColor",
+      "primaryTextColor",
+      "textColor",
+      "titleColor"
     ],
     "venn": [
       "background",
+      "lineColor",
+      "nodeBorder",
+      "primaryBorderColor",
       "primaryColor",
       "primaryTextColor",
       "secondaryColor",
@@ -217,7 +337,10 @@
     "wardley": [
       "background",
       "lineColor",
-      "primaryTextColor"
+      "mainBkg",
+      "primaryTextColor",
+      "textColor",
+      "titleColor"
     ],
     "xychart": [
       "background",
@@ -227,9 +350,11 @@
     ],
     "zenuml": [
       "background",
-      "mainBkg",
+      "lineColor",
       "nodeBorder",
+      "primaryBorderColor",
       "primaryTextColor",
+      "tertiaryColor",
       "textColor"
     ]
   }
