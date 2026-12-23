@@ -320,9 +320,9 @@ flowchart TD
     classDef question fill:#fdfbf7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:3
     classDef accent fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
     classDef deepBlue fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
-    classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#fdfbf7
+    classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
     classDef scope fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-width:2px
-    classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8,opacity:0.6
+    classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#000000,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
 
     %% Usage example: NodeLabel:::primary
@@ -373,7 +373,7 @@ flowchart TD
     style SubgraphName fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#f6f2ee,stroke:#2d6f7e,color:#fdfbf7,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
     style SubgraphName fill:transparent,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:2
@@ -582,9 +582,9 @@ flowchart TD
     classDef question fill:#fdfbf7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:3
     classDef accent fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
     classDef deepBlue fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
-    classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#fdfbf7
+    classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
     classDef scope fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-width:2px
-    classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8,opacity:0.6
+    classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#000000,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
 
     %% Usage example: NodeLabel:::primary
@@ -635,7 +635,7 @@ flowchart TD
     style SubgraphName fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#f6f2ee,stroke:#2d6f7e,color:#fdfbf7,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
     style SubgraphName fill:transparent,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:2
@@ -888,9 +888,9 @@ flowchart TD
     classDef question fill:#fdfbf7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:3
     classDef accent fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
     classDef deepBlue fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
-    classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#fdfbf7
+    classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
     classDef scope fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-width:2px
-    classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8,opacity:0.6
+    classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#000000,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
 
     %% Usage example: NodeLabel:::primary
@@ -963,7 +963,7 @@ flowchart TD
     style SubgraphName fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#f6f2ee,stroke:#2d6f7e,color:#fdfbf7,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
     style SubgraphName fill:transparent,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:2
@@ -1218,17 +1218,17 @@ flowchart TD
     classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
     classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
     classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-    classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-dasharray:5
+    classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-dasharray:5
     classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
-    classDef gate fill:#d94f63,stroke:#d94f63,color:#fff7f1
+    classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
     classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
     classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
-    classDef question fill:#fffdfa,stroke:#d94f63,color:#d94f63,stroke-dasharray:3
-    classDef accent fill:#d94f63,stroke:#d94f63,color:#fff7f1
+    classDef question fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-dasharray:3
+    classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
     classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
-    classDef slate fill:#fff7f1,stroke:#d94f63,color:#fffdfa
-    classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-width:2px
-    classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.6
+    classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
+    classDef scope fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+    classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#000000,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
 
     %% Usage example: NodeLabel:::primary
@@ -1267,22 +1267,22 @@ Use \`style SubgraphName ...\` statements to apply visual hierarchy to subgraphs
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d94f63", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, system-ui, sans-serif"}}}%%
 flowchart TD
     %% Tier 1 — Primary system boundary (most prominent)
-    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#2e2b29
 
     %% Tier 2 — Secondary system or service grouping
-    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
 
     %% Tier 3 — Tertiary context or supporting group
-    style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
 
     %% Tier 4 — Cluster / infrastructure boundary
-    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-dasharray:5
+    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#fffdfa,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
-    style SubgraphName fill:transparent,stroke:#d94f63,color:#d94f63,stroke-dasharray:2
+    style SubgraphName fill:transparent,stroke:#d94f63,color:#d3364c,stroke-dasharray:2
 \`\`\`
 
 ---
@@ -1478,17 +1478,17 @@ flowchart TD
     classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
     classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
     classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-    classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-dasharray:5
+    classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-dasharray:5
     classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
-    classDef gate fill:#d94f63,stroke:#d94f63,color:#fff7f1
+    classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
     classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
     classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
-    classDef question fill:#fffdfa,stroke:#d94f63,color:#d94f63,stroke-dasharray:3
-    classDef accent fill:#d94f63,stroke:#d94f63,color:#fff7f1
+    classDef question fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-dasharray:3
+    classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
     classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
-    classDef slate fill:#fff7f1,stroke:#d94f63,color:#fffdfa
-    classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-width:2px
-    classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.6
+    classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
+    classDef scope fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+    classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#000000,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
 
     %% Usage example: NodeLabel:::primary
@@ -1527,22 +1527,22 @@ Use \`style SubgraphName ...\` statements to apply visual hierarchy to subgraphs
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d94f63", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, system-ui, sans-serif"}}}%%
 flowchart TD
     %% Tier 1 — Primary system boundary (most prominent)
-    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#2e2b29
 
     %% Tier 2 — Secondary system or service grouping
-    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
 
     %% Tier 3 — Tertiary context or supporting group
-    style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
 
     %% Tier 4 — Cluster / infrastructure boundary
-    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-dasharray:5
+    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#fffdfa,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
-    style SubgraphName fill:transparent,stroke:#d94f63,color:#d94f63,stroke-dasharray:2
+    style SubgraphName fill:transparent,stroke:#d94f63,color:#d3364c,stroke-dasharray:2
 \`\`\`
 
 ---
@@ -1782,17 +1782,17 @@ flowchart TD
     classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
     classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
     classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-    classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-dasharray:5
+    classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-dasharray:5
     classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
-    classDef gate fill:#d94f63,stroke:#d94f63,color:#fff7f1
+    classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
     classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
     classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
-    classDef question fill:#fffdfa,stroke:#d94f63,color:#d94f63,stroke-dasharray:3
-    classDef accent fill:#d94f63,stroke:#d94f63,color:#fff7f1
+    classDef question fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-dasharray:3
+    classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
     classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
-    classDef slate fill:#fff7f1,stroke:#d94f63,color:#fffdfa
-    classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-width:2px
-    classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.6
+    classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
+    classDef scope fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+    classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#000000,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
 
     %% Usage example: NodeLabel:::primary
@@ -1853,22 +1853,22 @@ config:
 ---
 flowchart TD
     %% Tier 1 — Primary system boundary (most prominent)
-    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#2e2b29
 
     %% Tier 2 — Secondary system or service grouping
-    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
 
     %% Tier 3 — Tertiary context or supporting group
-    style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
 
     %% Tier 4 — Cluster / infrastructure boundary
-    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-dasharray:5
+    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#fffdfa,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
-    style SubgraphName fill:transparent,stroke:#d94f63,color:#d94f63,stroke-dasharray:2
+    style SubgraphName fill:transparent,stroke:#d94f63,color:#d3364c,stroke-dasharray:2
 \`\`\`
 
 ---
@@ -2130,7 +2130,7 @@ flowchart TD
     classDef question fill:#111827,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:3
     classDef accent fill:#c46a2c,stroke:#c46a2c,color:#111827
     classDef deepBlue fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
-    classDef slate fill:#111827,stroke:#c46a2c,color:#111827
+    classDef slate fill:#111827,stroke:#c46a2c,color:#e5e7eb
     classDef scope fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-width:2px
     classDef outOfScope fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
@@ -2174,16 +2174,16 @@ flowchart TD
     style SubgraphName fill:#111827,stroke:#c46a2c,color:#c46a2c
 
     %% Tier 2 — Secondary system or service grouping
-    style SubgraphName fill:#181f26,stroke:#c46a2c,color:#c46a2c
+    style SubgraphName fill:#181f26,stroke:#c46a2c,color:#e5e7eb
 
     %% Tier 3 — Tertiary context or supporting group
-    style SubgraphName fill:#1c3a34,stroke:#c46a2c,color:#c46a2c
+    style SubgraphName fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
 
     %% Tier 4 — Cluster / infrastructure boundary
     style SubgraphName fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#111827,stroke:#c46a2c,color:#111827,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
     style SubgraphName fill:transparent,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:2
@@ -2392,7 +2392,7 @@ flowchart TD
     classDef question fill:#111827,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:3
     classDef accent fill:#c46a2c,stroke:#c46a2c,color:#111827
     classDef deepBlue fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
-    classDef slate fill:#111827,stroke:#c46a2c,color:#111827
+    classDef slate fill:#111827,stroke:#c46a2c,color:#e5e7eb
     classDef scope fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-width:2px
     classDef outOfScope fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
@@ -2436,16 +2436,16 @@ flowchart TD
     style SubgraphName fill:#111827,stroke:#c46a2c,color:#c46a2c
 
     %% Tier 2 — Secondary system or service grouping
-    style SubgraphName fill:#181f26,stroke:#c46a2c,color:#c46a2c
+    style SubgraphName fill:#181f26,stroke:#c46a2c,color:#e5e7eb
 
     %% Tier 3 — Tertiary context or supporting group
-    style SubgraphName fill:#1c3a34,stroke:#c46a2c,color:#c46a2c
+    style SubgraphName fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
 
     %% Tier 4 — Cluster / infrastructure boundary
     style SubgraphName fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#111827,stroke:#c46a2c,color:#111827,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
     style SubgraphName fill:transparent,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:2
@@ -2698,7 +2698,7 @@ flowchart TD
     classDef question fill:#111827,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:3
     classDef accent fill:#c46a2c,stroke:#c46a2c,color:#111827
     classDef deepBlue fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
-    classDef slate fill:#111827,stroke:#c46a2c,color:#111827
+    classDef slate fill:#111827,stroke:#c46a2c,color:#e5e7eb
     classDef scope fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-width:2px
     classDef outOfScope fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
@@ -2764,16 +2764,16 @@ flowchart TD
     style SubgraphName fill:#111827,stroke:#c46a2c,color:#c46a2c
 
     %% Tier 2 — Secondary system or service grouping
-    style SubgraphName fill:#181f26,stroke:#c46a2c,color:#c46a2c
+    style SubgraphName fill:#181f26,stroke:#c46a2c,color:#e5e7eb
 
     %% Tier 3 — Tertiary context or supporting group
-    style SubgraphName fill:#1c3a34,stroke:#c46a2c,color:#c46a2c
+    style SubgraphName fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
 
     %% Tier 4 — Cluster / infrastructure boundary
     style SubgraphName fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#111827,stroke:#c46a2c,color:#111827,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
     style SubgraphName fill:transparent,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:2
@@ -3038,9 +3038,9 @@ flowchart TD
     classDef question fill:#fdfbf7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:3
     classDef accent fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
     classDef deepBlue fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
-    classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#fdfbf7
+    classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
     classDef scope fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-width:2px
-    classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8,opacity:0.6
+    classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#000000,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
 
     %% Usage example: NodeLabel:::primary
@@ -3091,7 +3091,7 @@ flowchart TD
     style SubgraphName fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#f6f2ee,stroke:#2d6f7e,color:#fdfbf7,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
     style SubgraphName fill:transparent,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:2
@@ -3300,9 +3300,9 @@ flowchart TD
     classDef question fill:#fdfbf7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:3
     classDef accent fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
     classDef deepBlue fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
-    classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#fdfbf7
+    classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
     classDef scope fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-width:2px
-    classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8,opacity:0.6
+    classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#000000,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
 
     %% Usage example: NodeLabel:::primary
@@ -3353,7 +3353,7 @@ flowchart TD
     style SubgraphName fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#f6f2ee,stroke:#2d6f7e,color:#fdfbf7,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
     style SubgraphName fill:transparent,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:2
@@ -3606,9 +3606,9 @@ flowchart TD
     classDef question fill:#fdfbf7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:3
     classDef accent fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
     classDef deepBlue fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
-    classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#fdfbf7
+    classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
     classDef scope fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-width:2px
-    classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8,opacity:0.6
+    classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#000000,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
 
     %% Usage example: NodeLabel:::primary
@@ -3681,7 +3681,7 @@ flowchart TD
     style SubgraphName fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#f6f2ee,stroke:#2d6f7e,color:#fdfbf7,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
     style SubgraphName fill:transparent,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:2
@@ -3936,17 +3936,17 @@ flowchart TD
     classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
     classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
     classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-    classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-dasharray:5
+    classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-dasharray:5
     classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
-    classDef gate fill:#d94f63,stroke:#d94f63,color:#fff7f1
+    classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
     classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
     classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
-    classDef question fill:#fffdfa,stroke:#d94f63,color:#d94f63,stroke-dasharray:3
-    classDef accent fill:#d94f63,stroke:#d94f63,color:#fff7f1
+    classDef question fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-dasharray:3
+    classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
     classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
-    classDef slate fill:#fff7f1,stroke:#d94f63,color:#fffdfa
-    classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-width:2px
-    classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.6
+    classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
+    classDef scope fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+    classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#000000,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
 
     %% Usage example: NodeLabel:::primary
@@ -3985,22 +3985,22 @@ Use \`style SubgraphName ...\` statements to apply visual hierarchy to subgraphs
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d94f63", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, system-ui, sans-serif"}}}%%
 flowchart TD
     %% Tier 1 — Primary system boundary (most prominent)
-    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#2e2b29
 
     %% Tier 2 — Secondary system or service grouping
-    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
 
     %% Tier 3 — Tertiary context or supporting group
-    style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
 
     %% Tier 4 — Cluster / infrastructure boundary
-    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-dasharray:5
+    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#fffdfa,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
-    style SubgraphName fill:transparent,stroke:#d94f63,color:#d94f63,stroke-dasharray:2
+    style SubgraphName fill:transparent,stroke:#d94f63,color:#d3364c,stroke-dasharray:2
 \`\`\`
 
 ---
@@ -4196,17 +4196,17 @@ flowchart TD
     classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
     classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
     classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-    classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-dasharray:5
+    classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-dasharray:5
     classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
-    classDef gate fill:#d94f63,stroke:#d94f63,color:#fff7f1
+    classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
     classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
     classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
-    classDef question fill:#fffdfa,stroke:#d94f63,color:#d94f63,stroke-dasharray:3
-    classDef accent fill:#d94f63,stroke:#d94f63,color:#fff7f1
+    classDef question fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-dasharray:3
+    classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
     classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
-    classDef slate fill:#fff7f1,stroke:#d94f63,color:#fffdfa
-    classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-width:2px
-    classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.6
+    classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
+    classDef scope fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+    classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#000000,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
 
     %% Usage example: NodeLabel:::primary
@@ -4245,22 +4245,22 @@ Use \`style SubgraphName ...\` statements to apply visual hierarchy to subgraphs
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d94f63", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, system-ui, sans-serif"}}}%%
 flowchart TD
     %% Tier 1 — Primary system boundary (most prominent)
-    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#2e2b29
 
     %% Tier 2 — Secondary system or service grouping
-    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
 
     %% Tier 3 — Tertiary context or supporting group
-    style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
 
     %% Tier 4 — Cluster / infrastructure boundary
-    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-dasharray:5
+    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#fffdfa,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
-    style SubgraphName fill:transparent,stroke:#d94f63,color:#d94f63,stroke-dasharray:2
+    style SubgraphName fill:transparent,stroke:#d94f63,color:#d3364c,stroke-dasharray:2
 \`\`\`
 
 ---
@@ -4500,17 +4500,17 @@ flowchart TD
     classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
     classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
     classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-    classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-dasharray:5
+    classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-dasharray:5
     classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
-    classDef gate fill:#d94f63,stroke:#d94f63,color:#fff7f1
+    classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
     classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
     classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
-    classDef question fill:#fffdfa,stroke:#d94f63,color:#d94f63,stroke-dasharray:3
-    classDef accent fill:#d94f63,stroke:#d94f63,color:#fff7f1
+    classDef question fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-dasharray:3
+    classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
     classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
-    classDef slate fill:#fff7f1,stroke:#d94f63,color:#fffdfa
-    classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-width:2px
-    classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.6
+    classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
+    classDef scope fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+    classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#000000,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
 
     %% Usage example: NodeLabel:::primary
@@ -4571,22 +4571,22 @@ config:
 ---
 flowchart TD
     %% Tier 1 — Primary system boundary (most prominent)
-    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#2e2b29
 
     %% Tier 2 — Secondary system or service grouping
-    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
 
     %% Tier 3 — Tertiary context or supporting group
-    style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#d94f63
+    style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
 
     %% Tier 4 — Cluster / infrastructure boundary
-    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#d94f63,stroke-dasharray:5
+    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#2e2b29,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#fffdfa,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
-    style SubgraphName fill:transparent,stroke:#d94f63,color:#d94f63,stroke-dasharray:2
+    style SubgraphName fill:transparent,stroke:#d94f63,color:#d3364c,stroke-dasharray:2
 \`\`\`
 
 ---
@@ -4848,7 +4848,7 @@ flowchart TD
     classDef question fill:#111827,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:3
     classDef accent fill:#c46a2c,stroke:#c46a2c,color:#111827
     classDef deepBlue fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
-    classDef slate fill:#111827,stroke:#c46a2c,color:#111827
+    classDef slate fill:#111827,stroke:#c46a2c,color:#e5e7eb
     classDef scope fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-width:2px
     classDef outOfScope fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
@@ -4892,16 +4892,16 @@ flowchart TD
     style SubgraphName fill:#111827,stroke:#c46a2c,color:#c46a2c
 
     %% Tier 2 — Secondary system or service grouping
-    style SubgraphName fill:#181f26,stroke:#c46a2c,color:#c46a2c
+    style SubgraphName fill:#181f26,stroke:#c46a2c,color:#e5e7eb
 
     %% Tier 3 — Tertiary context or supporting group
-    style SubgraphName fill:#1c3a34,stroke:#c46a2c,color:#c46a2c
+    style SubgraphName fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
 
     %% Tier 4 — Cluster / infrastructure boundary
     style SubgraphName fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#111827,stroke:#c46a2c,color:#111827,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
     style SubgraphName fill:transparent,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:2
@@ -5110,7 +5110,7 @@ flowchart TD
     classDef question fill:#111827,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:3
     classDef accent fill:#c46a2c,stroke:#c46a2c,color:#111827
     classDef deepBlue fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
-    classDef slate fill:#111827,stroke:#c46a2c,color:#111827
+    classDef slate fill:#111827,stroke:#c46a2c,color:#e5e7eb
     classDef scope fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-width:2px
     classDef outOfScope fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
@@ -5154,16 +5154,16 @@ flowchart TD
     style SubgraphName fill:#111827,stroke:#c46a2c,color:#c46a2c
 
     %% Tier 2 — Secondary system or service grouping
-    style SubgraphName fill:#181f26,stroke:#c46a2c,color:#c46a2c
+    style SubgraphName fill:#181f26,stroke:#c46a2c,color:#e5e7eb
 
     %% Tier 3 — Tertiary context or supporting group
-    style SubgraphName fill:#1c3a34,stroke:#c46a2c,color:#c46a2c
+    style SubgraphName fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
 
     %% Tier 4 — Cluster / infrastructure boundary
     style SubgraphName fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#111827,stroke:#c46a2c,color:#111827,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
     style SubgraphName fill:transparent,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:2
@@ -5416,7 +5416,7 @@ flowchart TD
     classDef question fill:#111827,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:3
     classDef accent fill:#c46a2c,stroke:#c46a2c,color:#111827
     classDef deepBlue fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
-    classDef slate fill:#111827,stroke:#c46a2c,color:#111827
+    classDef slate fill:#111827,stroke:#c46a2c,color:#e5e7eb
     classDef scope fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-width:2px
     classDef outOfScope fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8,opacity:0.6
     classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
@@ -5482,16 +5482,16 @@ flowchart TD
     style SubgraphName fill:#111827,stroke:#c46a2c,color:#c46a2c
 
     %% Tier 2 — Secondary system or service grouping
-    style SubgraphName fill:#181f26,stroke:#c46a2c,color:#c46a2c
+    style SubgraphName fill:#181f26,stroke:#c46a2c,color:#e5e7eb
 
     %% Tier 3 — Tertiary context or supporting group
-    style SubgraphName fill:#1c3a34,stroke:#c46a2c,color:#c46a2c
+    style SubgraphName fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
 
     %% Tier 4 — Cluster / infrastructure boundary
     style SubgraphName fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:#111827,stroke:#c46a2c,color:#111827,stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
     style SubgraphName fill:transparent,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:2

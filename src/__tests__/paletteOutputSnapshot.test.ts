@@ -19,6 +19,7 @@
 import { describe, it, expect } from "vitest";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
 import { BRAND_PALETTES } from "@/lib/palettes";
+import { contrastRatio, passesContrast } from "@/lib/contrast";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -300,7 +301,12 @@ describe("generateThemedCode — erDiagram overlay variables resolve from palett
 
     it(`palette "${palette.name}" ER output contains erEdgeLabelColor = titleColor`, () => {
       const output = generateThemedCode(ER_DIAGRAM, baseOptions(palette, "erDiagram"));
-      expect(output).toContain(`"erEdgeLabelColor": "${paletteColor(palette, "titleColor")}"`);
+      const title = paletteColor(palette, "titleColor");
+      const page = paletteColor(palette, "background");
+      const ink = output.match(/"erEdgeLabelColor": "([^"]*)"/)?.[1] ?? "";
+      // The title color is kept unless it cannot be read on the page.
+      if (passesContrast(title, page)) expect(ink).toBe(title);
+      else expect(contrastRatio(ink, page)).toBeGreaterThanOrEqual(4.5);
     });
 
     it(`palette "${palette.name}" ER output does not contain another palette's primaryColor`, () => {
@@ -501,7 +507,11 @@ describe("generateThemedCode — pie overlay variables resolve from palette", ()
     it(`palette "${palette.name}" pie output contains pieTitleTextColor = titleColor`, () => {
       const output = generateThemedCode(PIE_DIAGRAM, baseOptions(palette, "pie"));
       const title = paletteColor(palette, "titleColor");
-      expect(output).toContain(`"pieTitleTextColor": "${title}"`);
+      const page = paletteColor(palette, "background");
+      const ink = output.match(/"pieTitleTextColor": "([^"]*)"/)?.[1] ?? "";
+      // The title color is kept unless it cannot be read on the page.
+      if (passesContrast(title, page)) expect(ink).toBe(title);
+      else expect(contrastRatio(ink, page)).toBeGreaterThanOrEqual(4.5);
     });
 
     it(`palette "${palette.name}" pie output does not contain another palette's primaryColor`, () => {
@@ -1124,7 +1134,7 @@ describe("generateThemedCode — xychart overlay produces the correct joined col
       const nodeBorder = paletteColor(palette, "nodeBorder");
       const mainBkg = paletteColor(palette, "mainBkg");
       const expected = [primary, secondary, tertiary, line, nodeBorder, mainBkg].join(",");
-      expect(output).toContain(`"xyChart": {"plotColorPalette":"${expected}"}`);
+      expect(output).toContain(`"xyChart": {"plotColorPalette":"${expected}"`);
     });
 
     it(`palette "${palette.name}" xychart output contains all six palette colors in order`, () => {

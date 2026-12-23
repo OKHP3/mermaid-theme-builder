@@ -35,6 +35,7 @@
 import { describe, it, expect } from "vitest";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
 import { BRAND_PALETTES } from "@/lib/palettes";
+import { contrastRatio, parseColor, passesContrast } from "@/lib/contrast";
 import { EXAMPLE_CATALOG } from "@/data/example-library";
 
 // ---------------------------------------------------------------------------
@@ -59,6 +60,33 @@ const FAMILY_FIXTURES = [
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+function emitted(output: string, key: string): string {
+  return output.match(new RegExp(`"${key}": "([^"]*)"`))?.[1] ?? "";
+}
+
+/** A title color reaches the output unchanged unless it cannot be read on the page. */
+function expectTitleInk(
+  output: string,
+  key: string,
+  palette: (typeof BRAND_PALETTES)[number]
+): void {
+  const title = paletteColor(palette, "titleColor");
+  const page = paletteColor(palette, "background");
+  const surface = key === "classEdgeLabelColor" ? emitted(output, "edgeLabelBackground") : "";
+  if (passesContrast(title, surface || page) && passesContrast(title, page)) {
+    expect(emitted(output, key)).toBe(title);
+  } else {
+    expect(contrastRatio(emitted(output, key), surface || page)).toBeGreaterThanOrEqual(4.5);
+  }
+}
+
+/** Mermaid draws timeline events at this brightness. */
+function brighten(color: string): string {
+  const { r, g, b } = parseColor(color)!;
+  const up = (v: number) => Math.min(255, Math.round(v * 1.2));
+  return `rgb(${up(r)}, ${up(g)}, ${up(b)})`;
+}
 
 function getCatalogContent(id: string): string {
   const entry = EXAMPLE_CATALOG.find((e) => e.id === id);
@@ -213,7 +241,7 @@ describe("pie overlay invariants", () => {
 
     it(`"${palette.name}": pieTitleTextColor = titleColor`, () => {
       const output = generateThemedCode(content, familyOptions(palette, "pie"));
-      expect(output).toContain(`"pieTitleTextColor": "${paletteColor(palette, "titleColor")}"`);
+      expectTitleInk(output, "pieTitleTextColor", palette);
     });
 
     it(`"${palette.name}": pieSectionTextColor = primaryTextColor`, () => {
@@ -236,7 +264,7 @@ describe("stateDiagram overlay invariants", () => {
 
     it(`"${palette.name}": stateLabelColor = titleColor`, () => {
       const output = generateThemedCode(content, familyOptions(palette, "stateDiagram"));
-      expect(output).toContain(`"stateLabelColor": "${paletteColor(palette, "titleColor")}"`);
+      expectTitleInk(output, "stateLabelColor", palette);
     });
 
     it(`"${palette.name}": transitionColor = lineColor`, () => {
@@ -332,7 +360,19 @@ for (const overlay of REMAINING_FAMILY_OVERLAY_MAPPINGS) {
       for (const [overlayKey, paletteKey] of Object.entries(overlay.mappings)) {
         it(`"${palette.name}": ${overlayKey} = ${paletteKey}`, () => {
           const output = generateThemedCode(content, familyOptions(palette, overlay.family));
-          expect(output).toContain(`"${overlayKey}": "${paletteColor(palette, paletteKey)}"`);
+          if (paletteKey === "titleColor") return expectTitleInk(output, overlayKey, palette);
+          const token = paletteColor(palette, paletteKey);
+          const scale = overlayKey.match(/^cScale(\d+)$/);
+          if (scale && emitted(output, overlayKey) !== token) {
+            // A slot moves off its token only when its label cannot be read on it.
+            const ink = emitted(output, `cScaleLabel${scale[1]}`);
+            expect(
+              passesContrast(ink, token) && passesContrast(brighten(ink), brighten(token))
+            ).toBe(false);
+            expect(contrastRatio(ink, emitted(output, overlayKey))).toBeGreaterThanOrEqual(4.5);
+          } else {
+            expect(output).toContain(`"${overlayKey}": "${token}"`);
+          }
         });
       }
     }

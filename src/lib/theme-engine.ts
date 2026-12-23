@@ -1,6 +1,12 @@
 import { COLOR_LABELS, type Palette } from "./palettes";
 import { normalizeDiagramDeclaration, type DiagramFamily } from "./detector";
-import { familyThemeOverlay, type ThemeVariableValue } from "./family-theming";
+import {
+  familyThemeOverlay,
+  sankeyColors,
+  sankeyNodeNames,
+  type ThemeVariableValue,
+} from "./family-theming";
+import { AA_TEXT, adjustForContrast, contrastRatio, parseColor, readableInk } from "./contrast";
 import {
   typographyToScaffoldSection,
   type TypographySettings,
@@ -19,6 +25,7 @@ import {
   settingsToYaml,
   settingToJson,
   withoutSettingsRemovedIn13,
+  type DiagramSource,
   type SettingMap,
 } from "./author-settings";
 
@@ -295,6 +302,17 @@ function ownedAdvancedKeys(advanced?: AdvancedMermaidConfig): string[] {
   return ADVANCED_KEYS.filter((key) => advanced?.[key] !== undefined);
 }
 
+/** Sankey takes its colors from config, one per node name. Author colors win. */
+function withSankeyColors(
+  { settings, body }: DiagramSource,
+  palette: Palette,
+  family: DiagramFamily
+): SettingMap {
+  const names = family === "sankey" ? sankeyNodeNames(body) : [];
+  if (names.length === 0) return settings.config;
+  return mergeSettings({ sankey: sankeyColors(palette, names) }, settings.config);
+}
+
 /** Legacy sections that both the Builder and the author can write. */
 function legacySections(
   family: DiagramFamily,
@@ -422,7 +440,7 @@ export function computeInitDirectiveLength(
     typography,
     advanced,
     resolveMermaidConfigTarget({ rendererTarget }),
-    sourceCode ? readDiagramSource(sourceCode).settings.config : undefined
+    sourceCode ? withSankeyColors(readDiagramSource(sourceCode), palette, family) : undefined
   ).length;
 }
 
@@ -474,7 +492,9 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
   const themeName = customThemeName?.trim() || palette.name;
   const configTarget = resolveMermaidConfigTarget(options);
 
-  const { settings: author, body: strippedCode } = readDiagramSource(originalCode);
+  const source = readDiagramSource(originalCode);
+  const { settings: author, body: strippedCode } = source;
+  const authorConfig = withSankeyColors(source, palette, diagramFamily);
 
   const themeDirective =
     options.outputFormat === "frontmatter"
@@ -486,7 +506,7 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
           options.typography,
           options.advancedMermaidConfig,
           configTarget,
-          author.config,
+          authorConfig,
           author.frontmatter
         )
       : buildInitDirective(
@@ -497,7 +517,7 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
           options.typography,
           options.advancedMermaidConfig,
           configTarget,
-          author.config
+          authorConfig
         );
   const metaComments = includeMetaComments ? buildMetaComments(palette, themeName) : null;
   const badge = includeBadge ? buildBadgeNode(palette, themeName, diagramFamily) : null;
@@ -771,6 +791,30 @@ export interface ClassDef {
   description: string;
 }
 
+function blend(under: string, over: string, opacity: number): string {
+  const a = parseColor(under);
+  const b = parseColor(over);
+  if (!a || !b) return over;
+  const channel = (from: number, to: number) =>
+    Math.round(from + (to - from) * opacity)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${channel(a.r, b.r)}${channel(a.g, b.g)}${channel(a.b, b.b)}`;
+}
+
+/**
+ * The first ink that can be read on `fill`. A dimmed element blends toward what is behind it,
+ * so its ink has to pass after the blend.
+ */
+function inkOn(fill: string, inks: string[], opacity: number): string {
+  if (opacity === 1) return readableInk(fill, inks);
+  const dimmed = (ink: string) => blend(fill, ink, opacity);
+  const passing = [...inks, "#000000", "#ffffff"].find(
+    (ink) => (contrastRatio(dimmed(ink), fill) ?? 0) >= AA_TEXT
+  );
+  return passing ?? readableInk(fill, inks);
+}
+
 /**
  * Returns all 16 semantic class definitions for the given palette as structured objects.
  * Useful for building UI previews or custom renderers.
@@ -791,7 +835,7 @@ export function getClassDefs(palette: Palette): ClassDef[] {
   const titleColor = c("titleColor", "#e0e0e0");
   const lineColor = c("lineColor", "#888888");
 
-  return [
+  const defs: ClassDef[] = [
     {
       name: "primary",
       fill: primary,
@@ -921,6 +965,15 @@ export function getClassDefs(palette: Palette): ClassDef[] {
       description: "Warning / error",
     },
   ];
+
+  return defs.map((def) => ({
+    ...def,
+    color: inkOn(
+      def.fill,
+      [def.color, primaryText, titleColor, background],
+      def.name === "outOfScope" ? 0.6 : 1
+    ),
+  }));
 }
 
 /** Build 6-tier subgraph style patterns for the given palette. */
@@ -936,24 +989,27 @@ function buildSubgraphTiers(palette: Palette): string {
   const lineColor = c("lineColor", "#888888");
   const primaryBorder = c("primaryBorderColor", "#888888");
   const titleColor = c("titleColor", "#e0e0e0");
+  const primaryText = c("primaryTextColor", "#f0f0f0");
+  const ink = (fill: string, preferred = titleColor, opacity = 1) =>
+    inkOn(fill, [preferred, titleColor, primaryText, background], opacity);
 
   return `    %% Tier 1 — Primary system boundary (most prominent)
-    style SubgraphName fill:${primary},stroke:${primaryBorder},color:${titleColor}
+    style SubgraphName fill:${primary},stroke:${primaryBorder},color:${ink(primary)}
 
     %% Tier 2 — Secondary system or service grouping
-    style SubgraphName fill:${secondary},stroke:${lineColor},color:${titleColor}
+    style SubgraphName fill:${secondary},stroke:${lineColor},color:${ink(secondary)}
 
     %% Tier 3 — Tertiary context or supporting group
-    style SubgraphName fill:${tertiary},stroke:${lineColor},color:${titleColor}
+    style SubgraphName fill:${tertiary},stroke:${lineColor},color:${ink(tertiary)}
 
     %% Tier 4 — Cluster / infrastructure boundary
-    style SubgraphName fill:${clusterBkg},stroke:${lineColor},color:${titleColor},stroke-dasharray:5
+    style SubgraphName fill:${clusterBkg},stroke:${lineColor},color:${ink(clusterBkg)},stroke-dasharray:5
 
     %% Tier 5 — Out-of-scope / external system
-    style SubgraphName fill:${background},stroke:${lineColor},color:${primary},stroke-dasharray:8,opacity:0.7
+    style SubgraphName fill:${background},stroke:${lineColor},color:${ink(background, primary, 0.7)},stroke-dasharray:8,opacity:0.7
 
     %% Tier 6 — Annotation / note boundary (no fill)
-    style SubgraphName fill:transparent,stroke:${lineColor},color:${titleColor},stroke-dasharray:2`;
+    style SubgraphName fill:transparent,stroke:${lineColor},color:${adjustForContrast(titleColor, background)},stroke-dasharray:2`;
 }
 
 export type ScaffoldFormat = "formatA" | "formatB" | "both";
