@@ -193,6 +193,13 @@ test.describe("Settings menu keyboard navigation", () => {
   });
 
   test("End then Space activates the last settings action", async ({ page }) => {
+    // The first draft write temporarily disables confirmation. Let it finish
+    // before exercising keyboard navigation through the destructive dialog.
+    await expect
+      .poll(() =>
+        page.evaluate(() => JSON.parse(localStorage.getItem("mtb.state.v2") ?? "{}").revision ?? 0)
+      )
+      .toBeGreaterThan(0);
     const settingsBtn = page.getByRole("button", { name: "Settings", exact: true });
     await settingsBtn.focus();
     await page.keyboard.press("Enter");
@@ -209,7 +216,17 @@ test.describe("Settings menu keyboard navigation", () => {
     await expect(menu).not.toBeVisible();
     const confirmation = page.getByRole("dialog", { name: "Clear this workspace?" });
     await expect(confirmation).toBeVisible();
-    await confirmation.getByRole("button", { name: "Confirm clear workspace" }).click();
+    await expect(
+      confirmation.getByRole("button", { name: "Download recovery first" })
+    ).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(confirmation.getByRole("button", { name: "Cancel" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(
+      confirmation.getByRole("button", { name: "Confirm clear workspace" })
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(confirmation).not.toBeVisible();
     await expect(page.getByRole("status")).toContainText("All settings cleared.");
   });
 

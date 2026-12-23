@@ -49,10 +49,10 @@ export function DiagramDetectHeader({
   }, [showFamilyMenu]);
 
   return (
-    <div className="flex-none border-b border-border bg-card/20 px-3 py-1.5 flex items-center gap-x-1.5 sm:gap-x-3 overflow-x-auto print-hide">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-b border-border bg-card/20 px-3 pb-3 print-hide">
       {/* Chart Type */}
-      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <span className="hidden sm:inline text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
+      <div className="contents">
+        <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
           Type
         </span>
         <div className="relative">
@@ -73,7 +73,7 @@ export function DiagramDetectHeader({
                   ? "Diagram family not auto-detected — click to set manually."
                   : `Auto-detected family: ${detection.label}. Click to override.`
             }
-            className={`px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1 transition-colors ${
+            className={`min-h-6 max-w-full px-2 py-0.5 rounded-full text-xs font-medium inline-flex items-center gap-1 transition-colors ${
               familyOverride
                 ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 hover:bg-amber-500/25"
                 : effectiveDetection.family === "unknown"
@@ -149,17 +149,15 @@ export function DiagramDetectHeader({
         </div>
       </div>
 
-      <div className="w-px h-3.5 bg-border/60 shrink-0 hidden sm:block" aria-hidden="true" />
-
       {/* Target */}
-      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <span className="hidden sm:inline text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
+      <div className="contents">
+        <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
           Target
         </span>
         <select
           value={rendererTarget}
           onChange={(e) => onRendererTargetChange(e.target.value)}
-          className="text-[10px] bg-background border border-border rounded-md px-1.5 py-0.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer max-w-[80px] sm:max-w-none"
+          className="min-w-0 min-h-7 w-full text-xs bg-background border border-border rounded-md px-1.5 py-0.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
           aria-label="Select target renderer"
         >
           <option value="">Generic (most compatible)</option>
@@ -169,42 +167,44 @@ export function DiagramDetectHeader({
             </option>
           ))}
         </select>
-        {rendererLookWarning ? (
-          <span className="hidden sm:flex text-[10px] text-amber-600 dark:text-amber-400 items-center gap-1">
-            <svg viewBox="0 0 16 16" fill="currentColor" className="w-3 h-3 shrink-0">
-              <path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8zm8-3a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 018 5zm0 8.25a1 1 0 110-2 1 1 0 010 2z" />
-            </svg>
-            {rendererLookWarning}
-          </span>
-        ) : (
-          rendererProfile && (
-            <span className="hidden sm:block text-[10px] text-muted-foreground/50">
-              {rendererProfile.mermaidVersionApprox}
-            </span>
-          )
-        )}
-        {rendererProfile && onNavigateToRendererExport && (
-          <button
-            type="button"
-            onClick={() => onNavigateToRendererExport(rendererProfile.id)}
-            aria-label={`Open ${rendererProfile.shortName} export card in Reference`}
-            title={`Open Reference > Use in… for ${rendererProfile.displayName}`}
-            className="shrink-0 inline-flex items-center gap-1 rounded border border-primary/25 bg-primary/5 px-1.5 py-0.5 text-[10px] font-medium text-primary transition-colors hover:bg-primary/15"
-          >
-            <span aria-hidden="true">→</span>
-            Use in…
-          </button>
+        {(rendererProfile || rendererLookWarning) && (
+          <div className="col-start-2 flex flex-wrap items-center gap-1.5">
+            {rendererLookWarning ? (
+              <span className="flex text-xs text-amber-700 dark:text-amber-400 items-center gap-1">
+                <svg viewBox="0 0 16 16" fill="currentColor" className="w-3 h-3 shrink-0">
+                  <path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8zm8-3a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 018 5zm0 8.25a1 1 0 110-2 1 1 0 010 2z" />
+                </svg>
+                {rendererLookWarning}
+              </span>
+            ) : (
+              rendererProfile && (
+                <span className="text-xs text-muted-foreground">
+                  {rendererProfile.mermaidVersionApprox}
+                </span>
+              )
+            )}
+            {rendererProfile && onNavigateToRendererExport && (
+              <button
+                type="button"
+                onClick={() => onNavigateToRendererExport(rendererProfile.id)}
+                aria-label={`Open ${rendererProfile.shortName} export card in Reference`}
+                title={`Open Reference > Use in… for ${rendererProfile.displayName}`}
+                className="min-h-6 inline-flex items-center gap-1 rounded border border-primary/25 bg-primary/5 px-1.5 py-0.5 text-xs font-medium text-accent-foreground transition-colors hover:bg-primary/15"
+              >
+                <span aria-hidden="true">→</span>
+                Use in…
+              </button>
+            )}
+          </div>
         )}
       </div>
 
-      <div className="w-px h-3.5 bg-border/60 shrink-0 hidden sm:block" aria-hidden="true" />
-
       {/* Look */}
-      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <span className="hidden sm:inline text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
+      <div className="contents">
+        <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
           Look
         </span>
-        <div className="flex gap-1 shrink-0">
+        <div className="flex flex-wrap gap-1">
           {(
             [
               { value: "classic" as MermaidLook, label: "Classic" },
@@ -216,7 +216,8 @@ export function DiagramDetectHeader({
               key={opt.value}
               type="button"
               onClick={() => onLookChange(opt.value)}
-              className={`text-[10px] px-2 py-0.5 rounded-full border font-medium transition-all ${
+              aria-pressed={look === opt.value}
+              className={`text-xs min-h-6 px-2 py-0.5 rounded-full border font-medium transition-all ${
                 look === opt.value
                   ? "border-primary/50 bg-primary/10 text-accent-foreground"
                   : "border-border bg-background hover:border-primary/40 hover:bg-muted text-muted-foreground"
@@ -227,30 +228,24 @@ export function DiagramDetectHeader({
           ))}
         </div>
         {look !== "classic" && (
-          <span className="hidden sm:block text-[10px] text-muted-foreground/60">
+          <span className="col-start-2 text-xs text-muted-foreground">
             {look === "neo" ? "v11+ required" : "sketch style"}
           </span>
         )}
       </div>
 
       {showSyntaxTipButton && onResetSyntaxHints && (
-        <>
-          <div
-            className="w-px h-3.5 bg-border/60 shrink-0 hidden sm:block ml-auto"
-            aria-hidden="true"
-          />
-          <button
-            type="button"
-            onClick={onResetSyntaxHints}
-            className="shrink-0 text-[10px] text-muted-foreground/50 hover:text-sky-500 dark:hover:text-sky-400 transition-colors inline-flex items-center gap-1"
-            aria-label="Show syntax tip for this diagram type"
-          >
-            <svg viewBox="0 0 16 16" fill="currentColor" className="w-3 h-3" aria-hidden="true">
-              <path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8zm6.5-1.5A.75.75 0 017.25 6h1a.75.75 0 01.75.75v3.75h.25a.75.75 0 010 1.5h-2a.75.75 0 010-1.5h.25V7.5h-.25a.75.75 0 01-.75-.75zM8 4a1 1 0 110 2 1 1 0 010-2z" />
-            </svg>
-            Show syntax tip
-          </button>
-        </>
+        <button
+          type="button"
+          onClick={onResetSyntaxHints}
+          className="col-span-2 min-h-6 text-xs text-muted-foreground hover:text-sky-700 dark:hover:text-sky-400 transition-colors inline-flex items-center gap-1"
+          aria-label="Show syntax tip for this diagram type"
+        >
+          <svg viewBox="0 0 16 16" fill="currentColor" className="w-3 h-3" aria-hidden="true">
+            <path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8zm6.5-1.5A.75.75 0 017.25 6h1a.75.75 0 01.75.75v3.75h.25a.75.75 0 010 1.5h-2a.75.75 0 010-1.5h.25V7.5h-.25a.75.75 0 01-.75-.75zM8 4a1 1 0 110 2 1 1 0 010-2z" />
+          </svg>
+          Show syntax tip
+        </button>
       )}
     </div>
   );
