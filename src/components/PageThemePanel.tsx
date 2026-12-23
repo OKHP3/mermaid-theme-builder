@@ -3,8 +3,11 @@ import { themeActionClass } from "@/components/ThemeLibraryStatus";
 import { writeToClipboard } from "@/lib/clipboard";
 import { downloadTextFile, makeFilename } from "@/lib/exporters";
 import { renderDiagram } from "@/lib/mermaid-renderer";
-import { buildPageThemeCss, pageThemeVariables } from "@/lib/page-theme-css";
+import { buildPageThemeCss, pageThemeVariables, type DarkModeSwitch } from "@/lib/page-theme-css";
 import type { Palette, ThemeColor } from "@/lib/palettes";
+
+const SELECT =
+  "w-full text-xs bg-background border border-border rounded-md px-2.5 py-1.5 text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
 
 const SAMPLE = "flowchart TD\n  A[Draft] --> B{Review}\n  B -->|Approve| C[Publish]";
 
@@ -35,6 +38,7 @@ export function PageThemePanel({
   const id = useId();
   const renderId = `mtb-page-theme-${id.replace(/[^a-zA-Z0-9]/g, "")}`;
   const [darkId, setDarkId] = useState("");
+  const [darkMode, setDarkMode] = useState<DarkModeSwitch>("system");
   const [svg, setSvg] = useState("");
   const [failed, setFailed] = useState(false);
 
@@ -66,7 +70,7 @@ export function PageThemePanel({
     };
   }, [renderId, font]);
 
-  const css = () => buildPageThemeCss(light, { dark });
+  const css = () => buildPageThemeCss(light, { dark, darkMode });
 
   const previews = [
     { label: "Light", vars: lightVars, markup: svg },
@@ -94,7 +98,7 @@ export function PageThemePanel({
         id={`${id}-dark`}
         value={dark ? darkId : ""}
         onChange={(event) => setDarkId(event.target.value)}
-        className="w-full text-xs bg-background border border-border rounded-md px-2.5 py-1.5 text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        className={SELECT}
       >
         <option value="">None</option>
         {choices.map((theme) => (
@@ -103,6 +107,25 @@ export function PageThemePanel({
           </option>
         ))}
       </select>
+      {dark && (
+        <>
+          <label
+            htmlFor={`${id}-switch`}
+            className="mt-2 text-xs font-medium text-foreground block mb-1"
+          >
+            Turn dark mode on with
+          </label>
+          <select
+            id={`${id}-switch`}
+            value={darkMode}
+            onChange={(event) => setDarkMode(event.target.value as DarkModeSwitch)}
+            className={SELECT}
+          >
+            <option value="system">The reader's system setting</option>
+            <option value="site">The site's own light and dark switch</option>
+          </select>
+        </>
+      )}
 
       {failed ? (
         <p role="status" className="mt-3 text-xs text-muted-foreground">

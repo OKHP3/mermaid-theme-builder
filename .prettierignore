@@ -11,5 +11,6 @@ test-results/
 playwright-report/
 coverage/
 
-# Written by a Vitest file snapshot, which compares it byte for byte
+# Written by Vitest file snapshots, which compare them byte for byte
 src/data/color-coverage.json
+src/data/mermaid-css-variables.json

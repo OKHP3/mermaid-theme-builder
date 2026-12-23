@@ -1,7 +1,13 @@
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
+import cssVariableNames from "@/data/mermaid-css-variables.json";
 import { familyThemeOverlay, type ThemeVariableValue } from "./family-theming";
-import { MERMAID_CSS_VARIABLES } from "./mermaid-css-variables";
 import type { Palette } from "./palettes";
+
+/**
+ * Every theme variable that Mermaid reads from a `--mermaid-*` CSS variable, measured from the
+ * installed package by page-theme-css.test.ts. Palette lists have no CSS variable.
+ */
+const MERMAID_CSS_VARIABLES: ReadonlySet<string> = new Set(cssVariableNames);
 
 const HEX_RE = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 // Quotes must pair up. An open quote would swallow the rest of the stylesheet.
@@ -101,35 +107,48 @@ function rule(selector: string, names: string[], vars: Record<string, string>): 
   return `${selector} {\n${lines.join("\n")}\n}`;
 }
 
+/** What turns the dark theme on: the reader's device, or the site's own light and dark switch. */
+export type DarkModeSwitch = "system" | "site";
+
+// Tailwind, VitePress and most toggles; Docusaurus and daisyUI; Bootstrap; Material for MkDocs.
+const SITE_DARK_SELECTORS = [
+  ".dark",
+  '[data-theme="dark"]',
+  '[data-bs-theme="dark"]',
+  '[data-md-color-scheme="slate"]',
+];
+
 /** One stylesheet that themes every Mermaid 13 diagram on a page. */
-export function buildPageThemeCss(light: Palette, { dark }: { dark?: Palette } = {}): string {
+export function buildPageThemeCss(
+  light: Palette,
+  { dark, darkMode = "system" }: { dark?: Palette; darkMode?: DarkModeSwitch } = {}
+): string {
   const lightVars = pageThemeVariables(light);
   const darkVars = dark ? pageThemeVariables(dark) : undefined;
   const names = Object.keys({ ...lightVars, ...darkVars });
 
   const header = [
     `Mermaid page theme: ${commentText(light.name)}`,
-    ...(dark ? [`Dark mode: ${commentText(dark.name)}`] : []),
-    "Themes every Mermaid 13 diagram on the page without editing the diagrams.",
-    "Add it to your site's stylesheet. Needs Mermaid 13 with inline SVG output.",
     ...(dark
       ? [
-          "Dark mode follows the system setting. To force a mode, put",
-          'data-theme="dark" or data-theme="light" (or class dark or light) on the root element.',
+          `Dark mode: ${commentText(dark.name)}`,
+          darkMode === "system"
+            ? "Dark mode follows the reader's system setting."
+            : "Dark mode follows the site's own switch.",
         ]
       : []),
+    "Themes every Mermaid 13 diagram on the page without editing the diagrams.",
+    "Add it to your site's stylesheet. Needs Mermaid 13 with inline SVG output.",
     "Git branch lines and chart series keep Mermaid's own colors.",
   ];
 
   const blocks = [rule(":root", names, lightVars)];
-  if (darkVars) {
+  if (darkVars && darkMode === "system") {
     const media = rule(":root", names, darkVars).replace(/^/gm, "  ");
-    blocks.push(
-      `@media (prefers-color-scheme: dark) {\n${media}\n}`,
-      rule(':root.light,\n:root[data-theme="light"]', names, lightVars),
-      // `.dark` has to follow the media query: both have the same specificity as `:root`.
-      rule('.dark,\n:root[data-theme="dark"]', names, darkVars)
-    );
+    blocks.push(`@media (prefers-color-scheme: dark) {\n${media}\n}`);
+  } else if (darkVars) {
+    // Same specificity as `:root`, so this block has to come second.
+    blocks.push(rule(SITE_DARK_SELECTORS.join(",\n"), names, darkVars));
   }
 
   const themes = darkVars ? [lightVars, darkVars] : [lightVars];

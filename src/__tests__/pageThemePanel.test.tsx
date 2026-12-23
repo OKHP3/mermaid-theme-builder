@@ -33,6 +33,15 @@ describe("PageThemePanel", () => {
     await waitFor(() => expect(onShowToast).toHaveBeenCalledWith("Copied the page theme CSS."));
     expect(writeText.mock.calls[0][0]).toContain(`Dark mode: ${night.name}`);
 
+    expect(writeText.mock.calls[0][0]).toContain("@media (prefers-color-scheme: dark)");
+    fireEvent.change(screen.getByLabelText("Turn dark mode on with"), {
+      target: { value: "site" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Copy CSS" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
+    expect(writeText.mock.calls[1][0]).toContain('[data-theme="dark"]');
+    expect(writeText.mock.calls[1][0]).not.toContain("@media");
+
     // One drawing, shown twice with separate ids and only the variables changed.
     await waitFor(() => expect(document.querySelectorAll("figure svg")).toHaveLength(2), {
       timeout: 10_000,

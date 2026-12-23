@@ -2,7 +2,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
 import * as overlays from "@/lib/family-theming";
-import { MERMAID_CSS_VARIABLES } from "@/lib/mermaid-css-variables";
 import { buildPageThemeCss, DEFAULT_THEME_FILLS, pageThemeVariables } from "@/lib/page-theme-css";
 import { BUILTIN_PALETTES, type Palette } from "@/lib/palettes";
 import {
@@ -40,8 +39,9 @@ describe("page theme variables against the installed Mermaid", () => {
     expect(new Set(fills.map((match) => match[1]))).toEqual(new Set(DEFAULT_THEME_FILLS));
   });
 
-  it("lists only names that a rendered diagram references", () => {
-    expect([...MERMAID_CSS_VARIABLES].filter((name) => !referenced.has(name))).toEqual([]);
+  it("matches the variable names in the installed Mermaid's output", async () => {
+    const json = `${JSON.stringify([...referenced].sort(), null, 2)}\n`;
+    await expect(json).toMatchFileSnapshot("../data/mermaid-css-variables.json");
   });
 
   it("emits every referenced name that the palette or an overlay sets", () => {
@@ -81,16 +81,23 @@ describe("buildPageThemeCss", () => {
     expect(css).toContain("Needs Mermaid 13");
   });
 
-  it("follows the system setting and lets an explicit switch win", () => {
+  it("follows the system setting", () => {
     const css = buildPageThemeCss(light, { dark });
     expect(css).toMatch(
       /@media \(prefers-color-scheme: dark\) \{\n {2}:root \{\n {4}--mermaid-primaryColor: #ddeeff;/
     );
-    expect(block(css, ':root[data-theme="light"]')).toContain("#112233");
-    expect(block(css, ':root[data-theme="dark"]')).toContain("#ddeeff");
-    // Equal specificity, so source order decides for `.dark`.
-    expect(css.indexOf(".dark,")).toBeGreaterThan(css.indexOf("@media"));
-    expect(css).not.toContain("color-scheme: light");
+    expect(css).not.toContain(".dark");
+  });
+
+  it("follows only the site's own switch when asked, so a dark device cannot override it", () => {
+    const css = buildPageThemeCss(light, { dark, darkMode: "site" });
+    expect(css).not.toContain("@media");
+    for (const selector of [".dark", "data-theme", "data-bs-theme", "data-md-color-scheme"]) {
+      expect(css).toContain(selector);
+    }
+    // Equal specificity, so source order decides.
+    expect(css.indexOf(".dark,")).toBeGreaterThan(css.indexOf(":root"));
+    expect(css.slice(css.indexOf(".dark,"))).toContain("--mermaid-primaryColor: #ddeeff;");
   });
 
   it("gives the default theme's series boxes the theme's node fill", () => {
@@ -102,9 +109,7 @@ describe("buildPageThemeCss", () => {
 
   it("clears a value that only the other theme sets", () => {
     const css = buildPageThemeCss(light, { dark });
-    expect(block(css, ':root[data-theme="dark"]')).toContain(
-      "--mermaid-edgeLabelBackground: initial;"
-    );
+    expect(css.slice(css.indexOf("@media"))).toContain("--mermaid-edgeLabelBackground: initial;");
   });
 
   it("leaves out palette lists, objects and names Mermaid does not read", () => {
