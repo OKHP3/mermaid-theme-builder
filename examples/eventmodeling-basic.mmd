@@ -1,28 +1,9 @@
 eventmodeling
-  Command PlaceOrder
-  Event OrderPlaced
-  Command ProcessPayment
-  Event PaymentProcessed
-  Event PaymentFailed
-  Command ShipOrder
-  Event OrderShipped
-  Event OrderDelivered
-  Command CancelOrder
-  Event OrderCanceled
-  View OrderStatus
 
-  PlaceOrder --> OrderPlaced
-  OrderPlaced --> ProcessPayment
-  ProcessPayment --> PaymentProcessed
-  ProcessPayment --> PaymentFailed
-  PaymentProcessed --> ShipOrder
-  ShipOrder --> OrderShipped
-  OrderShipped --> OrderDelivered
-  OrderPlaced --> CancelOrder
-  CancelOrder --> OrderCanceled
-  OrderPlaced --> OrderStatus
-  PaymentProcessed --> OrderStatus
-  PaymentFailed --> OrderStatus
-  OrderShipped --> OrderStatus
-  OrderDelivered --> OrderStatus
-  OrderCanceled --> OrderStatus
+tf 01 ui Cart
+tf 02 cmd PlaceOrder
+tf 03 evt OrderPlaced
+tf 04 rmo OpenOrders
+tf 05 pcr Warehouse
+tf 06 cmd ShipOrder
+tf 07 evt OrderShipped

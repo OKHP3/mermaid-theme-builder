@@ -850,49 +850,67 @@
 .studio-preview {
   min-width: 0;
 }
-.cross-diagram-gallery {
-  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
-  border-bottom: 1px solid hsl(var(--border));
+.theme-sheet {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 4);
+}
+.theme-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 44), 1fr));
+  gap: calc(var(--spacing) * 3);
+}
+.theme-sheet-card {
+  position: relative;
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  min-width: 0;
+  padding: calc(var(--spacing) * 2);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
   background: hsl(var(--card));
+  font-size: var(--text-xs);
 }
-.studio-preview[data-gallery-open="true"] {
-  overflow-y: auto;
+.theme-sheet-card:hover {
+  border-color: hsl(var(--primary));
 }
-.theme-studio[data-gallery-open="true"] > .workspace-library,
-.theme-studio[data-gallery-open="true"] .studio-inspector {
-  display: none;
+.theme-sheet-card:has(:focus-visible) {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: calc(var(--spacing) * 0.75);
 }
-.studio-preview[data-gallery-open="true"] .studio-canvas {
-  flex: none;
-  height: calc(var(--spacing) * 85);
-  min-height: calc(var(--spacing) * 70);
+.theme-sheet-picture {
+  display: block;
+  height: calc(var(--spacing) * 36);
+  padding: calc(var(--spacing) * 2);
+  overflow: hidden;
+  border-radius: calc(var(--radius) / 2);
 }
-@media (min-width: 768px) {
-  .studio-preview[data-gallery-open="true"] {
-    display: grid;
-    grid-template-columns: calc(var(--spacing) * 57.5) minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    align-content: start;
+.theme-sheet-picture > svg {
+  width: 100%;
+  height: 100%;
+  /* Mermaid limits the width inline so that a diagram never grows past its own size. */
+  max-width: 100% !important;
+}
+.theme-sheet-open {
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.theme-sheet-open:focus-visible {
+  outline: none;
+}
+.theme-sheet-open::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+@media (max-width: 767px) {
+  .theme-studio[data-gallery-open="true"] > .workspace-library,
+  .theme-studio[data-gallery-open="true"] .studio-inspector {
+    display: none;
   }
-  .studio-preview[data-gallery-open="true"] > div:first-child,
-  .studio-preview[data-gallery-open="true"] .studio-caption {
-    grid-column: 1 / -1;
-  }
-  .studio-preview[data-gallery-open="true"] .studio-canvas {
-    height: 100%;
-  }
-  .studio-preview[data-gallery-open="true"] .gallery-samples {
-    grid-template-columns: 1fr;
-  }
-  .studio-preview[data-gallery-open="true"] .gallery-samples button {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: calc(var(--spacing) / 2) calc(var(--spacing) * 2);
-  }
-  .studio-preview[data-gallery-open="true"] .gallery-number {
-    grid-row: span 2;
-  }
-  .studio-gallery {
-    border-right: 1px solid hsl(var(--border));
+  .theme-sheet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .gallery-heading {
@@ -910,38 +928,6 @@
 .gallery-compatibility {
   font-size: var(--text-xs);
   color: hsl(var(--foreground));
-}
-.gallery-samples {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: calc(var(--spacing) * 2);
-  margin: calc(var(--spacing) * 3) 0;
-}
-.gallery-samples button {
-  display: grid;
-  text-align: left;
-  gap: var(--spacing);
-  padding: calc(var(--spacing) * 2.5);
-  border: 1px solid hsl(var(--border));
-  border-radius: var(--radius);
-  font-size: var(--text-xs);
-  background: hsl(var(--background));
-  overflow-wrap: anywhere;
-}
-.gallery-samples button[aria-pressed="true"] {
-  border-color: hsl(var(--primary));
-  box-shadow: inset 0 0 0 1px hsl(var(--primary));
-}
-.gallery-samples button:focus-visible {
-  outline: 2px solid hsl(var(--primary));
-  outline-offset: calc(var(--spacing) * 0.75);
-}
-.gallery-number {
-  font-family: "JetBrains Mono", monospace;
-  font-weight: 700;
-}
-.gallery-samples small {
-  font-size: inherit;
 }
 .studio-preview > div:first-child {
   flex-wrap: wrap;

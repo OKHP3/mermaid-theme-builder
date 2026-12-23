@@ -1389,6 +1389,86 @@ flowchart RL
     classDef rose stroke:#fb7185,fill:#fff1f2
     classDef yellow stroke:#facc15,fill:#fefce8`;
 
+const CYNEFIN_DIAGRAM_DECISIONS = `cynefin
+    title Choosing how to diagram
+
+    clear
+        "Reuse the team template"
+        "Fix a label"
+
+    complicated
+        "Compare layout engines"
+        "Ask a modeling expert"
+
+    complex
+        "Prototype three views"
+        "Watch readers use them"
+
+    chaotic
+        "Restore the last good version"
+
+    confusion
+        "Agree on the question first"`;
+
+const RAILROAD_HEX_COLOR = `railroad-ebnf
+title "Hex color"
+
+color = "#", ( short | long ) ;
+long = short, short ;
+short = digit, digit, digit ;
+digit = "0-9" | "a-f" ;`;
+
+const SWIMLANE_THEME_REVIEW = `swimlane LR
+    subgraph Author
+        draft[Draft the diagram]
+        publish[Publish]
+    end
+
+    subgraph Builder[Theme Builder]
+        theme[Apply the theme]
+        check[Check contrast]
+    end
+
+    subgraph Reviewer
+        review{Approved?}
+    end
+
+    draft --> theme --> check --> review
+    review -->|Yes| publish
+    review -->|No| draft`;
+
+const USECASE_THEME_BUILDER = `usecase
+direction LR
+actor Author
+actor Reviewer
+systemBoundary "Theme Builder"
+    Compose("Compose a theme")
+    Apply("Apply it to a diagram")
+    Check("Check contrast")
+end
+Author --> Compose
+Author --> Apply
+Reviewer --> Check`;
+
+const TREEVIEW_DOCS_FOLDER = `treeView
+├── docs/
+│   ├── architecture.md ## themed for GitHub
+│   ├── order-flow.md :::highlight ## needs review
+│   └── images/
+│       └── order-flow.svg
+├── team.theme.json ## the shared theme
+└── README.md`;
+
+const EVENTMODELING_ORDER_FLOW = `eventmodeling
+
+tf 01 ui Cart
+tf 02 cmd PlaceOrder
+tf 03 evt OrderPlaced
+tf 04 rmo OpenOrders
+tf 05 pcr Warehouse
+tf 06 cmd ShipOrder
+tf 07 evt OrderShipped`;
+
 export const EXAMPLE_CATALOG: ExampleEntry[] = [
   {
     id: "compose-instructions",
@@ -2052,6 +2132,67 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     badge: "Beta",
     description: "A YAML configuration with nested preview and export settings.",
     tags: ["yaml", "configuration"],
+  },
+  {
+    id: "cynefin-diagram-decisions",
+    label: "Cynefin framework",
+    family: "cynefin",
+    category: "specialty",
+    content: CYNEFIN_DIAGRAM_DECISIONS,
+    badge: "Beta",
+    description:
+      "Sorts diagram work by how predictable it is, from reusing a template to agreeing on the question.",
+    tags: ["cynefin", "decision", "sense-making"],
+  },
+  {
+    id: "railroad-hex-color",
+    label: "Railroad: hex color",
+    family: "railroad",
+    category: "specialty",
+    content: RAILROAD_HEX_COLOR,
+    badge: "Beta",
+    description: "The grammar of a hex color, the value behind every theme swatch.",
+    tags: ["railroad", "grammar", "ebnf"],
+  },
+  {
+    id: "swimlane-theme-review",
+    label: "Swimlane: theme review",
+    family: "swimlane",
+    category: "flow",
+    content: SWIMLANE_THEME_REVIEW,
+    badge: "Beta",
+    description: "Who does what when a themed diagram goes through review.",
+    tags: ["swimlane", "process", "handoff"],
+  },
+  {
+    id: "usecase-theme-builder",
+    label: "Use case: Theme Builder",
+    family: "usecase",
+    category: "structural",
+    content: USECASE_THEME_BUILDER,
+    badge: "Beta",
+    description: "Authors and reviewers, and what each one does in the Theme Builder.",
+    tags: ["usecase", "uml", "actors"],
+  },
+  {
+    id: "treeview-docs-folder",
+    label: "Tree view: docs folder",
+    family: "treeView",
+    category: "structural",
+    content: TREEVIEW_DOCS_FOLDER,
+    badge: "Beta",
+    description: "A documentation folder with a shared theme file and one highlighted document.",
+    tags: ["treeview", "files", "documentation"],
+  },
+  {
+    id: "eventmodeling-order-flow",
+    label: "Event model: order flow",
+    family: "eventModeling",
+    category: "timeline",
+    content: EVENTMODELING_ORDER_FLOW,
+    badge: "Beta",
+    description: "An order from cart to shipment as commands, events and read models.",
+    tags: ["event-modeling", "commands", "events"],
   },
   {
     id: "info-mermaid-version",

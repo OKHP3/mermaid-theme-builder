@@ -1,0 +1,12 @@
+usecase
+direction LR
+actor Author
+actor Reviewer
+systemBoundary "Theme Builder"
+    Compose("Compose a theme")
+    Apply("Apply it to a diagram")
+    Check("Check contrast")
+end
+Author --> Compose
+Author --> Apply
+Reviewer --> Check

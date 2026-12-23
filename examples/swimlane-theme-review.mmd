@@ -1,0 +1,18 @@
+swimlane LR
+    subgraph Author
+        draft[Draft the diagram]
+        publish[Publish]
+    end
+
+    subgraph Builder[Theme Builder]
+        theme[Apply the theme]
+        check[Check contrast]
+    end
+
+    subgraph Reviewer
+        review{Approved?}
+    end
+
+    draft --> theme --> check --> review
+    review -->|Yes| publish
+    review -->|No| draft

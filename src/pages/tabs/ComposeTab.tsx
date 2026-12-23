@@ -12,8 +12,7 @@ import {
   type MermaidLook,
 } from "@/lib/theme-engine";
 import { MermaidPreview } from "@/components/MermaidPreview";
-import { CrossDiagramGallery } from "@/components/CrossDiagramGallery";
-import { CROSS_DIAGRAM_SAMPLES } from "@/lib/cross-diagram-preview";
+import { ThemeSheet } from "@/components/ThemeSheet";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { PromptScaffoldModal } from "@/components/PromptScaffoldModal";
 import { GENERIC_EXAMPLE } from "@/data/examples";
@@ -425,14 +424,19 @@ export function ComposeTab({
   }, []);
 
   const [galleryOpen, setGalleryOpen] = useState(false);
-  const [gallerySampleId, setGallerySampleId] = useState(
-    CROSS_DIAGRAM_SAMPLES[0]?.entry.id ?? defaultSample.id
-  );
+  const samplePickerRef = useRef<HTMLSelectElement>(null);
   const sampleEntry = useMemo(
-    () =>
-      EXAMPLE_CATALOG.find((e) => e.id === (galleryOpen ? gallerySampleId : selectedSampleId)) ??
-      defaultSample,
-    [selectedSampleId, defaultSample, galleryOpen, gallerySampleId]
+    () => EXAMPLE_CATALOG.find((entry) => entry.id === selectedSampleId) ?? defaultSample,
+    [selectedSampleId, defaultSample]
+  );
+  const openSample = useCallback(
+    (id: string) => {
+      handleSampleIdChange(id);
+      setGalleryOpen(false);
+      // The card that had focus is gone. The picker now names the open sample.
+      requestAnimationFrame(() => samplePickerRef.current?.focus());
+    },
+    [handleSampleIdChange]
   );
 
   const sampleCapability = useMemo(() => {
@@ -1760,6 +1764,7 @@ export function ComposeTab({
               {galleryOpen ? "Compare theme" : "Theme Preview"}
             </span>
             <select
+              ref={samplePickerRef}
               hidden={galleryOpen}
               value={selectedSampleId}
               onChange={(e) => {
@@ -1793,17 +1798,16 @@ export function ComposeTab({
             </span>
           </div>
           {galleryOpen && (
-            <div id="compose-cross-diagram-gallery" className="studio-gallery shrink-0">
-              <CrossDiagramGallery
-                selectedId={gallerySampleId}
-                onSelect={setGallerySampleId}
-                rendererTarget={rendererTarget}
-                look={look}
+            <div id="compose-cross-diagram-gallery" className="flex-1 min-h-0 overflow-y-auto">
+              <ThemeSheet
+                options={exportOptions}
+                background={paletteColor(selectedPalette, "background")}
+                onOpenSample={openSample}
                 onUseTheme={() => onSwitchTab("apply")}
               />
             </div>
           )}
-          {isBetaPreview && (
+          {!galleryOpen && isBetaPreview && (
             <div
               role="note"
               className="flex-none flex items-start gap-2 px-4 py-2 border-b border-amber-500/20 bg-amber-500/5 text-[11px] text-amber-700 dark:text-amber-400"
@@ -1834,9 +1838,8 @@ export function ComposeTab({
               </button>
             </div>
           )}
-          <div className="studio-canvas flex-1 overflow-auto p-4">
+          <div className="studio-canvas flex-1 overflow-auto p-4" hidden={galleryOpen}>
             <MermaidPreview
-              key={galleryOpen ? "gallery" : "single"}
               code={sampleThemedCode}
               source={sampleEntry.content}
               className="w-full h-full"
@@ -1845,7 +1848,7 @@ export function ComposeTab({
               background={paletteColor(selectedPalette, "background")}
             />
           </div>
-          {sampleCapability && (
+          {!galleryOpen && sampleCapability && (
             <div className="studio-caption flex-none border-t border-border px-4 py-2 bg-amber-50/60 dark:bg-amber-950/20">
               <p className="text-[11px] text-amber-700 dark:text-amber-400 leading-relaxed">
                 <span className="font-semibold">{sampleCapability.displayName}:</span>{" "}

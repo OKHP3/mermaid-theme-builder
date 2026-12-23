@@ -143,6 +143,13 @@ const FAMILY_ALIAS_TO_REGISTRY_ID: Record<string, DiagramFamily> = {
   agentflow: "agentflow",
   json: "json",
   info: "info",
+
+  // one example for every remaining family
+  cynefin: "cynefin",
+  railroad: "railroad",
+  swimlane: "swimlane",
+  usecase: "usecase",
+  treeView: "treeView",
 };
 
 describe("EXAMPLE_CATALOG — registry consistency guard", () => {

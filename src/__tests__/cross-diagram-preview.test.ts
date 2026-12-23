@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
 import { CROSS_DIAGRAM_SAMPLES, previewCompatibility } from "@/lib/cross-diagram-preview";
+import { detectDiagram } from "@/lib/detector";
 import { queuePreviewRender } from "@/lib/preview-render-queue";
 
 describe("cross-diagram previews", () => {
-  it("reuses three distinct stable catalog families with real source", () => {
-    expect(CROSS_DIAGRAM_SAMPLES).toHaveLength(3);
-    expect(new Set(CROSS_DIAGRAM_SAMPLES.map((sample) => sample.capability.id)).size).toBe(3);
-    for (const sample of CROSS_DIAGRAM_SAMPLES) {
-      expect(sample.entry.content.trim()).not.toBe("");
-      expect(sample.entry.badge ?? "").not.toMatch(/Beta|Experimental/);
+  it("has one sample for every diagram type that a theme can style", () => {
+    const sampled = CROSS_DIAGRAM_SAMPLES.map(({ capability }) => capability.id);
+    const themeable = DIAGRAM_CAPABILITIES.map(({ id }) => id).filter((id) => id !== "info");
+    expect(sampled).toEqual(themeable);
+    for (const { entry, capability } of CROSS_DIAGRAM_SAMPLES) {
+      expect(detectDiagram(entry.content).family).toBe(capability.id);
     }
   });
 
