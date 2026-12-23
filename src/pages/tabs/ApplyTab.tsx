@@ -695,6 +695,7 @@ export function ApplyTab({
           onColorChange={onColorChange}
           onResetPalette={onResetPalette}
           onResetColor={onResetColor}
+          family={effectiveDetection.family}
           onClose={() => setShowColorEditor(false)}
           onSwitchToCompose={() => {
             setShowColorEditor(false);

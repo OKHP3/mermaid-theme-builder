@@ -1,5 +1,7 @@
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
+import { getCapabilityById, type DiagramFamily } from "@/data/mermaid-capabilities";
+import { familyUses } from "@/lib/color-coverage";
 import type { ThemeColor } from "@/lib/palettes";
 import { hasFontFamilyInjectionChars } from "@/lib/typography";
 
@@ -11,9 +13,17 @@ interface ColorSwatchProps {
   isOverridden?: boolean;
   /** Reset just this swatch back to its base palette value. */
   onReset?: (key: string) => void;
+  /** Diagram type on screen. A color it does not use gets a note. */
+  family?: DiagramFamily;
 }
 
-export function ColorSwatch({ color, onChange, isOverridden = false, onReset }: ColorSwatchProps) {
+export function ColorSwatch({
+  color,
+  onChange,
+  isOverridden = false,
+  onReset,
+  family,
+}: ColorSwatchProps) {
   const [localValue, setLocalValue] = useState(color.value);
   const hiddenPickerRef = useRef<HTMLInputElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -25,6 +35,12 @@ export function ColorSwatch({ color, onChange, isOverridden = false, onReset }: 
 
   const isHexColor = /^#[0-9a-fA-F]{3,8}$/.test(localValue);
   const isFontValue = color.key === "fontFamily";
+  const noteId = useId();
+  const unusedBy =
+    family && familyUses(family, color.key) === false
+      ? getCapabilityById(family)?.displayName
+      : undefined;
+  const describedBy = unusedBy ? noteId : undefined;
 
   const handleColorPicker = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -108,6 +124,7 @@ export function ColorSwatch({ color, onChange, isOverridden = false, onReset }: 
         onClick={isHexColor ? openPicker : undefined}
         title={isHexColor ? `Pick color for ${color.label}` : undefined}
         aria-label={isHexColor ? `Color picker for ${color.label}` : undefined}
+        aria-describedby={describedBy}
         className={`relative w-7 h-7 shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary${isHexColor ? " cursor-pointer" : ""}`}
       >
         <span
@@ -126,9 +143,15 @@ export function ColorSwatch({ color, onChange, isOverridden = false, onReset }: 
           value={localValue}
           onChange={handleTextInput}
           aria-label={`Hex value for ${color.label}`}
+          aria-describedby={describedBy}
           className="text-xs text-muted-foreground bg-transparent border-0 p-0 w-full focus:outline-none focus:text-foreground font-mono"
           placeholder="#000000"
         />
+        {unusedBy && (
+          <p id={noteId} className="text-[10px] text-muted-foreground italic leading-tight">
+            Not used by {unusedBy}
+          </p>
+        )}
       </div>
 
       {isOverridden && onReset && (

@@ -1,0 +1,236 @@
+{
+  "mermaid": "13.0.0",
+  "families": {
+    "agentflow": [
+      "lineColor",
+      "mainBkg",
+      "nodeBorder",
+      "primaryTextColor",
+      "textColor",
+      "titleColor"
+    ],
+    "architectureBeta": [
+      "lineColor",
+      "primaryBorderColor",
+      "primaryTextColor",
+      "textColor"
+    ],
+    "block": [
+      "clusterBkg",
+      "lineColor",
+      "mainBkg",
+      "nodeBorder",
+      "primaryTextColor",
+      "tertiaryBorderColor",
+      "tertiaryColor",
+      "textColor"
+    ],
+    "c4Diagram": [
+      "edgeLabelBackground",
+      "lineColor",
+      "nodeBorder",
+      "primaryBorderColor",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "tertiaryColor",
+      "textColor",
+      "titleColor"
+    ],
+    "classDiagram": [
+      "edgeLabelBackground",
+      "lineColor",
+      "mainBkg",
+      "nodeBorder",
+      "primaryTextColor",
+      "titleColor"
+    ],
+    "erDiagram": [
+      "background",
+      "lineColor",
+      "mainBkg",
+      "nodeBorder",
+      "primaryTextColor",
+      "tertiaryColor",
+      "textColor",
+      "titleColor"
+    ],
+    "flowchart": [
+      "clusterBkg",
+      "edgeLabelBackground",
+      "lineColor",
+      "mainBkg",
+      "nodeBorder",
+      "primaryTextColor",
+      "tertiaryBorderColor",
+      "tertiaryColor",
+      "textColor",
+      "titleColor"
+    ],
+    "gantt": [
+      "lineColor",
+      "mainBkg",
+      "primaryBorderColor",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "tertiaryColor",
+      "textColor",
+      "titleColor"
+    ],
+    "gitGraph": [
+      "background",
+      "lineColor",
+      "mainBkg",
+      "nodeBorder",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "titleColor"
+    ],
+    "info": [
+      "primaryTextColor",
+      "textColor"
+    ],
+    "ishikawa": [
+      "lineColor",
+      "mainBkg",
+      "primaryTextColor",
+      "textColor"
+    ],
+    "journey": [
+      "mainBkg",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "tertiaryColor",
+      "textColor"
+    ],
+    "json": [
+      "clusterBkg",
+      "lineColor",
+      "mainBkg",
+      "primaryBorderColor",
+      "primaryTextColor",
+      "textColor"
+    ],
+    "kanban": [
+      "background",
+      "nodeBorder",
+      "primaryColor",
+      "primaryTextColor",
+      "tertiaryColor",
+      "textColor"
+    ],
+    "mindmap": [
+      "mainBkg",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "tertiaryColor"
+    ],
+    "packet": [],
+    "pie": [
+      "lineColor",
+      "nodeBorder",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "tertiaryColor",
+      "titleColor"
+    ],
+    "quadrantChart": [
+      "lineColor",
+      "mainBkg",
+      "primaryBorderColor",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "tertiaryColor",
+      "titleColor"
+    ],
+    "radar": [
+      "lineColor",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "tertiaryColor",
+      "textColor"
+    ],
+    "requirementDiagram": [
+      "edgeLabelBackground",
+      "lineColor",
+      "mainBkg",
+      "nodeBorder",
+      "primaryTextColor",
+      "textColor"
+    ],
+    "sankey": [
+      "primaryTextColor",
+      "textColor"
+    ],
+    "sequenceDiagram": [
+      "lineColor",
+      "primaryBorderColor",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "tertiaryColor",
+      "titleColor"
+    ],
+    "stateDiagram": [
+      "background",
+      "clusterBkg",
+      "lineColor",
+      "nodeBorder",
+      "primaryColor",
+      "primaryTextColor",
+      "textColor",
+      "titleColor"
+    ],
+    "timeline": [
+      "clusterBkg",
+      "lineColor",
+      "mainBkg",
+      "nodeBorder",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "tertiaryColor",
+      "textColor"
+    ],
+    "treemap": [
+      "background",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor"
+    ],
+    "venn": [
+      "background",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor",
+      "tertiaryColor",
+      "textColor",
+      "titleColor"
+    ],
+    "wardley": [
+      "background",
+      "lineColor",
+      "primaryTextColor"
+    ],
+    "xychart": [
+      "background",
+      "primaryColor",
+      "primaryTextColor",
+      "secondaryColor"
+    ],
+    "zenuml": [
+      "background",
+      "mainBkg",
+      "nodeBorder",
+      "primaryTextColor",
+      "textColor"
+    ]
+  }
+}

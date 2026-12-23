@@ -992,6 +992,7 @@ export function ComposeTab({
                           customColors[selectedPaletteId]?.find((c) => c.key === color.key) ?? color
                         }
                         onChange={onColorChange}
+                        family={sampleCapability?.id}
                       />
                     ))}
                 </div>

@@ -5,6 +5,8 @@ import { getClassDefs } from "@/lib/theme-engine";
 import { extractUsedClasses, applyClassFix } from "@/lib/used-classes";
 import { DiagramInventory } from "@/components/DiagramInventory";
 import { ClassBrowser } from "@/components/ClassBrowser";
+import { ColorCoverageTable } from "@/components/ColorCoverageTable";
+import { MEASURED_MERMAID_VERSION } from "@/lib/color-coverage";
 import { RENDERER_PROFILES, supportLabel, supportColor } from "@/data/renderer-parity";
 import { PUBLIC_MERMAID_SKILLS, SKILL_ROLE_META } from "@/data/skills-catalog";
 import type { MyThemeSlot } from "@/lib/my-theme-slots";
@@ -480,6 +482,35 @@ export function ReferenceTab({
                 ))}
               </div>
             </div>
+          </div>
+        </details>
+
+        <details
+          className="group border-b border-border"
+          open={openRefSection === "colorCoverage"}
+          onToggle={(e) =>
+            handleRefSectionToggle("colorCoverage", (e.currentTarget as HTMLDetailsElement).open)
+          }
+        >
+          <summary className="flex items-center justify-between px-4 py-2.5 cursor-pointer list-none hover:bg-muted/40 transition-colors select-none">
+            <div className="flex items-center gap-2 flex-wrap">
+              <svg
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                className="w-3.5 h-3.5 text-muted-foreground shrink-0"
+                aria-hidden="true"
+              >
+                <path d="M3 4a1 1 0 011-1h3a1 1 0 011 1v3a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm9 0a1 1 0 011-1h3a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1V4zm-9 9a1 1 0 011-1h3a1 1 0 011 1v3a1 1 0 01-1 1H4a1 1 0 01-1-1v-3zm9 0a1 1 0 011-1h3a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-3z" />
+              </svg>
+              <span className="text-xs font-medium text-foreground">What each color controls</span>
+              <span className="text-[10px] text-muted-foreground">
+                Measured with Mermaid {MEASURED_MERMAID_VERSION}
+              </span>
+            </div>
+            <ChevronIcon />
+          </summary>
+          <div className="border-t border-border">
+            <ColorCoverageTable />
           </div>
         </details>
 

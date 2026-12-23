@@ -10,3 +10,6 @@ build/
 test-results/
 playwright-report/
 coverage/
+
+# Written by a Vitest file snapshot, which compares it byte for byte
+src/data/color-coverage.json

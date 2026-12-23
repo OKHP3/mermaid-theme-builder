@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { DiagramFamily } from "@/data/mermaid-capabilities";
 import type { Palette, ThemeColor } from "@/lib/palettes";
 import { ColorSwatch } from "@/components/ColorSwatch";
 
@@ -12,6 +13,7 @@ interface ColorEditorPanelProps {
   onResetColor: (key: string) => void;
   onClose: () => void;
   onSwitchToCompose: () => void;
+  family?: DiagramFamily;
 }
 
 export function ColorEditorPanel({
@@ -24,6 +26,7 @@ export function ColorEditorPanel({
   onResetColor,
   onClose,
   onSwitchToCompose,
+  family,
 }: ColorEditorPanelProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
@@ -137,6 +140,7 @@ export function ColorEditorPanel({
                   onChange={onColorChange}
                   isOverridden={isOverridden}
                   onReset={onResetColor}
+                  family={family}
                 />
               );
             })}
