@@ -73,7 +73,6 @@ function makeProps(inputCode: string) {
     customColors: {} as Record<string, never[]>,
     onColorChange: vi.fn(),
     onResetPalette: vi.fn(),
-    onResetColor: vi.fn(),
     hasCustomizations: false,
     inputCode,
     onInputChange: vi.fn(),

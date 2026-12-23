@@ -1,4 +1,4 @@
-import type { Palette } from "./palettes";
+import { COLOR_LABELS, type Palette } from "./palettes";
 import { normalizeDiagramDeclaration, type DiagramFamily } from "./detector";
 import { familyThemeOverlay, type ThemeVariableValue } from "./family-theming";
 import {
@@ -986,7 +986,7 @@ function buildScaffold(
 
   const colorLines = palette.colors
     .filter((c) => !["fontFamily", "edgeLabelBackground"].includes(c.key))
-    .map((c) => `  - ${c.label}: \`${c.value}\``)
+    .map((c) => `  - ${COLOR_LABELS[c.key] ?? c.label}: \`${c.value}\``)
     .join("\n");
 
   const initBlock = buildInitDirective(

@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
 import type { Palette, ThemeColor } from "@/lib/palettes";
-import { BRAND_PALETTES, UTILITY_PALETTES, paletteColor } from "@/lib/palettes";
+import { BRAND_PALETTES, UTILITY_PALETTES, baseColorValues, paletteColor } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
 import {
   generateThemedCode,
@@ -698,6 +698,7 @@ export function ComposeTab({
     () => [...BRAND_PALETTES, ...UTILITY_PALETTES, ...userPalettes],
     [userPalettes]
   );
+  const baseValues = baseColorValues(selectedPaletteId, allPalettes);
   const isCurrentUserPalette = userPalettes.some((p) => p.id === selectedPaletteId);
 
   return (
@@ -990,10 +991,9 @@ export function ComposeTab({
                     .map((color) => (
                       <ColorSwatch
                         key={color.key}
-                        color={
-                          customColors[selectedPaletteId]?.find((c) => c.key === color.key) ?? color
-                        }
+                        color={color}
                         onChange={onColorChange}
+                        baseValue={baseValues.get(color.key)}
                         family={sampleCapability?.id}
                       />
                     ))}

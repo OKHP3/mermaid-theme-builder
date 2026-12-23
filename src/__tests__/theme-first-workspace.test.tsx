@@ -18,7 +18,6 @@ const props: Parameters<typeof ApplyTab>[0] = {
   customColors: {},
   onColorChange: noop,
   onResetPalette: noop,
-  onResetColor: noop,
   hasCustomizations: false,
   inputCode: "flowchart LR\n A --> B",
   onInputChange: noop,

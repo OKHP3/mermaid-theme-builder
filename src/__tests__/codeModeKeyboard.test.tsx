@@ -93,7 +93,6 @@ function buildApplyTabProps(overrides: Record<string, unknown> = {}) {
     customColors: {},
     onColorChange: vi.fn(),
     onResetPalette: vi.fn(),
-    onResetColor: vi.fn(),
     hasCustomizations: false,
     inputCode: SAMPLE_INPUT,
     onInputChange: vi.fn(),

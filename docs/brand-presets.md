@@ -36,14 +36,14 @@ All three brand presets draw from a common palette of design tokens:
 
 | Role | Key | Value |
 |---|---|---|
-| Primary (nodes) | `primaryColor` | `#111827` |
+| Primary | `primaryColor` | `#111827` |
 | Primary text | `primaryTextColor` | `#e5e7eb` |
 | Primary border | `primaryBorderColor` | `#c46a2c` |
 | Lines & arrows | `lineColor` | `#c46a2c` |
-| Secondary nodes | `secondaryColor` | `#181f26` |
-| Tertiary nodes | `tertiaryColor` | `#1c3a34` |
+| Secondary | `secondaryColor` | `#181f26` |
+| Tertiary | `tertiaryColor` | `#1c3a34` |
 | Background | `background` | `#0d1117` |
-| Main background | `mainBkg` | `#111827` |
+| Node fill | `mainBkg` | `#111827` |
 | Node border | `nodeBorder` | `#c46a2c` |
 | Cluster background | `clusterBkg` | `#0d1117` |
 | Title color | `titleColor` | `#e6a03c` |
@@ -77,14 +77,14 @@ All three brand presets draw from a common palette of design tokens:
 
 | Role | Key | Value | Source token |
 |---|---|---|---|
-| Primary (nodes) | `primaryColor` | `#5b3a27` | `--okh-rust` |
+| Primary | `primaryColor` | `#5b3a27` | `--okh-rust` |
 | Primary text | `primaryTextColor` | `#f6f2ee` | `--okh-paper` |
 | Primary border | `primaryBorderColor` | `#c46a2c` | `--okh-orange` |
 | Lines & arrows | `lineColor` | `#a06e28` | `--okh-ochre` |
-| Secondary nodes | `secondaryColor` | `#676a2c` | `--okh-olive` |
-| Tertiary nodes | `tertiaryColor` | `#e6a03c` | `--okh-amber` |
+| Secondary | `secondaryColor` | `#676a2c` | `--okh-olive` |
+| Tertiary | `tertiaryColor` | `#e6a03c` | `--okh-amber` |
 | Background | `background` | `#f6f2ee` | `--okh-paper` |
-| Main background | `mainBkg` | `#eff2f5` | light mode bg |
+| Node fill | `mainBkg` | `#eff2f5` | light mode bg |
 | Node border | `nodeBorder` | `#a06e28` | `--okh-ochre` |
 | Cluster background | `clusterBkg` | `#f0ebe5` | soft paper |
 | Title color | `titleColor` | `#2a2320` | `--okh-espresso` |
@@ -118,14 +118,14 @@ All three brand presets draw from a common palette of design tokens:
 
 | Role | Key | Value | Derivation |
 |---|---|---|---|
-| Primary (nodes) | `primaryColor` | `#1c3a34` | `--okh-teal` |
+| Primary | `primaryColor` | `#1c3a34` | `--okh-teal` |
 | Primary text | `primaryTextColor` | `#f6f2ee` | `--okh-paper` |
 | Primary border | `primaryBorderColor` | `#2d6a4f` | medium teal-green |
 | Lines & arrows | `lineColor` | `#e6a03c` | `--okh-amber` (warm/playful) |
-| Secondary nodes | `secondaryColor` | `#52b788` | soft mint green |
-| Tertiary nodes | `tertiaryColor` | `#d8f3e6` | light teal-green |
+| Secondary | `secondaryColor` | `#52b788` | soft mint green |
+| Tertiary | `tertiaryColor` | `#d8f3e6` | light teal-green |
 | Background | `background` | `#f4fdf7` | very light mint |
-| Main background | `mainBkg` | `#d8f3e6` | soft teal |
+| Node fill | `mainBkg` | `#d8f3e6` | soft teal |
 | Node border | `nodeBorder` | `#2d6a4f` | medium green |
 | Cluster background | `clusterBkg` | `#e8f7ef` | light teal |
 | Title color | `titleColor` | `#1c3a34` | `--okh-teal` |

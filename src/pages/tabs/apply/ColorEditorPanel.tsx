@@ -1,16 +1,15 @@
 import { useEffect, useRef } from "react";
 import type { DiagramFamily } from "@/data/mermaid-capabilities";
-import type { Palette, ThemeColor } from "@/lib/palettes";
+import type { Palette } from "@/lib/palettes";
 import { ColorSwatch } from "@/components/ColorSwatch";
 
 interface ColorEditorPanelProps {
   selectedPalette: Palette;
-  selectedPaletteId: string;
-  customColors: Record<string, ThemeColor[]>;
+  /** The colors this theme started from, by key. */
+  baseValues: Map<string, string>;
   hasCustomizations: boolean;
   onColorChange: (key: string, value: string) => void;
   onResetPalette: () => void;
-  onResetColor: (key: string) => void;
   onClose: () => void;
   onSwitchToCompose: () => void;
   family?: DiagramFamily;
@@ -18,12 +17,10 @@ interface ColorEditorPanelProps {
 
 export function ColorEditorPanel({
   selectedPalette,
-  selectedPaletteId,
-  customColors,
+  baseValues,
   hasCustomizations,
   onColorChange,
   onResetPalette,
-  onResetColor,
   onClose,
   onSwitchToCompose,
   family,
@@ -130,20 +127,15 @@ export function ColorEditorPanel({
             {selectedPalette.description}
           </p>
           <div className="space-y-0.5">
-            {selectedPalette.colors.map((color) => {
-              const override = customColors[selectedPaletteId]?.find((c) => c.key === color.key);
-              const isOverridden = !!override && override.value !== color.value;
-              return (
-                <ColorSwatch
-                  key={color.key}
-                  color={override ?? color}
-                  onChange={onColorChange}
-                  isOverridden={isOverridden}
-                  onReset={onResetColor}
-                  family={family}
-                />
-              );
-            })}
+            {selectedPalette.colors.map((color) => (
+              <ColorSwatch
+                key={color.key}
+                color={color}
+                onChange={onColorChange}
+                baseValue={baseValues.get(color.key)}
+                family={family}
+              />
+            ))}
           </div>
         </div>
         <div className="flex-none border-t border-border px-3 py-2">

@@ -79,14 +79,14 @@ export const BUILTIN_PALETTES: Palette[] = [
     description: "Deep blues and teals — clean, professional, great for technical diagrams",
     version: "0.1.0",
     colors: [
-      { key: "primaryColor", label: "Primary (nodes)", value: "#1a4f8a" },
+      { key: "primaryColor", label: "Primary", value: "#1a4f8a" },
       { key: "primaryTextColor", label: "Primary text", value: "#3d3937" },
       { key: "primaryBorderColor", label: "Primary border", value: "#0d3060" },
       { key: "lineColor", label: "Lines & arrows", value: "#2563eb" },
-      { key: "secondaryColor", label: "Secondary nodes", value: "#0ea5e9" },
-      { key: "tertiaryColor", label: "Tertiary nodes", value: "#e0f2fe" },
+      { key: "secondaryColor", label: "Secondary", value: "#0ea5e9" },
+      { key: "tertiaryColor", label: "Tertiary", value: "#e0f2fe" },
       { key: "background", label: "Background", value: "#f0f9ff" },
-      { key: "mainBkg", label: "Main background", value: "#dbeafe" },
+      { key: "mainBkg", label: "Node fill", value: "#dbeafe" },
       { key: "nodeBorder", label: "Node border", value: "#1d4ed8" },
       { key: "clusterBkg", label: "Cluster background", value: "#e0f2fe" },
       { key: "titleColor", label: "Title color", value: "#1e3a5f" },
@@ -106,14 +106,14 @@ export const BUILTIN_PALETTES: Palette[] = [
     description: "Earthy greens and warm neutrals — approachable, calm, ideal for process flows",
     version: "0.1.0",
     colors: [
-      { key: "primaryColor", label: "Primary (nodes)", value: "#1a5c38" },
+      { key: "primaryColor", label: "Primary", value: "#1a5c38" },
       { key: "primaryTextColor", label: "Primary text", value: "#3d3937" },
       { key: "primaryBorderColor", label: "Primary border", value: "#0f3d25" },
       { key: "lineColor", label: "Lines & arrows", value: "#2d6a4f" },
-      { key: "secondaryColor", label: "Secondary nodes", value: "#52b788" },
-      { key: "tertiaryColor", label: "Tertiary nodes", value: "#d8f3dc" },
+      { key: "secondaryColor", label: "Secondary", value: "#52b788" },
+      { key: "tertiaryColor", label: "Tertiary", value: "#d8f3dc" },
       { key: "background", label: "Background", value: "#f4faf6" },
-      { key: "mainBkg", label: "Main background", value: "#d8f3dc" },
+      { key: "mainBkg", label: "Node fill", value: "#d8f3dc" },
       { key: "nodeBorder", label: "Node border", value: "#1b4332" },
       { key: "clusterBkg", label: "Cluster background", value: "#d8f3dc" },
       { key: "titleColor", label: "Title color", value: "#1b4332" },
@@ -134,14 +134,14 @@ export const BUILTIN_PALETTES: Palette[] = [
       "Dark grays with warm orange accents — high contrast, modern, striking for architecture diagrams",
     version: "0.1.0",
     colors: [
-      { key: "primaryColor", label: "Primary (nodes)", value: "#1e2330" },
+      { key: "primaryColor", label: "Primary", value: "#1e2330" },
       { key: "primaryTextColor", label: "Primary text", value: "#f8fafc" },
       { key: "primaryBorderColor", label: "Primary border", value: "#f97316" },
       { key: "lineColor", label: "Lines & arrows", value: "#f97316" },
-      { key: "secondaryColor", label: "Secondary nodes", value: "#2d3748" },
-      { key: "tertiaryColor", label: "Tertiary nodes", value: "#374151" },
+      { key: "secondaryColor", label: "Secondary", value: "#2d3748" },
+      { key: "tertiaryColor", label: "Tertiary", value: "#374151" },
       { key: "background", label: "Background", value: "#111827" },
-      { key: "mainBkg", label: "Main background", value: "#1e2330" },
+      { key: "mainBkg", label: "Node fill", value: "#1e2330" },
       { key: "nodeBorder", label: "Node border", value: "#f97316" },
       { key: "clusterBkg", label: "Cluster background", value: "#1f2937" },
       { key: "titleColor", label: "Title color", value: "#f97316" },
@@ -161,14 +161,14 @@ export const BUILTIN_PALETTES: Palette[] = [
     description: "Soft purples and lavenders — elegant, creative, great for product and UX flows",
     version: "0.1.0",
     colors: [
-      { key: "primaryColor", label: "Primary (nodes)", value: "#6d28d9" },
+      { key: "primaryColor", label: "Primary", value: "#6d28d9" },
       { key: "primaryTextColor", label: "Primary text", value: "#3d3937" },
       { key: "primaryBorderColor", label: "Primary border", value: "#4c1d95" },
       { key: "lineColor", label: "Lines & arrows", value: "#7c3aed" },
-      { key: "secondaryColor", label: "Secondary nodes", value: "#a78bfa" },
-      { key: "tertiaryColor", label: "Tertiary nodes", value: "#ede9fe" },
+      { key: "secondaryColor", label: "Secondary", value: "#a78bfa" },
+      { key: "tertiaryColor", label: "Tertiary", value: "#ede9fe" },
       { key: "background", label: "Background", value: "#f5f3ff" },
-      { key: "mainBkg", label: "Main background", value: "#ede9fe" },
+      { key: "mainBkg", label: "Node fill", value: "#ede9fe" },
       { key: "nodeBorder", label: "Node border", value: "#5b21b6" },
       { key: "clusterBkg", label: "Cluster background", value: "#ede9fe" },
       { key: "titleColor", label: "Title color", value: "#4c1d95" },
@@ -197,19 +197,19 @@ export const BUILTIN_PALETTES: Palette[] = [
     ],
     version: "0.2.0",
     colors: [
-      { key: "primaryColor", label: "Primary (nodes)", value: "#111827" },
+      { key: "primaryColor", label: "Primary", value: "#111827" },
       { key: "primaryTextColor", label: "Primary text", value: "#e5e7eb" },
       { key: "primaryBorderColor", label: "Primary border", value: "#c46a2c" },
       { key: "lineColor", label: "Lines & arrows", value: "#c46a2c" },
-      { key: "secondaryColor", label: "Secondary nodes", value: "#181f26" },
+      { key: "secondaryColor", label: "Secondary", value: "#181f26" },
       { key: "secondaryTextColor", label: "Secondary text", value: "#e5e7eb" },
       { key: "secondaryBorderColor", label: "Secondary border", value: "#c46a2c" },
-      { key: "tertiaryColor", label: "Tertiary nodes", value: "#1c3a34" },
+      { key: "tertiaryColor", label: "Tertiary", value: "#1c3a34" },
       { key: "tertiaryTextColor", label: "Tertiary text", value: "#e5e7eb" },
       { key: "tertiaryBorderColor", label: "Tertiary border", value: "#c46a2c" },
       { key: "textColor", label: "Text color", value: "#e5e7eb" },
       { key: "background", label: "Background", value: "#111827" },
-      { key: "mainBkg", label: "Main background", value: "#111827" },
+      { key: "mainBkg", label: "Node fill", value: "#111827" },
       { key: "nodeBorder", label: "Node border", value: "#c46a2c" },
       { key: "clusterBkg", label: "Cluster background", value: "#0d1117" },
       { key: "titleColor", label: "Title color", value: "#c46a2c" },
@@ -238,19 +238,19 @@ export const BUILTIN_PALETTES: Palette[] = [
     ],
     version: "0.2.0",
     colors: [
-      { key: "primaryColor", label: "Primary (nodes)", value: "#fffdfa" },
+      { key: "primaryColor", label: "Primary", value: "#fffdfa" },
       { key: "primaryTextColor", label: "Primary text", value: "#2e2b29" },
       { key: "primaryBorderColor", label: "Primary border", value: "#d94f63" },
       { key: "lineColor", label: "Lines & arrows", value: "#d94f63" },
-      { key: "secondaryColor", label: "Secondary nodes", value: "#f6f2ee" },
+      { key: "secondaryColor", label: "Secondary", value: "#f6f2ee" },
       { key: "secondaryTextColor", label: "Secondary text", value: "#2e2b29" },
       { key: "secondaryBorderColor", label: "Secondary border", value: "#d94f63" },
-      { key: "tertiaryColor", label: "Tertiary nodes", value: "#e5d9ce" },
+      { key: "tertiaryColor", label: "Tertiary", value: "#e5d9ce" },
       { key: "tertiaryTextColor", label: "Tertiary text", value: "#2e2b29" },
       { key: "tertiaryBorderColor", label: "Tertiary border", value: "#d94f63" },
       { key: "textColor", label: "Text color", value: "#2e2b29" },
       { key: "background", label: "Background", value: "#fff7f1" },
-      { key: "mainBkg", label: "Main background", value: "#fffdfa" },
+      { key: "mainBkg", label: "Node fill", value: "#fffdfa" },
       { key: "nodeBorder", label: "Node border", value: "#d94f63" },
       { key: "clusterBkg", label: "Cluster background", value: "#f9f3ef" },
       { key: "titleColor", label: "Title color", value: "#d94f63" },
@@ -279,19 +279,19 @@ export const BUILTIN_PALETTES: Palette[] = [
     ],
     version: "0.2.0",
     colors: [
-      { key: "primaryColor", label: "Primary (nodes)", value: "#fdfbf7" },
+      { key: "primaryColor", label: "Primary", value: "#fdfbf7" },
       { key: "primaryTextColor", label: "Primary text", value: "#2e2b29" },
       { key: "primaryBorderColor", label: "Primary border", value: "#2d6f7e" },
       { key: "lineColor", label: "Lines & arrows", value: "#2d6f7e" },
-      { key: "secondaryColor", label: "Secondary nodes", value: "#f6f2ee" },
+      { key: "secondaryColor", label: "Secondary", value: "#f6f2ee" },
       { key: "secondaryTextColor", label: "Secondary text", value: "#2e2b29" },
       { key: "secondaryBorderColor", label: "Secondary border", value: "#2d6f7e" },
-      { key: "tertiaryColor", label: "Tertiary nodes", value: "#e1ecef" },
+      { key: "tertiaryColor", label: "Tertiary", value: "#e1ecef" },
       { key: "tertiaryTextColor", label: "Tertiary text", value: "#2e2b29" },
       { key: "tertiaryBorderColor", label: "Tertiary border", value: "#2d6f7e" },
       { key: "textColor", label: "Text color", value: "#2e2b29" },
       { key: "background", label: "Background", value: "#f6f2ee" },
-      { key: "mainBkg", label: "Main background", value: "#fdfbf7" },
+      { key: "mainBkg", label: "Node fill", value: "#fdfbf7" },
       { key: "nodeBorder", label: "Node border", value: "#2d6f7e" },
       { key: "clusterBkg", label: "Cluster background", value: "#e8f4f7" },
       { key: "titleColor", label: "Title color", value: "#2d6f7e" },
@@ -307,8 +307,26 @@ export const BUILTIN_PALETTES: Palette[] = [
   },
 ];
 
+/**
+ * One label for each color, so saved and imported themes read the same as built-in ones.
+ * Mermaid fills flowchart, class and ER nodes from `mainBkg`. `primaryColor` is the first
+ * accent: participants, states, tasks and the first chart series.
+ */
+export const COLOR_LABELS: Record<string, string> = Object.fromEntries(
+  BUILTIN_PALETTES.flatMap(({ colors }) => colors.map(({ key, label }) => [key, label]))
+);
+
 export const BRAND_PALETTES = BUILTIN_PALETTES.filter((p) => p.isBrandPreset);
 export const UTILITY_PALETTES = BUILTIN_PALETTES.filter((p) => !p.isBrandPreset);
+
+/** The colors a theme started from, which is what Reset goes back to. */
+export function baseColorsFor(paletteId: string, themes: Palette[]): ThemeColor[] {
+  return (themes.find(({ id }) => id === paletteId) ?? BRAND_PALETTES[0]).colors;
+}
+
+export function baseColorValues(paletteId: string, themes: Palette[]): Map<string, string> {
+  return new Map(baseColorsFor(paletteId, themes).map(({ key, value }) => [key, value]));
+}
 
 export function paletteColor(palette: Palette, key: string): string | undefined {
   return palette.colors.find((color) => color.key === key)?.value;

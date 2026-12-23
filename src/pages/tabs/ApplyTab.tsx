@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { useCodeEditorOverride } from "@/hooks/useCodeEditorOverride";
 import type { Palette, ThemeColor } from "@/lib/palettes";
-import { BRAND_PALETTES, UTILITY_PALETTES, paletteColor } from "@/lib/palettes";
+import { BRAND_PALETTES, UTILITY_PALETTES, baseColorValues, paletteColor } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
 import { detectDiagram, type DetectionResult } from "@/lib/detector";
 import { getCapabilityById, type DiagramFamily } from "@/data/mermaid-capabilities";
@@ -40,7 +40,6 @@ interface ApplyTabProps {
   customColors: Record<string, ThemeColor[]>;
   onColorChange: (key: string, value: string) => void;
   onResetPalette: () => void;
-  onResetColor: (key: string) => void;
   hasCustomizations: boolean;
   inputCode: string;
   onInputChange: (code: string) => void;
@@ -103,7 +102,6 @@ export function ApplyTab({
   customColors,
   onColorChange,
   onResetPalette,
-  onResetColor,
   hasCustomizations,
   inputCode,
   onInputChange,
@@ -690,12 +688,10 @@ export function ApplyTab({
       {showColorEditor && (
         <ColorEditorPanel
           selectedPalette={selectedPalette}
-          selectedPaletteId={selectedPaletteId}
-          customColors={customColors}
+          baseValues={baseColorValues(selectedPaletteId, allPalettes)}
           hasCustomizations={hasCustomizations}
           onColorChange={onColorChange}
           onResetPalette={onResetPalette}
-          onResetColor={onResetColor}
           family={effectiveDetection.family}
           onClose={() => setShowColorEditor(false)}
           onSwitchToCompose={() => {

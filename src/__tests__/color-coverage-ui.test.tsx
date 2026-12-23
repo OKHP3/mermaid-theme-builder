@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ColorCoverageTable } from "@/components/ColorCoverageTable";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { getCapabilityById } from "@/data/mermaid-capabilities";
+import { COLOR_LABELS } from "@/lib/palettes";
 import { COLOR_KEYS, MEASURED_FAMILIES, familiesUsing, familyUses } from "@/lib/color-coverage";
 
 afterEach(cleanup);
@@ -31,14 +32,14 @@ describe("ColorSwatch coverage note", () => {
   function swatch({ family, key }: (typeof pairs)[number]) {
     render(
       <ColorSwatch
-        color={{ key, label: "Sample", value: "#123456" }}
+        color={{ key, label: "An older label", value: "#123456" }}
         family={family}
         onChange={() => {}}
       />
     );
     return [
-      screen.getByRole("textbox", { name: "Hex value for Sample" }),
-      screen.getByRole("button", { name: "Color picker for Sample" }),
+      screen.getByRole("textbox", { name: `Hex value for ${COLOR_LABELS[key]}` }),
+      screen.getByRole("button", { name: `Color picker for ${COLOR_LABELS[key]}` }),
     ];
   }
 

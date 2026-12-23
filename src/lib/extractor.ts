@@ -1,5 +1,5 @@
 import type { ThemeColor, Palette } from "./palettes";
-import { PALETTE_TOOL_VERSION } from "./palettes";
+import { COLOR_LABELS, PALETTE_TOOL_VERSION } from "./palettes";
 
 export interface ExtractedClassDef {
   name: string;
@@ -269,22 +269,6 @@ export function makeExtractedPaletteId(): string {
   return `${EXTRACTED_PALETTE_PREFIX}${Date.now().toString(36)}`;
 }
 
-const PALETTE_KEY_LABELS: Array<{ key: string; label: string }> = [
-  { key: "primaryColor", label: "Primary (nodes)" },
-  { key: "primaryTextColor", label: "Primary text" },
-  { key: "primaryBorderColor", label: "Primary border" },
-  { key: "lineColor", label: "Lines & arrows" },
-  { key: "secondaryColor", label: "Secondary nodes" },
-  { key: "tertiaryColor", label: "Tertiary nodes" },
-  { key: "background", label: "Background" },
-  { key: "mainBkg", label: "Main background" },
-  { key: "nodeBorder", label: "Node border" },
-  { key: "clusterBkg", label: "Cluster background" },
-  { key: "titleColor", label: "Title color" },
-  { key: "edgeLabelBackground", label: "Edge label bg" },
-  { key: "fontFamily", label: "Font family" },
-];
-
 const FALLBACK_COLORS: Record<string, string> = {
   primaryColor: "#1f2937",
   primaryTextColor: "#ffffff",
@@ -309,10 +293,10 @@ export function paletteFromExtracted(
   extracted: ExtractedTheme,
   label = "Extracted theme"
 ): Palette {
-  const colors: ThemeColor[] = PALETTE_KEY_LABELS.map(({ key, label: lbl }) => ({
+  const colors: ThemeColor[] = Object.entries(FALLBACK_COLORS).map(([key, fallback]) => ({
     key,
-    label: lbl,
-    value: extracted.themeVariables[key] ?? FALLBACK_COLORS[key],
+    label: COLOR_LABELS[key],
+    value: extracted.themeVariables[key] ?? fallback,
   }));
 
   return {

@@ -388,19 +388,19 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 **Intended use:** Support flows, helpdesk diagrams, explainers, user-assistance workflows, and friendly AI-generated step-by-step guides
 
 ### Color reference
-  - Primary (nodes): \`#fdfbf7\`
+  - Primary: \`#fdfbf7\`
   - Primary text: \`#2e2b29\`
   - Primary border: \`#2d6f7e\`
   - Lines & arrows: \`#2d6f7e\`
-  - Secondary nodes: \`#f6f2ee\`
+  - Secondary: \`#f6f2ee\`
   - Secondary text: \`#2e2b29\`
   - Secondary border: \`#2d6f7e\`
-  - Tertiary nodes: \`#e1ecef\`
+  - Tertiary: \`#e1ecef\`
   - Tertiary text: \`#2e2b29\`
   - Tertiary border: \`#2d6f7e\`
   - Text color: \`#2e2b29\`
   - Background: \`#f6f2ee\`
-  - Main background: \`#fdfbf7\`
+  - Node fill: \`#fdfbf7\`
   - Node border: \`#2d6f7e\`
   - Cluster background: \`#e8f4f7\`
   - Title color: \`#2d6f7e\`
@@ -650,19 +650,19 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 **Intended use:** Support flows, helpdesk diagrams, explainers, user-assistance workflows, and friendly AI-generated step-by-step guides
 
 ### Color reference
-  - Primary (nodes): \`#fdfbf7\`
+  - Primary: \`#fdfbf7\`
   - Primary text: \`#2e2b29\`
   - Primary border: \`#2d6f7e\`
   - Lines & arrows: \`#2d6f7e\`
-  - Secondary nodes: \`#f6f2ee\`
+  - Secondary: \`#f6f2ee\`
   - Secondary text: \`#2e2b29\`
   - Secondary border: \`#2d6f7e\`
-  - Tertiary nodes: \`#e1ecef\`
+  - Tertiary: \`#e1ecef\`
   - Tertiary text: \`#2e2b29\`
   - Tertiary border: \`#2d6f7e\`
   - Text color: \`#2e2b29\`
   - Background: \`#f6f2ee\`
-  - Main background: \`#fdfbf7\`
+  - Node fill: \`#fdfbf7\`
   - Node border: \`#2d6f7e\`
   - Cluster background: \`#e8f4f7\`
   - Title color: \`#2d6f7e\`
@@ -978,19 +978,19 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 **Intended use:** Support flows, helpdesk diagrams, explainers, user-assistance workflows, and friendly AI-generated step-by-step guides
 
 ### Color reference
-  - Primary (nodes): \`#fdfbf7\`
+  - Primary: \`#fdfbf7\`
   - Primary text: \`#2e2b29\`
   - Primary border: \`#2d6f7e\`
   - Lines & arrows: \`#2d6f7e\`
-  - Secondary nodes: \`#f6f2ee\`
+  - Secondary: \`#f6f2ee\`
   - Secondary text: \`#2e2b29\`
   - Secondary border: \`#2d6f7e\`
-  - Tertiary nodes: \`#e1ecef\`
+  - Tertiary: \`#e1ecef\`
   - Tertiary text: \`#2e2b29\`
   - Tertiary border: \`#2d6f7e\`
   - Text color: \`#2e2b29\`
   - Background: \`#f6f2ee\`
-  - Main background: \`#fdfbf7\`
+  - Node fill: \`#fdfbf7\`
   - Node border: \`#2d6f7e\`
   - Cluster background: \`#e8f4f7\`
   - Title color: \`#2d6f7e\`
@@ -1294,19 +1294,19 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 **Intended use:** Life-organization, personal productivity, family-friendly, consumer-facing, and approachable explainer diagrams
 
 ### Color reference
-  - Primary (nodes): \`#fffdfa\`
+  - Primary: \`#fffdfa\`
   - Primary text: \`#2e2b29\`
   - Primary border: \`#d94f63\`
   - Lines & arrows: \`#d94f63\`
-  - Secondary nodes: \`#f6f2ee\`
+  - Secondary: \`#f6f2ee\`
   - Secondary text: \`#2e2b29\`
   - Secondary border: \`#d94f63\`
-  - Tertiary nodes: \`#e5d9ce\`
+  - Tertiary: \`#e5d9ce\`
   - Tertiary text: \`#2e2b29\`
   - Tertiary border: \`#d94f63\`
   - Text color: \`#2e2b29\`
   - Background: \`#fff7f1\`
-  - Main background: \`#fffdfa\`
+  - Node fill: \`#fffdfa\`
   - Node border: \`#d94f63\`
   - Cluster background: \`#f9f3ef\`
   - Title color: \`#d94f63\`
@@ -1554,19 +1554,19 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 **Intended use:** Life-organization, personal productivity, family-friendly, consumer-facing, and approachable explainer diagrams
 
 ### Color reference
-  - Primary (nodes): \`#fffdfa\`
+  - Primary: \`#fffdfa\`
   - Primary text: \`#2e2b29\`
   - Primary border: \`#d94f63\`
   - Lines & arrows: \`#d94f63\`
-  - Secondary nodes: \`#f6f2ee\`
+  - Secondary: \`#f6f2ee\`
   - Secondary text: \`#2e2b29\`
   - Secondary border: \`#d94f63\`
-  - Tertiary nodes: \`#e5d9ce\`
+  - Tertiary: \`#e5d9ce\`
   - Tertiary text: \`#2e2b29\`
   - Tertiary border: \`#d94f63\`
   - Text color: \`#2e2b29\`
   - Background: \`#fff7f1\`
-  - Main background: \`#fffdfa\`
+  - Node fill: \`#fffdfa\`
   - Node border: \`#d94f63\`
   - Cluster background: \`#f9f3ef\`
   - Title color: \`#d94f63\`
@@ -1880,19 +1880,19 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 **Intended use:** Life-organization, personal productivity, family-friendly, consumer-facing, and approachable explainer diagrams
 
 ### Color reference
-  - Primary (nodes): \`#fffdfa\`
+  - Primary: \`#fffdfa\`
   - Primary text: \`#2e2b29\`
   - Primary border: \`#d94f63\`
   - Lines & arrows: \`#d94f63\`
-  - Secondary nodes: \`#f6f2ee\`
+  - Secondary: \`#f6f2ee\`
   - Secondary text: \`#2e2b29\`
   - Secondary border: \`#d94f63\`
-  - Tertiary nodes: \`#e5d9ce\`
+  - Tertiary: \`#e5d9ce\`
   - Tertiary text: \`#2e2b29\`
   - Tertiary border: \`#d94f63\`
   - Text color: \`#2e2b29\`
   - Background: \`#fff7f1\`
-  - Main background: \`#fffdfa\`
+  - Node fill: \`#fffdfa\`
   - Node border: \`#d94f63\`
   - Cluster background: \`#f9f3ef\`
   - Title color: \`#d94f63\`
@@ -2198,19 +2198,19 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 **Intended use:** Technical, architectural, systems, AI tooling, strategy, and executive-facing diagrams
 
 ### Color reference
-  - Primary (nodes): \`#111827\`
+  - Primary: \`#111827\`
   - Primary text: \`#e5e7eb\`
   - Primary border: \`#c46a2c\`
   - Lines & arrows: \`#c46a2c\`
-  - Secondary nodes: \`#181f26\`
+  - Secondary: \`#181f26\`
   - Secondary text: \`#e5e7eb\`
   - Secondary border: \`#c46a2c\`
-  - Tertiary nodes: \`#1c3a34\`
+  - Tertiary: \`#1c3a34\`
   - Tertiary text: \`#e5e7eb\`
   - Tertiary border: \`#c46a2c\`
   - Text color: \`#e5e7eb\`
   - Background: \`#111827\`
-  - Main background: \`#111827\`
+  - Node fill: \`#111827\`
   - Node border: \`#c46a2c\`
   - Cluster background: \`#0d1117\`
   - Title color: \`#c46a2c\`
@@ -2460,19 +2460,19 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 **Intended use:** Technical, architectural, systems, AI tooling, strategy, and executive-facing diagrams
 
 ### Color reference
-  - Primary (nodes): \`#111827\`
+  - Primary: \`#111827\`
   - Primary text: \`#e5e7eb\`
   - Primary border: \`#c46a2c\`
   - Lines & arrows: \`#c46a2c\`
-  - Secondary nodes: \`#181f26\`
+  - Secondary: \`#181f26\`
   - Secondary text: \`#e5e7eb\`
   - Secondary border: \`#c46a2c\`
-  - Tertiary nodes: \`#1c3a34\`
+  - Tertiary: \`#1c3a34\`
   - Tertiary text: \`#e5e7eb\`
   - Tertiary border: \`#c46a2c\`
   - Text color: \`#e5e7eb\`
   - Background: \`#111827\`
-  - Main background: \`#111827\`
+  - Node fill: \`#111827\`
   - Node border: \`#c46a2c\`
   - Cluster background: \`#0d1117\`
   - Title color: \`#c46a2c\`
@@ -2788,19 +2788,19 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 **Intended use:** Technical, architectural, systems, AI tooling, strategy, and executive-facing diagrams
 
 ### Color reference
-  - Primary (nodes): \`#111827\`
+  - Primary: \`#111827\`
   - Primary text: \`#e5e7eb\`
   - Primary border: \`#c46a2c\`
   - Lines & arrows: \`#c46a2c\`
-  - Secondary nodes: \`#181f26\`
+  - Secondary: \`#181f26\`
   - Secondary text: \`#e5e7eb\`
   - Secondary border: \`#c46a2c\`
-  - Tertiary nodes: \`#1c3a34\`
+  - Tertiary: \`#1c3a34\`
   - Tertiary text: \`#e5e7eb\`
   - Tertiary border: \`#c46a2c\`
   - Text color: \`#e5e7eb\`
   - Background: \`#111827\`
-  - Main background: \`#111827\`
+  - Node fill: \`#111827\`
   - Node border: \`#c46a2c\`
   - Cluster background: \`#0d1117\`
   - Title color: \`#c46a2c\`
@@ -3106,19 +3106,19 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 **Intended use:** Support flows, helpdesk diagrams, explainers, user-assistance workflows, and friendly AI-generated step-by-step guides
 
 ### Color reference
-  - Primary (nodes): \`#fdfbf7\`
+  - Primary: \`#fdfbf7\`
   - Primary text: \`#2e2b29\`
   - Primary border: \`#2d6f7e\`
   - Lines & arrows: \`#2d6f7e\`
-  - Secondary nodes: \`#f6f2ee\`
+  - Secondary: \`#f6f2ee\`
   - Secondary text: \`#2e2b29\`
   - Secondary border: \`#2d6f7e\`
-  - Tertiary nodes: \`#e1ecef\`
+  - Tertiary: \`#e1ecef\`
   - Tertiary text: \`#2e2b29\`
   - Tertiary border: \`#2d6f7e\`
   - Text color: \`#2e2b29\`
   - Background: \`#f6f2ee\`
-  - Main background: \`#fdfbf7\`
+  - Node fill: \`#fdfbf7\`
   - Node border: \`#2d6f7e\`
   - Cluster background: \`#e8f4f7\`
   - Title color: \`#2d6f7e\`
@@ -3368,19 +3368,19 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 **Intended use:** Support flows, helpdesk diagrams, explainers, user-assistance workflows, and friendly AI-generated step-by-step guides
 
 ### Color reference
-  - Primary (nodes): \`#fdfbf7\`
+  - Primary: \`#fdfbf7\`
   - Primary text: \`#2e2b29\`
   - Primary border: \`#2d6f7e\`
   - Lines & arrows: \`#2d6f7e\`
-  - Secondary nodes: \`#f6f2ee\`
+  - Secondary: \`#f6f2ee\`
   - Secondary text: \`#2e2b29\`
   - Secondary border: \`#2d6f7e\`
-  - Tertiary nodes: \`#e1ecef\`
+  - Tertiary: \`#e1ecef\`
   - Tertiary text: \`#2e2b29\`
   - Tertiary border: \`#2d6f7e\`
   - Text color: \`#2e2b29\`
   - Background: \`#f6f2ee\`
-  - Main background: \`#fdfbf7\`
+  - Node fill: \`#fdfbf7\`
   - Node border: \`#2d6f7e\`
   - Cluster background: \`#e8f4f7\`
   - Title color: \`#2d6f7e\`
@@ -3696,19 +3696,19 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 **Intended use:** Support flows, helpdesk diagrams, explainers, user-assistance workflows, and friendly AI-generated step-by-step guides
 
 ### Color reference
-  - Primary (nodes): \`#fdfbf7\`
+  - Primary: \`#fdfbf7\`
   - Primary text: \`#2e2b29\`
   - Primary border: \`#2d6f7e\`
   - Lines & arrows: \`#2d6f7e\`
-  - Secondary nodes: \`#f6f2ee\`
+  - Secondary: \`#f6f2ee\`
   - Secondary text: \`#2e2b29\`
   - Secondary border: \`#2d6f7e\`
-  - Tertiary nodes: \`#e1ecef\`
+  - Tertiary: \`#e1ecef\`
   - Tertiary text: \`#2e2b29\`
   - Tertiary border: \`#2d6f7e\`
   - Text color: \`#2e2b29\`
   - Background: \`#f6f2ee\`
-  - Main background: \`#fdfbf7\`
+  - Node fill: \`#fdfbf7\`
   - Node border: \`#2d6f7e\`
   - Cluster background: \`#e8f4f7\`
   - Title color: \`#2d6f7e\`
@@ -4012,19 +4012,19 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 **Intended use:** Life-organization, personal productivity, family-friendly, consumer-facing, and approachable explainer diagrams
 
 ### Color reference
-  - Primary (nodes): \`#fffdfa\`
+  - Primary: \`#fffdfa\`
   - Primary text: \`#2e2b29\`
   - Primary border: \`#d94f63\`
   - Lines & arrows: \`#d94f63\`
-  - Secondary nodes: \`#f6f2ee\`
+  - Secondary: \`#f6f2ee\`
   - Secondary text: \`#2e2b29\`
   - Secondary border: \`#d94f63\`
-  - Tertiary nodes: \`#e5d9ce\`
+  - Tertiary: \`#e5d9ce\`
   - Tertiary text: \`#2e2b29\`
   - Tertiary border: \`#d94f63\`
   - Text color: \`#2e2b29\`
   - Background: \`#fff7f1\`
-  - Main background: \`#fffdfa\`
+  - Node fill: \`#fffdfa\`
   - Node border: \`#d94f63\`
   - Cluster background: \`#f9f3ef\`
   - Title color: \`#d94f63\`
@@ -4272,19 +4272,19 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 **Intended use:** Life-organization, personal productivity, family-friendly, consumer-facing, and approachable explainer diagrams
 
 ### Color reference
-  - Primary (nodes): \`#fffdfa\`
+  - Primary: \`#fffdfa\`
   - Primary text: \`#2e2b29\`
   - Primary border: \`#d94f63\`
   - Lines & arrows: \`#d94f63\`
-  - Secondary nodes: \`#f6f2ee\`
+  - Secondary: \`#f6f2ee\`
   - Secondary text: \`#2e2b29\`
   - Secondary border: \`#d94f63\`
-  - Tertiary nodes: \`#e5d9ce\`
+  - Tertiary: \`#e5d9ce\`
   - Tertiary text: \`#2e2b29\`
   - Tertiary border: \`#d94f63\`
   - Text color: \`#2e2b29\`
   - Background: \`#fff7f1\`
-  - Main background: \`#fffdfa\`
+  - Node fill: \`#fffdfa\`
   - Node border: \`#d94f63\`
   - Cluster background: \`#f9f3ef\`
   - Title color: \`#d94f63\`
@@ -4598,19 +4598,19 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 **Intended use:** Life-organization, personal productivity, family-friendly, consumer-facing, and approachable explainer diagrams
 
 ### Color reference
-  - Primary (nodes): \`#fffdfa\`
+  - Primary: \`#fffdfa\`
   - Primary text: \`#2e2b29\`
   - Primary border: \`#d94f63\`
   - Lines & arrows: \`#d94f63\`
-  - Secondary nodes: \`#f6f2ee\`
+  - Secondary: \`#f6f2ee\`
   - Secondary text: \`#2e2b29\`
   - Secondary border: \`#d94f63\`
-  - Tertiary nodes: \`#e5d9ce\`
+  - Tertiary: \`#e5d9ce\`
   - Tertiary text: \`#2e2b29\`
   - Tertiary border: \`#d94f63\`
   - Text color: \`#2e2b29\`
   - Background: \`#fff7f1\`
-  - Main background: \`#fffdfa\`
+  - Node fill: \`#fffdfa\`
   - Node border: \`#d94f63\`
   - Cluster background: \`#f9f3ef\`
   - Title color: \`#d94f63\`
@@ -4916,19 +4916,19 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 **Intended use:** Technical, architectural, systems, AI tooling, strategy, and executive-facing diagrams
 
 ### Color reference
-  - Primary (nodes): \`#111827\`
+  - Primary: \`#111827\`
   - Primary text: \`#e5e7eb\`
   - Primary border: \`#c46a2c\`
   - Lines & arrows: \`#c46a2c\`
-  - Secondary nodes: \`#181f26\`
+  - Secondary: \`#181f26\`
   - Secondary text: \`#e5e7eb\`
   - Secondary border: \`#c46a2c\`
-  - Tertiary nodes: \`#1c3a34\`
+  - Tertiary: \`#1c3a34\`
   - Tertiary text: \`#e5e7eb\`
   - Tertiary border: \`#c46a2c\`
   - Text color: \`#e5e7eb\`
   - Background: \`#111827\`
-  - Main background: \`#111827\`
+  - Node fill: \`#111827\`
   - Node border: \`#c46a2c\`
   - Cluster background: \`#0d1117\`
   - Title color: \`#c46a2c\`
@@ -5178,19 +5178,19 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 **Intended use:** Technical, architectural, systems, AI tooling, strategy, and executive-facing diagrams
 
 ### Color reference
-  - Primary (nodes): \`#111827\`
+  - Primary: \`#111827\`
   - Primary text: \`#e5e7eb\`
   - Primary border: \`#c46a2c\`
   - Lines & arrows: \`#c46a2c\`
-  - Secondary nodes: \`#181f26\`
+  - Secondary: \`#181f26\`
   - Secondary text: \`#e5e7eb\`
   - Secondary border: \`#c46a2c\`
-  - Tertiary nodes: \`#1c3a34\`
+  - Tertiary: \`#1c3a34\`
   - Tertiary text: \`#e5e7eb\`
   - Tertiary border: \`#c46a2c\`
   - Text color: \`#e5e7eb\`
   - Background: \`#111827\`
-  - Main background: \`#111827\`
+  - Node fill: \`#111827\`
   - Node border: \`#c46a2c\`
   - Cluster background: \`#0d1117\`
   - Title color: \`#c46a2c\`
@@ -5506,19 +5506,19 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 **Intended use:** Technical, architectural, systems, AI tooling, strategy, and executive-facing diagrams
 
 ### Color reference
-  - Primary (nodes): \`#111827\`
+  - Primary: \`#111827\`
   - Primary text: \`#e5e7eb\`
   - Primary border: \`#c46a2c\`
   - Lines & arrows: \`#c46a2c\`
-  - Secondary nodes: \`#181f26\`
+  - Secondary: \`#181f26\`
   - Secondary text: \`#e5e7eb\`
   - Secondary border: \`#c46a2c\`
-  - Tertiary nodes: \`#1c3a34\`
+  - Tertiary: \`#1c3a34\`
   - Tertiary text: \`#e5e7eb\`
   - Tertiary border: \`#c46a2c\`
   - Text color: \`#e5e7eb\`
   - Background: \`#111827\`
-  - Main background: \`#111827\`
+  - Node fill: \`#111827\`
   - Node border: \`#c46a2c\`
   - Cluster background: \`#0d1117\`
   - Title color: \`#c46a2c\`

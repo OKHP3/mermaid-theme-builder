@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
-import { BUILTIN_PALETTES } from "@/lib/palettes";
+import { COLOR_LABELS } from "@/lib/palettes";
 import {
   COLOR_KEYS,
   MEASURED_FAMILIES,
@@ -9,10 +9,7 @@ import {
   familyUses,
 } from "@/lib/color-coverage";
 
-const LABELS = new Map(
-  BUILTIN_PALETTES.flatMap((palette) => palette.colors.map((c) => [c.key, c.label]))
-);
-const COLUMNS = [...LABELS.keys()].filter((key) => COLOR_KEYS.includes(key));
+const COLUMNS = Object.keys(COLOR_LABELS).filter((key) => COLOR_KEYS.includes(key));
 const ROWS = DIAGRAM_CAPABILITIES.filter((c) => MEASURED_FAMILIES.includes(c.id));
 
 const HEAD = "px-2 py-1.5 font-semibold text-muted-foreground border-b border-border";
@@ -48,7 +45,7 @@ export function ColorCoverageTable() {
                   scope="col"
                   className={`${HEAD} sticky top-0 z-10 bg-muted min-w-16 align-bottom text-center`}
                 >
-                  {LABELS.get(key)}
+                  {COLOR_LABELS[key]}
                 </th>
               ))}
             </tr>

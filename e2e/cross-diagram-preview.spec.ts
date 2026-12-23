@@ -73,9 +73,7 @@ test("sheet draws every diagram type, follows a color change, and leaves source 
       .evaluate((shape) => getComputedStyle(shape).fill);
   const before = await nodeFill();
   await page.getByRole("button", { name: "Colors", exact: true }).click();
-  await page
-    .getByRole("textbox", { name: "Hex value for Main background", exact: true })
-    .fill("#8a1c7c");
+  await page.getByRole("textbox", { name: "Hex value for Node fill", exact: true }).fill("#8a1c7c");
   await expect.poll(nodeFill).toBe("rgb(138, 28, 124)");
   expect(before).not.toBe("rgb(138, 28, 124)");
 

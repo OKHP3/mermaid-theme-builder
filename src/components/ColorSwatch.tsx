@@ -2,28 +2,19 @@ import { useState, useCallback, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { getCapabilityById, type DiagramFamily } from "@/data/mermaid-capabilities";
 import { familyUses } from "@/lib/color-coverage";
-import type { ThemeColor } from "@/lib/palettes";
+import { COLOR_LABELS, type ThemeColor } from "@/lib/palettes";
 import { hasFontFamilyInjectionChars } from "@/lib/typography";
 
 interface ColorSwatchProps {
   color: ThemeColor;
   onChange: (key: string, value: string) => void;
-  /** When true, this swatch differs from the original palette and a reset
-   *  affordance is rendered. Optional; falls back to `false`. */
-  isOverridden?: boolean;
-  /** Reset just this swatch back to its base palette value. */
-  onReset?: (key: string) => void;
+  /** The value this theme started from. An edited color gets a button that restores it. */
+  baseValue?: string;
   /** Diagram type on screen. A color it does not use gets a note. */
   family?: DiagramFamily;
 }
 
-export function ColorSwatch({
-  color,
-  onChange,
-  isOverridden = false,
-  onReset,
-  family,
-}: ColorSwatchProps) {
+export function ColorSwatch({ color, onChange, baseValue, family }: ColorSwatchProps) {
   const [localValue, setLocalValue] = useState(color.value);
   const hiddenPickerRef = useRef<HTMLInputElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -35,6 +26,7 @@ export function ColorSwatch({
 
   const isHexColor = /^#[0-9a-fA-F]{3,8}$/.test(localValue);
   const isFontValue = color.key === "fontFamily";
+  const label = COLOR_LABELS[color.key] ?? color.label;
   const noteId = useId();
   const unusedBy =
     family && familyUses(family, color.key) === false
@@ -92,14 +84,14 @@ export function ColorSwatch({
             className="text-xs font-medium text-foreground"
             htmlFor={`swatch-font-${color.key}`}
           >
-            {color.label}
+            {label}
           </label>
           <input
             id={`swatch-font-${color.key}`}
             type="text"
             value={localValue}
             onChange={handleTextInput}
-            aria-label={`Font family for ${color.label}`}
+            aria-label={`Font family for ${label}`}
             className="text-xs text-muted-foreground bg-transparent border-0 p-0 w-full focus:outline-none focus:text-foreground"
           />
           {hasFontFamilyInjectionChars(localValue) && (
@@ -122,8 +114,8 @@ export function ColorSwatch({
       <button
         type="button"
         onClick={isHexColor ? openPicker : undefined}
-        title={isHexColor ? `Pick color for ${color.label}` : undefined}
-        aria-label={isHexColor ? `Color picker for ${color.label}` : undefined}
+        title={isHexColor ? `Pick color for ${label}` : undefined}
+        aria-label={isHexColor ? `Color picker for ${label}` : undefined}
         aria-describedby={describedBy}
         className={`relative w-7 h-7 shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary${isHexColor ? " cursor-pointer" : ""}`}
       >
@@ -135,14 +127,14 @@ export function ColorSwatch({
 
       <div className="flex-1 min-w-0">
         <label className="text-xs font-medium text-foreground" htmlFor={`swatch-text-${color.key}`}>
-          <span ref={labelSpanRef}>{color.label}</span>
+          <span ref={labelSpanRef}>{label}</span>
         </label>
         <input
           id={`swatch-text-${color.key}`}
           type="text"
           value={localValue}
           onChange={handleTextInput}
-          aria-label={`Hex value for ${color.label}`}
+          aria-label={`Hex value for ${label}`}
           aria-describedby={describedBy}
           className="text-xs text-muted-foreground bg-transparent border-0 p-0 w-full focus:outline-none focus:text-foreground font-mono"
           placeholder="#000000"
@@ -154,12 +146,12 @@ export function ColorSwatch({
         )}
       </div>
 
-      {isOverridden && onReset && (
+      {baseValue !== undefined && baseValue !== color.value && (
         <button
           type="button"
-          onClick={() => onReset(color.key)}
-          title={`Reset ${color.label} to default`}
-          aria-label={`Reset ${color.label} to default`}
+          onClick={() => onChange(color.key, baseValue)}
+          title={`Reset ${label} to default`}
+          aria-label={`Reset ${label} to default`}
           className="shrink-0 p-1 rounded text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary transition-opacity"
         >
           <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">

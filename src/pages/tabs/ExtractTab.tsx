@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
 import { removeThemeSettings } from "@/lib/author-settings";
-import { paletteColor, type Palette, type ThemeColor } from "@/lib/palettes";
+import { COLOR_LABELS, paletteColor, type Palette, type ThemeColor } from "@/lib/palettes";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { DiffView } from "@/components/DiffView";
 import { ExtractDiffHint } from "@/components/ExtractDiffHint";
@@ -31,22 +31,6 @@ const PALETTE_KEY_ORDER = [
   "fontFamily",
 ];
 
-const KEY_LABELS: Record<string, string> = {
-  primaryColor: "Primary (nodes)",
-  primaryTextColor: "Primary text",
-  primaryBorderColor: "Primary border",
-  lineColor: "Lines & arrows",
-  secondaryColor: "Secondary nodes",
-  tertiaryColor: "Tertiary nodes",
-  background: "Background",
-  mainBkg: "Main background",
-  nodeBorder: "Node border",
-  clusterBkg: "Cluster background",
-  titleColor: "Title color",
-  edgeLabelBackground: "Edge label bg",
-  fontFamily: "Font family",
-};
-
 async function writeToClipboard(text: string) {
   try {
     await navigator.clipboard.writeText(text);
@@ -61,7 +45,7 @@ async function writeToClipboard(text: string) {
 }
 
 function labelForKey(key: string): string {
-  return KEY_LABELS[key] ?? key;
+  return COLOR_LABELS[key] ?? key;
 }
 
 /**
