@@ -613,6 +613,7 @@ export function ApplyTab({
               outputFormat={outputFormat}
               onOutputFormatChange={onOutputFormatChange}
               inputCode={inputCode}
+              onEditTheme={() => onSwitchTab("compose")}
             />
             <p className="workspace-note">
               Preview uses Mermaid locally. Check the exported result in your destination before

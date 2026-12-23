@@ -17,6 +17,8 @@ import type { MermaidLook } from "@/lib/theme-engine";
 import { CLASSDEF_CAPABLE_FAMILIES } from "@/lib/theme-engine";
 import { FamilySyntaxHint } from "@/components/FamilySyntaxHint";
 import type { Palette } from "@/lib/palettes";
+import { isDarkColor } from "@/lib/contrast";
+import { auditTheme } from "@/lib/theme-audit";
 
 // ─── Public types ─────────────────────────────────────────────────────────────
 
@@ -27,6 +29,8 @@ export interface PreflightItem {
   detail: string;
   /** When set, names the specific control to change to resolve this issue. */
   actionLabel?: string;
+  /** Offers a control that opens the theme editor. */
+  editTheme?: boolean;
 }
 
 export interface PreflightReport {
@@ -182,6 +186,29 @@ export function buildPreflightReport(opts: {
     }
   }
 
+  // Theme readability
+  const unreadable = auditTheme(selectedPalette).some((check) => !check.page && !check.passes);
+  items.push({
+    status: unreadable ? "degraded" : "preserved",
+    feature: "Readability",
+    detail: unreadable
+      ? "Some text in this theme is hard to read"
+      : "All text in this theme can be read",
+    editTheme: unreadable,
+  });
+  if (unreadable) hasIssues = true;
+
+  const background = selectedPalette.colors.find((c) => c.key === "background")?.value;
+  if (background && isDarkColor(background)) {
+    items.push({
+      status: "degraded",
+      feature: "Dark background",
+      detail:
+        "Text drawn outside shapes needs a dark page, because most hosts do not paint the background.",
+    });
+    // Listed, but not counted as an issue: it is true of every dark theme, the default one included.
+  }
+
   // ── 5. Mermaid version note (always preserved) ──────────────────────────
   items.push({
     status: "preserved",
@@ -268,6 +295,7 @@ interface PreflightPanelProps {
   outputFormat: "init-directive" | "frontmatter";
   onOutputFormatChange?: (format: "init-directive" | "frontmatter") => void;
   inputCode: string;
+  onEditTheme?: () => void;
 }
 
 export function PreflightPanel({
@@ -286,6 +314,7 @@ export function PreflightPanel({
   outputFormat,
   onOutputFormatChange,
   inputCode,
+  onEditTheme,
 }: PreflightPanelProps) {
   const [expanded, setExpanded] = useState(false);
 
@@ -387,6 +416,15 @@ export function PreflightPanel({
                   <span className="ml-1.5 text-[9px] font-medium text-primary/80 bg-primary/8 border border-primary/20 rounded px-1 py-px">
                     Fix: {item.actionLabel}
                   </span>
+                )}
+                {item.editTheme && onEditTheme && (
+                  <button
+                    type="button"
+                    onClick={onEditTheme}
+                    className="ml-1.5 text-[10px] font-medium text-foreground underline underline-offset-2"
+                  >
+                    Edit theme colors
+                  </button>
                 )}
               </div>
             </div>

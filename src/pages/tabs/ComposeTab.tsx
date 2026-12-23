@@ -14,6 +14,7 @@ import {
 import { MermaidPreview } from "@/components/MermaidPreview";
 import { ThemeSheet } from "@/components/ThemeSheet";
 import { ColorSwatch } from "@/components/ColorSwatch";
+import { ContrastPanel } from "@/components/ContrastPanel";
 import { PromptScaffoldModal } from "@/components/PromptScaffoldModal";
 import { GENERIC_EXAMPLE } from "@/data/examples";
 import { EXAMPLE_CATALOG, EXAMPLE_GROUPS } from "@/data/example-library";
@@ -999,6 +1000,12 @@ export function ComposeTab({
               </div>
             </div>
           </div>
+
+          <ContrastPanel
+            key={selectedPaletteId}
+            palette={selectedPalette}
+            onColorChange={onColorChange}
+          />
 
           {/* ── Typography ── */}
           <div className="border-b border-border">
