@@ -12,6 +12,7 @@ import {
   type MermaidLook,
 } from "@/lib/theme-engine";
 import { MermaidPreview } from "@/components/MermaidPreview";
+import { PageThemePanel } from "@/components/PageThemePanel";
 import { ThemeSheet } from "@/components/ThemeSheet";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { ContrastPanel } from "@/components/ContrastPanel";
@@ -1758,6 +1759,16 @@ export function ComposeTab({
                     </button>
                   </div>
                 </div>
+                {myPalettesOpen && (
+                  <PageThemePanel
+                    palette={selectedPalette}
+                    themeName={effectiveThemeName}
+                    themes={allPalettes}
+                    savedThemes={myThemeSlots}
+                    customColors={customColors}
+                    onShowToast={onShowToast}
+                  />
+                )}
               </div>
             </div>
           </div>

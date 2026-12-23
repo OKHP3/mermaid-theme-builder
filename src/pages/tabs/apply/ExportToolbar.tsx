@@ -276,10 +276,10 @@ export function ExportToolbar({
         } else if (type === "css") {
           downloadTextFile(
             makeFilename(effectiveThemeName, "theme", "css"),
-            paletteToCssVariables(selectedPalette),
+            paletteToCssVariables({ ...selectedPalette, name: effectiveThemeName }),
             "text/css;charset=utf-8"
           );
-          onShowToast("Downloaded .css variables file.");
+          onShowToast("Downloaded .css page theme file.");
         } else if (type === "bundle") {
           downloadTextFile(
             makeFilename("mermaid-theme-builder", "palettes", "bundle.json"),
@@ -708,7 +708,7 @@ export function ExportToolbar({
                       {t === "svg" && "vector"}
                       {t === "png" && "raster 2x"}
                       {t === "json" && (completeTheme ? "complete theme" : "palette")}
-                      {t === "css" && "variables"}
+                      {t === "css" && "Mermaid 13 page theme"}
                       {t === "bundle" && "all palettes"}
                     </span>
                   </button>

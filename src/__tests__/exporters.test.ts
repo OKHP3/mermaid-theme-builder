@@ -112,9 +112,9 @@ describe("paletteToCssVariables", () => {
 
   it("contains a --mermaid- CSS variable for each color", () => {
     const result = paletteToCssVariables(MINIMAL_PALETTE);
-    expect(result).toContain("--mermaid-primary-color");
-    expect(result).toContain("--mermaid-primary-text-color");
-    expect(result).toContain("--mermaid-line-color");
+    expect(result).toContain("--mermaid-primaryColor:");
+    expect(result).toContain("--mermaid-primaryTextColor:");
+    expect(result).toContain("--mermaid-lineColor:");
   });
 
   it("includes the hex value for each color", () => {
@@ -129,10 +129,9 @@ describe("paletteToCssVariables", () => {
     expect(result).toContain("Test Palette");
   });
 
-  it("converts camelCase keys to kebab-case variable names", () => {
+  it("uses the exact theme variable names that Mermaid 13 reads", () => {
     const result = paletteToCssVariables(MINIMAL_PALETTE);
-    expect(result).not.toContain("--mermaid-primaryColor");
-    expect(result).toContain("--mermaid-primary-color");
+    expect(result).not.toContain("--mermaid-primary-color");
   });
 
   it("produces valid output for all BUILTIN_PALETTES", () => {
