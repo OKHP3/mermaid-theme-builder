@@ -12,6 +12,15 @@ import {
   getRendererById,
 } from "../data/renderer-parity";
 import { MERMAID_VERSION_VERIFIED } from "../data/mermaid-capabilities";
+import {
+  isSettingMap,
+  mergeSettings,
+  readDiagramSource,
+  settingsToYaml,
+  settingToJson,
+  withoutSettingsRemovedIn13,
+  type SettingMap,
+} from "./author-settings";
 
 // ── Markdown output sanitizers ──────────────────────────────────────────────
 // These helpers prevent attacker-controlled palette metadata (imported via
@@ -260,6 +269,77 @@ function buildMermaid13Config(
   return config;
 }
 
+/**
+ * Author config that goes into an export next to the theme.
+ *
+ * The keys in `owned` are written by the Builder and win. A root `fontSize`
+ * would override the theme's own size on some diagram types, so it is dropped
+ * once the theme sets one.
+ */
+function authorConfigFor(
+  author: SettingMap | undefined,
+  owned: readonly string[],
+  themeSetsFontSize: boolean
+): SettingMap {
+  const config: SettingMap = {};
+  for (const [key, value] of Object.entries(author ?? {})) {
+    if (owned.includes(key) || (key === "fontSize" && themeSetsFontSize)) continue;
+    config[key] = value;
+  }
+  return config;
+}
+
+const ADVANCED_KEYS = ["htmlLabels", "deterministicIds", "deterministicIDSeed"] as const;
+
+function ownedAdvancedKeys(advanced?: AdvancedMermaidConfig): string[] {
+  return ADVANCED_KEYS.filter((key) => advanced?.[key] !== undefined);
+}
+
+/** Legacy sections that both the Builder and the author can write. */
+function legacySections(
+  family: DiagramFamily,
+  author: SettingMap,
+  sequenceFontSize: number | undefined
+): SettingMap {
+  let sections = author;
+  if (family === "architectureBeta") {
+    // A stable layout is the default. An explicit author choice still wins.
+    sections = mergeSettings({ architecture: { randomize: false } }, sections);
+  }
+  if (sequenceFontSize !== undefined) {
+    sections = mergeSettings(sections, { sequence: { fontSize: sequenceFontSize } });
+  }
+  return sections;
+}
+
+/**
+ * Sequence diagrams on legacy hosts read `sequence.fontSize`. It uses the same
+ * resolved size as `themeVariables.fontSize` so that both always agree, and it
+ * is only written when typography is active.
+ */
+function legacySequenceFontSize(
+  family: DiagramFamily,
+  typography: TypographySettings | undefined,
+  fontSize: ThemeVariableValue | undefined
+): number | undefined {
+  if (!typography || family !== "sequenceDiagram" || typeof fontSize !== "string") return undefined;
+  const size = parseInt(fontSize, 10);
+  return Number.isNaN(size) ? undefined : size;
+}
+
+function initEntries(settings: SettingMap): string {
+  return Object.entries(settings)
+    .map(([key, value]) => {
+      const json = isSettingMap(value)
+        ? `{${Object.entries(value)
+            .map(([childKey, child]) => `${JSON.stringify(childKey)}: ${settingToJson(child)}`)
+            .join(", ")}}`
+        : settingToJson(value);
+      return `${JSON.stringify(key)}: ${json}, `;
+    })
+    .join("");
+}
+
 function buildInitDirective(
   palette: Palette,
   family: DiagramFamily,
@@ -267,7 +347,8 @@ function buildInitDirective(
   fontSize: string | undefined,
   typography: TypographySettings | undefined,
   advanced: AdvancedMermaidConfig | undefined,
-  configTarget: MermaidConfigTarget
+  configTarget: MermaidConfigTarget,
+  author?: SettingMap
 ): string {
   const vars = resolveThemeVariables(palette, family, configTarget, fontSize, typography);
 
@@ -281,32 +362,27 @@ function buildInitDirective(
     typeof fontFamily === "string" ? `"fontFamily": "${sanitizeFontFamily(fontFamily)}"` : null;
   const themeVarsStr = [varEntries, fontFamilyEntry].filter(Boolean).join(", ");
 
-  const archEntry = family === "architectureBeta" ? `"architecture": {"randomize": false}, ` : "";
-
   if (configTarget === "mermaid-13") {
-    const configEntries = Object.entries(buildMermaid13Config(look, advanced))
-      .map(([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`)
-      .join(", ");
-    return `%%{init: {${configEntries}, ${archEntry}"themeVariables": {${themeVarsStr}}}}%%`;
+    const config = buildMermaid13Config(look, advanced);
+    const kept = withoutSettingsRemovedIn13(
+      authorConfigFor(author, Object.keys(config), vars["fontSize"] !== undefined)
+    );
+    return `%%{init: {${initEntries({ ...config, ...kept })}"themeVariables": {${themeVarsStr}}}}%%`;
   }
 
+  const { layout = "dagre", ...kept } = authorConfigFor(
+    author,
+    ownedAdvancedKeys(advanced),
+    vars["fontSize"] !== undefined
+  );
   // Pin the UI selection across renderer versions with different defaults.
-  const lookEntry = `"look": "${look ?? "classic"}", "layout": "dagre", `;
-
-  // Sequence-specific config: emit `sequence.fontSize` using the SAME resolved
-  // effective fontSize as themeVariables.fontSize so both always agree.
-  // Only emit when typography is active (opt-in) to avoid changing existing exports.
-  let extraConfig = "";
-  if (typography && family === "sequenceDiagram" && vars["fontSize"]) {
-    const resolvedPx = vars["fontSize"];
-    const numericSize = typeof resolvedPx === "string" ? parseInt(resolvedPx, 10) : Number.NaN;
-    if (!isNaN(numericSize)) {
-      extraConfig = `"sequence": {"fontSize": ${numericSize}}, `;
-    }
-  }
+  const lookEntry = `"look": "${look ?? "classic"}", "layout": ${settingToJson(layout)}, `;
+  const sections = initEntries(
+    legacySections(family, kept, legacySequenceFontSize(family, typography, vars["fontSize"]))
+  );
 
   const advancedEntries = buildAdvancedInitEntries(advanced);
-  return `%%{init: {${advancedEntries}${lookEntry}"theme": "base", ${archEntry}${extraConfig}"themeVariables": {${themeVarsStr}}}}%%`;
+  return `%%{init: {${advancedEntries}${lookEntry}"theme": "base", ${sections}"themeVariables": {${themeVarsStr}}}}%%`;
 }
 
 /**
@@ -335,7 +411,8 @@ export function computeInitDirectiveLength(
   fontSize?: string,
   typography?: TypographySettings,
   advanced?: AdvancedMermaidConfig,
-  rendererTarget?: string
+  rendererTarget?: string,
+  sourceCode?: string
 ): number {
   return buildInitDirective(
     palette,
@@ -344,7 +421,8 @@ export function computeInitDirectiveLength(
     fontSize,
     typography,
     advanced,
-    resolveMermaidConfigTarget({ rendererTarget })
+    resolveMermaidConfigTarget({ rendererTarget }),
+    sourceCode ? readDiagramSource(sourceCode).settings.config : undefined
   ).length;
 }
 
@@ -396,17 +474,7 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
   const themeName = customThemeName?.trim() || palette.name;
   const configTarget = resolveMermaidConfigTarget(options);
 
-  const strippedCode = originalCode
-    .replace(/^---\s*\n[\s\S]*?\n---\s*\n?/, "")
-    .replace(/%%\s*\{.*?\}.*?%%\s*\n?/gs, "")
-    .replace(/\n\s*_mtb_attr\[.*?\]\n?/g, "")
-    .replace(/\n\s*style _mtb_attr.*\n?/g, "")
-    .replace(/\n\s*click _mtb_attr.*\n?/g, "")
-    .replace(/\n\s*MTB_ATTR\(.*?\)\n?/g, "")
-    .replace(/\n\s*classDef mtb_watermark.*\n?/g, "")
-    .replace(/\n\s*class MTB_ATTR.*\n?/g, "")
-    .replace(/\n\s*click MTB_ATTR.*\n?/g, "")
-    .trimStart();
+  const { settings: author, body: strippedCode } = readDiagramSource(originalCode);
 
   const themeDirective =
     options.outputFormat === "frontmatter"
@@ -417,7 +485,9 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
           options.fontSize,
           options.typography,
           options.advancedMermaidConfig,
-          configTarget
+          configTarget,
+          author.config,
+          author.frontmatter
         )
       : buildInitDirective(
           palette,
@@ -426,12 +496,17 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
           options.fontSize,
           options.typography,
           options.advancedMermaidConfig,
-          configTarget
+          configTarget,
+          author.config
         );
   const metaComments = includeMetaComments ? buildMetaComments(palette, themeName) : null;
   const badge = includeBadge ? buildBadgeNode(palette, themeName, diagramFamily) : null;
 
   const parts = [themeDirective];
+  // A title has no init equivalent, so it keeps its own front matter block.
+  if (options.outputFormat !== "frontmatter" && author.frontmatter.length > 0) {
+    parts.unshift(`---\n${author.frontmatter.join("\n")}\n---`);
+  }
   if (metaComments) parts.push(metaComments);
   const diagram =
     configTarget === "mermaid-13" ? normalizeDiagramDeclaration(strippedCode) : strippedCode;
@@ -567,7 +642,9 @@ function buildFrontmatter(
   fontSize: string | undefined,
   typography: TypographySettings | undefined,
   advanced: AdvancedMermaidConfig | undefined,
-  configTarget: MermaidConfigTarget
+  configTarget: MermaidConfigTarget,
+  author?: SettingMap,
+  authorFrontmatter: string[] = []
 ): string {
   const vars = resolveThemeVariables(palette, family, configTarget, fontSize, typography);
 
@@ -589,18 +666,35 @@ function buildFrontmatter(
     typeof fontFamily === "string" ? `    fontFamily: "${sanitizeFontFamily(fontFamily)}"` : null;
 
   const themeLines = [varEntries, fontFamilyLine].filter(Boolean).join("\n");
-  const archLine = family === "architectureBeta" ? `  architecture:\n    randomize: false\n` : "";
+  const opening = ["---", ...authorFrontmatter].join("\n");
+  const yaml = (settings: SettingMap) =>
+    settingsToYaml(settings, 2)
+      .map((line) => `${line}\n`)
+      .join("");
+
   if (configTarget === "mermaid-13") {
-    const configLines = Object.entries(buildMermaid13Config(look, advanced))
+    const config = buildMermaid13Config(look, advanced);
+    const configLines = Object.entries(config)
       .map(([key, value]) => `  ${key}: ${key === "theme" ? value : JSON.stringify(value)}`)
       .join("\n");
-    return `---\nconfig:\n${configLines}\n${archLine}  themeVariables:\n${themeLines}\n---`;
+    const kept = yaml(
+      withoutSettingsRemovedIn13(
+        authorConfigFor(author, Object.keys(config), vars["fontSize"] !== undefined)
+      )
+    );
+    return `${opening}\nconfig:\n${configLines}\n${kept}  themeVariables:\n${themeLines}\n---`;
   }
 
-  const lookLine = `  look: ${look ?? "classic"}\n  layout: dagre\n`;
+  const { layout = "dagre", ...kept } = authorConfigFor(
+    author,
+    ownedAdvancedKeys(advanced),
+    vars["fontSize"] !== undefined
+  );
+  const lookLine = `  look: ${look ?? "classic"}\n${yaml({ layout })}`;
   const advancedLines = buildAdvancedFrontmatterLines(advanced);
+  const sections = yaml(legacySections(family, kept, undefined));
 
-  return `---\n# Mermaid v10.5+ preferred format — use instead of %%{init}%% where supported\nconfig:\n  theme: base\n${advancedLines}${lookLine}${archLine}  themeVariables:\n${themeLines}\n---`;
+  return `${opening}\n# Mermaid v10.5+ preferred format — use instead of %%{init}%% where supported\nconfig:\n  theme: base\n${advancedLines}${lookLine}${sections}  themeVariables:\n${themeLines}\n---`;
 }
 
 /** Serialize a single ClassDef object to a Mermaid `classDef` line.

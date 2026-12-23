@@ -1,3 +1,4 @@
+import { readDiagramSource } from "./author-settings";
 import {
   DIAGRAM_CAPABILITIES,
   type DiagramFamily,
@@ -67,16 +68,18 @@ export function detectDiagram(code: string): DetectionResult {
     );
   }
 
-  if (hasThemeInit) {
-    warnings.push(
-      "Existing %%{init:...}%% directive detected — applying this theme will replace it."
-    );
-  }
-
-  if (frontmatter) {
-    warnings.push(
-      "YAML frontmatter detected — config directives (layout, theme) will be replaced when this palette theme is applied."
-    );
+  if (hasThemeInit || frontmatter) {
+    const { replaced, unreadable } = readDiagramSource(trimmed).settings;
+    if (unreadable) {
+      warnings.push(
+        "This diagram has settings that could not be read. They are left out of the themed code. Check the front matter or the %%{init}%% directive for a typing error."
+      );
+    }
+    if (replaced.length > 0) {
+      warnings.push(
+        `This diagram sets its own theme (${replaced.join(", ")}). Your theme replaces it. The title, layout and other settings are kept.`
+      );
+    }
   }
 
   const hasUnsupportedChars = /[\u0000-\u001F]/.test(trimmed.replace(/\n/g, ""));

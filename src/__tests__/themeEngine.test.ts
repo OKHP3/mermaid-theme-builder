@@ -1705,16 +1705,30 @@ describe("legacy sequence.fontSize sync rule", () => {
 });
 
 // ── architectureBeta config block ─────────────────────────────────────────────
-// buildInitDirective emits `"architecture": {"randomize": false}` only for the
-// architectureBeta family. Any regression that emits it for other families would
-// silently corrupt init directives for flowcharts, class diagrams, etc.
+// Legacy exports write `"architecture": {"randomize": false}` for the
+// architectureBeta family only. Any regression that emits it for other families
+// would silently corrupt init directives for flowcharts, class diagrams, etc.
+// Mermaid 13 has no fcose layout and warns about the setting, so it is left out there.
 describe("architectureBeta config block", () => {
   const ARCH_DIAGRAM = "architecture-beta\n  service db(database)[Database]";
+
+  it.each(["init-directive", "frontmatter"] as const)(
+    "leaves the setting out of Mermaid 13 output in %s format",
+    (outputFormat) => {
+      const result = generateThemedCode(ARCH_DIAGRAM, {
+        ...BASE_OPTIONS,
+        diagramFamily: "architectureBeta",
+        outputFormat,
+      });
+      expect(result).not.toContain("randomize");
+    }
+  );
 
   it('emits "architecture": {"randomize": false} in the init directive for architectureBeta', () => {
     const result = generateThemedCode(ARCH_DIAGRAM, {
       ...BASE_OPTIONS,
       diagramFamily: "architectureBeta",
+      configTarget: "legacy",
     });
     expect(result).toContain('"architecture": {"randomize": false}');
   });
@@ -1723,6 +1737,7 @@ describe("architectureBeta config block", () => {
     const result = generateThemedCode(ARCH_DIAGRAM, {
       ...BASE_OPTIONS,
       diagramFamily: "architectureBeta",
+      configTarget: "legacy",
     });
     const initLine = result.split("\n").find((l) => l.startsWith("%%{init:"));
     expect(initLine).toBeDefined();
@@ -1736,6 +1751,7 @@ describe("architectureBeta config block", () => {
     const result = generateThemedCode(ARCH_DIAGRAM, {
       ...BASE_OPTIONS,
       diagramFamily: "architectureBeta",
+      configTarget: "legacy",
     });
     const initLine = result.split("\n").find((l) => l.startsWith("%%{init:"))!;
     // Strip "%%{init: " prefix (9 chars) and "}%%" suffix (3 chars) to isolate the JSON.
@@ -1798,6 +1814,7 @@ describe("architectureBeta config block", () => {
     const archResult = generateThemedCode(ARCH_DIAGRAM, {
       ...BASE_OPTIONS,
       diagramFamily: "architectureBeta",
+      configTarget: "legacy",
     });
     const seqResult = generateThemedCode("sequenceDiagram\n  Alice->>Bob: Hello", {
       ...BASE_OPTIONS,
