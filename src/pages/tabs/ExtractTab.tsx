@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
-import type { Palette, ThemeColor } from "@/lib/palettes";
+import { removeThemeSettings } from "@/lib/author-settings";
+import { paletteColor, type Palette, type ThemeColor } from "@/lib/palettes";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { DiffView } from "@/components/DiffView";
 import { ExtractDiffHint } from "@/components/ExtractDiffHint";
@@ -74,16 +75,6 @@ function serializeClassDef(def: ExtractedClassDef): string {
   if (def.color) parts.push(`color:${def.color}`);
   if (def.strokeWidth) parts.push(`stroke-width:${def.strokeWidth}`);
   return parts.join(",");
-}
-
-/**
- * Strip the %%{init}%% directive and YAML frontmatter from code so the Apply
- * tab can receive clean diagram source and add its own theme directive.
- */
-function stripThemeDirective(code: string): string {
-  let result = code.replace(/^\s*%%\s*\{[\s\S]*?init\s*:[\s\S]*?\}\s*%%\s*\n?/m, "");
-  result = result.replace(/^---\s*\n[\s\S]*?\n---\s*\n?/, "");
-  return result.trimStart();
 }
 
 /**
@@ -233,7 +224,7 @@ export function ExtractTab({
     const finalPalette: Palette = { ...effectivePalette, name };
     const hasClassDefs = Object.keys(editedClassDefs).length > 0;
     const codeForApply = hasClassDefs
-      ? applyEditedClassDefs(stripThemeDirective(pastedCode), editedClassDefs)
+      ? applyEditedClassDefs(removeThemeSettings(pastedCode), editedClassDefs)
       : undefined;
     onUseExtractedTheme(finalPalette, codeForApply);
     onShowToast(
@@ -585,8 +576,13 @@ export function ExtractTab({
                   className="rounded-lg border border-border overflow-hidden"
                   style={{ minHeight: 280 }}
                 >
-                  {rethemedCode ? (
-                    <MermaidPreview code={rethemedCode} className="w-full min-h-[280px]" />
+                  {rethemedCode && effectivePalette ? (
+                    <MermaidPreview
+                      code={rethemedCode}
+                      source={pastedCode}
+                      className="w-full min-h-[280px]"
+                      background={paletteColor(effectivePalette, "background")}
+                    />
                   ) : (
                     <div className="flex items-center justify-center h-[280px] text-muted-foreground text-xs">
                       No preview available

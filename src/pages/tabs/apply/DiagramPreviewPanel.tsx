@@ -3,6 +3,7 @@ import { DiffTabHint } from "@/components/DiffTabHint";
 import { OriginalTabHint, ThemedTabHint, CodeTabHint } from "@/components/PreviewTabHints";
 import { MermaidPreview } from "@/components/MermaidPreview";
 import { HighlightedCode, INIT_HL, COMMENT_HL, HL } from "@/components/HighlightedCode";
+import type { MermaidConfigTarget } from "@/lib/theme-engine";
 import type { TypographySettings } from "@/lib/typography";
 import { splitDiagrams } from "@/lib/diagram-split";
 
@@ -19,6 +20,9 @@ interface DiagramPreviewPanelProps {
   activeDiagramCode: string;
   themedCode: string;
   typography: TypographySettings;
+  target: MermaidConfigTarget;
+  background?: string;
+  onShowLine: (line: number) => void;
   isMultiDiagram: boolean;
   diagrams: DiagramEntry[];
   safeDiagramIdx: number;
@@ -34,6 +38,9 @@ export function DiagramPreviewPanel({
   activeDiagramCode,
   themedCode,
   typography,
+  target,
+  background,
+  onShowLine,
   isMultiDiagram,
   diagrams,
   safeDiagramIdx,
@@ -207,7 +214,15 @@ export function DiagramPreviewPanel({
           {previewMode === "diff" ? (
             <DiffView oldText={activeDiagramCode} newText={themedCode} className="w-full h-full" />
           ) : (
-            <MermaidPreview code={previewCode} className="w-full h-full" typography={typography} />
+            <MermaidPreview
+              code={previewCode}
+              source={activeDiagramCode}
+              className="w-full h-full"
+              typography={typography}
+              target={target}
+              background={previewMode === "themed" ? background : undefined}
+              onShowLine={onShowLine}
+            />
           )}
         </div>
       )}

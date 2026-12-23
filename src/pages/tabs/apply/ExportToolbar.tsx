@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useMemo, type ReactNode } from "react";
-import type { Palette } from "@/lib/palettes";
+import { paletteColor, type Palette } from "@/lib/palettes";
 import { WarningBanner } from "@/components/WarningBanner";
 import { CapabilityNote } from "@/components/CapabilityNote";
 import {
@@ -224,6 +224,10 @@ export function ExportToolbar({
       if (downloadingType) return;
       setShowDownloadMenu(false);
       setDownloadingType(type);
+      const svgOptions = {
+        target: resolveMermaidConfigTarget(exportOptions),
+        background: paletteColor(selectedPalette, "background"),
+      };
       try {
         if (type === "mermaid") {
           downloadTextFile(
@@ -242,7 +246,7 @@ export function ExportToolbar({
           );
           onShowToast("Downloaded .theme.json file.");
         } else if (type === "svg") {
-          const svg = await renderToSvg(themedCode, typography);
+          const svg = await renderToSvg(themedCode, typography, svgOptions);
           downloadTextFile(
             makeFilename(effectiveThemeName, "diagram", "svg"),
             svg,
@@ -250,7 +254,7 @@ export function ExportToolbar({
           );
           onShowToast("Downloaded .svg file.");
         } else if (type === "png") {
-          const svg = await renderToSvg(themedCode, typography);
+          const svg = await renderToSvg(themedCode, typography, svgOptions);
           const blob = await svgStringToPngBlob(svg, 2);
           downloadBlob(makeFilename(effectiveThemeName, "diagram", "png"), blob);
           onShowToast("Downloaded .png file.");

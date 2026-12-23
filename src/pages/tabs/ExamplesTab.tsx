@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import type { Palette, ThemeColor } from "@/lib/palettes";
+import { paletteColor, type Palette, type ThemeColor } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
 import { detectDiagram } from "@/lib/detector";
@@ -461,7 +461,12 @@ export function ExamplesTab({
           )}
           <div className="flex-1 overflow-auto p-4">
             {selectedExample ? (
-              <MermaidPreview code={themedPreviewCode} className="w-full h-full" />
+              <MermaidPreview
+                code={themedPreviewCode}
+                source={selectedExample.content}
+                className="w-full h-full"
+                background={paletteColor(selectedPalette, "background")}
+              />
             ) : (
               <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
                 Select an example to preview

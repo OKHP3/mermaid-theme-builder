@@ -310,6 +310,10 @@ export const BUILTIN_PALETTES: Palette[] = [
 export const BRAND_PALETTES = BUILTIN_PALETTES.filter((p) => p.isBrandPreset);
 export const UTILITY_PALETTES = BUILTIN_PALETTES.filter((p) => !p.isBrandPreset);
 
+export function paletteColor(palette: Palette, key: string): string | undefined {
+  return palette.colors.find((color) => color.key === key)?.value;
+}
+
 export function getEffectiveThemeName(
   palette: Palette,
   customName: string,

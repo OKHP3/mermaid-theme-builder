@@ -23,3 +23,26 @@ describe("Gallery through the shipped renderer", () => {
     expect(warnings.filter((warning) => warning.code.startsWith("CONFIG_"))).toEqual([]);
   });
 });
+
+describe("renderer options", () => {
+  const code = "flowchart LR\n  A --> B\n  A --> C";
+
+  it("writes plain colors for files, because converters paint CSS variables black", async () => {
+    const live = await renderDiagram("live", code);
+    const file = await renderDiagram("file", code, { staticColors: true });
+    expect(live.svg).toContain("var(--mermaid-");
+    expect(file.svg).not.toMatch(/var\(|color-mix\(|light-dark\(/);
+  });
+
+  it("draws what the destination draws when a diagram leaves its look open", async () => {
+    const { createMermaid } = await import("mermaid");
+    const page = createMermaid();
+    page.initialize({ startOnLoad: false });
+    const paths = (svg: string) => svg.match(/ d="[^"]+"/g);
+    const host = await page.render("host", code);
+    expect(paths((await renderDiagram("a", code)).svg)).toEqual(paths(host.svg));
+
+    const legacy = await renderDiagram("b", code, { target: "legacy" });
+    expect(paths(legacy.svg)).not.toEqual(paths(host.svg));
+  });
+});

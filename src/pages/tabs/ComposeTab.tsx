@@ -1,11 +1,12 @@
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
 import type { Palette, ThemeColor } from "@/lib/palettes";
-import { BRAND_PALETTES, UTILITY_PALETTES } from "@/lib/palettes";
+import { BRAND_PALETTES, UTILITY_PALETTES, paletteColor } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
 import {
   generateThemedCode,
   generateMarkdownExport,
   generatePromptScaffoldWithFormat,
+  resolveMermaidConfigTarget,
   type ExportOptions,
   type ScaffoldFormat,
   type MermaidLook,
@@ -1837,8 +1838,11 @@ export function ComposeTab({
             <MermaidPreview
               key={galleryOpen ? "gallery" : "single"}
               code={sampleThemedCode}
+              source={sampleEntry.content}
               className="w-full h-full"
               typography={typography}
+              target={resolveMermaidConfigTarget(exportOptions)}
+              background={paletteColor(selectedPalette, "background")}
             />
           </div>
           {sampleCapability && (

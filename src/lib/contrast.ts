@@ -40,6 +40,10 @@ export function parseColor(value: string): Rgb | null {
   return { r, g, b };
 }
 
+export function toHex({ r, g, b }: Rgb): string {
+  return `#${[r, g, b].map((channel) => Math.round(channel).toString(16).padStart(2, "0")).join("")}`;
+}
+
 function luminance({ r, g, b }: Rgb): number {
   const [red, green, blue] = [r, g, b].map((channel) => {
     const value = channel / 255;
@@ -111,11 +115,9 @@ function fromHsl(hue: number, saturation: number, lightness: number): string {
   const channel = (offset: number) => {
     const k = (offset + hue / 30) % 12;
     const value = lightness - (chroma / 2) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-    return Math.round(Math.min(1, Math.max(0, value)) * 255)
-      .toString(16)
-      .padStart(2, "0");
+    return Math.min(1, Math.max(0, value)) * 255;
   };
-  return `#${channel(0)}${channel(8)}${channel(4)}`;
+  return toHex({ r: channel(0), g: channel(8), b: channel(4) });
 }
 
 /**

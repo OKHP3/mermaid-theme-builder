@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { useCodeEditorOverride } from "@/hooks/useCodeEditorOverride";
 import type { Palette, ThemeColor } from "@/lib/palettes";
-import { BRAND_PALETTES, UTILITY_PALETTES } from "@/lib/palettes";
+import { BRAND_PALETTES, UTILITY_PALETTES, paletteColor } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
 import { detectDiagram, type DetectionResult } from "@/lib/detector";
 import { getCapabilityById, type DiagramFamily } from "@/data/mermaid-capabilities";
@@ -11,6 +11,7 @@ import {
   generatePromptScaffoldWithFormat,
   CLASSDEF_CAPABLE_FAMILIES,
   computeInitDirectiveLength,
+  resolveMermaidConfigTarget,
   type ExportOptions,
   type ScaffoldFormat,
   type MermaidLook,
@@ -237,7 +238,8 @@ export function ApplyTab({
       fontSize || undefined,
       typography,
       Object.keys(advancedMermaidConfig).length > 0 ? advancedMermaidConfig : undefined,
-      rendererTarget
+      rendererTarget,
+      activeDiagramCode
     );
     const check = checkInitDirectiveLength(dirLength, rendererProfile);
     if (check.status !== "caution") return null;
@@ -245,6 +247,7 @@ export function ApplyTab({
     return `%%{init}%% directive (${check.directiveLength} chars) may exceed ${rendererProfile.shortName}'s ${check.ceiling}-char rendering limit — validate before publishing`;
   }, [
     inputCode,
+    activeDiagramCode,
     rendererProfile,
     rendererTarget,
     selectedPalette,
@@ -439,6 +442,19 @@ export function ApplyTab({
       ? "Review compatibility guidance"
       : "External renderer not validated";
 
+  const showSourceLine = (line: number) => {
+    setWorkspaceFocus("code");
+    requestAnimationFrame(() => {
+      const input = sourceInputRef.current;
+      if (!input) return;
+      const diagramStart = Math.max(0, input.value.indexOf(activeDiagramCode));
+      const lines = activeDiagramCode.split("\n");
+      const start = diagramStart + lines.slice(0, line - 1).join("\n").length + (line > 1 ? 1 : 0);
+      input.focus();
+      input.setSelectionRange(start, start + (lines[line - 1]?.length ?? 0));
+    });
+  };
+
   const reviewGuidance = () => {
     setWorkspaceFocus("code");
     setAdvisoryDismissed(false);
@@ -621,6 +637,9 @@ export function ApplyTab({
               activeDiagramCode={activeDiagramCode}
               themedCode={themedCode}
               typography={typography}
+              target={resolveMermaidConfigTarget(exportOptions)}
+              background={paletteColor(selectedPalette, "background")}
+              onShowLine={showSourceLine}
               isMultiDiagram={isMultiDiagram}
               diagrams={diagrams}
               safeDiagramIdx={safeDiagramIdx}

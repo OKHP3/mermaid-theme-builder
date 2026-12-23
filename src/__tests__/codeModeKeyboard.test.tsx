@@ -71,6 +71,8 @@ function buildDiagramPreviewPanelProps(overrides: Record<string, unknown> = {}) 
     activeDiagramCode: SAMPLE_INPUT,
     themedCode: SAMPLE_CODE,
     typography: DEFAULT_TYPOGRAPHY,
+    target: "mermaid-13" as const,
+    onShowLine: vi.fn(),
     isMultiDiagram: false,
     diagrams: [],
     safeDiagramIdx: 0,

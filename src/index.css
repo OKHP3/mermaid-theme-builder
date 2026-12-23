@@ -521,6 +521,21 @@
   user-select: none;
 }
 
+.forge-preview-select {
+  height: 24px;
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--okh-forge-code-fg);
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.forge-preview-select option {
+  background-color: Canvas;
+  color: CanvasText;
+}
+
 /* ─────────────────────────────────────────────────────────────────────────
    SECTION G — UTILITY LAYER
    Shared interactive elevation and misc helpers.

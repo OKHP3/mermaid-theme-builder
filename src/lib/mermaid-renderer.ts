@@ -1,4 +1,27 @@
+import type { MermaidConfig } from "mermaid";
 import { detectDiagram, normalizeDiagramDeclaration } from "./detector";
+import type { MermaidConfigTarget } from "./theme-engine";
+
+export interface RenderDiagramOptions {
+  /** The Mermaid generation to imitate. Decides everything the diagram leaves unset. */
+  target?: MermaidConfigTarget;
+  /**
+   * Write plain colors instead of CSS variables. A file needs this: Inkscape
+   * and image converters cannot resolve the variables and paint solid black.
+   */
+  staticColors?: boolean;
+}
+
+/**
+ * What a page draws when a diagram does not say. Mermaid 13 brought a new
+ * default theme and straight edges with rounded corners. Earlier versions used
+ * the theme now called `classic`, with curved edges. The diagram's own config
+ * always wins over these.
+ */
+const PAGE_DEFAULTS: Record<MermaidConfigTarget, MermaidConfig> = {
+  "mermaid-13": {},
+  legacy: { theme: "classic", flowchart: { curve: "basis" } },
+};
 
 async function loadRenderer() {
   const [{ default: mermaid }, { default: elk }, { default: handDrawn }] = await Promise.all([
@@ -8,12 +31,7 @@ async function loadRenderer() {
   ]);
   // The ELK loaders defer the layout engine until a diagram requests it.
   await mermaid.registerPlugins([elk, handDrawn]);
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: "strict",
-    theme: "classic",
-    flowchart: { curve: "basis" },
-  });
+  mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
   return mermaid;
 }
 
@@ -49,13 +67,21 @@ function nameDiagram(svg: string, code: string): string {
 }
 
 /** Preview and download share the same plugins and host-owned settings. */
-export async function renderDiagram(id: string, code: string) {
+export async function renderDiagram(
+  id: string,
+  code: string,
+  { target = "mermaid-13", staticColors = false }: RenderDiagramOptions = {}
+) {
   renderer ??= loadRenderer().catch((error) => {
     // A failed lazy request while offline must not poison the next online render.
     renderer = undefined;
     throw error;
   });
   const mermaid = await renderer;
-  const result = await mermaid.render(id, normalizeDiagramDeclaration(code));
+  const config = {
+    ...PAGE_DEFAULTS[target],
+    ...(staticColors ? { output: { cssVariables: false } } : {}),
+  };
+  const result = await mermaid.render(id, normalizeDiagramDeclaration(code), { config });
   return { ...result, svg: nameDiagram(result.svg, code) };
 }
