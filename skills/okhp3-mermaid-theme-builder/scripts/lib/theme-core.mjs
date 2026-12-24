@@ -3262,7 +3262,7 @@ function sanitizeSourceUrl(u) {
 	}
 }
 var TOOL_URL = "https://overkillhill.com/projects/mermaid-theme-builder/";
-var TOOL_VERSION = "0.12.1";
+var TOOL_VERSION = "0.13.0";
 function resolveMermaidConfigTarget(options) {
 	const { configTarget, rendererTarget } = options;
 	return configTarget ?? (!rendererTarget || rendererTarget === "mermaid-live" ? "mermaid-13" : "legacy");

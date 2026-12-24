@@ -2,6 +2,38 @@
 
 ---
 
+## [0.13.0] - 2026-12-23
+
+### Fixed
+- Applying a theme keeps your diagram's title, layout, curve and other settings. Before, they were deleted, and theming a diagram twice with the badge on could break its syntax.
+- SVG downloads are drawn with fixed colors, so they work outside browsers. In 0.12.0 and 0.12.1 they were solid black with no text in librsvg and resvg, because Mermaid 13 writes CSS variables.
+- PNG and SVG downloads paint the theme's background. Dark themes no longer export as light text on a white PNG.
+- A render error points at the line in your own code and offers to take you there.
+- A single edited color can be reset in Compose and Apply. The reset button did not appear before.
+- The `.css` download now changes diagrams. The old file used names Mermaid never read.
+
+### Added
+- **Page theme** (Compose, under Export Theme, and the `.css` download): a stylesheet that recolors every Mermaid 13 diagram on a site. Optional dark mode follows the reader's system or the site's own switch.
+- **Readability** panel in Compose: lists color pairs that miss WCAG AA and offers one-click fixes. The preflight report in Apply names the same problems.
+- **What each color controls** in Reference, measured from Mermaid. A color picker also says when its color does nothing for the diagram on screen.
+- Examples for Cynefin, Railroad, Swimlane, Use Case and Tree View, so every diagram type has a gallery example.
+- The headless skill package runs the app's own engine and includes `check-drift.mjs`, which finds diagrams in a repository that lost the team theme.
+
+### Changed
+- The preview follows the chosen destination and can show a light page, a dark page or the theme's background.
+- **Compare samples** shows all 34 themeable diagram types at once, in the theme you are editing.
+- Every Mermaid 13 diagram type with its own color variables is themed, with text colors chosen to be readable on their fill.
+- "Primary (nodes)" is now **Primary** and "Main background" is now **Node fill**, because Mermaid fills flowchart, class and ER nodes from `mainBkg`.
+- Preflight warns when a destination's Mermaid is too old for the diagram type.
+- The 500-character warning for GitHub theme directives is gone. On 2026-12-23 GitHub applied a theme at every length tested, from 564 to 50,984 characters.
+
+### Exports for named destinations look different
+- Code for GitHub, GitLab, Notion, Obsidian, Confluence, CLI and Microsoft 365 now carries the Mermaid 13 theme plus the few names that Mermaid 10 to 12 read. Mermaid 13 ignores the extra names, so the export keeps working when a destination upgrades.
+- Text outside shapes is now a mid-tone so that it reads on both light and dark pages. It reaches 4.3:1 on white and on `#0d1117`, below the 4.5:1 AA level, because no single color reaches 4.5:1 on both.
+- C4 diagrams are colored through `config.c4`. Tree View, Cynefin, Railroad, Swimlane and Use Case are written with their older `-beta` names, which Mermaid 13 also accepts.
+
+---
+
 ## [0.12.1] - 2026-12-22
 
 ### Fixed
@@ -213,7 +245,8 @@ Phase 2 P0 capability fixes, plus documentation truth sync across all public sur
 
 **Verdict: v0.6.0.** v1.0.0 remains blocked by its other roadmap gates; the WCAG 2.1 AA automated audit gate now passes.
 
-[Unreleased]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.11.0...v0.11.1
