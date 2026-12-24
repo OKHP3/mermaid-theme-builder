@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+### Added
+- Visual guide for people in `docs/visual-guide.md`: seven themed diagrams covering the idea, starting points, the four steps, what Apply changes, the legibility check, exports, and the wider stack.
+- Agent quickstart in `docs/agent-quickstart.md` and an `llms.txt` served at the site root, so an agent can route a styling request without a long prompt.
+
+### Changed
+- Refresh `docs/okhp3-visual-language-stack.md`: a rendered stack map, current skill names, version pointers in place of stale numbers, and the one-owner rule for skill packages.
+
 ### Fixed
 - Measure labels inside a faded group the way SVG draws them. A readable label that shares an `opacity` group with its shape is no longer reported below AA.
 - Include CSS backgrounds painted by HTML labels in the contrast measurement. A label on a CSS gradient or image counts as not measured.

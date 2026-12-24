@@ -1,6 +1,6 @@
 # OKHP³ Visual Language Stack
 
-**Last updated:** 2026-06-20
+**Last updated:** 2026-12-23
 **Status:** Active positioning reference
 
 ---
@@ -11,17 +11,33 @@ The OKHP³ Visual Language Stack is a set of related tools and frameworks that t
 
 Each layer in the stack is independent. You can use any layer without adopting the others. But when used together they form a coherent pipeline from raw intent to governed, brand-consistent visual output.
 
+```mermaid
+%%{init: {"look": "classic", "layout": "dagre", "theme": "base", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, system-ui, sans-serif"}}}%%
+flowchart TD
+  subgraph argument [Why: the argument]
+    liar[The First Diagram Is Usually a Liar<br/>article, field guide, evidence]
+  end
+  subgraph meaning [What the process means]
+    bpskill[BP-SKILL process skills<br/>capture and narrative]
+    pns[Process Narrative Specification]
+    bpmn[BPMN for Mermaid<br/>bpmn-beta plugin and playground]
+  end
+  subgraph look [How it looks]
+    mtb[Mermaid Theme Builder<br/>themes, destinations, legibility]
+  end
+  subgraph agents [How agents do the work]
+    skillz[Skillz<br/>catalog and distribution of skills]
+  end
+  dest([Your docs, repos and wikis])
+  liar -. explains .-> bpskill
+  bpskill --> pns --> bpmn
+  bpmn -- diagram source --> mtb
+  mtb -- styled source --> dest
+  skillz -. distributes .-> bpskill
+  skillz -. distributes .-> mtb
 ```
-ReFolDec              Recursive decomposition and folding theory
-    |
-skillz                Agent-skill execution substrate
-    |
-BPMN for Mermaid      Process structure, notation, and workflow modeling layer
-    |
-Mermaid Theme Builder Visual governance, palette, renderer profile, and style-contract layer
-    |
-Target renderers      GitHub, Notion, Obsidian, M365 Loop, Confluence, Mermaid Live, CLI, etc.
-```
+
+ReFolDec, the recursive decomposition theory behind the stack, sits upstream of all four and is described below. The picture-first walkthrough for people is [`visual-guide.md`](visual-guide.md). Agents start at [`agent-quickstart.md`](agent-quickstart.md).
 
 ---
 
@@ -49,7 +65,7 @@ Because standard Mermaid flowcharts can approximate BPMN-like visuals but do not
 
 For process and workflow diagrams, start in BPMN for Mermaid to establish the structure, then pass the resulting Mermaid code through Mermaid Theme Builder for governance and styling.
 
-Use the `okhp3-bpmn-for-mermaid` skill when the goal is process structure or workflow notation. Use the `okhp3-mermaid-theme-builder` skill when the goal is visual governance, palette application, or export scaffolding.
+Use the `okhp3-visual-process-modeling` skill for `bpmn-beta` diagrams, or `okhp3-mermaid-bpmn` for a BPMN-informed flowchart, when the goal is process structure or workflow notation. Use the `okhp3-mermaid-theme-builder` skill when the goal is visual governance, palette application, or export scaffolding.
 
 ### Mermaid Theme Builder
 
@@ -102,9 +118,13 @@ Load the `okhp3-mermaid-theme-builder` skill into your agent. Export a Governanc
 
 Each layer versions independently. Compatibility between layers is maintained through the shared output contract (`docs/diagram-output-contract.md`). Any tool in the stack that produces Mermaid code should produce code that satisfies the diagram output contract.
 
-| Layer | Current version |
+| Layer | Where its current version is recorded |
 |---|---|
-| Mermaid Theme Builder | 0.5.0 |
-| okhp3-mermaid-theme-builder skill | 0.5.0 |
-| BPMN for Mermaid | See that repository |
-| skillz | See skillz repository |
+| Mermaid Theme Builder | `package.json` and `CHANGELOG.md` in this repository |
+| okhp3-mermaid-theme-builder skill | `skills/okhp3-mermaid-theme-builder/SKILL.md` |
+| BPMN for Mermaid | That repository |
+| skillz | That repository |
+
+## Skill ownership
+
+Each skill package has one owner. The packages under `skills/` in this repository are the owner copies for every package that declares `okhp3/mermaid-theme-builder` as its origin. The Skillz repository keeps the ledger of every copy across the stack and a check that reports drift between a copy and its owner. The ledger was proposed in `OKHP3/skillz` pull request 352 as `docs/SKILL-SURFACES.md`.
