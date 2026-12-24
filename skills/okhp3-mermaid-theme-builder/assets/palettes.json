@@ -136,7 +136,7 @@
       "mainBkg": "#fffdfa",
       "nodeBorder": "#d94f63",
       "clusterBkg": "#f9f3ef",
-      "titleColor": "#d94f63",
+      "titleColor": "#b8354a",
       "edgeLabelBackground": "#fff7f1",
       "fontFamily": "Open Sans, system-ui, sans-serif"
     }

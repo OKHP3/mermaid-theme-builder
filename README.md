@@ -27,10 +27,11 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 - **Keeps your settings:** applying a theme preserves the diagram's title, layout, curve, and other configuration
 - **8-format Download menu:** `.mermaid`, `.svg`, `.png`, `.theme.json`, `.md`, `.txt` (scaffold), `.css`, `.bundle.json`
 - **Renderer-aware warnings:** alerts when the destination does not support the selected look or its Mermaid is too old for the diagram type
+- **Charts you can read:** series, slices, branches and flows get distinct colors built from the theme, checked for contrast and color blindness
 - **Page theme:** a `.css` stylesheet that recolors every Mermaid 13 diagram on a site, with optional dark mode
 - **Stroke/border width control:** per-diagram node border width stepper in Compose (Default, 1–4 px)
 - **Extract mode:** dedicated Extract tab to pull a theme from existing themed Mermaid code
-- **100% client-side:** your Mermaid code, palette data, and exports stay in your browser. No backend or login. Privacy-respecting Plausible analytics records one aggregate pageview only, with no cookies and no diagram or palette data. UI fonts load from Google Fonts (fonts.googleapis.com) on first visit; no diagram data or palette data leaves the browser.
+- **100% client-side:** your Mermaid code, palette data, and exports stay in your browser. No backend or login. Privacy-respecting Plausible analytics records one aggregate pageview only, with no cookies and no diagram or palette data. Fonts come from Google Fonts, for the app, for previews and for the fonts inside SVG and PNG downloads. Those requests name a font and never carry any part of a diagram or a palette.
 - **Installable as a PWA:** service worker and web app manifest included; add to home screen or desktop for offline-capable access (app shell is cached; Google Fonts require a network connection)
 
 ---

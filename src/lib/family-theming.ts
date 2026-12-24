@@ -266,7 +266,8 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
         labelTextColor: p.on(labelBox),
         loopTextColor: title,
         ...note,
-        activationBkgColor: p.secondary,
+        // The text of a message to oneself starts on this bar.
+        activationBkgColor: p.anyPage ? p.secondary : p.fit(p.secondary, title),
         activationBorderColor: primaryBorder,
         sequenceNumberColor: p.on(lineColor),
       };
@@ -339,7 +340,11 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
         critTextColor: p.on(crit),
         gridColor: lineColor,
         todayLineColor: lineColor,
-        excludeBkgColor: p.tertiary,
+        // Outside labels run over the days off, which a section band can cover too, so aim a little
+        // above AA. Gray at 20% shows on a light and a dark page.
+        excludeBkgColor: p.anyPage ? "#80808033" : adjustForContrast(p.tertiary, outside, 5),
+        // Also the color of the marker's label.
+        vertLineColor: p.anyPage ? title : p.accent(primaryBorder),
       };
     }
 

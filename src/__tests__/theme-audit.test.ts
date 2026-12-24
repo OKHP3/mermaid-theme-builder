@@ -66,13 +66,7 @@ describe("auditTheme", () => {
     expect(failing(BUILTIN_PALETTES.find(({ id }) => id === "ocean-depth")!)).toEqual([]);
   });
 
-  it("finds nothing to fix in the built-in themes except one title color", () => {
-    const found = BUILTIN_PALETTES.flatMap((palette) =>
-      failing(palette).map((check) => `${palette.id}: ${check.id}`)
-    );
-    expect(found).toEqual([
-      "glee-fully: titleColor-on-background",
-      "glee-fully: titleColor-on-clusterBkg",
-    ]);
+  it.each(BUILTIN_PALETTES)("finds nothing to fix in $name", (palette) => {
+    expect(failing(palette)).toEqual([]);
   });
 });

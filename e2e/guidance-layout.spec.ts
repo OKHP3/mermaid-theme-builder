@@ -26,8 +26,8 @@ for (const width of [1280, 640, 320]) {
     await handDrawn.click();
     await checkControls();
     for (const [family, code] of [
-      ["flowchart", "flowchart LR\n  A --> B"],
-      ["sequenceDiagram", "sequenceDiagram\n  Alice->>Bob: Hello"],
+      ["Flowchart", "flowchart LR\n  A --> B"],
+      ["Sequence Diagram", "sequenceDiagram\n  Alice->>Bob: Hello"],
     ]) {
       await input.fill(code);
       const note = source.getByRole("note", { name: `Syntax tips for ${family}` });

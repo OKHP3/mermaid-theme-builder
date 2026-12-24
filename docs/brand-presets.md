@@ -1,12 +1,14 @@
 # Brand Presets — OKHP3 Ecosystem
 
-Mermaid Theme Builder ships with three first-class brand presets derived from the OKHP3 design system. All color values are sourced directly from the `--mermaid-*` CSS custom properties and brand color tokens in the publicly available [shared theme.css](https://github.com/OKHP3/OverKill-Hill/blob/main/assets/css/theme.css).
+Mermaid Theme Builder has three brand themes for the OKHP3 sites. The main colors come from the `--mermaid-*` custom properties in the shared [theme.css](https://github.com/OKHP3/OverKill-Hill/blob/main/assets/css/theme.css). The app adds the ones that the sites do not set, such as titles and node fills.
+
+A test, `src/__tests__/doc-tables.test.ts`, keeps the color tables equal to `src/lib/palettes.ts`.
 
 ---
 
 ## Shared Brand Tokens (OKH P³ Design System)
 
-All three brand presets draw from a common palette of design tokens:
+The OKHP3 sites share these design tokens. The OKHP3 theme takes its orange and teal from them:
 
 | Token | Value | Role |
 |---|---|---|
@@ -35,18 +37,23 @@ All three brand presets draw from a common palette of design tokens:
 ### Color specification
 
 | Role | Key | Value |
-|---|---|---|
+| --- | --- | --- |
 | Primary | `primaryColor` | `#111827` |
 | Primary text | `primaryTextColor` | `#e5e7eb` |
 | Primary border | `primaryBorderColor` | `#c46a2c` |
 | Lines & arrows | `lineColor` | `#c46a2c` |
 | Secondary | `secondaryColor` | `#181f26` |
+| Secondary text | `secondaryTextColor` | `#e5e7eb` |
+| Secondary border | `secondaryBorderColor` | `#c46a2c` |
 | Tertiary | `tertiaryColor` | `#1c3a34` |
-| Background | `background` | `#0d1117` |
+| Tertiary text | `tertiaryTextColor` | `#e5e7eb` |
+| Tertiary border | `tertiaryBorderColor` | `#c46a2c` |
+| Text color | `textColor` | `#e5e7eb` |
+| Background | `background` | `#111827` |
 | Node fill | `mainBkg` | `#111827` |
 | Node border | `nodeBorder` | `#c46a2c` |
 | Cluster background | `clusterBkg` | `#0d1117` |
-| Title color | `titleColor` | `#e6a03c` |
+| Title color | `titleColor` | `#c46a2c` |
 | Edge label bg | `edgeLabelBackground` | `#181f26` |
 | Font family | `fontFamily` | `DM Sans, system-ui, sans-serif` |
 
@@ -75,21 +82,26 @@ All three brand presets draw from a common palette of design tokens:
 
 ### Color specification
 
-| Role | Key | Value | Source token |
-|---|---|---|---|
-| Primary | `primaryColor` | `#5b3a27` | `--okh-rust` |
-| Primary text | `primaryTextColor` | `#f6f2ee` | `--okh-paper` |
-| Primary border | `primaryBorderColor` | `#c46a2c` | `--okh-orange` |
-| Lines & arrows | `lineColor` | `#a06e28` | `--okh-ochre` |
-| Secondary | `secondaryColor` | `#676a2c` | `--okh-olive` |
-| Tertiary | `tertiaryColor` | `#e6a03c` | `--okh-amber` |
-| Background | `background` | `#f6f2ee` | `--okh-paper` |
-| Node fill | `mainBkg` | `#eff2f5` | light mode bg |
-| Node border | `nodeBorder` | `#a06e28` | `--okh-ochre` |
-| Cluster background | `clusterBkg` | `#f0ebe5` | soft paper |
-| Title color | `titleColor` | `#2a2320` | `--okh-espresso` |
-| Edge label bg | `edgeLabelBackground` | `#f6f2ee` | `--okh-paper` |
-| Font family | `fontFamily` | `DM Sans, system-ui, sans-serif` | brand font |
+| Role | Key | Value |
+| --- | --- | --- |
+| Primary | `primaryColor` | `#fdfbf7` |
+| Primary text | `primaryTextColor` | `#2e2b29` |
+| Primary border | `primaryBorderColor` | `#2d6f7e` |
+| Lines & arrows | `lineColor` | `#2d6f7e` |
+| Secondary | `secondaryColor` | `#f6f2ee` |
+| Secondary text | `secondaryTextColor` | `#2e2b29` |
+| Secondary border | `secondaryBorderColor` | `#2d6f7e` |
+| Tertiary | `tertiaryColor` | `#e1ecef` |
+| Tertiary text | `tertiaryTextColor` | `#2e2b29` |
+| Tertiary border | `tertiaryBorderColor` | `#2d6f7e` |
+| Text color | `textColor` | `#2e2b29` |
+| Background | `background` | `#f6f2ee` |
+| Node fill | `mainBkg` | `#fdfbf7` |
+| Node border | `nodeBorder` | `#2d6f7e` |
+| Cluster background | `clusterBkg` | `#e8f4f7` |
+| Title color | `titleColor` | `#2d6f7e` |
+| Edge label bg | `edgeLabelBackground` | `#f6f2ee` |
+| Font family | `fontFamily` | `Open Sans, system-ui, sans-serif` |
 
 ### Use for
 - Step-by-step user guidance diagrams
@@ -116,21 +128,28 @@ All three brand presets draw from a common palette of design tokens:
 
 ### Color specification
 
-| Role | Key | Value | Derivation |
-|---|---|---|---|
-| Primary | `primaryColor` | `#1c3a34` | `--okh-teal` |
-| Primary text | `primaryTextColor` | `#f6f2ee` | `--okh-paper` |
-| Primary border | `primaryBorderColor` | `#2d6a4f` | medium teal-green |
-| Lines & arrows | `lineColor` | `#e6a03c` | `--okh-amber` (warm/playful) |
-| Secondary | `secondaryColor` | `#52b788` | soft mint green |
-| Tertiary | `tertiaryColor` | `#d8f3e6` | light teal-green |
-| Background | `background` | `#f4fdf7` | very light mint |
-| Node fill | `mainBkg` | `#d8f3e6` | soft teal |
-| Node border | `nodeBorder` | `#2d6a4f` | medium green |
-| Cluster background | `clusterBkg` | `#e8f7ef` | light teal |
-| Title color | `titleColor` | `#1c3a34` | `--okh-teal` |
-| Edge label bg | `edgeLabelBackground` | `#f4fdf7` | very light mint |
-| Font family | `fontFamily` | `DM Sans, system-ui, sans-serif` | brand font |
+| Role | Key | Value |
+| --- | --- | --- |
+| Primary | `primaryColor` | `#fffdfa` |
+| Primary text | `primaryTextColor` | `#2e2b29` |
+| Primary border | `primaryBorderColor` | `#d94f63` |
+| Lines & arrows | `lineColor` | `#d94f63` |
+| Secondary | `secondaryColor` | `#f6f2ee` |
+| Secondary text | `secondaryTextColor` | `#2e2b29` |
+| Secondary border | `secondaryBorderColor` | `#d94f63` |
+| Tertiary | `tertiaryColor` | `#e5d9ce` |
+| Tertiary text | `tertiaryTextColor` | `#2e2b29` |
+| Tertiary border | `tertiaryBorderColor` | `#d94f63` |
+| Text color | `textColor` | `#2e2b29` |
+| Background | `background` | `#fff7f1` |
+| Node fill | `mainBkg` | `#fffdfa` |
+| Node border | `nodeBorder` | `#d94f63` |
+| Cluster background | `clusterBkg` | `#f9f3ef` |
+| Title color | `titleColor` | `#b8354a` |
+| Edge label bg | `edgeLabelBackground` | `#fff7f1` |
+| Font family | `fontFamily` | `Open Sans, system-ui, sans-serif` |
+
+Titles use the brand's own coral for text, `#b8354a`. The accent, `#d94f63`, is too pale for text on these backgrounds (3.6:1, and WCAG AA asks for 4.5:1).
 
 ### Use for
 - Personal task and productivity diagrams

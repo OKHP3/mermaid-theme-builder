@@ -340,16 +340,13 @@ test("paste sequenceDiagram → family chip shows 'Sequence Diagram'", async ({ 
 });
 
 // ---------------------------------------------------------------------------
-// Test 9b — xychart → first bar uses the palette's primary color
+// Test 9b — xychart → the first series uses the theme's accent
 // ---------------------------------------------------------------------------
 
-test("xychart preview uses the selected palette primary color for its first bar", async ({
-  page,
-}) => {
+test("xychart preview draws its first series in the theme's accent", async ({ page }) => {
   await gotoApply(page);
 
-  // Ocean Depth's primaryColor is intentionally distinctive and is emitted
-  // into Mermaid's comma-joined xyChart palette configuration.
+  // Chart colors start from the line color, which shows on the theme's own page.
   await page.locator("#apply-palette-tile-ocean-depth").click();
   await pasteDiagram(page, XYCHART);
 
@@ -362,7 +359,7 @@ test("xychart preview uses the selected palette primary color for its first bar"
   await expect(firstBar).toBeVisible({ timeout: 10000 });
 
   const firstBarFill = await firstBar.getAttribute("fill");
-  expect(firstBarFill?.toLowerCase()).toBe("#1a4f8a");
+  expect(firstBarFill?.toLowerCase()).toBe("#2563eb");
 });
 
 test("sequence preview renders with the selected palette styles", async ({ page }) => {

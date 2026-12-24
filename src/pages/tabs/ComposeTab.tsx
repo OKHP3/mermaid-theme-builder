@@ -1501,7 +1501,9 @@ export function ComposeTab({
                       onChange={(e) => onIncludeBadgeChange(e.target.checked)}
                       className="w-3.5 h-3.5 rounded border-border accent-primary"
                     />
-                    <span className="text-xs text-foreground">Include attribution watermark</span>
+                    <span className="text-xs text-foreground">
+                      Add an attribution badge to flowcharts
+                    </span>
                   </label>
                 </div>
                 <div className="grid grid-cols-2 gap-2">

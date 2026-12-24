@@ -7,7 +7,7 @@
  * level. This spec exercises the full browser round-trip:
  *
  *   1. Load the app with a beta-family diagram pre-selected in the Compose
- *      tab preview picker (sankey-effort-to-output, badge: "Beta").
+ *      tab preview picker (json-service-manifest, badge: "Beta").
  *   2. Navigate to the Compose tab — the amber hint bar should be visible.
  *   3. Click "See support details →".
  *   4. Assert the Reference tab becomes the active panel (URL hash #reference).
@@ -31,14 +31,8 @@ import { test, expect } from "@playwright/test";
 /** localStorage key that ComposeTab reads for the preview picker selection. */
 const LS_PREVIEW_KEY = "mtb.compose.previewSampleId";
 
-/**
- * A catalog entry whose badge is "Beta" — triggers the hint bar.
- * id from src/data/example-library.ts line ~1471.
- */
-const BETA_SAMPLE_ID = "sankey-effort-to-output";
-
-/** A catalog entry whose badge is "Experimental" — also triggers the hint bar. */
-const EXPERIMENTAL_SAMPLE_ID = "venn-governance-triangle";
+/** A catalog entry whose badge is "Beta", which shows the hint bar. */
+const BETA_SAMPLE_ID = "json-service-manifest";
 
 // ---------------------------------------------------------------------------
 // Test
@@ -157,47 +151,8 @@ test("beta hint bar disappears when the preview picker switches to a non-beta di
   await expect(seeDetailsBtn).not.toBeAttached({ timeout: 5_000 });
 });
 
-test("Experimental hint bar disappears when the preview picker switches to a non-beta diagram", async ({
-  page,
-}) => {
-  // 1. Seed localStorage with the Experimental sample so the hint is visible
-  //    on the first Compose render.
-  await page.addInitScript(
-    ({ key, value }: { key: string; value: string }) => {
-      window.localStorage.clear();
-      localStorage.setItem("mtb.firstVisit", "true");
-      window.sessionStorage.clear();
-      window.localStorage.setItem(key, value);
-    },
-    { key: LS_PREVIEW_KEY, value: EXPERIMENTAL_SAMPLE_ID }
-  );
-
-  await page.goto("/");
-  await page.waitForLoadState("load");
-
-  // 2. Switch to the Compose tab.
-  await Promise.all([
-    page.waitForURL((url) => url.hash === "#compose"),
-    page.getByRole("tab", { name: "Compose" }).first().click(),
-  ]);
-
-  // 3. Confirm the Experimental variant of the hint is visible.
-  const hint = page.getByRole("note");
-  await expect(hint).toBeVisible({ timeout: 8_000 });
-  await expect(hint).toContainText("Experimental diagram type");
-  const seeDetailsBtn = page.getByRole("button", { name: "See support details →" });
-  await expect(seeDetailsBtn).toBeVisible();
-
-  // 4. Switch the preview picker to a non-beta diagram.
-  const picker = page.getByLabel("Preview diagram");
-  await picker.selectOption(NON_BETA_SAMPLE_ID);
-
-  // 5. The Experimental hint must disappear as the selected sample changes.
-  await expect(seeDetailsBtn).not.toBeAttached({ timeout: 5_000 });
-});
-
-test("Experimental hint returns when revisiting the preview after a reload", async ({ page }) => {
-  // Seed the Experimental sample before React's first render, but only on the
+test("beta hint returns when revisiting the preview after a reload", async ({ page }) => {
+  // Seed the beta sample before React's first render, but only on the
   // first document. addInitScript runs again for page.reload(), so reseeding
   // here would hide a broken localStorage write.
   await page.addInitScript(
@@ -210,7 +165,7 @@ test("Experimental hint returns when revisiting the preview after a reload", asy
       window.sessionStorage.setItem("__composeBetaHintTestSeeded", "true");
       window.localStorage.setItem(key, value);
     },
-    { key: LS_PREVIEW_KEY, value: EXPERIMENTAL_SAMPLE_ID }
+    { key: LS_PREVIEW_KEY, value: BETA_SAMPLE_ID }
   );
 
   await page.goto("/");
@@ -224,16 +179,16 @@ test("Experimental hint returns when revisiting the preview after a reload", asy
   const hint = page.getByRole("note");
   const seeDetailsBtn = page.getByRole("button", { name: "See support details →" });
   await expect(hint).toBeVisible({ timeout: 8_000 });
-  await expect(hint).toContainText("Experimental diagram type");
+  await expect(hint).toContainText("Beta diagram type");
   await expect(seeDetailsBtn).toBeVisible();
 
-  // Change away from the Experimental preview and verify the hint clears.
+  // Change away from the beta preview and verify the hint clears.
   const picker = page.getByLabel("Preview diagram");
   await picker.selectOption(NON_BETA_SAMPLE_ID);
   await expect(seeDetailsBtn).not.toBeAttached({ timeout: 5_000 });
 
   // A reload must retain the standard selection rather than restoring stale
-  // Experimental state from the initial render.
+  // beta state from the initial render.
   await page.reload();
   await page.waitForLoadState("load");
   await expect(page.getByLabel("Preview diagram")).toHaveValue(NON_BETA_SAMPLE_ID);
@@ -241,10 +196,10 @@ test("Experimental hint returns when revisiting the preview after a reload", asy
     timeout: 5_000,
   });
 
-  // Revisit the Experimental selection and confirm its specific support hint
+  // Revisit the beta selection and confirm its specific support hint
   // is derived from the newly selected catalog entry.
-  await page.getByLabel("Preview diagram").selectOption(EXPERIMENTAL_SAMPLE_ID);
+  await page.getByLabel("Preview diagram").selectOption(BETA_SAMPLE_ID);
   await expect(hint).toBeVisible({ timeout: 5_000 });
-  await expect(hint).toContainText("Experimental diagram type");
+  await expect(hint).toContainText("Beta diagram type");
   await expect(page.getByRole("button", { name: "See support details →" })).toBeVisible();
 });

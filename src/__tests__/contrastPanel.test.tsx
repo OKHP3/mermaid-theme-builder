@@ -9,12 +9,17 @@ import { BUILTIN_PALETTES } from "@/lib/palettes";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const gleeFully = BUILTIN_PALETTES.find((palette) => palette.id === "glee-fully")!;
+/** Titles in the accent color, which is too pale for text on both of its fills. */
+const paleTitles = {
+  ...gleeFully,
+  colors: gleeFully.colors.map((c) => (c.key === "titleColor" ? { ...c, value: "#d94f63" } : c)),
+};
 const onChange = vi.fn();
 let root: Root;
 let container: HTMLDivElement;
 
 function Harness() {
-  const [palette, setPalette] = useState(gleeFully);
+  const [palette, setPalette] = useState(paleTitles);
   return (
     <ContrastPanel
       palette={palette}

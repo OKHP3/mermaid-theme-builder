@@ -80,7 +80,7 @@ const SEEDED_STATE = JSON.stringify({
   selectedPaletteId: "okhp3",
   inputCode: "",
   includeMetaComments: false,
-  includeBadge: false,
+  includeBadge: true,
   customThemeName: "",
   userPalettes: [],
   look: "classic",
@@ -459,8 +459,8 @@ describe("Settings menu: Clear all settings", async () => {
     });
   });
 
-  it("resets includeBadge to true — seeded false becomes true after clearing", async () => {
-    // SEEDED_STATE seeds includeBadge: false; the default is true.
+  it("resets includeBadge to false — seeded true becomes false after clearing", async () => {
+    // SEEDED_STATE seeds includeBadge: true; the default is false.
     localStorage.setItem(STORAGE_KEY, SEEDED_STATE);
     render(createElement(App, null));
     openSettingsMenu();
@@ -472,7 +472,7 @@ describe("Settings menu: Clear all settings", async () => {
 
     await waitFor(() => {
       const saved = getPersistedState();
-      expect(saved.includeBadge).toBe(true);
+      expect(saved.includeBadge).toBe(false);
     });
   });
 

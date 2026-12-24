@@ -281,7 +281,7 @@ test("Prompt Scaffold preview uses the latest flowchart and active theme after a
   await dialog.getByRole("button", { name: "Preview Format A scaffold" }).click();
   const preview = dialog.locator('pre[aria-label="Scaffold preview for %%{init}%% directive"]');
   await expect(preview).toBeVisible();
-  await expect(preview).toContainText("When generating flowchart diagrams");
+  await expect(preview).toContainText("When you write a Flowchart");
   await expect(preview).toContainText("**Theme ID:** `overkill-hill`");
-  await expect(preview).not.toContainText("When generating sankey diagrams");
+  await expect(preview).not.toContainText("When you write a Sankey Diagram");
 });

@@ -40,30 +40,19 @@ flowchart TD
 ## Layer 2 — Attribution Badge Node
 
 **Default:** OFF  
-**Toggle:** "Attribution badge" in Export Settings  
+**Toggle:** "Add an attribution badge to flowcharts" in Compose  
 **Supported diagrams:** Flowchart only
 
-When enabled for flowchart diagrams, a small disconnected badge node is appended to the diagram code:
+When it is on, a flowchart gets one small, unconnected node:
 
-```mermaid
-    _mtb_attr["Themed with Mermaid Theme Builder · OKHP3"]
-    style _mtb_attr fill:#181f26,stroke:#c46a2c,color:#e5e7eb,font-size:9px,opacity:0.7
-    click _mtb_attr href "https://overkillhill.com/projects/mermaid-theme-builder/" _blank
+```text
+    MTB_ATTR(["Styled with OKHP3 via Mermaid Theme Builder"])
+    classDef mtb_watermark fill:none,stroke:#888,stroke-width:1px,color:#888,font-size:10px
+    class MTB_ATTR mtb_watermark
+    click MTB_ATTR "https://overkillhill.com/projects/mermaid-theme-builder/" _blank
 ```
 
-The badge is styled using the selected theme's secondary color, border color, and text color, so it integrates visually with the diagram.
-
-### Diagram family support
-
-| Family | Badge support |
-|---|---|
-| flowchart | ✅ Full (styled + clickable link) |
-| sequenceDiagram | ✅ Styled node only |
-| stateDiagram | ✅ Styled node only |
-| classDiagram | ✅ Styled node only |
-| All others | ❌ Falls back to metadata comments only |
-
-The app automatically disables the badge toggle for non-supported diagram families.
+It is gray with no fill, so it stays in the background of any theme. No other diagram type gets a badge, because this syntax would stop most of them from drawing. The metadata comments work in every type. Theming a diagram again replaces an old badge.
 
 ### Layout note
 

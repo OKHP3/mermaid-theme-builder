@@ -786,7 +786,7 @@ for (const fixture of CUSTOM_BADGE_FAMILY_FIXTURES) {
       customThemeName: CUSTOM_THEME_NAME,
     });
     const credits = output.split(`"Styled with ${CUSTOM_THEME_NAME} via Mermaid Theme Builder"`);
-    expect(credits).toHaveLength(["flowchart", "stateDiagram"].includes(fixture.family) ? 2 : 1);
+    expect(credits).toHaveLength(fixture.family === "flowchart" ? 2 : 1);
   });
 }
 

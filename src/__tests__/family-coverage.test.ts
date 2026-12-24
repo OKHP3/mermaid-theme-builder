@@ -59,7 +59,8 @@ b :2026-01-06, 9d
 section C
 c :2026-01-07, 9d
 section D
-d :2026-01-08, 9d`,
+d :2026-01-08, 9d
+freeze :vert, 2026-01-09, 0d`,
     "gantt\ndateFormat YYYY-MM-DD\nspans today :2020-01-01, 36500d",
   ],
   pie: [`pie title t\n${lines(12, (i) => `"s${i}" : 10`)}`],
@@ -315,6 +316,7 @@ const PAIRS: Partial<Record<DiagramFamily, [string, string][]>> = {
     ["labelTextColor", "labelBoxBkgColor"],
     ["noteTextColor", "noteBkgColor"],
     ["sequenceNumberColor", "signalColor"],
+    ["signalTextColor", "activationBkgColor"],
     ...onPage("actorTextColor", "signalTextColor", "loopTextColor"),
   ],
   stateDiagram: [
@@ -336,7 +338,8 @@ const PAIRS: Partial<Record<DiagramFamily, [string, string][]>> = {
     ["taskTextDarkColor", "activeTaskBkgColor"],
     ["taskTextDarkColor", "doneTaskBkgColor"],
     ["critTextColor", "critBkgColor"],
-    ...onPage("taskTextOutsideColor"),
+    ["taskTextOutsideColor", "excludeBkgColor"],
+    ...onPage("taskTextOutsideColor", "vertLineColor"),
   ],
   pie: [
     ...range(12).map((i): [string, string] => ["pieSectionTextColor", `pie${i + 1}`]),

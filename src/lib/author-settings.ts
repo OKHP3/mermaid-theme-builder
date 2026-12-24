@@ -209,7 +209,7 @@ const METADATA_LINE =
   /^%% (?:Theme|Theme ID|Theme Version|Created with|Tool URL|Tool Version|Theme Created|Theme Updated|Brand source): /;
 const METADATA_MARKER = "%% Created with: Mermaid Theme Builder";
 const WATERMARK_LINE =
-  /^\s*(?:(?:MTB_ATTR|_mtb_attr)\s*[([]|state ".*" as MTB_ATTR\b|classDef mtb_watermark\b|class MTB_ATTR\b|(?:style|click) (?:MTB_ATTR|_mtb_attr)\b)/;
+  /^\s*(?:(?:MTB_ATTR|_mtb_attr)\s*[([]|classDef mtb_watermark\b|class MTB_ATTR\b|(?:style|click) (?:MTB_ATTR|_mtb_attr)\b)/;
 
 /**
  * Remove lines that an earlier export added, so a diagram can be themed again

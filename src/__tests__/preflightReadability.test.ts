@@ -2,24 +2,33 @@ import { describe, expect, it } from "vitest";
 import { getCapabilityById } from "@/data/mermaid-capabilities";
 import { getRendererById } from "@/data/renderer-parity";
 import type { DiagramFamily } from "@/lib/detector";
-import { BUILTIN_PALETTES } from "@/lib/palettes";
+import { BUILTIN_PALETTES, type Palette } from "@/lib/palettes";
 import { buildPreflightReport } from "@/pages/tabs/apply/PreflightPanel";
 
-const items = (id: string, family: DiagramFamily = "flowchart", renderer = "") =>
+const theme = (id: string) => BUILTIN_PALETTES.find((palette) => palette.id === id)!;
+const itemsFor = (selectedPalette: Palette, family: DiagramFamily = "flowchart", renderer = "") =>
   buildPreflightReport({
     family,
     capability: null,
     rendererProfile: getRendererById(renderer),
     look: "classic",
-    selectedPalette: BUILTIN_PALETTES.find((palette) => palette.id === id)!,
+    selectedPalette,
     outputFormat: "init-directive",
   }).items;
+const items = (id: string, family?: DiagramFamily, renderer?: string) =>
+  itemsFor(theme(id), family, renderer);
 const item = (id: string, feature: string) => items(id).find((entry) => entry.feature === feature);
 
 describe("preflight readability items", () => {
   it("passes a readable theme and flags an unreadable one", () => {
     expect(item("askjamie", "Readability")?.status).toBe("preserved");
-    expect(item("glee-fully", "Readability")).toMatchObject({
+    const paleTitles = {
+      ...theme("askjamie"),
+      colors: theme("askjamie").colors.map((c) =>
+        c.key === "titleColor" ? { ...c, value: "#e8e0d8" } : c
+      ),
+    };
+    expect(itemsFor(paleTitles).find((entry) => entry.feature === "Readability")).toMatchObject({
       status: "degraded",
       detail: "Some text in this theme is hard to read",
       editTheme: true,

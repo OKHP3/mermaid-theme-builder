@@ -687,8 +687,8 @@ export const MERMAID_VERSION_VERIFIED = "13.0.0";
 
 **Capability registry:** `src/data/mermaid-capabilities.ts` is the canonical
 source of truth for all diagram family detection and capability data. Do not
-hardcode diagram family names anywhere else. All `styleStrategy` values must
-accurately reflect what `themeVariables` actually control. New diagram types
+hardcode diagram family names anywhere else. The `notes`, `classDef` and
+`supportedLooks` values must match what Mermaid draws, and `registry.test.ts` checks them. New diagram types
 added to Mermaid must be manually added to the registry with accurate support
 levels.
 
@@ -717,19 +717,18 @@ before commit (handled by `skill-tests.yml` in CI, but verify locally first).
 **UI rules:**
 
 - Flowchart diagrams: full theme support, attribution badge supported.
-- All other diagram types: show capability note if `styleStrategy !== "full"`.
+- All other diagram types: show the capability note, which takes its text from the registry's `notes` field.
 - Unknown diagram type: show warning, not a capability note.
-- Attribution badge toggle must be disabled for non-flowchart diagrams in V1.
+- The attribution badge goes into flowcharts only. Its syntax stops other types from drawing.
 
 **Badge conventions** -- the `badge` field on example library entries uses plain
 text tokens:
 
 | Token | Meaning |
 | -------------------- | ------------------------------------------------------------------- |
-| `"Beta"` | Diagram family rendered by Mermaid but not production-stable |
-| `"Experimental"` | Diagram family with known renderer gaps or breaking-change risk |
+| `"Beta"` | Mermaid itself still calls this diagram type beta |
 | `"Canonical"` | Reference-quality example; no user-facing badge chip |
-| `"Canonical - Beta"` | Reference example for a Beta family; surfaces as `- Beta` to users |
+| `"BPMN approx. only"` | Looks like BPMN, but Mermaid has no BPMN diagram type |
 
 Cross-surface consistency rule: both the Examples tab chip and the Compose tab
 picker option must convey the same signal. The `previewOptionLabel` field handles
@@ -756,7 +755,7 @@ Notable docs in `docs/`:
 | `mermaid-capability-registry.md` | Required reading before any Mermaid upgrade |
 | `release-checklist.md` | Pre-release manual test gate |
 | `design-system.md` | OKH Forge UI System reference |
-| `mermaid-theming-reference.md` | Full themeVariables table and renderer compat |
+| `mermaid-theming-reference.md` | How a theme gets into a diagram, and what the app writes |
 | `threat-model.md` | STRIDE threat model for this app |
 | `technical-debt-register.md` | Known tech debt items |
 | `roadmap.md` | Feature backlog with completion status |

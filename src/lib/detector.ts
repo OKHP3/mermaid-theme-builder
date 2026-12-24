@@ -10,8 +10,8 @@ export type { DiagramCapability } from "@/data/mermaid-capabilities";
 
 const LEADING_COMMENTS = /^(?:\s+|%%\{[\s\S]*?\}%%|%%(?!\{)[^\r\n]*)*/;
 const LEGACY_FISHBONE = /^fishbone(?=[\t ]*(?:\r?\n|$))/i;
-const BETA_UNTIL_13 =
-  /^(architecture|cynefin|radar|railroad(?:-(?:ebnf|abnf|peg))?|swimlane|treeView|usecase|venn|wardley)(?=[\s;:]|$)/;
+const FIRST_NAMED_BETA =
+  /^(agentflow|architecture|block|cynefin|packet|radar|railroad(?:-(?:ebnf|abnf|peg))?|sankey|swimlane|treeView|usecase|venn|wardley|xychart)(?=[\s;:]|$)/;
 
 function replaceDeclaration(code: string, pattern: RegExp, replacement: string): string {
   const bodyStart = frontmatterEnd(code);
@@ -23,9 +23,12 @@ export function normalizeDiagramDeclaration(code: string): string {
   return replaceDeclaration(code, LEGACY_FISHBONE, "ishikawa");
 }
 
-/** Use the name that Mermaid 11 and 12 know a type by. Mermaid 13 draws it the same. */
+/**
+ * Use the `-beta` name that a type first had. Every version since draws it, while the plain name
+ * came later: with 11.9 or 11.10 for packet, sankey, xychart and block, and 12.4 or 13 for the rest.
+ */
 export function declareForOlderMermaid(code: string): string {
-  return replaceDeclaration(code, BETA_UNTIL_13, "$1-beta");
+  return replaceDeclaration(code, FIRST_NAMED_BETA, "$1-beta");
 }
 
 export interface DetectionResult {
@@ -65,6 +68,12 @@ export function detectDiagram(code: string): DetectionResult {
   if (family === "unknown") {
     warnings.push(
       "Could not detect diagram type. Paste a valid Mermaid diagram to enable theming."
+    );
+  }
+
+  if (family === "c4Diagram" && /^\s*c4-beta\b/im.test(body)) {
+    warnings.push(
+      "The c4-beta syntax is new in Mermaid 13 and may still change. Older versions do not draw it."
     );
   }
 

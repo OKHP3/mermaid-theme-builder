@@ -13,7 +13,7 @@ import {
 } from "./theme-core.mjs";
 
 const METADATA = /^%% Created with: Mermaid Theme Builder/m;
-const BADGE = /^\s*(?:(?:MTB_ATTR|_mtb_attr)\s*[([]|state ".*" as MTB_ATTR\b)/m;
+const BADGE = /^\s*(?:MTB_ATTR|_mtb_attr)\s*[([]/m;
 
 export function builtinTheme(id) {
   const palette = BUILTIN_PALETTES.find((entry) => entry.id === id);

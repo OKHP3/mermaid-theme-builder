@@ -322,7 +322,7 @@ export function AppShell() {
   const [customColors, setCustomColors] = useState<Record<string, ThemeColor[]>>({});
   const [inputCode, setInputCode] = useState(APPLY_TAB_DEFAULT);
   const [includeMetaComments, setIncludeMetaComments] = useState(true);
-  const [includeBadge, setIncludeBadge] = useState(true);
+  const [includeBadge, setIncludeBadge] = useState(false);
   const [customThemeName, setCustomThemeName] = useState("");
   const [recentPaletteIds, setRecentPaletteIds] = useState<string[]>([]);
   const [look, setLook] = useState<MermaidLook>("classic");

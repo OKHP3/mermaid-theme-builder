@@ -107,7 +107,7 @@ export const DEFAULT_PERSISTED_STATE: Omit<PersistedState, "selectedPaletteId" |
   schemaVersion: PERSISTENCE_SCHEMA_VERSION,
   customColors: {},
   includeMetaComments: true,
-  includeBadge: true,
+  includeBadge: false,
   customThemeName: "",
   userPalettes: [],
   recentPaletteIds: [],

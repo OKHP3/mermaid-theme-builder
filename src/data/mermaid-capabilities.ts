@@ -69,6 +69,10 @@ export interface DiagramCapability {
   warning: string | null;
   exampleFile: string | null;
   examplePending: boolean;
+  /**
+   * The first Mermaid release that draws the type, by the name `declareForOlderMermaid` writes.
+   * Measured by drawing one sample in every minor release from 10.2 to 13.0.
+   */
   minMermaidVersion?: string;
   /** Set when an older Mermaid draws the type but takes no colors for it from a diagram. */
   themeNeedsMermaid?: string;
@@ -387,7 +391,8 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
     declarations: /^\s*sankey(?:-beta)?(?=\s|;|$)/im,
     stability: "stable",
     classDef: "none",
-    notes: "Nodes, links and labels take the theme. A node color set in the diagram wins.",
+    notes:
+      "Nodes, links and labels take the theme. A node color set in the diagram wins. On a dark page, Mermaid draws the links darker than the page.",
     supportStatus: "native",
     themeConfidence: "high",
     notationCompliance: "mermaid-native",
@@ -398,7 +403,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
     warning: null,
     exampleFile: "sankey-effort-to-output.mmd",
     examplePending: false,
-    minMermaidVersion: "10.9.0",
+    minMermaidVersion: "10.3.0",
     supportedLooks: ["classic"],
   },
   {
@@ -416,7 +421,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
     warning: null,
     exampleFile: "basic-xy.mmd",
     examplePending: false,
-    minMermaidVersion: "10.9.0",
+    minMermaidVersion: "10.6.0",
     supportedLooks: ["classic"],
   },
   {
@@ -435,7 +440,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
     warning: null,
     exampleFile: "basic-block.mmd",
     examplePending: false,
-    minMermaidVersion: "11.0.0",
+    minMermaidVersion: "10.8.0",
     supportedLooks: ["classic", "neo", "handDrawn"],
   },
   {
@@ -535,7 +540,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
     warning: null,
     exampleFile: "treemap-project-value.mmd",
     examplePending: false,
-    minMermaidVersion: "11.4.0",
+    minMermaidVersion: "11.8.0",
     supportedLooks: ["classic"],
   },
   {
@@ -553,7 +558,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
     warning: null,
     exampleFile: "venn-measure-document-diagram.mmd",
     examplePending: false,
-    minMermaidVersion: "11.12.3",
+    minMermaidVersion: "11.13.0",
     supportedLooks: ["classic", "handDrawn"],
   },
   {
@@ -573,7 +578,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
     warning: null,
     exampleFile: "ishikawa-premature-rendering-root-cause.mmd",
     examplePending: false,
-    minMermaidVersion: "11.12.3",
+    minMermaidVersion: "11.13.0",
     supportedLooks: ["classic", "handDrawn"],
   },
   {

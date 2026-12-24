@@ -99,12 +99,6 @@ export interface AdvancedMermaidConfig {
   deterministicIDSeed?: string;
 }
 
-export interface WatermarkOptions {
-  enabled: boolean;
-  themeName: string;
-  toolUrl?: string;
-}
-
 export interface ExportOptions {
   palette: Palette;
   diagramFamily: DiagramFamily;
@@ -342,26 +336,15 @@ function buildMetaComments(palette: Palette, themeName: string): string {
   return lines.join("\n");
 }
 
-const WATERMARK_STYLE =
-  "classDef mtb_watermark fill:none,stroke:#888,stroke-width:1px,color:#888,font-size:10px";
-
-/** One faint item that names the theme. Other types have no place for one that stays faint. */
-function watermarkLines(themeName: string, family: DiagramFamily): string[] {
+/** One faint, unconnected node that names the theme. No other type has a place for one. */
+function badgeLines(themeName: string): string[] {
   const name = themeName.replace(/\s+/g, " ").replaceAll('"', "#quot;");
-  const label = `"Styled with ${name} via Mermaid Theme Builder"`;
-  switch (family) {
-    case "flowchart":
-      return [
-        `MTB_ATTR([${label}])`,
-        WATERMARK_STYLE,
-        "class MTB_ATTR mtb_watermark",
-        `click MTB_ATTR "${TOOL_URL}" _blank`,
-      ];
-    case "stateDiagram":
-      return [`state ${label} as MTB_ATTR`, WATERMARK_STYLE, "class MTB_ATTR mtb_watermark"];
-    default:
-      return [];
-  }
+  return [
+    `MTB_ATTR(["Styled with ${name} via Mermaid Theme Builder"])`,
+    "classDef mtb_watermark fill:none,stroke:#888,stroke-width:1px,color:#888,font-size:10px",
+    "class MTB_ATTR mtb_watermark",
+    `click MTB_ATTR "${TOOL_URL}" _blank`,
+  ];
 }
 
 export function generateThemedCode(originalCode: string, options: ExportOptions): string {
@@ -393,8 +376,8 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
       ? normalizeDiagramDeclaration(strippedCode)
       : declareForOlderMermaid(strippedCode);
   parts.push(diagram.trimEnd());
-  if (includeBadge) {
-    parts.push(...watermarkLines(themeName, diagramFamily).map((line) => `    ${line}`));
+  if (includeBadge && diagramFamily === "flowchart") {
+    parts.push(...badgeLines(themeName).map((line) => `    ${line}`));
   }
 
   return parts.join("\n");
