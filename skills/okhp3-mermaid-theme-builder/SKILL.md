@@ -19,7 +19,7 @@ compatibility: >
   Mermaid text.
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "0.6.1"
+  version: "0.7.0"
   category: diagram-governance
   catalog_display_name: "Theme Builder"
   catalog_role: "tooling"
@@ -80,7 +80,7 @@ As modules: `applyTheme(code, palette, { renderer })`, `detectDiagramFamily(code
 ## What the output looks like
 
 - **Mermaid 13** (no renderer, or `mermaid-live`): `theme: base`, or `theme: neo` for the Neo look. Hand-Drawn is `handDrawn: true`, not `look`, and the host must register Mermaid's hand-drawn plugin.
-- **Legacy hosts** (any other renderer): `theme: base` with `look` and `layout` pinned.
+- **Any other renderer**: `theme: base` with `look` and `layout` pinned, plus the names that Mermaid 10 to 12 read. Works in Mermaid 13 too.
 - **Author settings are preserved**: title, layout, curve, per-diagram options. Only theme settings are replaced. Mermaid 13 output leaves out settings that version no longer reads.
 - If existing front matter or an init directive cannot be read, `applyTheme` stops instead of dropping it. Ask the user to fix it.
 - Live recoloring on a Mermaid 13 page uses CSS variables named `--mermaid-<camelCaseName>`, such as `--mermaid-primaryColor`. Kebab-case names do nothing. Not for hosts that block CSS, such as GitHub.

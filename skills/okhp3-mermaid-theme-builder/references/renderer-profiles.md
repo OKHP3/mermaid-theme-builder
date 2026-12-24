@@ -14,4 +14,4 @@ Notes for each renderer are in `assets/renderer-profiles.json`.
 | `partial` | Use it and state the caveat. Ask the user to check in the target |
 | `none` | Leave it out and say why |
 
-`mermaid-live` gets Mermaid 13 output. Every other profile gets legacy output, because the host may run an older Mermaid.
+`mermaid-live` gets Mermaid 13 output. Every other profile gets output that Mermaid 10 to 13 can all read: the same theme, plus the few names that only older versions know. Text outside the shapes uses one color that reads on a light and a dark page, because the reader of a host such as GitHub chooses the page.
