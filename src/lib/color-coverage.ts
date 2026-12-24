@@ -1,4 +1,4 @@
-import coverage from "@/data/color-coverage.json";
+import coverage from "@/data/color-coverage.json" with { type: "json" };
 import { getCapabilityById, type DiagramFamily } from "@/data/mermaid-capabilities";
 import { KNOWN_COLOR_KEYS, type Palette } from "./palettes";
 

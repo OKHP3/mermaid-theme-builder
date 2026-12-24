@@ -1,5 +1,5 @@
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
-import cssVariableNames from "@/data/mermaid-css-variables.json";
+import cssVariableNames from "@/data/mermaid-css-variables.json" with { type: "json" };
 import { familyThemeOverlay, type ThemeVariableValue } from "./family-theming";
 import type { Palette } from "./palettes";
 
