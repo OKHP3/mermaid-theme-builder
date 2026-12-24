@@ -336,7 +336,7 @@ const STATE_THEME_LIFECYCLE = `stateDiagram-v2
 
     note right of Editing
         All edits are local.
-        No data leaves the browser.
+        No diagram data leaves the browser.
     end note`;
 
 const REQUIREMENT_SCOPE_FIREWALL = `requirementDiagram
@@ -357,7 +357,7 @@ const REQUIREMENT_SCOPE_FIREWALL = `requirementDiagram
 
     requirement local_privacy {
         id: 3
-        text: All transforms happen in browser and no data leaves it
+        text: All transforms happen in browser and no diagram data leaves it
         risk: medium
         verifymethod: inspection
     }

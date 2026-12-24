@@ -1,10 +1,10 @@
 # Mermaid Version Feature Matrix
 
-Current Mermaid 12.2.0 migration and maintenance policy: see
+The app now bundles Mermaid 13.0.0. For maintenance policy see
 [stable foundation maintenance](foundation-maintenance.md). The 11.x matrix
 below is retained historical coverage, not the current installed version.
 
-**Last updated:** 2026-07-13  
+**Last updated:** 2026-12-23  
 **Covers:** Mermaid 11.11.0 through 11.16.0  
 **Sources:** Official Mermaid GitHub release notes, ChatGPT research pass (2026-05-21)  
 **Purpose:** Track which Mermaid features are available, which are surfaced in this app, and which are gaps.
@@ -35,7 +35,7 @@ below is retained historical coverage, not the current installed version.
 | ---------------------------------- | ----------- | --------------------- | -------------------------------------------------------------------------------------- |
 | Venn diagram (beta)                | New diagram | ✅ Registry entry     | In capability registry                                                                 |
 | Ishikawa / fishbone diagram (beta) | New diagram | ✅ Registry + example | `ishikawa-premature-rendering-root-cause.mmd`                                          |
-| Root-level `htmlLabels` config     | Config      | ❌ Gap                | Deprecated `flowchart.htmlLabels`; new location: root config. Not surfaced in exports. |
+| Root-level `htmlLabels` config     | Config      | ✅ | Advanced options in Compose |
 | Class namespace notes              | Syntax      | ❌ Gap                | No example coverage in class diagram examples                                          |
 | CSS namespacing hardening          | Security    | ✅ (passive)          | No builder action required                                                             |
 
@@ -45,13 +45,13 @@ below is retained historical coverage, not the current installed version.
 
 | Feature                                      | Category    | Builder coverage      | Notes                                                   |
 | -------------------------------------------- | ----------- | --------------------- | ------------------------------------------------------- |
-| Wardley Maps (beta)                          | New diagram | ✅ Registry entry     | `examplePending: true` — no example yet                 |
+| Wardley Maps (beta)                          | New diagram | ✅ Registry + example | `wardley-basic.mmd` |
 | TreeView (beta)                              | New diagram | ✅ Registry + example | `treeview-example-index.mmd`                            |
-| `look: neo` for state and sequence           | Look mode   | ⚠ Partial             | Registry notes; no per-family look warning UI yet       |
-| Architecture `randomize` config              | Config      | ❌ Gap                | Not surfaced in exports or reference tab                |
+| `look: neo` for state and sequence           | Look mode   | ✅ | Apply preflight warns when a family does not support the look |
+| Architecture `randomize` config              | Config      | Removed | Mermaid 13 removed it; exports keep it only for older hosts |
 | Timeline direction `LR`/`TD`                 | Syntax      | ❌ Gap                | Not documented in timeline capability notes             |
 | XY chart individual bar labels               | Config      | ❌ Gap                | `showDataLabel`, `showDataLabelOutsideBar` not surfaced |
-| Root-level config migration for `htmlLabels` | Config      | ❌ Gap                | (same as 11.13 — confirmed in 11.14 release notes)      |
+| Root-level config migration for `htmlLabels` | Config      | ✅ | Advanced options in Compose |
 | classDef hardening                           | Security    | ✅ (passive)          | No builder action required                              |
 
 ---
@@ -60,12 +60,12 @@ below is retained historical coverage, not the current installed version.
 
 | Feature                                   | Category    | Builder coverage | Notes                                                                                   |
 | ----------------------------------------- | ----------- | ---------------- | --------------------------------------------------------------------------------------- |
-| **Event Modeling** (new diagram type)     | New diagram | ⚠ Partial        | Added to capability registry in this session. `examplePending: true`.                   |
+| **Event Modeling** (new diagram type)     | New diagram | ✅ Registry + example | `eventmodeling-basic.mmd` |
 | Architecture fcose layout tuning          | Config      | ❌ Gap           | `nodeSeparation`, `idealEdgeLengthMultiplier`, `edgeElasticity`, `numIter` not surfaced |
 | Hierarchical class namespaces             | Syntax      | ❌ Gap           | Namespace labels, nested namespaces, `hierarchicalNamespaces: false` not in examples    |
 | Sankey styling controls                   | Config      | ❌ Gap           | New Sankey style properties not surfaced                                                |
 | CSS classDef hardening (continued)        | Security    | ✅ (passive)     | No builder action required                                                              |
-| Deterministic IDs / `deterministicIDSeed` | Config      | ❌ Gap           | Not surfaced in exports — important for same-page multi-diagram embeds                  |
+| Deterministic IDs / `deterministicIDSeed` | Config      | ✅ | Advanced options in Compose |
 
 ---
 
@@ -73,9 +73,9 @@ below is retained historical coverage, not the current installed version.
 
 | Feature                                         | Category    | Builder coverage           | Notes                                                                                                       |
 | ----------------------------------------------- | ----------- | -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Cynefin framework (beta)                        | New diagram | ✅ Registry entry          | Detection and capability metadata added. No example is surfaced yet.                                        |
-| Railroad diagrams (beta)                        | New diagram | ✅ Registry entry          | Detection and capability metadata added. No example is surfaced yet.                                        |
-| Standalone swimlane diagrams (beta)             | New diagram | ✅ Registry entry          | Detection and capability metadata added. No example is surfaced yet.                                        |
+| Cynefin framework (beta)                        | New diagram | ✅ Registry + example | `cynefin-diagram-decisions.mmd` |
+| Railroad diagrams (beta)                        | New diagram | ✅ Registry + example | `railroad-hex-color.mmd` |
+| Standalone swimlane diagrams (beta)             | New diagram | ✅ Registry + example | `swimlane-theme-review.mmd` |
 | TreeView improvements                           | Renderer    | ✅ Existing registry entry | Existing TreeView detection remains compatible with the upgraded renderer.                                  |
 | Architecture, ER, Gantt, and donut improvements | Renderer    | ✅ (passive)               | The builder consumes Mermaid rendering through the npm dependency. No export contract changes are required. |
 | Security and parsing fixes                      | Security    | ✅ (passive)               | No builder action required.                                                                                 |
@@ -88,13 +88,9 @@ Gaps identified across 11.11–11.15 that are not yet surfaced in the builder:
 
 | Gap                                      | Version introduced | Priority | Effort |
 | ---------------------------------------- | ------------------ | -------- | ------ |
-| Event Modeling example                   | 11.15              | High     | Small  |
-| Architecture randomize + fcose tuning    | 11.14–11.15        | Medium   | Small  |
+| Architecture fcose tuning                | 11.14–11.15        | Medium   | Small  |
 | Timeline direction LR/TD                 | 11.14              | Medium   | Small  |
-| Root-level `htmlLabels` in exports       | 11.13              | Medium   | Small  |
-| Deterministic IDs in exports             | 11.14–11.15        | Medium   | Small  |
 | Hierarchical class namespaces example    | 11.13–11.15        | Medium   | Medium |
-| Wardley Map example                      | 11.14              | Medium   | Medium |
 | XY chart label controls                  | 11.14              | Low      | Small  |
 | Sankey styling controls                  | 11.15              | Low      | Small  |
 | Sequence participant stereotypes example | 11.11              | Low      | Medium |

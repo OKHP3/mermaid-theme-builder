@@ -1,7 +1,13 @@
 # Renderer Compatibility Reference
 
-**Last updated:** 2026-06-20
-**Mermaid version verified against:** 11.16.0
+**Last updated:** 2026-12-23 (GitHub, GitLab, Obsidian, and CLI rows only)
+**Mermaid version verified against:** 11.16.0 for the family tables below
+
+Hosts as of 2026-12-23: GitHub drew with Mermaid 12.4.1, where all three looks,
+init directives, and frontmatter worked, and ZenUML and JSON diagrams did not.
+GitLab.com documents Mermaid 12. Obsidian 1.15 and later draws with Pele, which
+takes only series colors from a diagram's theme. mermaid-cli 12.2.0 installs
+Mermaid 12.
 **Sources:** Claude market research, Perplexity competitive analysis (2026-05-21); Microsoft Loop community reports (2026-06-20)
 
 This document records how different Mermaid rendering environments handle the theming features that Mermaid Theme Builder exports. It is the foundation for the renderer-specific warnings shown in the Apply tab.
@@ -14,10 +20,10 @@ This document records how different Mermaid rendering environments handle the th
 |---|---|---|---|---|---|
 | **Mermaid Live Editor** | Full | Full | Full | Full | Partial |
 | **Mermaid Chart (SaaS)** | Full | Full | Full | Full | Partial |
-| **GitHub** (native `.md`) | Partial | Partial | Yes | **Blocked** | No |
-| **GitLab** (native `.md`) | Partial | Partial | Yes | Partial | No |
+| **GitHub** (native `.md`) | Full | Full | Yes | **Blocked** | No |
+| **GitLab** (native `.md`) | Full | Full | Yes | **Blocked** | No |
 | **Microsoft Loop / M365 Copilot** | Partial | Partial | Partial | No | No |
-| **Obsidian** | Full | Full | Full | Partial | Yes (via plugin) |
+| **Obsidian** (1.15+) | Partial | Series colors only | Full | Partial | Partial |
 | **Notion** (Mermaid Chart plugin) | Limited | Limited | No | No | No |
 | **Confluence** (Mermaid Chart plugin) | Partial | Partial | Partial | No | No |
 | **Docusaurus** (`@docusaurus/theme-mermaid`) | Full | Full | Full | Partial | Partial |

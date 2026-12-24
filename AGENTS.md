@@ -185,7 +185,8 @@ This repo is a TypeScript / Vite / React / Tailwind v4 web application. It uses
 a flat layout: `src/` is at the repo root. The presence of `pnpm-workspace.yaml`
 and `artifacts/mermaid-theme-builder/` is Replit scaffolding and does not indicate
 a monorepo. The actual application package is the root `package.json`, named
-`@workspace/mermaid-theme-builder`.
+`@workspace/mermaid-theme-builder`. `artifacts/mermaid-theme-workbench/` is a
+separate workspace package with its own tests.
 
 `artifacts/mermaid-theme-builder/.replit-artifact/artifact.toml` is a required
 Replit platform registration file. The surrounding artifact directory also
@@ -200,6 +201,7 @@ Do not delete the artifact registration or its supporting package files.
 |   |   |-- ci.yml                    typecheck, unit tests, lint
 |   |   |-- deploy-pages.yml          GitHub Pages build and deploy (active)
 |   |   |-- e2e.yml                   Playwright end-to-end tests
+|   |   |-- foundation-updates.yml    exact-pin update proposals
 |   |   |-- link-check.yml            internal Markdown link checker
 |   |   |-- release-gate.yml          CHANGELOG entry check on tag push
 |   |   |-- skill-tests.yml           Node.js skill package tests
@@ -219,27 +221,27 @@ Do not delete the artifact registration or its supporting package files.
 |-- LICENSE
 |-- README.md
 |-- artifacts/
-|   +-- mermaid-theme-builder/
-|       +-- .replit-artifact/
-|           +-- artifact.toml         Replit platform registration only -- not source code
-|       +-- package.json              Replit workspace package shell
-|       +-- public/opengraph.jpg      Replit artifact preview asset
+|   |-- mermaid-theme-builder/
+|   |   |-- .replit-artifact/
+|   |   |   +-- artifact.toml         Replit platform registration only -- not source code
+|   |   |-- package.json              Replit workspace package shell
+|   |   +-- public/opengraph.jpg      Replit artifact preview asset
+|   +-- mermaid-theme-workbench/      separate workspace package
 |-- .canvas/                  Replit Canvas asset metadata
 |-- docs/                     human-authored design, product, and process docs
 |-- e2e/                      Playwright end-to-end test specs
 |-- examples/                 .mmd authoring reference files (not compiled;
 |                             content is inlined into src/data/example-library.ts)
 |-- index.html                Vite entry point
-|-- package.json              app package (@workspace/mermaid-theme-builder v0.5.0)
+|-- package.json              app package (@workspace/mermaid-theme-builder)
 |-- playwright.config.ts
 |-- pnpm-lock.yaml
 |-- pnpm-workspace.yaml       Replit scaffold + catalog: version pins
 |-- public/                   static assets (copied verbatim into dist/public/ by Vite)
 |-- replit.md                 Replit-specific project notes
 |-- scripts/                  build and maintenance scripts
-|-- .agents/
-|   +-- skills/
-|       +-- okhp3-mermaid-theme-builder/  headless skill package for this app
+|-- skills/                   distributable agent skills; okhp3-mermaid-theme-builder/
+|                             is the headless skill package for this app
 |-- src/                      APPLICATION SOURCE (all app code lives here)
 |   |-- __tests__/            unit and component tests (Vitest)
 |   |   +-- __snapshots__/    generated snapshots (regenerable; gitignore or accept)
@@ -282,29 +284,30 @@ Reserved for detritus and must not be used as legitimate folders: `_unused/`,
 
 #### 2.2.1 Per-app directory inventory
 
-Current state as surveyed 2026-07-13.
+Current state as surveyed 2026-12-23.
 
 | Directory | Current state | Notes |
 | ----------------------------- | --------------------------------------------- | --------------------------------------------------- |
 | `src/` | Full application source | All app code; see structure above |
-| `src/__tests__/` | 75 unit and component test files | Hand-authored; none are generated |
+| `src/__tests__/` | 116 unit and component test files | Hand-authored; `src/lib/` also holds one test |
 | `src/__tests__/__snapshots__/` | 5 snapshot files | Generated; safe to delete and regenerate |
-| `src/components/` | 16 React components | All PascalCase .tsx |
-| `src/data/` | 4 TypeScript data modules | mermaid-capabilities.ts is the capability registry |
-| `src/hooks/` | 2 hooks | useThemeMode.ts, useCodeEditorOverride.ts |
-| `src/lib/` | 23 pure logic modules | All kebab-case .ts |
+| `src/components/` | 23 React components | All PascalCase .tsx |
+| `src/data/` | 5 TypeScript modules and 2 JSON files | mermaid-capabilities.ts is the capability registry; the JSON files are measured from Mermaid by tests |
+| `src/hooks/` | 3 hooks | useThemeMode.ts, useCodeEditorOverride.ts, useThemeLibrary.ts |
+| `src/lib/` | 36 logic modules and 1 test | kebab-case; importErrorFormat.tsx is the camelCase exception |
 | `src/pages/tabs/` | 5 tab-level route components | ApplyTab, ComposeTab, ExamplesTab, ExtractTab, ReferenceTab |
-| `src/pages/tabs/apply/` | 5 Apply tab sub-components | ColorEditorPanel, DiagramDetectHeader, DiagramPreviewPanel, ExportToolbar, RenderWarningSection |
+| `src/pages/tabs/apply/` | 6 Apply tab sub-components | ColorEditorPanel, DiagramDetectHeader, DiagramPreviewPanel, ExportToolbar, PreflightPanel, RenderWarningSection |
 | `src/styles/` | `forge-tokens.css` | Synced from upstream; do not hand-edit |
-| `docs/` | 31 top-level files plus `roadmap/` | Human-authored product, design, process, and research documentation |
-| `e2e/` | 23 Playwright spec files | All hand-authored |
-| `examples/` | 72 `.mmd` files including `emulated/` | Authoring references; content is inlined in source data modules |
+| `docs/` | 63 top-level files plus `adr/` and `gallery/` | Human-authored product, design, process, and research documentation |
+| `e2e/` | 46 Playwright spec files | All hand-authored |
+| `examples/` | 76 `.mmd` files plus `emulated/` | Authoring references; content is inlined in source data modules |
 | `public/` | Static web assets, including 3 generated PNGs | PNGs are generated by scripts/generate-icons.mjs |
-| `scripts/` | 13 maintenance scripts | Includes the technology-version audit and E2E wrapper |
-| `.github/workflows/` | 8 workflows | CI, deployment, E2E, links, skill tests, token sync, and version audit |
+| `scripts/` | 29 maintenance scripts plus `lib/` | Includes the technology-version audit, skill core build, and E2E wrapper |
+| `.github/workflows/` | 9 workflows | CI, deployment, E2E, links, release gate, skill tests, token sync, updates, and version audit |
 | `skills/okhp3-mermaid-theme-builder/` | SKILL.md, tests, assets, references, scripts | Full headless skill package; tested via skill-tests.yml |
 | `standards/` | 2 Markdown docs | mermaid-theme-builder-standard.md, render-safety-checklist.md |
 | `artifacts/mermaid-theme-builder/` | artifact registration, package shell, and preview asset | Replit platform metadata; not application source |
+| `artifacts/mermaid-theme-workbench/` | separate workspace package | Has its own tests (`test:workbench`) |
 | `.canvas/` | 1 tracked asset | Replit Canvas metadata; not application source |
 
 ---
@@ -526,11 +529,12 @@ release on 2026-11-03. Architecture context retains the 2026-10-26 baseline.
 - **Vision, inferred:** Serve as the visual governance layer in the OKHP3
   Visual Language Stack while remaining a small, static, privacy-respecting
   utility.
-- **Current status, confirmed:** The root package is version `0.12.1`, and the
+- **Current status, confirmed:** The root package is version `0.13.0`, and the
   application source plus CI and GitHub Pages deployment workflows are present.
   Version `0.7.0` was published from `fd03013` after PR #131 passed its required
   checks and Replit Free acceptance. Pages deployment and the live version were
-  verified. Mermaid is pinned to `13.0.0`. Preview and image exports share
+  verified. Version `0.13.0` (2026-12-23) is not yet merged, tagged, or
+  deployed; `0.12.1` is live and untagged. Mermaid is pinned to `13.0.0`. Preview and image exports share
   the ELK and hand-drawn plugins. The registry covers 35 entries. The post-release repeat-install policy
   fix merged in PR #133. Version `0.8.0` packages the owner-approved theme-first
   workspace without changing saved data or export contracts. Its package

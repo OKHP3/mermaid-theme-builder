@@ -31,6 +31,8 @@ Captured at 1280×800. All images saved as PNG.
 > an amber advisory banner reading "%%{init}%% directive exceeds GitHub's ~500-char limit
 > — validate before publishing, or switch to YAML frontmatter."
 
+This capture predates v0.13.0, which removed the GitHub length warning. Recapture it before use.
+
 ---
 
 ## 03 — Compose Tab, Live Branded Diagram

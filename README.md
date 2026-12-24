@@ -21,10 +21,13 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 - **8 renderer profiles** - mermaid.live, GitHub, GitLab, Notion, Obsidian, Confluence, CLI, Microsoft Loop/M365 - with parity matrix and contextual look warnings
 - **5-tier typography hierarchy** — Diagram Title → Subgraph → Nested Subgraph → Node Label → Edge Label — with enforced parent-child sizing constraints
 - **Renderer-aware output format** — toggle between `%%{init}%%` directive and YAML frontmatter; defaults to the recommended format per renderer
-- **Built-in brand palettes** — Overkill Hill P³, AskJamie, Glee-fully, plus Ocean Depth, Forest Sage, Slate Ember, Violet Mist and more
-- **Two-way color editor** — click swatches, preview updates live
+- **Built-in palettes** — Overkill Hill P³, AskJamie, Glee-fully, Ocean Depth, Forest Sage, Slate Ember, and Violet Mist
+- **Color editor** — click swatches, see the preview update, and reset one color at a time
+- **Readability checks** — color pairs that miss WCAG AA are listed, with one-click fixes
+- **Keeps your settings** — applying a theme preserves the diagram's title, layout, curve, and other configuration
 - **8-format Download menu** — `.mermaid`, `.svg`, `.png`, `.theme.json`, `.md`, `.txt` (scaffold), `.css`, `.bundle.json`
-- **Renderer-aware warnings** — contextual alerts when selected look is unsupported by target renderer
+- **Renderer-aware warnings** — alerts when the destination does not support the selected look or its Mermaid is too old for the diagram type
+- **Page theme** — a `.css` stylesheet that recolors every Mermaid 13 diagram on a site, with optional dark mode
 - **Stroke/border width control** — per-diagram node border width stepper in Compose (Default, 1–4 px)
 - **Extract mode** — dedicated Extract tab to pull a theme from existing themed Mermaid code
 - **100% client-side** — your Mermaid code, palette data, and exports stay in your browser. No backend or login. Privacy-respecting Plausible analytics records one aggregate pageview only, with no cookies and no diagram or palette data. UI fonts load from Google Fonts (fonts.googleapis.com) on first visit; no diagram data or palette data leaves the browser.
@@ -47,12 +50,11 @@ On mobile, **Theme**, **Preview**, and **Code** focus on one task at a time.
 Compatibility guidance includes input, family, look, and destination advisories.
 A local preview does not validate an external renderer.
 
-**Compare samples** in Compose applies one theme to Flowchart, Sequence, and ER
-samples on demand. **Paste next diagram** in Apply selects existing source for
+**Compare samples** in Compose draws all 34 themeable diagram types in the theme
+you are editing. **Paste next diagram** in Apply selects existing source for
 replacement while keeping the theme. See [cross-diagram preview](docs/cross-diagram-preview.md).
 
-Increment 2 (v0.9.0) adds complete saved themes, separate automatic
-drafts, search, and a library without the former three-theme count limit.
+The library holds complete saved themes, separate automatic drafts, and search.
 **Save changes** updates a named theme; **Save as copy** creates an independent
 theme. Switching a dirty theme offers Save, Keep draft, Discard, or Cancel.
 Theme selection never replaces your diagram text.
@@ -67,17 +69,17 @@ rollback limits. Release tags and Pages runs provide deployment evidence.
 
 | Tab | Purpose |
 |-----|---------|
-| **Compose** | Design a theme from scratch, configure 5-tier typography, set border width, export prompt scaffold for LLM pre-prompting |
+| **Compose** | Design a theme, configure 5-tier typography and border width, check readability, export a prompt scaffold or page theme |
 | **Apply** | Paste Mermaid code → select palette → select look → select renderer target → toggle output format → preview live → export |
 | **Examples** | Browse diagram examples by family, preview with current theme, load into Apply |
-| **Reference** | Diagram capability registry, renderer parity matrix, class library |
+| **Reference** | Diagram capability registry, what each color controls, renderer parity matrix, class library |
 | **Extract** | Paste existing themed Mermaid code to import its `%%{init}%%` or YAML frontmatter as a new custom palette |
 
 ---
 
 ## Looks in Mermaid 13.0.0
 
-The browser preview, SVG, and PNG downloads use the same strict renderer. Expand a renderer warning to see which settings or optional features were skipped. Supply an accessible title with `accTitle` where supported. For unnamed diagrams the Builder uses a short selection of visible labels.
+The preview, SVG, and PNG downloads use the same strict renderer and follow the selected destination. Downloads use fixed colors and paint the theme's background. Expand a renderer warning to see which settings or optional features were skipped. Supply an accessible title with `accTitle` where supported. For unnamed diagrams the Builder uses a short selection of visible labels.
 
 | Look | Mermaid 13 output | Destination requirement |
 |---|---|---|
@@ -85,7 +87,7 @@ The browser preview, SVG, and PNG downloads use the same strict renderer. Expand
 | Neo | `theme: neo` with your palette | Neo theme |
 | Hand-Drawn | `handDrawn: true` with your palette | Hand-drawn plugin |
 
-Generic and Mermaid Live exports use the Mermaid 13 configuration. Other named profiles keep legacy keys for compatibility. Check the destination before publishing. Browser-only plugins and custom fonts can differ by host. See the [migration review](docs/mermaid-13-review.md).
+Generic and Mermaid Live exports use the Mermaid 13 configuration. Exports for named hosts add the few names that Mermaid 10 to 12 read, and draw text outside shapes in a mid-tone that reaches 4.3:1 on both white and `#0d1117`. Check the destination before publishing. Browser-only plugins and custom fonts can differ by host. See the [migration review](docs/mermaid-13-review.md).
 
 ---
 
@@ -96,10 +98,10 @@ Use this matrix as destination guidance. A local preview cannot verify which Mer
 | Renderer | Classic | Neo | Hand-Drawn | themeVars | CSS inject | Default format |
 |----------|---------|-----|------------|-----------|-----------|---------------|
 | mermaid.live | Full | Full | Full | Full | Full | YAML frontmatter |
-| GitHub | Full | Partial | None | Full | None | YAML frontmatter |
-| GitLab | Full | Partial | None | Full | None | `%%{init}%%` |
+| GitHub | Full | Full | Full | Full | None | YAML frontmatter |
+| GitLab | Full | Unknown | Unknown | Full | None | `%%{init}%%` |
 | Notion | Full | None | None | Partial | None | `%%{init}%%` |
-| Obsidian | Full | Partial | Partial | Full | Partial | YAML frontmatter |
+| Obsidian | Full | Unknown | Unknown | Partial | Partial | YAML frontmatter |
 | Confluence + Plugin | Partial | None | None | Partial | None | `%%{init}%%` |
 | CLI (mmdc) | Full | Full | Full | Full | Full | `%%{init}%%` |
 | Microsoft Loop/M365 | Full | None | None | Partial | None | `%%{init}%%` |
@@ -142,7 +144,7 @@ Capabilities documented per family: stability, look support, themeVariable confi
 | `.theme.json` | Palette data and metadata as a portable JSON file |
 | `.md` | Markdown Bootstrap — same as the Markdown toolbar button |
 | `.txt` | Prompt Scaffold — same as the Prompt Scaffold toolbar button |
-| `.css` | CSS custom properties for all palette values |
+| `.css` | Page theme that recolors Mermaid 13 diagrams on a site |
 | `.bundle.json` | All palettes (built-in + custom) bundled as a single JSON file |
 
 ---

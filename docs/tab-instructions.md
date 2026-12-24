@@ -21,7 +21,7 @@ All theme-building controls live here: palette selection, look, colors, and typo
 
 Select a palette from the top bar — brand palettes (OKHP3, Glee-fully, AskJamie),
 utility palettes (Ocean Depth, Forest Sage, Slate Ember, Violet Mist), or a saved
-custom palette. Press **+ New** to start from a blank slate.
+custom palette. Press **Add** to create a new theme.
 
 - To reuse an existing theme, use **Import Theme → Import from JSON** to load a
   `.theme.json` or `.palette-bundle.json` file.
@@ -54,20 +54,18 @@ Use the **Colors** section to set the core palette tokens:
 | Primary | Node fill, primary text, primary border |
 | Secondary | Secondary node fill, secondary text, secondary border |
 | Tertiary | Tertiary node fill, tertiary text, tertiary border |
-| Neutral | Background, main background, node border, cluster background |
+| Neutral | Background, node fill, node border, cluster background |
 | Accent | Lines & arrows, edge label background, title color |
+
+Flowchart, class, and ER nodes are filled by **Node fill**, not **Primary**. A
+color that does nothing for the sample on screen says so.
 
 Click any color swatch to open the color picker. Changes update the live preview instantly.
 
-### 6. Adjust Diagram Support Colors
+### 6. Check Readability
 
-Fine-tune colors for structural and semantic elements:
-
-- **Nodes** — default node fill and stroke
-- **Edges** — connector line color and edge label background
-- **Clusters / Subgraphs** — cluster background and border
-- **Labels** — text on nodes, edges, and metadata
-- **Warnings / Alerts** — highlight colors for critical path nodes
+The **Readability** panel lists color pairs that miss WCAG AA and offers one-click
+fixes. You can also reset a single edited color.
 
 ### 7. Configure Typography Settings
 
@@ -104,31 +102,31 @@ All color and typography changes update the preview in real time — no manual r
 
 Review whether the theme will survive the target rendering environment:
 
-| Renderer | Known limitations |
+| Destination | Known limitations |
 |---|---|
-| GitHub | Partial `themeVariables` support; no `classDef` on some types |
-| Notion | Limited `%%{init}%%` directive support |
-| Obsidian | Plugin-dependent; variable support varies |
-| Mermaid Live | Full support |
-| CLI / mmdc | Full support |
-| Azure DevOps | Minimal theme variable support |
+| GitHub | No CSS injection or custom web fonts; ZenUML and JSON diagrams do not draw |
+| GitLab | No CSS injection or custom web fonts; self-managed versions may be older |
+| Notion | Only some theme variables apply |
+| Obsidian 1.15+ | Takes only series colors from the diagram |
+| Confluence | Depends on the installed plugin |
+| Microsoft 365 / Loop | Partial theme variable support |
+| Mermaid Live / CLI | Theme variables apply; CLI 12.2.0 cannot draw Mermaid 13 types |
 
-If warnings appear, loop back to steps 5–7 to adjust colors, typography, or look.
+The preview page menu shows the diagram on a light page, a dark page, or the
+theme's background. If warnings appear, adjust colors, typography, or look.
 
 ### 11. Generate the Reusable Theme Output
 
-Use the export controls to produce the output format you need:
+Open **Export Theme** and choose the output you need:
 
-- **Copy Bootstrap** — Markdown code block containing the themed `%%{init}%%` directive,
-  ready to paste above any diagram
-- **Prompt Scaffold** — detailed LLM instructions in four formats:
-  - **Canonical** — full directive with all variables spelled out
-  - **Markdown** — embedded in a fenced code block
-  - **Minified** — compact single-line form
-  - **JSON** — structured theme object for programmatic use
-- **Share Link** — URL with the full theme payload encoded; shareable with teammates
-- **Download** — save as `.theme.json` (portable single palette) or
-  `.palette-bundle.json` (all saved palettes at once)
+- **Export as Markdown** — a Markdown bootstrap to load into an AI assistant
+- **Generate Prompt Pattern** — a prompt scaffold with an `%%{init}%%` directive, YAML
+  frontmatter, or both
+- **Share Via URL** — a link that carries the theme, not your diagram text
+- **Export to JSON** — the complete theme
+- **Download theme library** — saved themes in one file
+- **Page theme** — a `.css` file that recolors Mermaid 13 diagrams on a site, with
+  optional dark mode that follows the reader's system or the site's own switch
 
 ### 12. Copy or Export the Theme Contract
 
@@ -144,6 +142,7 @@ Paste or import the exported theme into:
 - **Mermaid.ai** — paste the init directive above a new diagram
 - **GitHub** — embed in `.md` files or GitHub Wiki pages
 - **Notion / Obsidian** — paste into Mermaid code blocks (check renderer limits)
+- **Your own site** — add the page theme stylesheet
 - **Documentation sites** — any Markdown-based doc platform that renders Mermaid
 
 ---
@@ -198,6 +197,7 @@ The themed output updates immediately when the palette changes — no need to re
 The app generates a themed version of your diagram by prepending a `%%{init}%%`
 directive block containing all active color tokens, typography settings, and look
 configuration. For supported diagram families, `classDef` style blocks are appended.
+Your diagram's title, layout, curve, and other settings are kept.
 
 ### 7. Preview the Themed Diagram
 
@@ -228,12 +228,11 @@ visual result matches intent before exporting.
 
 The advisory banner surfaces warnings specific to the detected family and active renderer:
 
-- **Renderer limitations** — e.g., GitHub does not support `themeVariables` on this family
+- **Renderer limitations** — e.g., the destination's Mermaid is too old for this diagram type
 - **Unsupported styling** — e.g., `classDef` node styles are ignored by this renderer
 - **classDef gaps** — a **No classDef** badge appears for families that don't support
   node-level class styling (e.g., Sequence diagrams)
-- **Diagram-family restrictions** — e.g., Gantt colors are controlled by a separate
-  variable set not in the standard theme block
+- **Readability** — theme color pairs that miss WCAG AA
 
 ### 10. Repair or Adjust if Needed
 
@@ -369,16 +368,18 @@ Matrix columns:
 | **fonts** | Whether custom `fontFamily` values are respected |
 | **Version** | Approximate minimum Mermaid version for full support |
 
-Renderers covered: GitHub, Notion, Obsidian, GitLab, Azure DevOps, Mermaid Live,
-Mermaid CLI (mmdc), Confluence, Docusaurus, and others.
+Renderers covered: Mermaid Live, GitHub, GitLab, Notion, Obsidian, Confluence,
+Mermaid CLI (mmdc), and Microsoft 365 / Loop.
+
+**What each color controls** shows which colors each diagram type reads.
 
 ### 2. Review Diagram Families
 
 The **Diagram Family Inventory** section lists every registered Mermaid diagram
 type with:
 
-- **Support status** — Native (current renderer) or Legacy (older syntax)
-- **Theme Confidence** — High, Low, or Generic (how well theme variables apply)
+- **Support status** — Native or Partial; documented gaps are listed separately
+- **Theme Confidence** — High, Medium, Generic Only, Low, or N/A
 - **Notation Compliance** — how closely the family follows standard Mermaid notation
 - **Beta / Experimental badges** — families with known instability or partial support
 

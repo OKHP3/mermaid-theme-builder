@@ -1,14 +1,12 @@
 # Cross-diagram preview and repeat use
 
-Increment 3 adds an on-demand comparison in Compose. Open **Compare samples**
-and select Flowchart, Sequence Diagram, or ER Diagram. The samples come from
-the existing example catalog; family information comes from the capability registry.
+Open **Compare samples** in Compose to see all 34 themeable diagram types at once.
+The samples come from the existing example catalog; family information comes from
+the capability registry. The version display (`info`) has no colors and is left out.
 
-Only the selected sample renders. The full preview picker remains available,
-and closing comparison restores its prior selection, the library, and the editor.
-Comparison temporarily focuses the workspace on the samples. Comparing samples does
-not replace your own diagram or change a saved theme. Theme edits update the
-selected sample using the current appearance, typography, and output format.
+Samples draw one at a time and follow every color, look, or font change. They are
+drawn with the Mermaid 13 configuration. Select a card to open that sample at full
+size. Comparing samples does not replace your own diagram or change a saved theme.
 
 On mobile, selecting **Theme** closes comparison and restores theme editing.
 The normal preview picker remains available when returning to **Preview**.

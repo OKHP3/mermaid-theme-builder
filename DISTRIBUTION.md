@@ -100,17 +100,17 @@ The [AgenticSkills](https://agenticskills.io/) submission is recorded above. The
 
 ```
 Name:         Mermaid Theme Builder
-Version:      v0.6.3
+Version:      v0.13.0
 GitHub:       https://github.com/OKHP3/mermaid-theme-builder
 Live app:     https://okhp3.github.io/mermaid-theme-builder/
 Project page: https://overkillhill.com/projects/mermaid-theme-builder/
 License:      MIT
-Language:     TypeScript 7.0
-Mermaid:      11.17.2
+Language:     TypeScript 7.1
+Mermaid:      13.0.0
 
 Short (≤200 chars):
   Brand palette enforcement and renderer-aware export for Mermaid diagram-as-code.
-  31 diagram families, 5 export formats, 10-skill SKILL.md agent family.
+  34 themed diagram types, CSS page themes, 10-skill SKILL.md agent family.
 
 One-line:
   Visual governance workbench for Mermaid diagram-as-code — brand palette enforcement,

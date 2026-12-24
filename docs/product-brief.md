@@ -1,9 +1,9 @@
-# Product Brief — Mermaid Theme Builder v0.5.0
+# Product Brief — Mermaid Theme Builder v0.13.0
 
 **Project:** Mermaid Theme Builder
 **Owner:** Jamie Hill / OverKill Hill P³
-**Status:** Active — shipped v0.5.0
-**Last updated:** 2026-06-20
+**Status:** Active. v0.13.0 is packaged but not yet merged, tagged, or deployed
+**Last updated:** 2026-12-23
 
 ---
 
@@ -11,7 +11,7 @@
 
 Mermaid Theme Builder is a fully static, browser-only visual governance utility for Mermaid diagrams. It helps you define a visual governance profile once, apply it to existing Mermaid code, preview the result, and export the themed diagram or a reusable prompt scaffold — so your LLM-generated diagrams stay on-brand.
 
-Nothing is sent to a server. Your diagram code never leaves your browser.
+The app has no accounts and sends no diagram content anywhere. The hosted site records anonymous pageviews with Plausible.
 
 **Stack context:** Mermaid Theme Builder is the visual governance layer in the OKHP³ Visual Language Stack. Sibling projects include BPMN for Mermaid (process structure and workflow modeling), skillz (agent-skill execution substrate), and ReFolDec (recursive decomposition theory). See `docs/okhp3-visual-language-stack.md` for the full stack reference.
 
@@ -44,7 +44,7 @@ The full lifecycle covers six modes:
 | **Extract** | Pull a profile from existing styled Mermaid code |
 | **Update** | Re-apply a changed profile to previously styled diagrams |
 | **Repair** | Fix syntax issues in Mermaid code before or after theming |
-| **Export** | Package the profile as Styled Code, Markdown Bootstrap, Prompt Scaffold, or JSON |
+| **Export** | Package the profile as Styled Code, Markdown, Prompt Scaffold, SVG, PNG, theme JSON, palette bundle, or a `.css` page theme |
 
 See `docs/governance-profiles.md` for the full lifecycle mode definitions.
 
@@ -90,8 +90,10 @@ Mermaid Theme Builder includes a full Diagram Inventory accessible from the Refe
 3. **Is the notation formally compliant?** — Notation Compliance: Mermaid-native, Approximation only, Not supported, or External tool recommended
 4. **What example should I start from?** — Each entry links to the OverKill Mermaid Example Pack
 
-### Mermaid families tracked (27)
-Flowchart, Sequence, Class, State, ER, Journey, Gantt, Pie, Quadrant, Requirement, Git Graph, C4, Mindmap, Timeline, ZenUML, Sankey, XY Chart, Block, Packet, Kanban, Architecture, Radar, Treemap, Venn, Ishikawa, Wardley, Tree View.
+### Mermaid families tracked (35)
+Flowchart, Sequence, Class, State, ER, Journey, Gantt, Pie, Quadrant, Requirement, Git Graph, C4, Mindmap, Timeline, ZenUML, Sankey, XY Chart, Block, Packet, Kanban, Architecture, Radar, Treemap, Venn, Ishikawa, Wardley, Tree View, Event Modeling, Cynefin, Railroad, Swimlane, Use Case, Agentflow, JSON and YAML, Mermaid Version.
+
+A theme styles 34 of them. `info` only prints the version.
 
 ### Capability gaps tracked (10)
 BPMN 2.0, ArchiMate, SysML, Value Stream Map, Service Blueprint, OKR Alignment Map, Data Flow Diagram, Decision Tree, Org Chart, Threat Model DFD.
@@ -142,15 +144,4 @@ Gaps are tracked for honest reference only. **Mermaid Theme Builder does not imp
 
 ## Roadmap summary
 
-See `docs/roadmap.md` for the full roadmap and `docs/okhp3-visual-language-stack.md` for stack positioning.
-
-**V0.6 targets:**
-- Governance profile export (named bundle combining palette, look, typography, renderer target)
-- Family-specific Prompt Scaffold templates
-- Renderer compatibility warnings in export bar
-- Playwright smoke tests
-
-**V0.7 targets:**
-- Layout tier tokens (zone.primary, zone.system, lane.human, lane.automated classDef additions)
-- Syntax-highlighted code editor
-- WCAG 2.1 AA audit
+See `docs/roadmap.md` for shipped and planned work and `docs/okhp3-visual-language-stack.md` for stack positioning.
