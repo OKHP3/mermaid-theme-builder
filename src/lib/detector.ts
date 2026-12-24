@@ -13,9 +13,24 @@ const LEGACY_FISHBONE = /^fishbone(?=[\t ]*(?:\r?\n|$))/i;
 const FIRST_NAMED_BETA =
   /^(agentflow|architecture|block|cynefin|packet|radar|railroad(?:-(?:ebnf|abnf|peg))?|sankey|swimlane|treeView|usecase|venn|wardley|xychart)(?=[\s;:]|$)/;
 
-function replaceDeclaration(code: string, pattern: RegExp, replacement: string): string {
+function declarationStart(code: string): number {
   const bodyStart = frontmatterEnd(code);
-  const start = bodyStart + LEADING_COMMENTS.exec(code.slice(bodyStart))![0].length;
+  return bodyStart + LEADING_COMMENTS.exec(code.slice(bodyStart))![0].length;
+}
+
+/** Check the declaration once, without matching names inside titles, labels or nodes. */
+export function inspectDeclaration(code: string) {
+  const declaration = code.slice(declarationStart(code));
+  return {
+    bpmnBeta: /^bpmn-beta(?=\s|;|$)/i.test(declaration),
+    c4Beta: /^c4-beta(?=\s|;|$)/i.test(declaration),
+    hasOlderBetaName: FIRST_NAMED_BETA.test(declaration),
+    legacyFishbone: LEGACY_FISHBONE.test(declaration),
+  };
+}
+
+function replaceDeclaration(code: string, pattern: RegExp, replacement: string): string {
+  const start = declarationStart(code);
   return code.slice(0, start) + code.slice(start).replace(pattern, replacement);
 }
 
@@ -71,7 +86,7 @@ export function detectDiagram(code: string): DetectionResult {
     );
   }
 
-  if (family === "c4Diagram" && /^\s*c4-beta\b/im.test(body)) {
+  if (family === "c4Diagram" && inspectDeclaration(code).c4Beta) {
     warnings.push(
       "The c4-beta syntax is new in Mermaid 13 and may still change. Older versions do not draw it."
     );

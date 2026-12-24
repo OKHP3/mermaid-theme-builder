@@ -103,6 +103,16 @@ describe("Document themes", () => {
       minimumVersion: "13.0.0",
     });
   });
+  it("does not turn a C4 label into a Mermaid 13 version requirement", () => {
+    const [row] = run(
+      '~~~mermaid\nC4Context\n  Person(reader, "Learn about\nc4-beta\nsyntax")\n~~~',
+      { ...options, rendererTarget: "github" }
+    );
+    expect(row.destination).toMatchObject({
+      status: "version-compatible",
+      minimumVersion: "10.0.0",
+    });
+  });
   it("does not treat GitLab's documented major or Obsidian's different renderer as an exact host version", () => {
     const gitlab = { ...options, rendererTarget: "gitlab" };
     expect(run(json, gitlab)[0].destination).toMatchObject({
@@ -164,6 +174,37 @@ describe("Document themes", () => {
       );
     }
   );
+  it("does not mistake a node ID or a title line for a BPMN declaration", () => {
+    const [flow, titled] = run(
+      [
+        "flowchart LR\n  bpmn-beta[Process] --> done",
+        "---\ntitle: |\n  bpmn-beta\n---\nflowchart LR\n  a --> b",
+      ]
+        .map((code) => `~~~mermaid\n${code}\n~~~`)
+        .join("\n")
+    );
+    expect(flow).toMatchObject({ family: "flowchart", status: "pending" });
+    expect(flow.themed).toContain("bpmn-beta[Process] --> done");
+    expect(titled).toMatchObject({ family: "flowchart", status: "protected" });
+  });
+  it("preserves both boundary timer variants even after comments and author settings", () => {
+    const markdown = ["", " non-interrupting"]
+      .map(
+        (modifier) =>
+          "~~~mermaid\r\n---\r\ntitle: Review\r\n---\r\n%% Review policy\r\n" +
+          '%%{init: {}}%% bpmn-beta\r\n  task:user review "Review draft"\r\n' +
+          `  boundary:timer due "PT1H" on review${modifier}\r\n~~~`
+      )
+      .join("\r\n");
+    const rows = run(markdown, { ...options, rendererTarget: "github" });
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(row).toMatchObject({ family: "bpmn-beta", status: "unsupported", included: false });
+      expect(row.destination).toMatchObject({ status: "unverified", minimumVersion: null });
+      expect(row.themed).toBeUndefined();
+    }
+    expect(exportDocument(markdown, rows)).toBe(markdown);
+  });
   it("leaves foreign and unsupported content alone", () => {
     const inputs = [
       "---\ntitle: private\n---\nflowchart LR",

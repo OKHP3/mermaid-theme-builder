@@ -6,6 +6,7 @@
 - Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
 
 ### Fixed
+- Check the diagram declaration when planning document themes. Flowchart nodes named `bpmn-beta` stay eligible, and BPMN timers keep their original source.
 - Edit individual class colors without rebuilding entire declarations. Preserve widths, dashes, opacity, comments and other properties. Show ambiguous definitions as read-only.
 
 ---

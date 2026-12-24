@@ -1,8 +1,7 @@
 import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
 import { getRendererById, runsOlderMermaid, type RendererProfile } from "@/data/renderer-parity";
-import { readDiagramSource } from "./author-settings";
 import { LIGHT_PAGE } from "./contrast";
-import { declareForOlderMermaid, detectDiagram, normalizeDiagramDeclaration } from "./detector";
+import { detectDiagram, inspectDeclaration } from "./detector";
 import { extractTheme } from "./extractor";
 import { measureDocumentDiagram, type DocumentMeasurement } from "./document-render";
 import { declaredCanvas } from "./legibility";
@@ -85,16 +84,15 @@ export function headerTarget(options: ExportOptions) {
 }
 
 function assessDestination(
-  body: string,
+  declaration: ReturnType<typeof inspectDeclaration>,
   { family, capability }: ReturnType<typeof detectDiagram>,
   hasTarget: boolean,
   host: RendererProfile | undefined
 ): DocumentDestination {
   // The established C4 declarations predate the new c4-beta declaration.
-  const c4Beta =
-    family === "c4Diagram" && /^\s*c4-beta(?=\s|;|$)/im.test(readDiagramSource(body).body);
+  const c4Beta = family === "c4Diagram" && declaration.c4Beta;
   // Markdown preserves the declaration. A family's minimum version may require its older spelling.
-  const plain = declareForOlderMermaid(body) !== body;
+  const plain = declaration.hasOlderBetaName;
   const needsBeta =
     plain && !["block", "packet", "sankey", "xychart", "agentflow"].includes(family);
   const minimumVersion = c4Beta || needsBeta ? "13.0.0" : (capability?.minMermaidVersion ?? null);
@@ -104,13 +102,16 @@ function assessDestination(
   const hostMajor = hostVersion?.split(".")[0] ?? null;
   const details = {
     targetId: host?.id ?? null,
-    minimumVersion,
+    minimumVersion: declaration.bpmnBeta ? null : minimumVersion,
     hostVersion: host?.id === "gitlab" ? hostMajor : hostVersion,
     evidence: observed ? ("observed" as const) : documented ? ("documented" as const) : null,
     checkedOn: observed ? "2026-12-23" : null,
   };
 
   if (!hasTarget) return { ...details, status: "no-target", reason: "no-target" };
+  // The host version alone cannot tell us whether its BPMN plugin is installed.
+  if (declaration.bpmnBeta)
+    return { ...details, status: "unverified", reason: "family-minimum-unknown" };
   if (host?.id === "github" && (family === "zenuml" || family === "json")) {
     return { ...details, status: "unsupported", reason: "host-family-unavailable" };
   }
@@ -142,6 +143,7 @@ export function planDocument(diagrams: MarkdownDiagram[], options: ExportOptions
   return diagrams.map((diagram) => {
     const body = originalBody(diagram.code);
     const detection = detectDiagram(body);
+    const declaration = inspectDeclaration(body);
     const { family, label } = detection;
     const row: DocumentRow = {
       ...diagram,
@@ -151,17 +153,17 @@ export function planDocument(diagrams: MarkdownDiagram[], options: ExportOptions
       originalCanvas: LIGHT_PAGE,
       status: "pending",
       included: false,
-      destination: assessDestination(body, detection, Boolean(options.rendererTarget), host),
+      destination: assessDestination(declaration, detection, Boolean(options.rendererTarget), host),
     };
     if (!diagram.closed) return { ...row, status: "unclosed" };
     if (!body.trim()) return { ...row, status: "empty" };
-    if (/^\s*bpmn-beta\b/im.test(body))
+    if (declaration.bpmnBeta)
       return { ...row, family: "bpmn-beta", label: "BPMN beta", status: "unsupported" };
     // Any other config belongs to the author. Preserve it even when it looks similar.
     if (/^\s*---[ \t]*$|%%[ \t]*\{|%% MTB document theme /m.test(body))
       return { ...row, status: "protected" };
     if (family === "unknown" || family === "info") return { ...row, status: "unsupported" };
-    if (normalizeDiagramDeclaration(body) !== body) return { ...row, status: "alias" };
+    if (declaration.legacyFishbone) return { ...row, status: "alias" };
     if (body !== diagram.code) {
       const background = extractTheme(diagram.code).themeVariables.background;
       if (background)

@@ -1346,9 +1346,22 @@ var DIAGRAM_CAPABILITIES = [
 var LEADING_COMMENTS = /^(?:\s+|%%\{[\s\S]*?\}%%|%%(?!\{)[^\r\n]*)*/;
 var LEGACY_FISHBONE = /^fishbone(?=[\t ]*(?:\r?\n|$))/i;
 var FIRST_NAMED_BETA = /^(agentflow|architecture|block|cynefin|packet|radar|railroad(?:-(?:ebnf|abnf|peg))?|sankey|swimlane|treeView|usecase|venn|wardley|xychart)(?=[\s;:]|$)/;
-function replaceDeclaration(code, pattern, replacement) {
+function declarationStart(code) {
 	const bodyStart = frontmatterEnd(code);
-	const start = bodyStart + LEADING_COMMENTS.exec(code.slice(bodyStart))[0].length;
+	return bodyStart + LEADING_COMMENTS.exec(code.slice(bodyStart))[0].length;
+}
+/** Check the declaration once, without matching names inside titles, labels or nodes. */
+function inspectDeclaration(code) {
+	const declaration = code.slice(declarationStart(code));
+	return {
+		bpmnBeta: /^bpmn-beta(?=\s|;|$)/i.test(declaration),
+		c4Beta: /^c4-beta(?=\s|;|$)/i.test(declaration),
+		hasOlderBetaName: FIRST_NAMED_BETA.test(declaration),
+		legacyFishbone: LEGACY_FISHBONE.test(declaration)
+	};
+}
+function replaceDeclaration(code, pattern, replacement) {
+	const start = declarationStart(code);
 	return code.slice(0, start) + code.slice(start).replace(pattern, replacement);
 }
 function normalizeDiagramDeclaration(code) {
@@ -1382,7 +1395,7 @@ function detectDiagram(code) {
 	const family = capability?.id ?? "unknown";
 	const label = capability?.displayName ?? "Unknown";
 	if (family === "unknown") warnings.push("Could not detect diagram type. Paste a valid Mermaid diagram to enable theming.");
-	if (family === "c4Diagram" && /^\s*c4-beta\b/im.test(body)) warnings.push("The c4-beta syntax is new in Mermaid 13 and may still change. Older versions do not draw it.");
+	if (family === "c4Diagram" && inspectDeclaration(code).c4Beta) warnings.push("The c4-beta syntax is new in Mermaid 13 and may still change. Older versions do not draw it.");
 	if (settings.unparsedRoot) warnings.push("The inline front matter could not be read. The diagram is unchanged. Rewrite the front matter in YAML block syntax to apply a theme.");
 	else if (settings.unreadable) warnings.push("This diagram has settings that could not be read. They are left out of the themed code. Check the front matter or the %%{init}%% directive for a typing error.");
 	const replaced = Object.keys(settings.replaced);
