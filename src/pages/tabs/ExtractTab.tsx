@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
-import { removeThemeSettings } from "@/lib/author-settings";
+import { removeThemeSettings } from "@/lib/earlier-export";
 import { COLOR_LABELS, paletteColor, type Palette, type ThemeColor } from "@/lib/palettes";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { DiffView } from "@/components/DiffView";
@@ -190,16 +190,19 @@ export function ExtractTab({
     };
   }, [extracted, status, editedVars, themeName]);
 
-  const rethemedCode = useMemo(() => {
-    if (!effectivePalette || !pastedCode.trim()) return "";
+  const [rethemedCode, previewCode] = useMemo(() => {
+    if (!effectivePalette || !pastedCode.trim()) return ["", ""];
     const codeWithClassDefs = applyEditedClassDefs(pastedCode, editedClassDefs);
-    const detection = detectDiagram(codeWithClassDefs);
-    return generateThemedCode(codeWithClassDefs, {
+    const options = {
       palette: effectivePalette,
-      diagramFamily: detection.family,
+      diagramFamily: detectDiagram(codeWithClassDefs).family,
       includeMetaComments: false,
       includeBadge: false,
-    });
+    };
+    return [
+      generateThemedCode(codeWithClassDefs, options),
+      generateThemedCode(codeWithClassDefs, { ...options, forPreview: true }),
+    ];
   }, [effectivePalette, pastedCode, editedClassDefs]);
 
   const handleUseTheme = useCallback(() => {
@@ -560,9 +563,9 @@ export function ExtractTab({
                   className="rounded-lg border border-border overflow-hidden"
                   style={{ minHeight: 280 }}
                 >
-                  {rethemedCode && effectivePalette ? (
+                  {previewCode && effectivePalette ? (
                     <MermaidPreview
-                      code={rethemedCode}
+                      code={previewCode}
                       source={pastedCode}
                       className="w-full min-h-[280px]"
                       background={paletteColor(effectivePalette, "background")}

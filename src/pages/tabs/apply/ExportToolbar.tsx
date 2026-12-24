@@ -65,7 +65,8 @@ interface ExportToolbarProps {
   selectedPalette: Palette;
   exportOptions: ExportOptions;
   effectiveThemeName: string;
-  themedCode: string;
+  /** What an SVG or PNG file shows. */
+  imageCode: string;
   typography: TypographySettings;
   allPalettes: Palette[];
   rendererProfile: RendererProfile | undefined;
@@ -101,7 +102,7 @@ export function ExportToolbar({
   selectedPalette,
   exportOptions,
   effectiveThemeName,
-  themedCode,
+  imageCode,
   typography,
   allPalettes,
   rendererProfile,
@@ -211,7 +212,7 @@ export function ExportToolbar({
           );
           onShowToast("Downloaded .theme.json file.");
         } else if (type === "svg") {
-          const svg = await renderToSvg(themedCode, typography, svgOptions);
+          const svg = await renderToSvg(imageCode, typography, svgOptions);
           downloadTextFile(
             makeFilename(effectiveThemeName, "diagram", "svg"),
             svg,
@@ -219,7 +220,7 @@ export function ExportToolbar({
           );
           onShowToast("Downloaded .svg file.");
         } else if (type === "png") {
-          const svg = await renderToSvg(themedCode, typography, svgOptions);
+          const svg = await renderToSvg(imageCode, typography, svgOptions);
           const blob = await svgStringToPngBlob(svg, 2);
           downloadBlob(makeFilename(effectiveThemeName, "diagram", "png"), blob);
           onShowToast("Downloaded .png file.");
@@ -264,7 +265,7 @@ export function ExportToolbar({
       downloadingType,
       completeTheme,
       effectiveExportCode,
-      themedCode,
+      imageCode,
       typography,
       selectedPalette,
       effectiveThemeName,

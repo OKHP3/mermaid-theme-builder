@@ -27,6 +27,12 @@ describe("Mermaid 13 example rendering", () => {
     expect(svg).toContain(label);
     expect(warnings).toEqual([]);
   });
+
+  const files = fs.readdirSync(EXAMPLES_DIR, { recursive: true, encoding: "utf8" });
+  it.each(files.filter((file) => file.endsWith(".mmd")))("draws examples/%s", async (file) => {
+    const source = fs.readFileSync(path.join(EXAMPLES_DIR, file), "utf8");
+    expect((await mermaid.render("example", source)).svg).toContain("<svg");
+  });
 });
 
 // ── .mmd authoring files ─────────────────────────────────────────────────────

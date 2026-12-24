@@ -228,17 +228,14 @@ test("takes a complete theme file and the older palette file", () => {
     createGovernanceProfile({ id: "team", name: "Team", colors, look: "neo" })
   );
   const palette = JSON.stringify({ type: "mtb-palette", id: "old", name: "Old", colors });
-  for (const [content, theme] of [
+  for (const [content, look] of [
     [complete, "neo"],
-    [palette, "base"],
+    [palette, "classic"],
   ]) {
     const root = folder({ "team.theme.json": content, "d/a.mmd": PLAIN });
     const fixed = run(root, "--theme", "team.theme.json", "--fix", "d");
     assert.equal(fixed.status, 0, fixed.stderr + fixed.stdout);
-    assert.match(
-      read(root, "d/a.mmd"),
-      new RegExp(`"theme": "${theme}".*"primaryColor": "#123456"`)
-    );
+    assert.match(read(root, "d/a.mmd"), new RegExp(`"look": "${look}".*"primaryColor": "#123456"`));
   }
 });
 

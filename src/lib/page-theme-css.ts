@@ -70,7 +70,7 @@ export function pageThemeVariables(palette: Palette): Record<string, string> {
   const merged = new Map(tokens);
   const disputed = new Set<string>();
   for (const { id } of DIAGRAM_CAPABILITIES) {
-    for (const [name, value] of flatEntries(familyThemeOverlay(palette, id, true))) {
+    for (const [name, value] of flatEntries(familyThemeOverlay(palette, id, "mermaid-13"))) {
       if (tokens.has(name)) continue;
       if (merged.has(name) && merged.get(name) !== value) disputed.add(name);
       merged.set(name, value);

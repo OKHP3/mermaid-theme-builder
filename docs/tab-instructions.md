@@ -40,7 +40,7 @@ JSON and in the Prompt Scaffold header.
 Choose the visual rendering style applied to all diagrams:
 
 - **Classic:** original Mermaid angles and connectors
-- **Neo:** modern rounded nodes and cleaner connectors (Mermaid v11+)
+- **Neo:** modern rounded nodes and cleaner connectors (Mermaid 11.14 to 12, or 13 with Mermaid Live as the destination)
 - **Hand-Drawn:** sketch style with irregular strokes
 
 > Note: not all renderers support Neo or Hand-Drawn. Check compatibility before exporting.

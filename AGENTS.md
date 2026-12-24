@@ -642,6 +642,10 @@ Any change that breaks this flow is a defect, regardless of other intent.
 
 #### 9.4 Mermaid dependency governance
 
+Version 0.13.0 writes one of three kinds of code: for Mermaid 13, for any version
+from 10 to 13 (the default), or for a named host. See `resolveMermaidConfigTarget`
+in `src/lib/theme-engine.ts` and `docs/mermaid-theming-reference.md`.
+
 Version 0.12.0 was published from d9ece8f. Pages run 51126365292 and Replit
 main were verified. The 0.12.1 candidate repairs narrow guidance panes.
 Version 0.12.0 uses native ZenUML and separate Mermaid 13 and legacy export

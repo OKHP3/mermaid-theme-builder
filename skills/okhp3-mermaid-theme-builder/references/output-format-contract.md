@@ -34,7 +34,7 @@ Rules:
 - Hand-Drawn on Mermaid 13 is `handDrawn: true`. Legacy output uses `look`.
 - Author settings stay. Values Mermaid reads only from the host page, such as `securityLevel`, are dropped.
 - Colors are hex. `fontSize` ends in `px`.
-- Variables differ by family and by Mermaid 13 or legacy output, so the same theme gives different blocks.
+- Variables differ by family and by renderer, so the same theme gives different blocks.
 
 ## Format C: prompt scaffold
 

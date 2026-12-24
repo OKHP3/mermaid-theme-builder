@@ -13,6 +13,7 @@ describe("Gallery through the shipped renderer", () => {
     expect(diagramFamily).not.toBe("unknown");
     const code = generateThemedCode(content, {
       palette: BRAND_PALETTES[0],
+      configTarget: "mermaid-13",
       diagramFamily,
       includeMetaComments: true,
       includeBadge: false,

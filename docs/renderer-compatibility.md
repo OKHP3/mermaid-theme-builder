@@ -31,8 +31,9 @@ How each row was checked:
 
 ## What this means for your diagram
 
-- Code for a named destination works on Mermaid 10 to 13. It carries the Mermaid 13 theme plus the few names that only older versions read.
-- Hosted pages are light or dark, whichever the reader chose, and a diagram cannot tell. Text outside shapes is a mid-tone that can be read on both.
+- Code works on Mermaid 10 to 13, whichever destination you choose. It carries the Mermaid 13 theme plus the few names that only older versions read. Code for Mermaid Live is the exception: it is for Mermaid 13.
+- Hosted pages are light or dark, whichever the reader chose, and a diagram cannot tell. In code for a named host, text outside shapes is a mid-tone that can be read on both.
+- Neo shows in Mermaid 11.14 to 12. Mermaid 13 reads it from another setting, `theme: neo`, which only the code for Mermaid Live has. Without it, Mermaid 13 draws Classic.
 - GitHub, GitLab, Notion, Confluence and Microsoft 365 block web fonts, so the reader gets the next font in the list. End the list with a common one, such as `sans-serif`.
 - External CSS does not reach diagrams on these hosts. Use the theme and `classDef`.
 - For Microsoft 365, use the init directive. Front matter may not be read there.

@@ -50,9 +50,12 @@ describe("generateThemedCode", () => {
     expect(result.toLowerCase()).toContain("theme");
   });
 
-  it("selects the Neo theme when the saved look is Neo", () => {
-    const result = generateThemedCode(SIMPLE_FLOWCHART, { ...BASE_OPTIONS, look: "neo" });
-    expect(result).toContain('"theme": "neo"');
+  it("selects the Neo theme in Mermaid 13, which has no look setting", () => {
+    const neo = { ...BASE_OPTIONS, look: "neo" as const };
+    const latest = generateThemedCode(SIMPLE_FLOWCHART, { ...neo, configTarget: "mermaid-13" });
+    expect(latest).toContain('"theme": "neo"');
+    expect(latest).not.toContain('"look"');
+    expect(generateThemedCode(SIMPLE_FLOWCHART, neo)).toContain('"theme": "base", "look": "neo"');
   });
 
   it("includes look: handDrawn when handDrawn is set", () => {
@@ -112,6 +115,7 @@ describe("generateThemedCode", () => {
   it("emits handDrawn and fontSize in frontmatter when provided", () => {
     const result = generateThemedCode(SIMPLE_FLOWCHART, {
       ...BASE_OPTIONS,
+      configTarget: "mermaid-13",
       outputFormat: "frontmatter",
       look: "handDrawn",
       fontSize: "18px",
@@ -962,6 +966,7 @@ describe("architectureBeta config block", () => {
     (outputFormat) => {
       const result = generateThemedCode(ARCH_DIAGRAM, {
         ...BASE_OPTIONS,
+        configTarget: "mermaid-13",
         diagramFamily: "architectureBeta",
         outputFormat,
       });
@@ -1063,6 +1068,7 @@ describe("architectureBeta config block", () => {
     });
     const seqResult = generateThemedCode("sequenceDiagram\n  Alice->>Bob: Hello", {
       ...BASE_OPTIONS,
+      configTarget: "mermaid-13",
       diagramFamily: "sequenceDiagram",
       typography: DEFAULT_TYPOGRAPHY,
     });

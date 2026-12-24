@@ -212,7 +212,11 @@ export function DiagramPreviewPanel({
       ) : (
         <div className="md:flex-1 overflow-auto p-3 md:p-4 min-h-[260px]" data-print-only>
           {previewMode === "diff" ? (
-            <DiffView oldText={activeDiagramCode} newText={themedCode} className="w-full h-full" />
+            <DiffView
+              oldText={activeDiagramCode}
+              newText={effectiveExportCode}
+              className="w-full h-full"
+            />
           ) : (
             <MermaidPreview
               code={previewCode}

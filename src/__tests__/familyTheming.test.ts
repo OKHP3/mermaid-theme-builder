@@ -21,7 +21,7 @@ describe("familyThemeOverlay for older Mermaid versions", () => {
   it.each(FAMILIES)("keeps every Mermaid 13 name for %s, so one export fits both", (family) => {
     const older = Object.keys(familyThemeOverlay(palette, family));
     expect(older).toEqual(
-      expect.arrayContaining(Object.keys(familyThemeOverlay(palette, family, true)))
+      expect.arrayContaining(Object.keys(familyThemeOverlay(palette, family, "mermaid-13")))
     );
   });
 
@@ -30,7 +30,7 @@ describe("familyThemeOverlay for older Mermaid versions", () => {
       const id = family as DiagramFamily;
       expect(Object.keys(familyThemeOverlay(palette, id))).toEqual(expect.arrayContaining(names));
       for (const name of names) {
-        expect(familyThemeOverlay(palette, id, true)).not.toHaveProperty(name);
+        expect(familyThemeOverlay(palette, id, "mermaid-13")).not.toHaveProperty(name);
       }
     }
   });

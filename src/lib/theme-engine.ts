@@ -6,13 +6,16 @@ import {
 } from "./detector";
 import {
   familyThemeOverlay,
+  neoColors,
   olderC4Colors,
   pageTextColors,
   sankeyColors,
   sankeyNodeNames,
+  type MermaidConfigTarget,
   type ThemeVariableValue,
 } from "./family-theming";
 import { readableInk } from "./contrast";
+import { withoutEarlierExport } from "./earlier-export";
 import { sanitizeFontFamily, type TypographySettings } from "./typography";
 import { DIAGRAM_CAPABILITIES, MERMAID_VERSION_VERIFIED } from "../data/mermaid-capabilities";
 import {
@@ -79,8 +82,8 @@ export function sanitizeSourceUrl(u: string): string | null {
   }
 }
 
+export type { MermaidConfigTarget } from "./family-theming";
 export type MermaidLook = "classic" | "neo" | "handDrawn";
-export type MermaidConfigTarget = "mermaid-13" | "legacy";
 
 /**
  * Advanced Mermaid config overrides emitted at the **root** `config` level
@@ -109,8 +112,10 @@ export interface ExportOptions {
   fontSize?: string;
   typography?: TypographySettings;
   rendererTarget?: string;
-  /** Override destination detection when rendering locally. */
+  /** Write for this reader, whatever the destination is. */
   configTarget?: MermaidConfigTarget;
+  /** The export as Mermaid 13 draws it, without the settings it no longer has. */
+  forPreview?: boolean;
   /**
    * Output format for the theme directive.
    * - "init-directive" (default): universal %%{init}%% format, Mermaid v9+.
@@ -140,9 +145,9 @@ export function resolveMermaidConfigTarget(
   options: Pick<ExportOptions, "rendererTarget" | "configTarget">
 ): MermaidConfigTarget {
   const { configTarget, rendererTarget } = options;
-  return (
-    configTarget ?? (!rendererTarget || rendererTarget === "mermaid-live" ? "mermaid-13" : "legacy")
-  );
+  if (configTarget) return configTarget;
+  if (!rendererTarget) return "any-version";
+  return rendererTarget === "mermaid-live" ? "mermaid-13" : "legacy";
 }
 
 export const CLASSDEF_CAPABLE_FAMILIES: DiagramFamily[] = DIAGRAM_CAPABILITIES.filter(
@@ -208,11 +213,14 @@ function advancedSettings(advanced?: AdvancedMermaidConfig): SettingMap {
 }
 
 function resolveThemeVariables(
-  { palette, diagramFamily: family, fontSize, typography }: ThemeOptions,
+  { palette, diagramFamily: family, look, fontSize, typography, forPreview }: ThemeOptions,
   configTarget: MermaidConfigTarget
 ): Record<string, ThemeVariableValue> {
   const baseVars = buildThemeVars(palette);
-  const overlay = familyThemeOverlay(palette, family, configTarget === "mermaid-13");
+  const overlay = {
+    ...familyThemeOverlay(palette, family, configTarget),
+    ...(look === "neo" && neoColors(palette, family, forPreview || configTarget === "mermaid-13")),
+  };
   // Base palette tokens win over family-derived defaults so user edits propagate.
   const pageColors = configTarget === "legacy" ? pageTextColors(palette, family) : {};
   const vars = { ...overlay, ...baseVars, ...pageColors };
@@ -233,22 +241,51 @@ function withSankeyColors(
   palette: Palette,
   family: DiagramFamily
 ): SettingMap {
+  const config = withoutEarlierExport(settings);
   const names = family === "sankey" ? sankeyNodeNames(body) : [];
-  if (names.length === 0) return settings.config;
-  return mergeSettings({ sankey: sankeyColors(palette, names) }, settings.config);
+  if (names.length === 0) return config;
+  return mergeSettings({ sankey: sankeyColors(palette, names) }, config);
 }
 
-/** Settings that only Mermaid 12 and older read. The author's own values win. */
-function olderSections(palette: Palette, family: DiagramFamily): SettingMap {
-  if (family === "c4Diagram") return { c4: olderC4Colors(palette) };
-  // Without this, an architecture diagram gets a new layout on every render.
-  if (family === "architectureBeta") return { architecture: { randomize: false } };
-  return {};
+/** Common fonts that stand in for a generic name with a hyphen. */
+const PLAIN_FONTS: Record<string, string[]> = {
+  "system-ui": ["Segoe UI", "Roboto", "Helvetica Neue"],
+  "sans-serif": ["Arial"],
+  "ui-monospace": ["monospace"],
+};
+
+/** A font list without the names that Mermaid does not accept in a theme variable. */
+function plainFontList(fonts: string): string {
+  const names = fonts.split(",").flatMap((entry) => {
+    const name = entry.replace(/["']/g, "").trim();
+    return PLAIN_FONTS[name.toLowerCase()] ?? (/^[\d A-Za-z]+$/.test(name) ? [name] : []);
+  });
+  return [...new Set(names.length > 0 ? names : ["Arial"])].join(", ");
 }
+
+/**
+ * Types that Mermaid 12 lays out in a new way unless told otherwise. Every other type keeps its own
+ * layout: with dagre, a swimlane loses its lanes and a mindmap turns into a flat tree.
+ */
+const DAGRE_TYPES: ReadonlySet<DiagramFamily> = new Set<DiagramFamily>([
+  "agentflow",
+  "classDiagram",
+  "erDiagram",
+  "flowchart",
+  "requirementDiagram",
+  "stateDiagram",
+  "usecase",
+]);
 
 type ThemeOptions = Pick<
   ExportOptions,
-  "palette" | "diagramFamily" | "look" | "fontSize" | "typography" | "advancedMermaidConfig"
+  | "palette"
+  | "diagramFamily"
+  | "look"
+  | "fontSize"
+  | "typography"
+  | "advancedMermaidConfig"
+  | "forPreview"
 >;
 
 /** Everything an export writes into a diagram's settings, next to what the author set. */
@@ -258,17 +295,26 @@ export function exportSettings(
   authorConfig: SettingMap = {}
 ): SettingMap {
   const { palette, diagramFamily: family, look = "classic", typography } = options;
-  const { fontFamily, ...themeVariables } = resolveThemeVariables(options, target);
-  const { fontSize } = themeVariables;
+  const { fontFamily, ...colors } = resolveThemeVariables(options, target);
+  const { fontSize } = colors;
+  const themeVariables: SettingMap = {
+    ...colors,
+    // Neo outlines nodes from blue to red. Without that, they take the theme's border color.
+    ...(look === "neo" && { useGradient: false }),
+  };
   const { htmlLabels, ...advanced } = advancedSettings(options.advancedMermaidConfig);
-  // Every Mermaid version blanks a theme variable that holds a hyphen or an apostrophe, and
-  // `sans-serif` has one. The root setting takes any font list.
+  // Mermaid blanks a theme variable that holds a hyphen or an apostrophe, and `sans-serif` has one.
+  // The root setting takes any font list.
   const font = typeof fontFamily === "string" && { fontFamily: sanitizeFontFamily(fontFamily) };
   // A root font size would override the theme's own on some diagram types.
   const { fontSize: authorFontSize, ...author } = authorConfig;
   if (authorFontSize !== undefined && !fontSize) author.fontSize = authorFontSize;
 
-  if (target === "mermaid-13") {
+  // Mermaid 10 to 12 read these instead of theme variables, and Mermaid 13 reads them too.
+  const c4: SettingMap =
+    target !== "mermaid-13" && family === "c4Diagram" ? { c4: olderC4Colors(palette) } : {};
+
+  if (target === "mermaid-13" || options.forPreview) {
     const owned: SettingMap = {
       theme: look === "neo" ? "neo" : "base",
       // The host must register Mermaid's hand-drawn plugin to honor this option.
@@ -276,20 +322,29 @@ export function exportSettings(
       ...font,
       ...advanced,
     };
-    return { ...owned, ...withoutSettingsRemovedIn13(author), ...owned, themeVariables };
+    const sections = mergeSettings(c4, withoutSettingsRemovedIn13(author));
+    return { ...owned, ...sections, ...owned, themeVariables };
   }
 
   const owned: SettingMap = {
     theme: "base",
-    // Both have a different default in some versions.
+    // The default look changed in Mermaid 12.
     look,
-    layout: author.layout ?? "dagre",
+    ...(DAGRE_TYPES.has(family) && { layout: author.layout ?? "dagre" }),
     ...font,
     ...(htmlLabels !== undefined && { htmlLabels }),
     ...advanced,
   };
-  const sections = mergeSettings(olderSections(palette, family), author);
+  // Without this, an architecture diagram gets a new layout on every render.
+  const steady: SettingMap =
+    family === "architectureBeta" ? { architecture: { randomize: false } } : {};
+  const sections = mergeSettings(mergeSettings(c4, steady), author);
   const settings: SettingMap = { ...owned, ...sections, ...owned, themeVariables };
+  // Mermaid 10 throws away every other theme variable when a root font has no partner among them.
+  if (typeof settings.fontFamily === "string") {
+    const fonts = plainFontList(settings.fontFamily);
+    settings.themeVariables = { ...themeVariables, fontFamily: fonts };
+  }
   // Older sequence diagrams read their own size instead of the theme's.
   const size = typography && family === "sequenceDiagram" && parseInt(String(fontSize), 10);
   return size ? mergeSettings(settings, { sequence: { fontSize: size } }) : settings;
@@ -383,6 +438,9 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
   return parts.join("\n");
 }
 
+const LOOKS_NOTE =
+  "Neo shows in Mermaid 11.14 to 12, and Hand-Drawn from 11. Mermaid 13 needs its plugin for Hand-Drawn.";
+
 export function generateMarkdownExport(
   themedCode: string,
   palette: Palette,
@@ -412,10 +470,11 @@ export function generateMarkdownExport(
     ? `\n**Use for:** ${sanitizeMdText(palette.themeIntent)}`
     : "";
 
-  const warningNote =
-    resolveMermaidConfigTarget(options) === "mermaid-13"
-      ? `\n> **Renderer note:** This code targets Mermaid 13. YAML frontmatter is the preferred format. Hand-Drawn requires the host to register Mermaid's hand-drawn plugin.`
-      : `\n> **Renderer note:** This code uses legacy Mermaid configuration for the selected destination. Some hosts may ignore theme variables. The \`look\` option for Neo and Hand-Drawn requires Mermaid.js v11+ and host support.`;
+  const warningNote = {
+    "mermaid-13": `\n> **Renderer note:** This code is for Mermaid 13. Hand-Drawn needs the host to register Mermaid's hand-drawn plugin.`,
+    "any-version": `\n> **Renderer note:** This code works on Mermaid 10 to 13. ${LOOKS_NOTE}`,
+    legacy: `\n> **Renderer note:** This code works on Mermaid 10 to 13. Text outside shapes can be read on a light and a dark page. Some hosts ignore parts of a theme. ${LOOKS_NOTE}`,
+  }[resolveMermaidConfigTarget(options)];
 
   const disclaimerNote = `\n> _Mermaid Theme Builder is a personal [OverKill Hill P³](https://overkillhill.com) project by Jamie Hill. All transformations are local — your diagram code never leaves the browser._`;
 

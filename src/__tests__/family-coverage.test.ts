@@ -274,16 +274,16 @@ describe("Mermaid 13 overlays", () => {
       (id) => !NO_OVERLAY.includes(id) && !(id in FIXTURES)
     );
     // The catalog also lists diagram types that Mermaid cannot draw.
-    for (const id of missing) expect(familyThemeOverlay(slate, id, true), id).toEqual({});
+    for (const id of missing) expect(familyThemeOverlay(slate, id, "mermaid-13"), id).toEqual({});
     for (const id of Object.keys(FIXTURES) as DiagramFamily[]) {
-      expect(Object.keys(familyThemeOverlay(slate, id, true)), id).not.toHaveLength(0);
+      expect(Object.keys(familyThemeOverlay(slate, id, "mermaid-13")), id).not.toHaveLength(0);
     }
   });
 
   it.each(Object.entries(FIXTURES))(
     "%s emits only variables that change the drawing",
     async (family, sources) => {
-      const overlay = familyThemeOverlay(slate, family as DiagramFamily, true);
+      const overlay = familyThemeOverlay(slate, family as DiagramFamily, "mermaid-13");
       const before = await Promise.all(sources.map((source) => draw(source, overlay)));
       const dead: string[] = [];
       for (const [name, changed] of variants(overlay)) {
@@ -302,6 +302,7 @@ describe("Mermaid 13 overlays", () => {
   );
 });
 
+const TARGETS = ["mermaid-13", "any-version", "legacy"] as const;
 const PAGE = "background";
 const numbered = (ink: string, fill: string, count: number, first = 0): [string, string][] =>
   range(count).map((i) => [`${ink}${i + first}`, `${fill}${i + first}`]);
@@ -423,7 +424,7 @@ describe.each(BUILTIN_PALETTES)("$id contrast", (palette) => {
     const failing = Object.entries(PAIRS).flatMap(([family, pairs]) => {
       const vars = {
         edgeLabelBackground: tokens(palette).background,
-        ...familyThemeOverlay(palette, family as DiagramFamily, true),
+        ...familyThemeOverlay(palette, family as DiagramFamily, "mermaid-13"),
         ...tokens(palette),
       } as Record<string, string>;
       return pairs.flatMap(([ink, fill]) => {
@@ -479,7 +480,7 @@ Homes,"The ""attic""",4`;
     expect(sankeyNodeNames(source)).toEqual(["Power, grid", "Homes", 'The "attic"']);
   });
 
-  it.each(["mermaid-13", "legacy"] as const)("paints every node for %s hosts", async (target) => {
+  it.each(TARGETS)("paints every node for %s", async (target) => {
     const themed = generateThemedCode(source, { ...options, configTarget: target });
     const svg = await draw(themed, {});
     for (const stock of ["#4e79a7", "#f28e2c", "#e15759"]) expect(svg).not.toContain(stock);
@@ -505,7 +506,7 @@ describe("any palette a person can enter", () => {
     "x",
   ];
 
-  it.each(["mermaid-13", "legacy"] as const)("gets a value for every variable on %s", (target) => {
+  it.each(TARGETS)("gets a value for every variable on %s", (target) => {
     for (const [i, background] of COLORS.entries()) {
       for (const text of COLORS) {
         const palette: Palette = {
@@ -521,7 +522,7 @@ describe("any palette a person can enter", () => {
           })),
         };
         for (const { id } of DIAGRAM_CAPABILITIES) {
-          const overlay = familyThemeOverlay(palette, id, target === "mermaid-13");
+          const overlay = familyThemeOverlay(palette, id, target);
           for (const [name, value] of Object.entries(overlay)) {
             const values = typeof value === "string" ? [value] : Object.values(value);
             expect(

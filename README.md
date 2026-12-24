@@ -88,7 +88,7 @@ The preview, SVG, and PNG downloads use the same strict renderer and follow the 
 | Neo | `theme: neo` with your palette | Neo theme |
 | Hand-Drawn | `handDrawn: true` with your palette | Hand-drawn plugin |
 
-Generic and Mermaid Live exports use the Mermaid 13 configuration. Exports for named hosts add the few names that Mermaid 10 to 12 read, and draw text outside shapes in a mid-tone that reaches 4.3:1 on both white and `#0d1117`. Check the destination before publishing. Browser-only plugins and custom fonts can differ by host. See the [migration review](docs/mermaid-13-review.md).
+Choose Mermaid Live as the destination for this Mermaid 13 code. The default export works on Mermaid 10 to 13 and writes `look`, which versions 11 and 12 read. Exports for named hosts also draw text outside shapes in a mid-tone that reaches 4.3:1 on both white and `#0d1117`, because the page can be light or dark. Check the destination before publishing. Browser-only plugins and custom fonts can differ by host. See the [migration review](docs/mermaid-13-review.md).
 
 ---
 

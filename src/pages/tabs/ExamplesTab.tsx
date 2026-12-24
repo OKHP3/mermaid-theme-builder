@@ -201,6 +201,7 @@ export function ExamplesTab({
       diagramFamily: detection.family,
       includeMetaComments: false,
       includeBadge: false,
+      configTarget: "mermaid-13",
     }),
     [selectedPalette, detection]
   );

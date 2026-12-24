@@ -22,6 +22,7 @@ export interface RenderDiagramOptions {
  */
 const PAGE_DEFAULTS: Record<MermaidConfigTarget, MermaidConfig> = {
   "mermaid-13": {},
+  "any-version": {},
   legacy: { theme: "classic", flowchart: { curve: "basis" } },
 };
 

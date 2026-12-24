@@ -1,12 +1,15 @@
+import { handDrawn } from "@mermaid-js/plugin-hand-drawn";
 import { createMermaid } from "mermaid";
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_CATALOG } from "@/data/example-library";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
-import { detectDiagram } from "@/lib/detector";
+import { SYNTAX_GUIDES } from "@/data/syntax-guides";
+import { detectDiagram, type DiagramFamily } from "@/lib/detector";
 import { BUILTIN_PALETTES } from "@/lib/palettes";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
 
 const engine = createMermaid({ deterministicIds: true });
+await engine.registerPlugins([handDrawn]);
 const draw = async (code: string) => (await engine.render("export", code)).svg;
 /** Every character a drawing shows, in any order, because a theme can break a line elsewhere. */
 const shown = (svg: string) =>
@@ -22,7 +25,8 @@ const everything = (content: string, options: Partial<ExportOptions>): ExportOpt
   ...options,
 });
 
-const COMBINATIONS = (["mermaid-13", "legacy"] as const).flatMap((configTarget) =>
+const TARGETS = ["mermaid-13", "any-version", "legacy"] as const;
+const COMBINATIONS = TARGETS.flatMap((configTarget) =>
   (["init-directive", "frontmatter"] as const).map((outputFormat) => ({
     configTarget,
     outputFormat,
@@ -45,5 +49,78 @@ describe.each(COMBINATIONS)("a full $outputFormat export for $configTarget", (op
         expect(shown(drawing).length).toBeGreaterThan(shown(await draw(content)).length);
       } else expect(shown(drawing)).toBe(shown(await draw(content)));
     }
+  });
+});
+
+describe("an export for more than one Mermaid version", () => {
+  const types = Object.entries(SYNTAX_GUIDES) as [DiagramFamily, { sample: string }][];
+  const plain = (family: DiagramFamily, options: Partial<ExportOptions>): ExportOptions => ({
+    palette: BUILTIN_PALETTES[0],
+    diagramFamily: family,
+    includeMetaComments: false,
+    includeBadge: false,
+    ...options,
+  });
+  const settingsOf = (code: string) =>
+    JSON.parse(/%%\{init: (.*)\}%%/.exec(code)![1]) as Record<string, unknown> & {
+      themeVariables: Record<string, string>;
+    };
+
+  // Mermaid 10 replaces all theme variables with the root font when they do not name a font, and
+  // every version up to 12 empties a variable with any other character in it.
+  it.each(["any-version", "legacy"] as const)("names a font Mermaid 10 accepts on %s", (target) => {
+    const fonts = ["DM Sans, system-ui, sans-serif", "'My-Font', \"Other Font\"", "-apple-system"];
+    for (const value of fonts) {
+      const [base] = BUILTIN_PALETTES;
+      const colors = base.colors.filter(({ key }) => key !== "fontFamily");
+      const palette = { ...base, colors: [...colors, { key: "fontFamily", label: "", value }] };
+      const code = generateThemedCode(
+        "flowchart LR\n  A --> B",
+        plain("flowchart", { palette, configTarget: target })
+      );
+      const { fontFamily, themeVariables } = settingsOf(code);
+      expect(fontFamily).toBeTruthy();
+      expect(themeVariables.fontFamily).toMatch(/^[\d "#%(),.;A-Za-z]+$/);
+    }
+  });
+
+  it("names dagre only for types that Mermaid 13 lays out with dagre too", async () => {
+    const named: string[] = [];
+    for (const [family, { sample }] of types) {
+      const code = generateThemedCode(sample, plain(family, {}));
+      if (!("layout" in settingsOf(code))) continue;
+      named.push(family);
+      expect(await draw(code), family).toBe(await draw(code.replace(', "layout": "dagre"', "")));
+    }
+    expect(named).toHaveLength(7);
+  });
+
+  it.each(TARGETS)("is drawn in the preview without a warning on %s", async (configTarget) => {
+    for (const look of ["classic", "neo", "handDrawn"] as const) {
+      for (const [family, { sample }] of types) {
+        const code = generateThemedCode(
+          sample,
+          plain(family, { configTarget, look, forPreview: true })
+        );
+        const { warnings } = await engine.render("preview", code);
+        expect(
+          warnings.map(({ code: name }) => name),
+          `${family} ${look}`
+        ).toEqual([]);
+      }
+    }
+  });
+
+  it("shows a host's own text colors in the preview", async () => {
+    const sample = SYNTAX_GUIDES.sequenceDiagram.sample;
+    const slate = BUILTIN_PALETTES.find(({ id }) => id === "slate-ember")!;
+    const text = (options: Partial<ExportOptions>) =>
+      settingsOf(
+        generateThemedCode(sample, plain("sequenceDiagram", { palette: slate, ...options }))
+      ).themeVariables.signalTextColor;
+    expect(text({ rendererTarget: "github", forPreview: true })).toBe(
+      text({ rendererTarget: "github" })
+    );
+    expect(text({ rendererTarget: "github" })).not.toBe(text({}));
   });
 });

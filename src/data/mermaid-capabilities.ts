@@ -362,7 +362,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
     exampleFile: "timeline-overkill-theme-builder-history.mmd",
     examplePending: false,
     minMermaidVersion: "10.0.0",
-    supportedLooks: ["classic", "neo"],
+    supportedLooks: ["classic"],
   },
   {
     id: "zenuml",

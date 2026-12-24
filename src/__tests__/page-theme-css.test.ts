@@ -48,7 +48,9 @@ describe("page theme variables against the installed Mermaid", () => {
     for (const theme of BUILTIN_PALETTES) {
       const set = new Set(theme.colors.map((color) => color.key));
       for (const { id } of DIAGRAM_CAPABILITIES) {
-        Object.keys(overlays.familyThemeOverlay(theme, id, true)).forEach((name) => set.add(name));
+        Object.keys(overlays.familyThemeOverlay(theme, id, "mermaid-13")).forEach((name) =>
+          set.add(name)
+        );
       }
       const emitted = pageThemeVariables(theme);
       expect(

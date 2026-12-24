@@ -150,10 +150,9 @@ test("refuses to drop settings it cannot read", () => {
   );
 });
 
-test("a renderer option selects legacy output for older hosts", () => {
-  assert.match(
-    applyTheme(flowchart, "askjamie", { renderer: "github" }),
-    /look: classic|"look": "classic"/
-  );
-  assert.ok(!applyTheme(flowchart, "askjamie").includes('"look"'));
+test("writes for every Mermaid version unless the renderer is Mermaid Live", () => {
+  const look = /look: classic|"look": "classic"/;
+  assert.match(applyTheme(flowchart, "askjamie"), look);
+  assert.match(applyTheme(flowchart, "askjamie", { renderer: "github" }), look);
+  assert.doesNotMatch(applyTheme(flowchart, "askjamie", { renderer: "mermaid-live" }), look);
 });

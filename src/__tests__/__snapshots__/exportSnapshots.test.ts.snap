@@ -17,7 +17,7 @@ exports[`generateMarkdownExport snapshots — BRAND_PALETTES × SIMPLE_DIAGRAM >
 Paste the code block below into any Mermaid-compatible renderer. The \`%%{init}%%\` directive applies the theme automatically.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart TD
   A[User Request] --> B[Validate Input]
   B --> C[Return Response]
@@ -30,7 +30,7 @@ This theme was designed for: **Support flows, helpdesk diagrams, explainers, use
 ## Attribution
 
 Generated with [Mermaid Theme Builder](https://overkillhill.com/projects/mermaid-theme-builder/) · Theme: **AskJamie**
-> **Renderer note:** This code targets Mermaid 13. YAML frontmatter is the preferred format. Hand-Drawn requires the host to register Mermaid's hand-drawn plugin.
+> **Renderer note:** This code works on Mermaid 10 to 13. Neo shows in Mermaid 11.14 to 12, and Hand-Drawn from 11. Mermaid 13 needs its plugin for Hand-Drawn.
 > _Mermaid Theme Builder is a personal [OverKill Hill P³](https://overkillhill.com) project by Jamie Hill. All transformations are local — your diagram code never leaves the browser._
 "
 `;
@@ -52,7 +52,7 @@ exports[`generateMarkdownExport snapshots — BRAND_PALETTES × SIMPLE_DIAGRAM >
 Paste the code block below into any Mermaid-compatible renderer. The \`%%{init}%%\` directive applies the theme automatically.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart TD
   A[User Request] --> B[Validate Input]
   B --> C[Return Response]
@@ -65,7 +65,7 @@ This theme was designed for: **Life-organization, personal productivity, family-
 ## Attribution
 
 Generated with [Mermaid Theme Builder](https://overkillhill.com/projects/mermaid-theme-builder/) · Theme: **Glee-fully**
-> **Renderer note:** This code targets Mermaid 13. YAML frontmatter is the preferred format. Hand-Drawn requires the host to register Mermaid's hand-drawn plugin.
+> **Renderer note:** This code works on Mermaid 10 to 13. Neo shows in Mermaid 11.14 to 12, and Hand-Drawn from 11. Mermaid 13 needs its plugin for Hand-Drawn.
 > _Mermaid Theme Builder is a personal [OverKill Hill P³](https://overkillhill.com) project by Jamie Hill. All transformations are local — your diagram code never leaves the browser._
 "
 `;
@@ -87,7 +87,7 @@ exports[`generateMarkdownExport snapshots — BRAND_PALETTES × SIMPLE_DIAGRAM >
 Paste the code block below into any Mermaid-compatible renderer. The \`%%{init}%%\` directive applies the theme automatically.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart TD
   A[User Request] --> B[Validate Input]
   B --> C[Return Response]
@@ -100,7 +100,7 @@ This theme was designed for: **Technical, architectural, systems, AI tooling, st
 ## Attribution
 
 Generated with [Mermaid Theme Builder](https://overkillhill.com/projects/mermaid-theme-builder/) · Theme: **OKHP3**
-> **Renderer note:** This code targets Mermaid 13. YAML frontmatter is the preferred format. Hand-Drawn requires the host to register Mermaid's hand-drawn plugin.
+> **Renderer note:** This code works on Mermaid 10 to 13. Neo shows in Mermaid 11.14 to 12, and Hand-Drawn from 11. Mermaid 13 needs its plugin for Hand-Drawn.
 > _Mermaid Theme Builder is a personal [OverKill Hill P³](https://overkillhill.com) project by Jamie Hill. All transformations are local — your diagram code never leaves the browser._
 "
 `;
@@ -122,7 +122,7 @@ exports[`generateMarkdownExport snapshots — customThemeName path > palette "As
 Paste the code block below into any Mermaid-compatible renderer. The \`%%{init}%%\` directive applies the theme automatically.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart TD
   A[User Request] --> B[Validate Input]
   B --> C[Return Response]
@@ -135,7 +135,7 @@ This theme was designed for: **Support flows, helpdesk diagrams, explainers, use
 ## Attribution
 
 Generated with [Mermaid Theme Builder](https://overkillhill.com/projects/mermaid-theme-builder/) · Theme: **My Brand**
-> **Renderer note:** This code targets Mermaid 13. YAML frontmatter is the preferred format. Hand-Drawn requires the host to register Mermaid's hand-drawn plugin.
+> **Renderer note:** This code works on Mermaid 10 to 13. Neo shows in Mermaid 11.14 to 12, and Hand-Drawn from 11. Mermaid 13 needs its plugin for Hand-Drawn.
 > _Mermaid Theme Builder is a personal [OverKill Hill P³](https://overkillhill.com) project by Jamie Hill. All transformations are local — your diagram code never leaves the browser._
 "
 `;
@@ -157,7 +157,7 @@ exports[`generateMarkdownExport snapshots — customThemeName path > palette "Gl
 Paste the code block below into any Mermaid-compatible renderer. The \`%%{init}%%\` directive applies the theme automatically.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart TD
   A[User Request] --> B[Validate Input]
   B --> C[Return Response]
@@ -170,7 +170,7 @@ This theme was designed for: **Life-organization, personal productivity, family-
 ## Attribution
 
 Generated with [Mermaid Theme Builder](https://overkillhill.com/projects/mermaid-theme-builder/) · Theme: **My Brand**
-> **Renderer note:** This code targets Mermaid 13. YAML frontmatter is the preferred format. Hand-Drawn requires the host to register Mermaid's hand-drawn plugin.
+> **Renderer note:** This code works on Mermaid 10 to 13. Neo shows in Mermaid 11.14 to 12, and Hand-Drawn from 11. Mermaid 13 needs its plugin for Hand-Drawn.
 > _Mermaid Theme Builder is a personal [OverKill Hill P³](https://overkillhill.com) project by Jamie Hill. All transformations are local — your diagram code never leaves the browser._
 "
 `;
@@ -192,7 +192,7 @@ exports[`generateMarkdownExport snapshots — customThemeName path > palette "OK
 Paste the code block below into any Mermaid-compatible renderer. The \`%%{init}%%\` directive applies the theme automatically.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart TD
   A[User Request] --> B[Validate Input]
   B --> C[Return Response]
@@ -205,7 +205,7 @@ This theme was designed for: **Technical, architectural, systems, AI tooling, st
 ## Attribution
 
 Generated with [Mermaid Theme Builder](https://overkillhill.com/projects/mermaid-theme-builder/) · Theme: **My Brand**
-> **Renderer note:** This code targets Mermaid 13. YAML frontmatter is the preferred format. Hand-Drawn requires the host to register Mermaid's hand-drawn plugin.
+> **Renderer note:** This code works on Mermaid 10 to 13. Neo shows in Mermaid 11.14 to 12, and Hand-Drawn from 11. Mermaid 13 needs its plugin for Hand-Drawn.
 > _Mermaid Theme Builder is a personal [OverKill Hill P³](https://overkillhill.com) project by Jamie Hill. All transformations are local — your diagram code never leaves the browser._
 "
 `;
@@ -251,20 +251,22 @@ Choose one format based on your renderer. Use one config block per diagram.
 
 ### Format A (\`%%{init}%%\` directive)
 
-Use the \`%%{init}%%\` directive (Format A) if your Mermaid 13 renderer expects a directive.
+Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ### Format B (YAML frontmatter)
 
-Use YAML frontmatter (Format B), the preferred format for Mermaid 13.
+Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.
 
 \`\`\`
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fdfbf7"
@@ -284,6 +286,7 @@ config:
     clusterBkg: "#e8f4f7"
     titleColor: "#2d6f7e"
     edgeLabelBackground: "#f6f2ee"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 \`\`\`
 
@@ -306,7 +309,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: AskJamie
 %% Theme ID: askjamie
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -436,7 +439,7 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: AskJamie
 %% Theme ID: askjamie
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -541,10 +544,10 @@ Do NOT use this theme for:
 
 ## Required: Theme directive
 
-Use the \`%%{init}%%\` directive (Format A) if your Mermaid 13 renderer expects a directive.
+Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ---
@@ -566,7 +569,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: AskJamie
 %% Theme ID: askjamie
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -696,7 +699,7 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: AskJamie
 %% Theme ID: askjamie
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -801,12 +804,14 @@ Do NOT use this theme for:
 
 ## Required: Theme directive
 
-Use YAML frontmatter (Format B), the preferred format for Mermaid 13.
+Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.
 
 \`\`\`
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fdfbf7"
@@ -826,6 +831,7 @@ config:
     clusterBkg: "#e8f4f7"
     titleColor: "#2d6f7e"
     edgeLabelBackground: "#f6f2ee"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 \`\`\`
 
@@ -851,6 +857,8 @@ These classes are the only colors to give to single items. The last line shows h
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fdfbf7"
@@ -870,6 +878,7 @@ config:
     clusterBkg: "#e8f4f7"
     titleColor: "#2d6f7e"
     edgeLabelBackground: "#f6f2ee"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 %% Theme: AskJamie
 %% Theme ID: askjamie
@@ -1003,6 +1012,8 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fdfbf7"
@@ -1022,6 +1033,7 @@ config:
     clusterBkg: "#e8f4f7"
     titleColor: "#2d6f7e"
     edgeLabelBackground: "#f6f2ee"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 %% Theme: AskJamie
 %% Theme ID: askjamie
@@ -1129,20 +1141,22 @@ Choose one format based on your renderer. Use one config block per diagram.
 
 ### Format A (\`%%{init}%%\` directive)
 
-Use the \`%%{init}%%\` directive (Format A) if your Mermaid 13 renderer expects a directive.
+Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ### Format B (YAML frontmatter)
 
-Use YAML frontmatter (Format B), the preferred format for Mermaid 13.
+Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.
 
 \`\`\`
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fffdfa"
@@ -1162,6 +1176,7 @@ config:
     clusterBkg: "#f9f3ef"
     titleColor: "#b8354a"
     edgeLabelBackground: "#fff7f1"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 \`\`\`
 
@@ -1184,7 +1199,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: Glee-fully
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -1314,7 +1329,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: Glee-fully
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -1417,10 +1432,10 @@ Do NOT use this theme for:
 
 ## Required: Theme directive
 
-Use the \`%%{init}%%\` directive (Format A) if your Mermaid 13 renderer expects a directive.
+Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ---
@@ -1442,7 +1457,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: Glee-fully
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -1572,7 +1587,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: Glee-fully
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -1675,12 +1690,14 @@ Do NOT use this theme for:
 
 ## Required: Theme directive
 
-Use YAML frontmatter (Format B), the preferred format for Mermaid 13.
+Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.
 
 \`\`\`
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fffdfa"
@@ -1700,6 +1717,7 @@ config:
     clusterBkg: "#f9f3ef"
     titleColor: "#b8354a"
     edgeLabelBackground: "#fff7f1"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 \`\`\`
 
@@ -1725,6 +1743,8 @@ These classes are the only colors to give to single items. The last line shows h
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fffdfa"
@@ -1744,6 +1764,7 @@ config:
     clusterBkg: "#f9f3ef"
     titleColor: "#b8354a"
     edgeLabelBackground: "#fff7f1"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 %% Theme: Glee-fully
 %% Theme ID: glee-fully
@@ -1877,6 +1898,8 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fffdfa"
@@ -1896,6 +1919,7 @@ config:
     clusterBkg: "#f9f3ef"
     titleColor: "#b8354a"
     edgeLabelBackground: "#fff7f1"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 %% Theme: Glee-fully
 %% Theme ID: glee-fully
@@ -2005,20 +2029,22 @@ Choose one format based on your renderer. Use one config block per diagram.
 
 ### Format A (\`%%{init}%%\` directive)
 
-Use the \`%%{init}%%\` directive (Format A) if your Mermaid 13 renderer expects a directive.
+Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ### Format B (YAML frontmatter)
 
-Use YAML frontmatter (Format B), the preferred format for Mermaid 13.
+Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.
 
 \`\`\`
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "DM Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#111827"
@@ -2038,6 +2064,7 @@ config:
     clusterBkg: "#0d1117"
     titleColor: "#c46a2c"
     edgeLabelBackground: "#181f26"
+    fontFamily: "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 \`\`\`
 
@@ -2060,7 +2087,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: OKHP3
 %% Theme ID: overkill-hill
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -2190,7 +2217,7 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: OKHP3
 %% Theme ID: overkill-hill
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -2295,10 +2322,10 @@ Do NOT use this theme for:
 
 ## Required: Theme directive
 
-Use the \`%%{init}%%\` directive (Format A) if your Mermaid 13 renderer expects a directive.
+Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ---
@@ -2320,7 +2347,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: OKHP3
 %% Theme ID: overkill-hill
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -2450,7 +2477,7 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: OKHP3
 %% Theme ID: overkill-hill
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -2555,12 +2582,14 @@ Do NOT use this theme for:
 
 ## Required: Theme directive
 
-Use YAML frontmatter (Format B), the preferred format for Mermaid 13.
+Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.
 
 \`\`\`
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "DM Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#111827"
@@ -2580,6 +2609,7 @@ config:
     clusterBkg: "#0d1117"
     titleColor: "#c46a2c"
     edgeLabelBackground: "#181f26"
+    fontFamily: "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 \`\`\`
 
@@ -2605,6 +2635,8 @@ These classes are the only colors to give to single items. The last line shows h
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "DM Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#111827"
@@ -2624,6 +2656,7 @@ config:
     clusterBkg: "#0d1117"
     titleColor: "#c46a2c"
     edgeLabelBackground: "#181f26"
+    fontFamily: "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 %% Theme: OKHP3
 %% Theme ID: overkill-hill
@@ -2757,6 +2790,8 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "DM Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#111827"
@@ -2776,6 +2811,7 @@ config:
     clusterBkg: "#0d1117"
     titleColor: "#c46a2c"
     edgeLabelBackground: "#181f26"
+    fontFamily: "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 %% Theme: OKHP3
 %% Theme ID: overkill-hill
@@ -2885,20 +2921,22 @@ Choose one format based on your renderer. Use one config block per diagram.
 
 ### Format A (\`%%{init}%%\` directive)
 
-Use the \`%%{init}%%\` directive (Format A) if your Mermaid 13 renderer expects a directive.
+Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ### Format B (YAML frontmatter)
 
-Use YAML frontmatter (Format B), the preferred format for Mermaid 13.
+Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.
 
 \`\`\`
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fdfbf7"
@@ -2918,6 +2956,7 @@ config:
     clusterBkg: "#e8f4f7"
     titleColor: "#2d6f7e"
     edgeLabelBackground: "#f6f2ee"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 \`\`\`
 
@@ -2940,7 +2979,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: askjamie
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -3070,7 +3109,7 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: askjamie
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -3175,10 +3214,10 @@ Do NOT use this theme for:
 
 ## Required: Theme directive
 
-Use the \`%%{init}%%\` directive (Format A) if your Mermaid 13 renderer expects a directive.
+Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ---
@@ -3200,7 +3239,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: askjamie
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -3330,7 +3369,7 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fdfbf7", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#2d6f7e", "lineColor": "#2d6f7e", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#2d6f7e", "tertiaryColor": "#e1ecef", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#2d6f7e", "textColor": "#2e2b29", "background": "#f6f2ee", "mainBkg": "#fdfbf7", "nodeBorder": "#2d6f7e", "clusterBkg": "#e8f4f7", "titleColor": "#2d6f7e", "edgeLabelBackground": "#f6f2ee", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: askjamie
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -3435,12 +3474,14 @@ Do NOT use this theme for:
 
 ## Required: Theme directive
 
-Use YAML frontmatter (Format B), the preferred format for Mermaid 13.
+Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.
 
 \`\`\`
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fdfbf7"
@@ -3460,6 +3501,7 @@ config:
     clusterBkg: "#e8f4f7"
     titleColor: "#2d6f7e"
     edgeLabelBackground: "#f6f2ee"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 \`\`\`
 
@@ -3485,6 +3527,8 @@ These classes are the only colors to give to single items. The last line shows h
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fdfbf7"
@@ -3504,6 +3548,7 @@ config:
     clusterBkg: "#e8f4f7"
     titleColor: "#2d6f7e"
     edgeLabelBackground: "#f6f2ee"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 %% Theme: My Brand
 %% Theme ID: askjamie
@@ -3637,6 +3682,8 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fdfbf7"
@@ -3656,6 +3703,7 @@ config:
     clusterBkg: "#e8f4f7"
     titleColor: "#2d6f7e"
     edgeLabelBackground: "#f6f2ee"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 %% Theme: My Brand
 %% Theme ID: askjamie
@@ -3763,20 +3811,22 @@ Choose one format based on your renderer. Use one config block per diagram.
 
 ### Format A (\`%%{init}%%\` directive)
 
-Use the \`%%{init}%%\` directive (Format A) if your Mermaid 13 renderer expects a directive.
+Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ### Format B (YAML frontmatter)
 
-Use YAML frontmatter (Format B), the preferred format for Mermaid 13.
+Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.
 
 \`\`\`
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fffdfa"
@@ -3796,6 +3846,7 @@ config:
     clusterBkg: "#f9f3ef"
     titleColor: "#b8354a"
     edgeLabelBackground: "#fff7f1"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 \`\`\`
 
@@ -3818,7 +3869,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -3948,7 +3999,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -4051,10 +4102,10 @@ Do NOT use this theme for:
 
 ## Required: Theme directive
 
-Use the \`%%{init}%%\` directive (Format A) if your Mermaid 13 renderer expects a directive.
+Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ---
@@ -4076,7 +4127,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -4206,7 +4257,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -4309,12 +4360,14 @@ Do NOT use this theme for:
 
 ## Required: Theme directive
 
-Use YAML frontmatter (Format B), the preferred format for Mermaid 13.
+Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.
 
 \`\`\`
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fffdfa"
@@ -4334,6 +4387,7 @@ config:
     clusterBkg: "#f9f3ef"
     titleColor: "#b8354a"
     edgeLabelBackground: "#fff7f1"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 \`\`\`
 
@@ -4359,6 +4413,8 @@ These classes are the only colors to give to single items. The last line shows h
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fffdfa"
@@ -4378,6 +4434,7 @@ config:
     clusterBkg: "#f9f3ef"
     titleColor: "#b8354a"
     edgeLabelBackground: "#fff7f1"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 %% Theme: My Brand
 %% Theme ID: glee-fully
@@ -4511,6 +4568,8 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "Open Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#fffdfa"
@@ -4530,6 +4589,7 @@ config:
     clusterBkg: "#f9f3ef"
     titleColor: "#b8354a"
     edgeLabelBackground: "#fff7f1"
+    fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 %% Theme: My Brand
 %% Theme ID: glee-fully
@@ -4639,20 +4699,22 @@ Choose one format based on your renderer. Use one config block per diagram.
 
 ### Format A (\`%%{init}%%\` directive)
 
-Use the \`%%{init}%%\` directive (Format A) if your Mermaid 13 renderer expects a directive.
+Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ### Format B (YAML frontmatter)
 
-Use YAML frontmatter (Format B), the preferred format for Mermaid 13.
+Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.
 
 \`\`\`
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "DM Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#111827"
@@ -4672,6 +4734,7 @@ config:
     clusterBkg: "#0d1117"
     titleColor: "#c46a2c"
     edgeLabelBackground: "#181f26"
+    fontFamily: "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 \`\`\`
 
@@ -4694,7 +4757,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: overkill-hill
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -4824,7 +4887,7 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: overkill-hill
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -4929,10 +4992,10 @@ Do NOT use this theme for:
 
 ## Required: Theme directive
 
-Use the \`%%{init}%%\` directive (Format A) if your Mermaid 13 renderer expects a directive.
+Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ---
@@ -4954,7 +5017,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: overkill-hill
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -5084,7 +5147,7 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: overkill-hill
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -5189,12 +5252,14 @@ Do NOT use this theme for:
 
 ## Required: Theme directive
 
-Use YAML frontmatter (Format B), the preferred format for Mermaid 13.
+Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.
 
 \`\`\`
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "DM Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#111827"
@@ -5214,6 +5279,7 @@ config:
     clusterBkg: "#0d1117"
     titleColor: "#c46a2c"
     edgeLabelBackground: "#181f26"
+    fontFamily: "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 \`\`\`
 
@@ -5239,6 +5305,8 @@ These classes are the only colors to give to single items. The last line shows h
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "DM Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#111827"
@@ -5258,6 +5326,7 @@ config:
     clusterBkg: "#0d1117"
     titleColor: "#c46a2c"
     edgeLabelBackground: "#181f26"
+    fontFamily: "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 %% Theme: My Brand
 %% Theme ID: overkill-hill
@@ -5391,6 +5460,8 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 ---
 config:
   theme: base
+  look: classic
+  layout: dagre
   fontFamily: "DM Sans, system-ui, sans-serif"
   themeVariables:
     primaryColor: "#111827"
@@ -5410,6 +5481,7 @@ config:
     clusterBkg: "#0d1117"
     titleColor: "#c46a2c"
     edgeLabelBackground: "#181f26"
+    fontFamily: "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
 %% Theme: My Brand
 %% Theme ID: overkill-hill

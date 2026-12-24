@@ -1,6 +1,6 @@
 # Theme variables
 
-Which variables a diagram needs depends on its family and on Mermaid 13 or legacy output. Do not keep a list by hand. Apply a theme to see the exact set:
+Which variables a diagram needs depends on its family and on the renderer. Do not keep a list by hand. Apply a theme to see the exact set:
 
 ```bash
 node scripts/apply-theme.mjs ocean-depth diagram.mmd

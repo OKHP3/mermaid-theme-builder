@@ -887,7 +887,7 @@ var DIAGRAM_CAPABILITIES = [
 		exampleFile: "timeline-overkill-theme-builder-history.mmd",
 		examplePending: false,
 		minMermaidVersion: "10.0.0",
-		supportedLooks: ["classic", "neo"]
+		supportedLooks: ["classic"]
 	},
 	{
 		id: "zenuml",
@@ -1902,13 +1902,18 @@ function paletteRoles(palette, anyPage = false) {
 }
 /** A chart keeps this many colors apart. Longer lists start again. */
 var CHART_COLORS = 12;
-/** Sankey reads no theme variables, only colors in `config.sankey`. */
-function sankeyColors(palette, names) {
-	const { chart, body, background, lineColor } = paletteRoles(palette);
-	const colors = chart(CHART_COLORS, {
+/** The colors for Sankey nodes, in order. */
+function sankeyPalette(palette) {
+	const { chart, body } = paletteRoles(palette);
+	return chart(CHART_COLORS, {
 		ink: body,
 		visible: 1.5
 	});
+}
+/** Sankey reads no theme variables, only colors in `config.sankey`. */
+function sankeyColors(palette, names) {
+	const { background, lineColor } = paletteRoles(palette);
+	const colors = sankeyPalette(palette);
 	return {
 		nodeColors: Object.fromEntries(names.map((name, i) => [name, colors[i % CHART_COLORS]])),
 		...isDarkColor(background) ? { linkColor: lineColor } : {}
@@ -2408,8 +2413,12 @@ function olderNames(p, family) {
 		}
 		case "usecase": return { actorTextColor: p.pageText };
 		case "eventModeling": {
-			const fills = p.tints(5).map((fill) => adjustForContrast(fill, "#000000"));
-			return Object.fromEntries(EVENT_MODEL_KINDS.map((kind, i) => [`em${kind}Fill`, fills[i]]));
+			const black = "#000000";
+			const fills = p.tints(5).map((fill) => adjustForContrast(fill, black));
+			return {
+				...Object.fromEntries(EVENT_MODEL_KINDS.map((kind, i) => [`em${kind}Fill`, fills[i]])),
+				emTextColor: black
+			};
 		}
 		case "c4Diagram": return {
 			personBkg: p.primary,
@@ -2422,16 +2431,16 @@ function olderNames(p, family) {
 function olderC4Colors(palette) {
 	const p = paletteRoles(palette);
 	const white = "#ffffff";
-	const kinds = [
-		"person",
-		"system",
-		"container",
-		"component"
-	].map((kind, i) => ({
+	const kinds = Object.entries({
+		person: 10,
+		system: 7.5,
+		container: 5.8,
+		component: 4.5
+	}).map(([kind, contrast]) => ({
 		kind,
-		fill: adjustForContrast(p.hue(i), white)
+		fill: adjustForContrast(mix(white, p.lineColor, .2), white, contrast)
 	}));
-	const external = adjustForContrast(mix(p.background, p.lineColor, .25), white);
+	const external = adjustForContrast(mix("#cccccc", p.lineColor, .1), white);
 	return Object.fromEntries(kinds.flatMap(({ kind, fill }) => [
 		"",
 		"_db",
@@ -2450,16 +2459,45 @@ function olderC4Colors(palette) {
 * variables a type reads on its own, and picks an ink that can be read on every fill, so a
 * sequence, state or chart diagram looks like part of the theme.
 *
-* `mermaid13` is for a page that shows the theme's own background. Without it, the result suits a
-* host such as GitHub: it adds the names that older versions read, and text outside the shapes
-* can be read on a light and a dark page.
+* Every target but Mermaid 13 also gets the names that older versions read.
 */
-function familyThemeOverlay(palette, family, mermaid13 = false) {
-	const p = paletteRoles(palette, !mermaid13);
-	return mermaid13 ? overlay(p, family) : {
+function familyThemeOverlay(palette, family, target = "legacy") {
+	const p = paletteRoles(palette, target === "legacy");
+	return target === "mermaid-13" ? overlay(p, family) : {
 		...overlay(p, family),
 		...olderNames(p, family)
 	};
+}
+/** What the Neo look paints in other places than Classic. `isNeoTheme` is for Mermaid 13. */
+function neoColors(palette, family, isNeoTheme) {
+	const p = paletteRoles(palette);
+	switch (family) {
+		case "flowchart":
+		case "swimlane":
+		case "classDiagram": return { tertiaryBorderColor: p.nodeBorder };
+		case "mindmap": {
+			const root = p.hue(0);
+			return {
+				cScale0: root,
+				cScaleLabel0: p.on(root)
+			};
+		}
+		case "gitGraph": {
+			if (!isNeoTheme) return {};
+			const box = p.mainBkg;
+			const lane = at(p.chart(8));
+			const ink = [
+				p.nodeBorder,
+				p.titleColor,
+				p.body
+			].find((color) => passesContrast(color, box) && passesContrast(color, p.background));
+			return {
+				...slots("gitBranchLabel", 7, (i) => adjustForContrast(lane(i), box), 1),
+				gitTextInk: ink ?? p.on(box)
+			};
+		}
+		default: return {};
+	}
 }
 var BOTH = ["textColor", "titleColor"];
 /**
@@ -2497,6 +2535,743 @@ function sankeyNodeNames(body) {
 		return (text.startsWith("\"") ? text.slice(1, -1).replaceAll("\"\"", "\"") : text).trim();
 	}));
 	return [...new Set(names)].filter(Boolean);
+}
+// src/lib/palettes.ts
+/**
+* The 11 color keys that every MTB palette must supply.
+* Missing keys cause silent rendering gaps in Mermaid diagrams.
+*/
+var REQUIRED_COLOR_KEYS = [
+	"primaryColor",
+	"primaryTextColor",
+	"primaryBorderColor",
+	"lineColor",
+	"secondaryColor",
+	"tertiaryColor",
+	"background",
+	"mainBkg",
+	"nodeBorder",
+	"clusterBkg",
+	"titleColor"
+];
+/**
+* All color keys recognized by MTB (required + optional).
+* Keys outside this set are flagged as unknown on import.
+*/
+var KNOWN_COLOR_KEYS = /* @__PURE__ */ new Set([
+	...REQUIRED_COLOR_KEYS,
+	"edgeLabelBackground",
+	"fontFamily",
+	"secondaryTextColor",
+	"secondaryBorderColor",
+	"tertiaryTextColor",
+	"tertiaryBorderColor",
+	"textColor"
+]);
+/**
+* Palette output schema version — independent of the app version in package.json.
+* Bump this (and only this) when the palette output format changes.
+* All other production files import this constant so a schema bump is a one-line change.
+*/
+var PALETTE_TOOL_VERSION = "0.3.0";
+var TOOL_ATTRIBUTION_BASE = {
+	toolName: "Mermaid Theme Builder",
+	toolVersion: PALETTE_TOOL_VERSION,
+	url: "https://overkillhill.com/projects/mermaid-theme-builder/"
+};
+var BUILTIN_PALETTES = [
+	{
+		id: "ocean-depth",
+		name: "Ocean Depth",
+		description: "Deep blues and teals — clean, professional, great for technical diagrams",
+		version: "0.1.0",
+		colors: [
+			{
+				key: "primaryColor",
+				label: "Primary",
+				value: "#1a4f8a"
+			},
+			{
+				key: "primaryTextColor",
+				label: "Primary text",
+				value: "#3d3937"
+			},
+			{
+				key: "primaryBorderColor",
+				label: "Primary border",
+				value: "#0d3060"
+			},
+			{
+				key: "lineColor",
+				label: "Lines & arrows",
+				value: "#2563eb"
+			},
+			{
+				key: "secondaryColor",
+				label: "Secondary",
+				value: "#0ea5e9"
+			},
+			{
+				key: "tertiaryColor",
+				label: "Tertiary",
+				value: "#e0f2fe"
+			},
+			{
+				key: "background",
+				label: "Background",
+				value: "#f0f9ff"
+			},
+			{
+				key: "mainBkg",
+				label: "Node fill",
+				value: "#dbeafe"
+			},
+			{
+				key: "nodeBorder",
+				label: "Node border",
+				value: "#1d4ed8"
+			},
+			{
+				key: "clusterBkg",
+				label: "Cluster background",
+				value: "#e0f2fe"
+			},
+			{
+				key: "titleColor",
+				label: "Title color",
+				value: "#1e3a5f"
+			},
+			{
+				key: "edgeLabelBackground",
+				label: "Edge label bg",
+				value: "#f0f9ff"
+			},
+			{
+				key: "fontFamily",
+				label: "Font family",
+				value: "DM Sans, system-ui, sans-serif"
+			}
+		],
+		attribution: {
+			...TOOL_ATTRIBUTION_BASE,
+			enabledByDefault: true,
+			label: "Themed with Mermaid Theme Builder · Ocean Depth",
+			themeName: "Ocean Depth"
+		}
+	},
+	{
+		id: "forest-sage",
+		name: "Forest Sage",
+		description: "Earthy greens and warm neutrals — approachable, calm, ideal for process flows",
+		version: "0.1.0",
+		colors: [
+			{
+				key: "primaryColor",
+				label: "Primary",
+				value: "#1a5c38"
+			},
+			{
+				key: "primaryTextColor",
+				label: "Primary text",
+				value: "#3d3937"
+			},
+			{
+				key: "primaryBorderColor",
+				label: "Primary border",
+				value: "#0f3d25"
+			},
+			{
+				key: "lineColor",
+				label: "Lines & arrows",
+				value: "#2d6a4f"
+			},
+			{
+				key: "secondaryColor",
+				label: "Secondary",
+				value: "#52b788"
+			},
+			{
+				key: "tertiaryColor",
+				label: "Tertiary",
+				value: "#d8f3dc"
+			},
+			{
+				key: "background",
+				label: "Background",
+				value: "#f4faf6"
+			},
+			{
+				key: "mainBkg",
+				label: "Node fill",
+				value: "#d8f3dc"
+			},
+			{
+				key: "nodeBorder",
+				label: "Node border",
+				value: "#1b4332"
+			},
+			{
+				key: "clusterBkg",
+				label: "Cluster background",
+				value: "#d8f3dc"
+			},
+			{
+				key: "titleColor",
+				label: "Title color",
+				value: "#1b4332"
+			},
+			{
+				key: "edgeLabelBackground",
+				label: "Edge label bg",
+				value: "#f4faf6"
+			},
+			{
+				key: "fontFamily",
+				label: "Font family",
+				value: "DM Sans, system-ui, sans-serif"
+			}
+		],
+		attribution: {
+			...TOOL_ATTRIBUTION_BASE,
+			enabledByDefault: true,
+			label: "Themed with Mermaid Theme Builder · Forest Sage",
+			themeName: "Forest Sage"
+		}
+	},
+	{
+		id: "slate-ember",
+		name: "Slate Ember",
+		description: "Dark grays with warm orange accents — high contrast, modern, striking for architecture diagrams",
+		version: "0.1.0",
+		colors: [
+			{
+				key: "primaryColor",
+				label: "Primary",
+				value: "#1e2330"
+			},
+			{
+				key: "primaryTextColor",
+				label: "Primary text",
+				value: "#f8fafc"
+			},
+			{
+				key: "primaryBorderColor",
+				label: "Primary border",
+				value: "#f97316"
+			},
+			{
+				key: "lineColor",
+				label: "Lines & arrows",
+				value: "#f97316"
+			},
+			{
+				key: "secondaryColor",
+				label: "Secondary",
+				value: "#2d3748"
+			},
+			{
+				key: "tertiaryColor",
+				label: "Tertiary",
+				value: "#374151"
+			},
+			{
+				key: "background",
+				label: "Background",
+				value: "#111827"
+			},
+			{
+				key: "mainBkg",
+				label: "Node fill",
+				value: "#1e2330"
+			},
+			{
+				key: "nodeBorder",
+				label: "Node border",
+				value: "#f97316"
+			},
+			{
+				key: "clusterBkg",
+				label: "Cluster background",
+				value: "#1f2937"
+			},
+			{
+				key: "titleColor",
+				label: "Title color",
+				value: "#f97316"
+			},
+			{
+				key: "edgeLabelBackground",
+				label: "Edge label bg",
+				value: "#1e2330"
+			},
+			{
+				key: "fontFamily",
+				label: "Font family",
+				value: "DM Sans, system-ui, sans-serif"
+			}
+		],
+		attribution: {
+			...TOOL_ATTRIBUTION_BASE,
+			enabledByDefault: true,
+			label: "Themed with Mermaid Theme Builder · Slate Ember",
+			themeName: "Slate Ember"
+		}
+	},
+	{
+		id: "violet-mist",
+		name: "Violet Mist",
+		description: "Soft purples and lavenders — elegant, creative, great for product and UX flows",
+		version: "0.1.0",
+		colors: [
+			{
+				key: "primaryColor",
+				label: "Primary",
+				value: "#6d28d9"
+			},
+			{
+				key: "primaryTextColor",
+				label: "Primary text",
+				value: "#3d3937"
+			},
+			{
+				key: "primaryBorderColor",
+				label: "Primary border",
+				value: "#4c1d95"
+			},
+			{
+				key: "lineColor",
+				label: "Lines & arrows",
+				value: "#7c3aed"
+			},
+			{
+				key: "secondaryColor",
+				label: "Secondary",
+				value: "#a78bfa"
+			},
+			{
+				key: "tertiaryColor",
+				label: "Tertiary",
+				value: "#ede9fe"
+			},
+			{
+				key: "background",
+				label: "Background",
+				value: "#f5f3ff"
+			},
+			{
+				key: "mainBkg",
+				label: "Node fill",
+				value: "#ede9fe"
+			},
+			{
+				key: "nodeBorder",
+				label: "Node border",
+				value: "#5b21b6"
+			},
+			{
+				key: "clusterBkg",
+				label: "Cluster background",
+				value: "#ede9fe"
+			},
+			{
+				key: "titleColor",
+				label: "Title color",
+				value: "#4c1d95"
+			},
+			{
+				key: "edgeLabelBackground",
+				label: "Edge label bg",
+				value: "#f5f3ff"
+			},
+			{
+				key: "fontFamily",
+				label: "Font family",
+				value: "DM Sans, system-ui, sans-serif"
+			}
+		],
+		attribution: {
+			...TOOL_ATTRIBUTION_BASE,
+			enabledByDefault: true,
+			label: "Themed with Mermaid Theme Builder · Violet Mist",
+			themeName: "Violet Mist"
+		}
+	},
+	{
+		id: "overkill-hill",
+		name: "OKHP3",
+		brandFamily: "okhp3",
+		isBrandPreset: true,
+		description: "Industrial dark mode with teal and amber forge accents — bold, high-contrast, built for architecture diagrams",
+		themeIntent: "Technical, architectural, systems, AI tooling, strategy, and executive-facing diagrams",
+		sourceUrls: ["https://overkillhill.com", "https://github.com/OKHP3/OverKill-Hill/blob/main/assets/css/theme.css"],
+		version: "0.2.0",
+		colors: [
+			{
+				key: "primaryColor",
+				label: "Primary",
+				value: "#111827"
+			},
+			{
+				key: "primaryTextColor",
+				label: "Primary text",
+				value: "#e5e7eb"
+			},
+			{
+				key: "primaryBorderColor",
+				label: "Primary border",
+				value: "#c46a2c"
+			},
+			{
+				key: "lineColor",
+				label: "Lines & arrows",
+				value: "#c46a2c"
+			},
+			{
+				key: "secondaryColor",
+				label: "Secondary",
+				value: "#181f26"
+			},
+			{
+				key: "secondaryTextColor",
+				label: "Secondary text",
+				value: "#e5e7eb"
+			},
+			{
+				key: "secondaryBorderColor",
+				label: "Secondary border",
+				value: "#c46a2c"
+			},
+			{
+				key: "tertiaryColor",
+				label: "Tertiary",
+				value: "#1c3a34"
+			},
+			{
+				key: "tertiaryTextColor",
+				label: "Tertiary text",
+				value: "#e5e7eb"
+			},
+			{
+				key: "tertiaryBorderColor",
+				label: "Tertiary border",
+				value: "#c46a2c"
+			},
+			{
+				key: "textColor",
+				label: "Text color",
+				value: "#e5e7eb"
+			},
+			{
+				key: "background",
+				label: "Background",
+				value: "#111827"
+			},
+			{
+				key: "mainBkg",
+				label: "Node fill",
+				value: "#111827"
+			},
+			{
+				key: "nodeBorder",
+				label: "Node border",
+				value: "#c46a2c"
+			},
+			{
+				key: "clusterBkg",
+				label: "Cluster background",
+				value: "#0d1117"
+			},
+			{
+				key: "titleColor",
+				label: "Title color",
+				value: "#c46a2c"
+			},
+			{
+				key: "edgeLabelBackground",
+				label: "Edge label bg",
+				value: "#181f26"
+			},
+			{
+				key: "fontFamily",
+				label: "Font family",
+				value: "DM Sans, system-ui, sans-serif"
+			}
+		],
+		attribution: {
+			...TOOL_ATTRIBUTION_BASE,
+			enabledByDefault: true,
+			label: "Themed with Mermaid Theme Builder · OverKill Hill P³",
+			themeName: "OverKill Hill P³"
+		}
+	},
+	{
+		id: "glee-fully",
+		name: "Glee-fully",
+		brandFamily: "okhp3",
+		isBrandPreset: true,
+		description: "Warm and playful with coral and cream — approachable, energetic, great for how-to flows and tutorials",
+		themeIntent: "Life-organization, personal productivity, family-friendly, consumer-facing, and approachable explainer diagrams",
+		sourceUrls: ["https://glee-fully.tools", "https://github.com/OKHP3/Glee-fullyTools/blob/main/assets/css/theme.css"],
+		version: "0.2.0",
+		colors: [
+			{
+				key: "primaryColor",
+				label: "Primary",
+				value: "#fffdfa"
+			},
+			{
+				key: "primaryTextColor",
+				label: "Primary text",
+				value: "#2e2b29"
+			},
+			{
+				key: "primaryBorderColor",
+				label: "Primary border",
+				value: "#d94f63"
+			},
+			{
+				key: "lineColor",
+				label: "Lines & arrows",
+				value: "#d94f63"
+			},
+			{
+				key: "secondaryColor",
+				label: "Secondary",
+				value: "#f6f2ee"
+			},
+			{
+				key: "secondaryTextColor",
+				label: "Secondary text",
+				value: "#2e2b29"
+			},
+			{
+				key: "secondaryBorderColor",
+				label: "Secondary border",
+				value: "#d94f63"
+			},
+			{
+				key: "tertiaryColor",
+				label: "Tertiary",
+				value: "#e5d9ce"
+			},
+			{
+				key: "tertiaryTextColor",
+				label: "Tertiary text",
+				value: "#2e2b29"
+			},
+			{
+				key: "tertiaryBorderColor",
+				label: "Tertiary border",
+				value: "#d94f63"
+			},
+			{
+				key: "textColor",
+				label: "Text color",
+				value: "#2e2b29"
+			},
+			{
+				key: "background",
+				label: "Background",
+				value: "#fff7f1"
+			},
+			{
+				key: "mainBkg",
+				label: "Node fill",
+				value: "#fffdfa"
+			},
+			{
+				key: "nodeBorder",
+				label: "Node border",
+				value: "#d94f63"
+			},
+			{
+				key: "clusterBkg",
+				label: "Cluster background",
+				value: "#f9f3ef"
+			},
+			{
+				key: "titleColor",
+				label: "Title color",
+				value: "#b8354a"
+			},
+			{
+				key: "edgeLabelBackground",
+				label: "Edge label bg",
+				value: "#fff7f1"
+			},
+			{
+				key: "fontFamily",
+				label: "Font family",
+				value: "Open Sans, system-ui, sans-serif"
+			}
+		],
+		attribution: {
+			...TOOL_ATTRIBUTION_BASE,
+			enabledByDefault: true,
+			label: "Themed with Mermaid Theme Builder · Glee-fully",
+			themeName: "Glee-fully"
+		}
+	},
+	{
+		id: "askjamie",
+		name: "AskJamie",
+		brandFamily: "okhp3",
+		isBrandPreset: true,
+		description: "Calm mid-century tones with muted aquas and beige — clean, readable, ideal for guides and documentation",
+		themeIntent: "Support flows, helpdesk diagrams, explainers, user-assistance workflows, and friendly AI-generated step-by-step guides",
+		sourceUrls: ["https://askjamie.bot", "https://github.com/OKHP3/AskJamie/blob/main/assets/css/theme.css"],
+		version: "0.2.0",
+		colors: [
+			{
+				key: "primaryColor",
+				label: "Primary",
+				value: "#fdfbf7"
+			},
+			{
+				key: "primaryTextColor",
+				label: "Primary text",
+				value: "#2e2b29"
+			},
+			{
+				key: "primaryBorderColor",
+				label: "Primary border",
+				value: "#2d6f7e"
+			},
+			{
+				key: "lineColor",
+				label: "Lines & arrows",
+				value: "#2d6f7e"
+			},
+			{
+				key: "secondaryColor",
+				label: "Secondary",
+				value: "#f6f2ee"
+			},
+			{
+				key: "secondaryTextColor",
+				label: "Secondary text",
+				value: "#2e2b29"
+			},
+			{
+				key: "secondaryBorderColor",
+				label: "Secondary border",
+				value: "#2d6f7e"
+			},
+			{
+				key: "tertiaryColor",
+				label: "Tertiary",
+				value: "#e1ecef"
+			},
+			{
+				key: "tertiaryTextColor",
+				label: "Tertiary text",
+				value: "#2e2b29"
+			},
+			{
+				key: "tertiaryBorderColor",
+				label: "Tertiary border",
+				value: "#2d6f7e"
+			},
+			{
+				key: "textColor",
+				label: "Text color",
+				value: "#2e2b29"
+			},
+			{
+				key: "background",
+				label: "Background",
+				value: "#f6f2ee"
+			},
+			{
+				key: "mainBkg",
+				label: "Node fill",
+				value: "#fdfbf7"
+			},
+			{
+				key: "nodeBorder",
+				label: "Node border",
+				value: "#2d6f7e"
+			},
+			{
+				key: "clusterBkg",
+				label: "Cluster background",
+				value: "#e8f4f7"
+			},
+			{
+				key: "titleColor",
+				label: "Title color",
+				value: "#2d6f7e"
+			},
+			{
+				key: "edgeLabelBackground",
+				label: "Edge label bg",
+				value: "#f6f2ee"
+			},
+			{
+				key: "fontFamily",
+				label: "Font family",
+				value: "Open Sans, system-ui, sans-serif"
+			}
+		],
+		attribution: {
+			...TOOL_ATTRIBUTION_BASE,
+			enabledByDefault: true,
+			label: "Themed with Mermaid Theme Builder · AskJamie",
+			themeName: "AskJamie"
+		}
+	}
+];
+/**
+* One label for each color, so saved and imported themes read the same as built-in ones.
+* Mermaid fills flowchart, class and ER nodes from `mainBkg`. `primaryColor` is the first
+* accent: participants, states, tasks and the first chart series.
+*/
+var COLOR_LABELS = Object.fromEntries(BUILTIN_PALETTES.flatMap(({ colors }) => colors.map(({ key, label }) => [key, label])));
+BUILTIN_PALETTES.filter((p) => p.isBrandPreset);
+BUILTIN_PALETTES.filter((p) => !p.isBrandPreset);
+// src/lib/earlier-export.ts
+/** The theme that a diagram's variables describe. */
+var themeOf = (variables) => ({
+	...BUILTIN_PALETTES[0],
+	colors: Object.entries(variables).flatMap(([key, value]) => typeof value === "string" ? [{
+		key,
+		label: key,
+		value
+	}] : [])
+});
+var without = (map, isGone) => Object.fromEntries(Object.entries(isSettingMap(map) ? map : {}).filter(([key, value]) => !isGone(value, key)));
+var isEmpty = (value) => isSettingMap(value) && Object.keys(value).length === 0;
+/**
+* An author's config without what an earlier export wrote next to its theme.
+*
+* C4 and Sankey take their colors from config, where an author can set them too. The ones that
+* came with a theme have to go with it. They follow from its theme variables, which is how they
+* can be told from colors the author chose.
+*/
+function withoutEarlierExport({ config, replaced }) {
+	const { theme, look, themeVariables: variables } = replaced;
+	if (!isSettingMap(variables)) return config;
+	const c4 = olderC4Colors(themeOf(variables));
+	const themes = [variables, {
+		...variables,
+		textColor: variables.primaryTextColor ?? null
+	}];
+	const nodes = new Set(themes.flatMap((entry) => sankeyPalette(themeOf(entry))));
+	const fontSize = parseInt(String(variables.fontSize), 10);
+	const sankey = isSettingMap(config.sankey) ? config.sankey : {};
+	const sections = {
+		c4: without(config.c4, (value, key) => c4[key] === value),
+		sankey: without({
+			...sankey,
+			nodeColors: without(sankey.nodeColors, (value) => nodes.has(value))
+		}, (value, key) => isEmpty(value, key) || key === "linkColor" && value === variables.lineColor),
+		sequence: without(config.sequence, (value, key) => key === "fontSize" && value === fontSize)
+	};
+	const isEarlierLayout = theme === "base" && look !== void 0 && config.layout === "dagre";
+	return without({
+		...config,
+		...sections
+	}, (value, key) => isEmpty(value, key) || key === "layout" && isEarlierLayout);
 }
 // src/lib/typography.ts
 var DEFAULT_TYPOGRAPHY = {
@@ -2621,7 +3396,9 @@ var TOOL_URL = "https://overkillhill.com/projects/mermaid-theme-builder/";
 var TOOL_VERSION = "0.13.0";
 function resolveMermaidConfigTarget(options) {
 	const { configTarget, rendererTarget } = options;
-	return configTarget ?? (!rendererTarget || rendererTarget === "mermaid-live" ? "mermaid-13" : "legacy");
+	if (configTarget) return configTarget;
+	if (!rendererTarget) return "any-version";
+	return rendererTarget === "mermaid-live" ? "mermaid-13" : "legacy";
 }
 DIAGRAM_CAPABILITIES.filter(({ classDef }) => classDef === "full").map(({ id }) => id);
 function buildThemeVars(palette) {
@@ -2667,9 +3444,12 @@ function advancedSettings(advanced) {
 		...deterministicIds && deterministicIDSeed && { deterministicIDSeed }
 	};
 }
-function resolveThemeVariables({ palette, diagramFamily: family, fontSize, typography }, configTarget) {
+function resolveThemeVariables({ palette, diagramFamily: family, look, fontSize, typography, forPreview }, configTarget) {
 	const baseVars = buildThemeVars(palette);
-	const overlay = familyThemeOverlay(palette, family, configTarget === "mermaid-13");
+	const overlay = {
+		...familyThemeOverlay(palette, family, configTarget),
+		...look === "neo" && neoColors(palette, family, forPreview || configTarget === "mermaid-13")
+	};
 	const pageColors = configTarget === "legacy" ? pageTextColors(palette, family) : {};
 	const vars = {
 		...overlay,
@@ -2682,35 +3462,67 @@ function resolveThemeVariables({ palette, diagramFamily: family, fontSize, typog
 }
 /** Sankey takes its colors from config, one per node name. Author colors win. */
 function withSankeyColors({ settings, body }, palette, family) {
+	const config = withoutEarlierExport(settings);
 	const names = family === "sankey" ? sankeyNodeNames(body) : [];
-	if (names.length === 0) return settings.config;
-	return mergeSettings({ sankey: sankeyColors(palette, names) }, settings.config);
+	if (names.length === 0) return config;
+	return mergeSettings({ sankey: sankeyColors(palette, names) }, config);
 }
-/** Settings that only Mermaid 12 and older read. The author's own values win. */
-function olderSections(palette, family) {
-	if (family === "c4Diagram") return { c4: olderC4Colors(palette) };
-	if (family === "architectureBeta") return { architecture: { randomize: false } };
-	return {};
+/** Common fonts that stand in for a generic name with a hyphen. */
+var PLAIN_FONTS = {
+	"system-ui": [
+		"Segoe UI",
+		"Roboto",
+		"Helvetica Neue"
+	],
+	"sans-serif": ["Arial"],
+	"ui-monospace": ["monospace"]
+};
+/** A font list without the names that Mermaid does not accept in a theme variable. */
+function plainFontList(fonts) {
+	const names = fonts.split(",").flatMap((entry) => {
+		const name = entry.replace(/["']/g, "").trim();
+		return PLAIN_FONTS[name.toLowerCase()] ?? (/^[\d A-Za-z]+$/.test(name) ? [name] : []);
+	});
+	return [...new Set(names.length > 0 ? names : ["Arial"])].join(", ");
 }
+/**
+* Types that Mermaid 12 lays out in a new way unless told otherwise. Every other type keeps its own
+* layout: with dagre, a swimlane loses its lanes and a mindmap turns into a flat tree.
+*/
+var DAGRE_TYPES = /* @__PURE__ */ new Set([
+	"agentflow",
+	"classDiagram",
+	"erDiagram",
+	"flowchart",
+	"requirementDiagram",
+	"stateDiagram",
+	"usecase"
+]);
 /** Everything an export writes into a diagram's settings, next to what the author set. */
 function exportSettings(options, target, authorConfig = {}) {
 	const { palette, diagramFamily: family, look = "classic", typography } = options;
-	const { fontFamily, ...themeVariables } = resolveThemeVariables(options, target);
-	const { fontSize } = themeVariables;
+	const { fontFamily, ...colors } = resolveThemeVariables(options, target);
+	const { fontSize } = colors;
+	const themeVariables = {
+		...colors,
+		...look === "neo" && { useGradient: false }
+	};
 	const { htmlLabels, ...advanced } = advancedSettings(options.advancedMermaidConfig);
 	const font = typeof fontFamily === "string" && { fontFamily: sanitizeFontFamily(fontFamily) };
 	const { fontSize: authorFontSize, ...author } = authorConfig;
 	if (authorFontSize !== void 0 && !fontSize) author.fontSize = authorFontSize;
-	if (target === "mermaid-13") {
+	const c4 = target !== "mermaid-13" && family === "c4Diagram" ? { c4: olderC4Colors(palette) } : {};
+	if (target === "mermaid-13" || options.forPreview) {
 		const owned = {
 			theme: look === "neo" ? "neo" : "base",
 			...look === "handDrawn" && { handDrawn: true },
 			...font,
 			...advanced
 		};
+		const sections = mergeSettings(c4, withoutSettingsRemovedIn13(author));
 		return {
 			...owned,
-			...withoutSettingsRemovedIn13(author),
+			...sections,
 			...owned,
 			themeVariables
 		};
@@ -2718,18 +3530,25 @@ function exportSettings(options, target, authorConfig = {}) {
 	const owned = {
 		theme: "base",
 		look,
-		layout: author.layout ?? "dagre",
+		...DAGRE_TYPES.has(family) && { layout: author.layout ?? "dagre" },
 		...font,
 		...htmlLabels !== void 0 && { htmlLabels },
 		...advanced
 	};
-	const sections = mergeSettings(olderSections(palette, family), author);
+	const sections = mergeSettings(mergeSettings(c4, family === "architectureBeta" ? { architecture: { randomize: false } } : {}), author);
 	const settings = {
 		...owned,
 		...sections,
 		...owned,
 		themeVariables
 	};
+	if (typeof settings.fontFamily === "string") {
+		const fonts = plainFontList(settings.fontFamily);
+		settings.themeVariables = {
+			...themeVariables,
+			fontFamily: fonts
+		};
+	}
 	const size = typography && family === "sequenceDiagram" && parseInt(String(fontSize), 10);
 	return size ? mergeSettings(settings, { sequence: { fontSize: size } }) : settings;
 }
@@ -3682,699 +4501,6 @@ function getRendererDefaultOutputFormat(rendererId) {
 		"obsidian"
 	])).has(rendererId) ? "frontmatter" : "init-directive";
 }
-// src/lib/palettes.ts
-/**
-* The 11 color keys that every MTB palette must supply.
-* Missing keys cause silent rendering gaps in Mermaid diagrams.
-*/
-var REQUIRED_COLOR_KEYS = [
-	"primaryColor",
-	"primaryTextColor",
-	"primaryBorderColor",
-	"lineColor",
-	"secondaryColor",
-	"tertiaryColor",
-	"background",
-	"mainBkg",
-	"nodeBorder",
-	"clusterBkg",
-	"titleColor"
-];
-/**
-* All color keys recognized by MTB (required + optional).
-* Keys outside this set are flagged as unknown on import.
-*/
-var KNOWN_COLOR_KEYS = /* @__PURE__ */ new Set([
-	...REQUIRED_COLOR_KEYS,
-	"edgeLabelBackground",
-	"fontFamily",
-	"secondaryTextColor",
-	"secondaryBorderColor",
-	"tertiaryTextColor",
-	"tertiaryBorderColor",
-	"textColor"
-]);
-/**
-* Palette output schema version — independent of the app version in package.json.
-* Bump this (and only this) when the palette output format changes.
-* All other production files import this constant so a schema bump is a one-line change.
-*/
-var PALETTE_TOOL_VERSION = "0.3.0";
-var TOOL_ATTRIBUTION_BASE = {
-	toolName: "Mermaid Theme Builder",
-	toolVersion: PALETTE_TOOL_VERSION,
-	url: "https://overkillhill.com/projects/mermaid-theme-builder/"
-};
-var BUILTIN_PALETTES = [
-	{
-		id: "ocean-depth",
-		name: "Ocean Depth",
-		description: "Deep blues and teals — clean, professional, great for technical diagrams",
-		version: "0.1.0",
-		colors: [
-			{
-				key: "primaryColor",
-				label: "Primary",
-				value: "#1a4f8a"
-			},
-			{
-				key: "primaryTextColor",
-				label: "Primary text",
-				value: "#3d3937"
-			},
-			{
-				key: "primaryBorderColor",
-				label: "Primary border",
-				value: "#0d3060"
-			},
-			{
-				key: "lineColor",
-				label: "Lines & arrows",
-				value: "#2563eb"
-			},
-			{
-				key: "secondaryColor",
-				label: "Secondary",
-				value: "#0ea5e9"
-			},
-			{
-				key: "tertiaryColor",
-				label: "Tertiary",
-				value: "#e0f2fe"
-			},
-			{
-				key: "background",
-				label: "Background",
-				value: "#f0f9ff"
-			},
-			{
-				key: "mainBkg",
-				label: "Node fill",
-				value: "#dbeafe"
-			},
-			{
-				key: "nodeBorder",
-				label: "Node border",
-				value: "#1d4ed8"
-			},
-			{
-				key: "clusterBkg",
-				label: "Cluster background",
-				value: "#e0f2fe"
-			},
-			{
-				key: "titleColor",
-				label: "Title color",
-				value: "#1e3a5f"
-			},
-			{
-				key: "edgeLabelBackground",
-				label: "Edge label bg",
-				value: "#f0f9ff"
-			},
-			{
-				key: "fontFamily",
-				label: "Font family",
-				value: "DM Sans, system-ui, sans-serif"
-			}
-		],
-		attribution: {
-			...TOOL_ATTRIBUTION_BASE,
-			enabledByDefault: true,
-			label: "Themed with Mermaid Theme Builder · Ocean Depth",
-			themeName: "Ocean Depth"
-		}
-	},
-	{
-		id: "forest-sage",
-		name: "Forest Sage",
-		description: "Earthy greens and warm neutrals — approachable, calm, ideal for process flows",
-		version: "0.1.0",
-		colors: [
-			{
-				key: "primaryColor",
-				label: "Primary",
-				value: "#1a5c38"
-			},
-			{
-				key: "primaryTextColor",
-				label: "Primary text",
-				value: "#3d3937"
-			},
-			{
-				key: "primaryBorderColor",
-				label: "Primary border",
-				value: "#0f3d25"
-			},
-			{
-				key: "lineColor",
-				label: "Lines & arrows",
-				value: "#2d6a4f"
-			},
-			{
-				key: "secondaryColor",
-				label: "Secondary",
-				value: "#52b788"
-			},
-			{
-				key: "tertiaryColor",
-				label: "Tertiary",
-				value: "#d8f3dc"
-			},
-			{
-				key: "background",
-				label: "Background",
-				value: "#f4faf6"
-			},
-			{
-				key: "mainBkg",
-				label: "Node fill",
-				value: "#d8f3dc"
-			},
-			{
-				key: "nodeBorder",
-				label: "Node border",
-				value: "#1b4332"
-			},
-			{
-				key: "clusterBkg",
-				label: "Cluster background",
-				value: "#d8f3dc"
-			},
-			{
-				key: "titleColor",
-				label: "Title color",
-				value: "#1b4332"
-			},
-			{
-				key: "edgeLabelBackground",
-				label: "Edge label bg",
-				value: "#f4faf6"
-			},
-			{
-				key: "fontFamily",
-				label: "Font family",
-				value: "DM Sans, system-ui, sans-serif"
-			}
-		],
-		attribution: {
-			...TOOL_ATTRIBUTION_BASE,
-			enabledByDefault: true,
-			label: "Themed with Mermaid Theme Builder · Forest Sage",
-			themeName: "Forest Sage"
-		}
-	},
-	{
-		id: "slate-ember",
-		name: "Slate Ember",
-		description: "Dark grays with warm orange accents — high contrast, modern, striking for architecture diagrams",
-		version: "0.1.0",
-		colors: [
-			{
-				key: "primaryColor",
-				label: "Primary",
-				value: "#1e2330"
-			},
-			{
-				key: "primaryTextColor",
-				label: "Primary text",
-				value: "#f8fafc"
-			},
-			{
-				key: "primaryBorderColor",
-				label: "Primary border",
-				value: "#f97316"
-			},
-			{
-				key: "lineColor",
-				label: "Lines & arrows",
-				value: "#f97316"
-			},
-			{
-				key: "secondaryColor",
-				label: "Secondary",
-				value: "#2d3748"
-			},
-			{
-				key: "tertiaryColor",
-				label: "Tertiary",
-				value: "#374151"
-			},
-			{
-				key: "background",
-				label: "Background",
-				value: "#111827"
-			},
-			{
-				key: "mainBkg",
-				label: "Node fill",
-				value: "#1e2330"
-			},
-			{
-				key: "nodeBorder",
-				label: "Node border",
-				value: "#f97316"
-			},
-			{
-				key: "clusterBkg",
-				label: "Cluster background",
-				value: "#1f2937"
-			},
-			{
-				key: "titleColor",
-				label: "Title color",
-				value: "#f97316"
-			},
-			{
-				key: "edgeLabelBackground",
-				label: "Edge label bg",
-				value: "#1e2330"
-			},
-			{
-				key: "fontFamily",
-				label: "Font family",
-				value: "DM Sans, system-ui, sans-serif"
-			}
-		],
-		attribution: {
-			...TOOL_ATTRIBUTION_BASE,
-			enabledByDefault: true,
-			label: "Themed with Mermaid Theme Builder · Slate Ember",
-			themeName: "Slate Ember"
-		}
-	},
-	{
-		id: "violet-mist",
-		name: "Violet Mist",
-		description: "Soft purples and lavenders — elegant, creative, great for product and UX flows",
-		version: "0.1.0",
-		colors: [
-			{
-				key: "primaryColor",
-				label: "Primary",
-				value: "#6d28d9"
-			},
-			{
-				key: "primaryTextColor",
-				label: "Primary text",
-				value: "#3d3937"
-			},
-			{
-				key: "primaryBorderColor",
-				label: "Primary border",
-				value: "#4c1d95"
-			},
-			{
-				key: "lineColor",
-				label: "Lines & arrows",
-				value: "#7c3aed"
-			},
-			{
-				key: "secondaryColor",
-				label: "Secondary",
-				value: "#a78bfa"
-			},
-			{
-				key: "tertiaryColor",
-				label: "Tertiary",
-				value: "#ede9fe"
-			},
-			{
-				key: "background",
-				label: "Background",
-				value: "#f5f3ff"
-			},
-			{
-				key: "mainBkg",
-				label: "Node fill",
-				value: "#ede9fe"
-			},
-			{
-				key: "nodeBorder",
-				label: "Node border",
-				value: "#5b21b6"
-			},
-			{
-				key: "clusterBkg",
-				label: "Cluster background",
-				value: "#ede9fe"
-			},
-			{
-				key: "titleColor",
-				label: "Title color",
-				value: "#4c1d95"
-			},
-			{
-				key: "edgeLabelBackground",
-				label: "Edge label bg",
-				value: "#f5f3ff"
-			},
-			{
-				key: "fontFamily",
-				label: "Font family",
-				value: "DM Sans, system-ui, sans-serif"
-			}
-		],
-		attribution: {
-			...TOOL_ATTRIBUTION_BASE,
-			enabledByDefault: true,
-			label: "Themed with Mermaid Theme Builder · Violet Mist",
-			themeName: "Violet Mist"
-		}
-	},
-	{
-		id: "overkill-hill",
-		name: "OKHP3",
-		brandFamily: "okhp3",
-		isBrandPreset: true,
-		description: "Industrial dark mode with teal and amber forge accents — bold, high-contrast, built for architecture diagrams",
-		themeIntent: "Technical, architectural, systems, AI tooling, strategy, and executive-facing diagrams",
-		sourceUrls: ["https://overkillhill.com", "https://github.com/OKHP3/OverKill-Hill/blob/main/assets/css/theme.css"],
-		version: "0.2.0",
-		colors: [
-			{
-				key: "primaryColor",
-				label: "Primary",
-				value: "#111827"
-			},
-			{
-				key: "primaryTextColor",
-				label: "Primary text",
-				value: "#e5e7eb"
-			},
-			{
-				key: "primaryBorderColor",
-				label: "Primary border",
-				value: "#c46a2c"
-			},
-			{
-				key: "lineColor",
-				label: "Lines & arrows",
-				value: "#c46a2c"
-			},
-			{
-				key: "secondaryColor",
-				label: "Secondary",
-				value: "#181f26"
-			},
-			{
-				key: "secondaryTextColor",
-				label: "Secondary text",
-				value: "#e5e7eb"
-			},
-			{
-				key: "secondaryBorderColor",
-				label: "Secondary border",
-				value: "#c46a2c"
-			},
-			{
-				key: "tertiaryColor",
-				label: "Tertiary",
-				value: "#1c3a34"
-			},
-			{
-				key: "tertiaryTextColor",
-				label: "Tertiary text",
-				value: "#e5e7eb"
-			},
-			{
-				key: "tertiaryBorderColor",
-				label: "Tertiary border",
-				value: "#c46a2c"
-			},
-			{
-				key: "textColor",
-				label: "Text color",
-				value: "#e5e7eb"
-			},
-			{
-				key: "background",
-				label: "Background",
-				value: "#111827"
-			},
-			{
-				key: "mainBkg",
-				label: "Node fill",
-				value: "#111827"
-			},
-			{
-				key: "nodeBorder",
-				label: "Node border",
-				value: "#c46a2c"
-			},
-			{
-				key: "clusterBkg",
-				label: "Cluster background",
-				value: "#0d1117"
-			},
-			{
-				key: "titleColor",
-				label: "Title color",
-				value: "#c46a2c"
-			},
-			{
-				key: "edgeLabelBackground",
-				label: "Edge label bg",
-				value: "#181f26"
-			},
-			{
-				key: "fontFamily",
-				label: "Font family",
-				value: "DM Sans, system-ui, sans-serif"
-			}
-		],
-		attribution: {
-			...TOOL_ATTRIBUTION_BASE,
-			enabledByDefault: true,
-			label: "Themed with Mermaid Theme Builder · OverKill Hill P³",
-			themeName: "OverKill Hill P³"
-		}
-	},
-	{
-		id: "glee-fully",
-		name: "Glee-fully",
-		brandFamily: "okhp3",
-		isBrandPreset: true,
-		description: "Warm and playful with coral and cream — approachable, energetic, great for how-to flows and tutorials",
-		themeIntent: "Life-organization, personal productivity, family-friendly, consumer-facing, and approachable explainer diagrams",
-		sourceUrls: ["https://glee-fully.tools", "https://github.com/OKHP3/Glee-fullyTools/blob/main/assets/css/theme.css"],
-		version: "0.2.0",
-		colors: [
-			{
-				key: "primaryColor",
-				label: "Primary",
-				value: "#fffdfa"
-			},
-			{
-				key: "primaryTextColor",
-				label: "Primary text",
-				value: "#2e2b29"
-			},
-			{
-				key: "primaryBorderColor",
-				label: "Primary border",
-				value: "#d94f63"
-			},
-			{
-				key: "lineColor",
-				label: "Lines & arrows",
-				value: "#d94f63"
-			},
-			{
-				key: "secondaryColor",
-				label: "Secondary",
-				value: "#f6f2ee"
-			},
-			{
-				key: "secondaryTextColor",
-				label: "Secondary text",
-				value: "#2e2b29"
-			},
-			{
-				key: "secondaryBorderColor",
-				label: "Secondary border",
-				value: "#d94f63"
-			},
-			{
-				key: "tertiaryColor",
-				label: "Tertiary",
-				value: "#e5d9ce"
-			},
-			{
-				key: "tertiaryTextColor",
-				label: "Tertiary text",
-				value: "#2e2b29"
-			},
-			{
-				key: "tertiaryBorderColor",
-				label: "Tertiary border",
-				value: "#d94f63"
-			},
-			{
-				key: "textColor",
-				label: "Text color",
-				value: "#2e2b29"
-			},
-			{
-				key: "background",
-				label: "Background",
-				value: "#fff7f1"
-			},
-			{
-				key: "mainBkg",
-				label: "Node fill",
-				value: "#fffdfa"
-			},
-			{
-				key: "nodeBorder",
-				label: "Node border",
-				value: "#d94f63"
-			},
-			{
-				key: "clusterBkg",
-				label: "Cluster background",
-				value: "#f9f3ef"
-			},
-			{
-				key: "titleColor",
-				label: "Title color",
-				value: "#b8354a"
-			},
-			{
-				key: "edgeLabelBackground",
-				label: "Edge label bg",
-				value: "#fff7f1"
-			},
-			{
-				key: "fontFamily",
-				label: "Font family",
-				value: "Open Sans, system-ui, sans-serif"
-			}
-		],
-		attribution: {
-			...TOOL_ATTRIBUTION_BASE,
-			enabledByDefault: true,
-			label: "Themed with Mermaid Theme Builder · Glee-fully",
-			themeName: "Glee-fully"
-		}
-	},
-	{
-		id: "askjamie",
-		name: "AskJamie",
-		brandFamily: "okhp3",
-		isBrandPreset: true,
-		description: "Calm mid-century tones with muted aquas and beige — clean, readable, ideal for guides and documentation",
-		themeIntent: "Support flows, helpdesk diagrams, explainers, user-assistance workflows, and friendly AI-generated step-by-step guides",
-		sourceUrls: ["https://askjamie.bot", "https://github.com/OKHP3/AskJamie/blob/main/assets/css/theme.css"],
-		version: "0.2.0",
-		colors: [
-			{
-				key: "primaryColor",
-				label: "Primary",
-				value: "#fdfbf7"
-			},
-			{
-				key: "primaryTextColor",
-				label: "Primary text",
-				value: "#2e2b29"
-			},
-			{
-				key: "primaryBorderColor",
-				label: "Primary border",
-				value: "#2d6f7e"
-			},
-			{
-				key: "lineColor",
-				label: "Lines & arrows",
-				value: "#2d6f7e"
-			},
-			{
-				key: "secondaryColor",
-				label: "Secondary",
-				value: "#f6f2ee"
-			},
-			{
-				key: "secondaryTextColor",
-				label: "Secondary text",
-				value: "#2e2b29"
-			},
-			{
-				key: "secondaryBorderColor",
-				label: "Secondary border",
-				value: "#2d6f7e"
-			},
-			{
-				key: "tertiaryColor",
-				label: "Tertiary",
-				value: "#e1ecef"
-			},
-			{
-				key: "tertiaryTextColor",
-				label: "Tertiary text",
-				value: "#2e2b29"
-			},
-			{
-				key: "tertiaryBorderColor",
-				label: "Tertiary border",
-				value: "#2d6f7e"
-			},
-			{
-				key: "textColor",
-				label: "Text color",
-				value: "#2e2b29"
-			},
-			{
-				key: "background",
-				label: "Background",
-				value: "#f6f2ee"
-			},
-			{
-				key: "mainBkg",
-				label: "Node fill",
-				value: "#fdfbf7"
-			},
-			{
-				key: "nodeBorder",
-				label: "Node border",
-				value: "#2d6f7e"
-			},
-			{
-				key: "clusterBkg",
-				label: "Cluster background",
-				value: "#e8f4f7"
-			},
-			{
-				key: "titleColor",
-				label: "Title color",
-				value: "#2d6f7e"
-			},
-			{
-				key: "edgeLabelBackground",
-				label: "Edge label bg",
-				value: "#f6f2ee"
-			},
-			{
-				key: "fontFamily",
-				label: "Font family",
-				value: "Open Sans, system-ui, sans-serif"
-			}
-		],
-		attribution: {
-			...TOOL_ATTRIBUTION_BASE,
-			enabledByDefault: true,
-			label: "Themed with Mermaid Theme Builder · AskJamie",
-			themeName: "AskJamie"
-		}
-	}
-];
-/**
-* One label for each color, so saved and imported themes read the same as built-in ones.
-* Mermaid fills flowchart, class and ER nodes from `mainBkg`. `primaryColor` is the first
-* accent: participants, states, tasks and the first chart series.
-*/
-var COLOR_LABELS = Object.fromEntries(BUILTIN_PALETTES.flatMap(({ colors }) => colors.map(({ key, label }) => [key, label])));
-BUILTIN_PALETTES.filter((p) => p.isBrandPreset);
-BUILTIN_PALETTES.filter((p) => !p.isBrandPreset);
 // src/lib/prompt-scaffold.ts
 /**
 * The prompt scaffold: instructions that make an AI assistant write diagrams in a theme.

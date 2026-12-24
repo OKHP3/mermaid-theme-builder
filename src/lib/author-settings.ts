@@ -320,14 +320,3 @@ export function settingsToYaml(settings: SettingMap, indent: number): string[] {
     return [`${pad}${name}: ${yamlScalar(value)}`];
   });
 }
-
-/** The same diagram without its theme. Settings that cannot be read are left as they are. */
-export function removeThemeSettings(code: string): string {
-  const { settings, body } = readDiagramSource(code);
-  if (settings.unreadable) return code;
-  const frontmatter = [...settings.frontmatter];
-  if (Object.keys(settings.config).length > 0) {
-    frontmatter.push("config:", ...settingsToYaml(settings.config, 2));
-  }
-  return frontmatter.length > 0 ? `---\n${frontmatter.join("\n")}\n---\n${body}` : body;
-}

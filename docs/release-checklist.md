@@ -23,6 +23,7 @@ Use this checklist before tagging and deploying any release.
 - [ ] `CAPABILITY_GAPS` reviewed — no gap entries have moved to native support
 - [ ] `docs/mermaid-capability-registry.md` table updated to match
 - [ ] Record the review date in the capability registry and its documentation
+- [ ] `pnpm check:older-mermaid` passes. It draws every example with a theme in the last releases of Mermaid 10, 11 and 12, which hosts still run. It needs the network and takes about half a minute
 
 ---
 
@@ -93,7 +94,7 @@ Run the following manual test scenarios:
 - [ ] All palettes: "Rube Goldberg Showcase" option appears below a separator
 - [ ] Loading Showcase: YAML frontmatter warning appears in the input pane
 - [ ] Loading Showcase: "Advanced" badge is visible on the menu item
-- [ ] Applying a theme to the Showcase strips the YAML frontmatter and renders the flowchart with the selected palette's %%{init}%% applied
+- [ ] Applying a theme to the Showcase replaces its theme, keeps its other settings, and renders the flowchart
 - [ ] Showcase renders or fails gracefully with an actionable Mermaid error
 
 ### Test F. Original and themed previews

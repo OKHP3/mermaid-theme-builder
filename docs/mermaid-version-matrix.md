@@ -19,9 +19,10 @@ When you apply a theme, the app keeps the settings in your diagram. So a feature
 | ZenUML without a plugin | Yes |
 | Plugins for hand-drawn outlines and ELK layouts | Both are in the preview. Choose the look in the app, and write `layout: elk` yourself |
 | JSON and YAML diagrams | Yes. Mermaid still calls them beta |
-| Names without `-beta` | Yes. Code for older destinations keeps the `-beta` name |
+| Names without `-beta` | Yes. Code for older versions keeps the `-beta` name |
+| Neo as `theme: neo` instead of `look: neo` | Yes, in code for Mermaid Live |
 | New C4 syntax, `c4-beta` | Recognized and themed. It may still change |
-| `themeCSS` and `htmlLabels` removed | Left out of Mermaid 13 code. Code for older destinations can still set `htmlLabels` |
+| `themeCSS` and `htmlLabels` removed | Left out of code for Mermaid Live. All other code can still set `htmlLabels` |
 | Six Architecture layout settings ignored, such as `randomize` and `nodeSeparation` | Not offered |
 
 ## Mermaid 12

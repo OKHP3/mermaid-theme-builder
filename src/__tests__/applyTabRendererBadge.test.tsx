@@ -298,7 +298,7 @@ const TOOLBAR_BASE_PROPS = {
     includeBadge: false,
   },
   effectiveThemeName: PALETTE.name,
-  themedCode: DIAGRAM,
+  imageCode: DIAGRAM,
   typography: DEFAULT_TYPOGRAPHY,
   allPalettes: BRAND_PALETTES,
   rendererProfile: GITHUB,

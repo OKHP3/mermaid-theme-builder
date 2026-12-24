@@ -102,6 +102,7 @@ describe("DIAGRAM_CAPABILITIES agrees with what Mermaid draws", () => {
     draw(
       generateThemedCode(code, {
         palette,
+        configTarget: "mermaid-13",
         diagramFamily: id,
         look,
         includeMetaComments: false,

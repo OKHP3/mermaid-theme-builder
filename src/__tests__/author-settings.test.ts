@@ -51,7 +51,7 @@ sequenceDiagram
   A->>B: Hello`;
 
 const FORMATS = ["init-directive", "frontmatter"] as const;
-const TARGETS = ["mermaid-13", "legacy"] as const;
+const TARGETS = ["mermaid-13", "any-version", "legacy"] as const;
 const COMBINATIONS = FORMATS.flatMap((outputFormat) =>
   TARGETS.map((configTarget) => ({ outputFormat, configTarget }))
 );
@@ -127,8 +127,9 @@ erDiagram
 
   it("drops settings that Mermaid 13 removed, and keeps them for older hosts", () => {
     const source = `%%{init: {"flowchart": {"htmlLabels": false, "curve": "linear"}}}%%\nflowchart LR\n  A --> B`;
-    expect(themed(source)).not.toContain("htmlLabels");
-    expect(themed(source)).toContain('"curve": "linear"');
+    const latest = themed(source, { configTarget: "mermaid-13" });
+    expect(latest).not.toContain("htmlLabels");
+    expect(latest).toContain('"curve": "linear"');
     expect(themed(source, { configTarget: "legacy" })).toContain('"htmlLabels": false');
   });
 
@@ -244,7 +245,7 @@ describe("author settings, compared with what Mermaid reads", () => {
       const code = themed(source, options);
       const { layout = "dagre", ...rest } = await authorConfigOf(source);
       const exported = await authorConfigOf(code);
-      if (options.configTarget === "legacy") expect(exported).toEqual({ layout, ...rest });
+      if (options.configTarget !== "mermaid-13") expect(exported).toEqual({ layout, ...rest });
       else expect(exported).toEqual(await authorConfigOf(source));
       const type = async (text: string) => ((await mermaid.parse(text)) || {}).diagramType;
       expect(await type(code)).toBe(await type(source));

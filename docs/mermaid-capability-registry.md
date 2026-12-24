@@ -25,7 +25,7 @@ The registry is updated by hand. A Mermaid upgrade lets the app draw a new type,
 | Git Graph | `gitGraph` | 10 or older | None | Neo | Branches, commits, tags and labels take the theme. |
 | C4 Diagram | `c4Diagram` | 10 or older | None | Hand-drawn | Shapes, borders, boundaries and relations take the theme. Mermaid 10 to 12 write C4 text in fixed white and gray. |
 | Mindmap | `mindmap` | 10 or older | None | Neo, Hand-drawn | The root, branches and labels take the theme. |
-| Timeline | `timeline` | 10 or older | None | Neo | Periods, events and the axis take the theme. |
+| Timeline | `timeline` | 10 or older | None | None | Periods, events and the axis take the theme. |
 | ZenUML | `zenuml` | 13.0.0 | None | None | Participants, messages and fragments take the theme. Built into Mermaid since version 13. Older versions need the host to install a separate plugin. |
 | Sankey Diagram | `sankey` | 10.3.0 | None | None | Nodes, links and labels take the theme. A node color set in the diagram wins. On a dark page, Mermaid draws the links darker than the page. |
 | XY Chart | `xychart` | 10.6.0 | None | None | Bars, lines, axes and labels take the theme. |
@@ -63,7 +63,7 @@ The app has 35 entries. Swimlane has its own, although Mermaid draws it with the
 
 Sankey, XY Chart, Block, Packet, Architecture, Radar, Venn, Wardley, Tree View, Cynefin, Railroad, Swimlane, Use Case and Agentflow first had a `-beta` name, such as `sankey-beta`. The plain name works from Mermaid 11.9 for Packet, 11.10 for Sankey, XY Chart and Block, 12.4 for Agentflow, and 13.0 for the rest.
 
-The app reads both names. Code for a named destination carries the `-beta` name, because every version since draws it (`declareForOlderMermaid` in `src/lib/detector.ts`). Code for Mermaid 13 keeps the name you wrote.
+The app reads both names. Code for Mermaid Live keeps the name you wrote. All other code carries the `-beta` name, because every version since draws it (`declareForOlderMermaid` in `src/lib/detector.ts`).
 
 ---
 

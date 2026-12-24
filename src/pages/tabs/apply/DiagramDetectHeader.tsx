@@ -35,6 +35,15 @@ export function DiagramDetectHeader({
   showSyntaxTipButton = false,
   onResetSyntaxHints,
 }: DiagramDetectHeaderProps) {
+  // Mermaid 13 takes Neo from another setting than older versions do.
+  const lookNote = {
+    classic: "",
+    neo:
+      rendererTarget === "mermaid-live"
+        ? "Shows in Mermaid 13."
+        : "Shows in Mermaid 11.14 to 12. For 13, choose Mermaid Live.",
+    handDrawn: "Shows from Mermaid 11. Version 13 needs its hand-drawn plugin.",
+  }[look];
   const [showFamilyMenu, setShowFamilyMenu] = useState(false);
   const [familyMenuPos, setFamilyMenuPos] = useState({ top: 0, left: 0 });
   const familyBtnRef = useRef<HTMLButtonElement>(null);
@@ -227,11 +236,7 @@ export function DiagramDetectHeader({
             </button>
           ))}
         </div>
-        {look !== "classic" && (
-          <span className="col-start-2 text-xs text-muted-foreground">
-            {look === "neo" ? "v11+ required" : "sketch style"}
-          </span>
-        )}
+        {lookNote && <span className="col-start-2 text-xs text-muted-foreground">{lookNote}</span>}
       </div>
 
       {showSyntaxTipButton && onResetSyntaxHints && (

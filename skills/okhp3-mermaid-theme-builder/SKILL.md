@@ -64,7 +64,7 @@ Visual governance for Mermaid diagram code: apply a palette or team theme, check
 1. **Get the code.** `normalize-mermaid.mjs` strips fences and prose. With no code, ask for it or start from `assets/fixtures/`.
 2. **Detect the family.** `detect-diagram.mjs` covers the 35 families in the registry. `--list` prints each with its stability and styling level.
 3. **Pick a theme.** A palette ID, a skill palette object, or the app's `.theme.json`.
-4. **Pick a renderer.** Omit it for Mermaid 13 output. Name one of the 8 renderer profiles for a specific host.
+4. **Pick a renderer.** Omit it for code that works on Mermaid 10 to 13. Name one of the 8 renderer profiles for a specific host.
 5. **Apply.** `apply-theme.mjs`. Do not hand-write theme blocks or hex values.
 6. **Validate and report.** `validate-theme.mjs`, then tell the user about warnings and renderer caveats.
 
@@ -79,8 +79,8 @@ As modules: `applyTheme(code, palette, { renderer })`, `detectDiagramFamily(code
 
 ## What the output looks like
 
-- **Mermaid 13** (no renderer, or `mermaid-live`): `theme: base`, or `theme: neo` for the Neo look. Hand-Drawn is `handDrawn: true`, not `look`, and the host must register Mermaid's hand-drawn plugin.
-- **Any other renderer**: `theme: base` with `look` and `layout` pinned, plus the names that Mermaid 10 to 12 read. Works in Mermaid 13 too.
+- **`mermaid-live`**: Mermaid 13 only. `theme: base`, or `theme: neo` for the Neo look. Hand-Drawn is `handDrawn: true`, not `look`, and the host must register Mermaid's hand-drawn plugin.
+- **No renderer, or any other one**: `theme: base` with `look` pinned, plus the names that Mermaid 10 to 12 read. Works in Mermaid 13 too. `layout: dagre` is written only for the types that Mermaid 12 would lay out in a new way. For a named host, text outside shapes also reads on light and dark pages.
 - **Author settings are preserved**: title, layout, curve, per-diagram options. Only theme settings are replaced. Mermaid 13 output leaves out settings that version no longer reads.
 - If existing front matter or an init directive cannot be read, `applyTheme` stops instead of dropping it. Ask the user to fix it.
 - Live recoloring on a Mermaid 13 page uses CSS variables named `--mermaid-<camelCaseName>`, such as `--mermaid-primaryColor`. Kebab-case names do nothing. Not for hosts that block CSS, such as GitHub.

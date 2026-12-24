@@ -26,7 +26,7 @@ function emittedVariables() {
   if (emitted) return emitted;
   emitted = new Set([...KNOWN_COLOR_KEYS, "fontSize"]);
   for (const { id } of DIAGRAM_CAPABILITIES) {
-    for (const configTarget of ["legacy", "mermaid-13"]) {
+    for (const configTarget of ["any-version", "legacy"]) {
       const code = generateThemedCode("flowchart TD", {
         palette: BUILTIN_PALETTES[0],
         diagramFamily: id,

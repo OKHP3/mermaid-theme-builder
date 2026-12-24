@@ -340,7 +340,6 @@
       "all": [
         "background",
         "lineColor",
-        "mainBkg",
         "nodeBorder",
         "primaryBorderColor",
         "primaryColor",
@@ -352,7 +351,6 @@
       "core": [
         "background",
         "lineColor",
-        "mainBkg",
         "nodeBorder",
         "primaryBorderColor",
         "primaryColor",

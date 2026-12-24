@@ -200,7 +200,14 @@ describe("AdvancedMermaidConfig — frontmatter output", () => {
       advancedMermaidConfig: { htmlLabels: true },
     });
     expect(result).not.toMatch(/^\s+flowchart:/m);
-    expect(result).not.toContain("htmlLabels");
+    // Older versions read it from the root. Mermaid 13 does not have it.
+    expect(result).toMatch(/^ {2}htmlLabels: true$/m);
+    const latest = generateThemedCode(SIMPLE_FLOWCHART, {
+      ...FM_OPTIONS,
+      configTarget: "mermaid-13",
+      advancedMermaidConfig: { htmlLabels: true },
+    });
+    expect(latest).not.toContain("htmlLabels");
   });
 });
 

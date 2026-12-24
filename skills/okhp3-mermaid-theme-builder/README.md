@@ -33,7 +33,7 @@ docs/new.mmd:1  erDiagram  no theme
 
 - Meaning is compared, not text. Key order, directive or front matter, metadata comments and the author's own settings are not drift.
 - `--fix` rewrites drifted diagrams only. It leaves unreadable settings, unclosed fences and unknown families for a person.
-- Give the same `--renderer` in CI as you used to theme the files. `--renderer github` expects legacy output; no renderer expects Mermaid 13 output.
+- Give the same `--renderer` in CI as you used to theme the files. Text outside shapes has a color that reads on light and dark pages with `--renderer github`, and the theme's own color without a renderer. `--renderer mermaid-live` leaves out what only older Mermaid versions read.
 - A `mermaid` block that is only a fragment is reported as family `unknown`. Tag it `text` to leave it out.
 - `.git`, other dot folders and `node_modules` are skipped unless named. Symlinks inside a folder are not followed.
 

@@ -39,7 +39,8 @@ flowchart LR
 - Quote every hex color in YAML. A bare `#` starts a comment.
 - When a diagram has both, the directive wins.
 - Use `theme: base`. Versions before 13 change the other themes only in part.
-- Put `fontFamily` beside `theme`, not inside `themeVariables`. Mermaid 13 blanks a theme variable that holds a hyphen or an apostrophe, so `sans-serif` would lose the font.
+- Put `fontFamily` beside `theme`. Mermaid blanks a theme variable that holds a hyphen or an apostrophe, so `sans-serif` would lose the font there.
+- Mermaid 10 needs a font among the `themeVariables` as well, in plain words such as `Arial`. Without it, that version drops the whole theme.
 - Mermaid 13 drops a color that it cannot read and keeps its own. It also ignores `themeCSS`.
 
 Which destinations read each form is in [renderer compatibility](renderer-compatibility.md).
@@ -57,7 +58,15 @@ Which destinations read each form is in [renderer compatibility](renderer-compat
 
 Colors for one type are chosen so that text can be read on them. Where color is the only thing that tells items apart, as in pie slices or chart series, `src/lib/chart-colors.ts` also keeps them distinct from each other and from the page.
 
-Code for a named destination adds the names that only Mermaid 10 to 12 read. Mermaid 13 ignores them.
+There are three kinds of code:
+
+| Destination | Works on | What differs |
+|---|---|---|
+| Mermaid Live | Mermaid 13 | Only what Mermaid 13 reads |
+| None (the default) | Mermaid 10 to 13 | Adds the names that only Mermaid 10 to 12 read. Mermaid 13 ignores them |
+| Any other | Mermaid 10 to 13 | The same names, and text outside shapes that reads on a light and a dark page |
+
+The last two also set `layout: dagre` for the seven types that Mermaid 12 would lay out in a new way. No other type gets it, because it takes the lanes off a swimlane and flattens a mindmap.
 
 ---
 

@@ -16,6 +16,15 @@ import {
 
 export type ThemeVariableValue = string | Record<string, string>;
 
+/**
+ * Who reads the code.
+ * - "mermaid-13": Mermaid Live, which runs the newest version.
+ * - "any-version": nobody in particular. It works on Mermaid 10 to 13, on a page in the theme's
+ *   own background.
+ * - "legacy": a named host. It works on the same versions, on a page that is light or dark.
+ */
+export type MermaidConfigTarget = "mermaid-13" | "any-version" | "legacy";
+
 type Overlay = Record<string, ThemeVariableValue>;
 
 /** Mix `amount` of the second color into the first. */
@@ -189,11 +198,17 @@ type Roles = ReturnType<typeof paletteRoles>;
 /** A chart keeps this many colors apart. Longer lists start again. */
 const CHART_COLORS = 12;
 
+/** The colors for Sankey nodes, in order. */
+export function sankeyPalette(palette: Palette): string[] {
+  const { chart, body } = paletteRoles(palette);
+  // Labels run across the bars, so the label ink decides how strong these can be.
+  return chart(CHART_COLORS, { ink: body, visible: 1.5 });
+}
+
 /** Sankey reads no theme variables, only colors in `config.sankey`. */
 export function sankeyColors(palette: Palette, names: string[]) {
-  const { chart, body, background, lineColor } = paletteRoles(palette);
-  // Labels run across the bars, so the label ink decides how strong these can be.
-  const colors = chart(CHART_COLORS, { ink: body, visible: 1.5 });
+  const { background, lineColor } = paletteRoles(palette);
+  const colors = sankeyPalette(palette);
   return {
     nodeColors: Object.fromEntries(names.map((name, i) => [name, colors[i % CHART_COLORS]])),
     // Links are multiplied over the labels. On a dark page the accent dims them least.
@@ -767,9 +782,13 @@ function olderNames(p: Roles, family: DiagramFamily): Overlay {
     case "usecase":
       return { actorTextColor: p.pageText };
     case "eventModeling": {
-      // These versions write every label in black.
-      const fills = p.tints(5).map((fill) => adjustForContrast(fill, "#000000"));
-      return Object.fromEntries(EVENT_MODEL_KINDS.map((kind, i) => [`em${kind}Fill`, fills[i]]));
+      // These versions write every label in black, so Mermaid 13 has to do the same on these fills.
+      const black = "#000000";
+      const fills = p.tints(5).map((fill) => adjustForContrast(fill, black));
+      return {
+        ...Object.fromEntries(EVENT_MODEL_KINDS.map((kind, i) => [`em${kind}Fill`, fills[i]])),
+        emTextColor: black,
+      };
     }
     case "c4Diagram":
       return { personBkg: p.primary, personBorder: primaryBorder };
@@ -782,11 +801,14 @@ function olderNames(p: Roles, family: DiagramFamily): Overlay {
 export function olderC4Colors(palette: Palette): Record<string, string> {
   const p = paletteRoles(palette);
   const white = "#ffffff";
-  const kinds = ["person", "system", "container", "component"].map((kind, i) => ({
-    kind,
-    fill: adjustForContrast(p.hue(i), white),
-  }));
-  const external = adjustForContrast(mix(p.background, p.lineColor, 0.25), white);
+  // C4 goes from a dark person to a light component, and draws what is outside in gray.
+  const kinds = Object.entries({ person: 10, system: 7.5, container: 5.8, component: 4.5 }).map(
+    ([kind, contrast]) => ({
+      kind,
+      fill: adjustForContrast(mix(white, p.lineColor, 0.2), white, contrast),
+    })
+  );
+  const external = adjustForContrast(mix("#cccccc", p.lineColor, 0.1), white);
   return Object.fromEntries(
     kinds.flatMap(({ kind, fill }) =>
       ["", "_db", "_queue"]
@@ -809,13 +831,49 @@ export function olderC4Colors(palette: Palette): Record<string, string> {
  * variables a type reads on its own, and picks an ink that can be read on every fill, so a
  * sequence, state or chart diagram looks like part of the theme.
  *
- * `mermaid13` is for a page that shows the theme's own background. Without it, the result suits a
- * host such as GitHub: it adds the names that older versions read, and text outside the shapes
- * can be read on a light and a dark page.
+ * Every target but Mermaid 13 also gets the names that older versions read.
  */
-export function familyThemeOverlay(palette: Palette, family: DiagramFamily, mermaid13 = false) {
-  const p = paletteRoles(palette, !mermaid13);
-  return mermaid13 ? overlay(p, family) : { ...overlay(p, family), ...olderNames(p, family) };
+export function familyThemeOverlay(
+  palette: Palette,
+  family: DiagramFamily,
+  target: MermaidConfigTarget = "legacy"
+) {
+  const p = paletteRoles(palette, target === "legacy");
+  return target === "mermaid-13"
+    ? overlay(p, family)
+    : { ...overlay(p, family), ...olderNames(p, family) };
+}
+
+/** What the Neo look paints in other places than Classic. `isNeoTheme` is for Mermaid 13. */
+export function neoColors(palette: Palette, family: DiagramFamily, isNeoTheme: boolean): Overlay {
+  const p = paletteRoles(palette);
+  switch (family) {
+    case "flowchart":
+    case "swimlane":
+    case "classDiagram":
+      // Neo outlines groups in gray unless the palette has a color for it.
+      return { tertiaryBorderColor: p.nodeBorder };
+    case "mindmap": {
+      // The root gets the border and the label of a branch.
+      const root = p.hue(0);
+      return { cScale0: root, cScaleLabel0: p.on(root) };
+    }
+    case "gitGraph": {
+      if (!isNeoTheme) return {};
+      // Branch names are in node boxes, not on the lanes. The first one and commits share an ink.
+      const box = p.mainBkg;
+      const lane = at(p.chart(8));
+      const ink = [p.nodeBorder, p.titleColor, p.body].find(
+        (color) => passesContrast(color, box) && passesContrast(color, p.background)
+      );
+      return {
+        ...slots("gitBranchLabel", 7, (i) => adjustForContrast(lane(i), box), 1),
+        gitTextInk: ink ?? p.on(box),
+      };
+    }
+    default:
+      return {};
+  }
 }
 
 const BOTH = ["textColor", "titleColor"] as const;

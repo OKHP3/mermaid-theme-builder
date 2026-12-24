@@ -304,20 +304,18 @@ export function ApplyTab({
     ]
   );
 
-  const previewOptions = useMemo(
-    (): ExportOptions => ({ ...exportOptions, configTarget: "mermaid-13", includeBadge: false }),
-    [exportOptions]
-  );
-
-  const themedCode = useMemo(
-    () => (activeDiagramCode.trim() ? generateThemedCode(activeDiagramCode, previewOptions) : ""),
-    [activeDiagramCode, previewOptions]
-  );
-
-  const exportCode = useMemo(
-    () => (activeDiagramCode.trim() ? generateThemedCode(activeDiagramCode, exportOptions) : ""),
-    [activeDiagramCode, exportOptions]
-  );
+  // The export, the same export as this app can draw it, and an image on the theme's background.
+  const [exportCode, previewCode, imageCode] = useMemo(() => {
+    const themed = (changes: Partial<ExportOptions>) =>
+      activeDiagramCode.trim()
+        ? generateThemedCode(activeDiagramCode, { ...exportOptions, ...changes })
+        : "";
+    return [
+      themed({}),
+      themed({ forPreview: true, includeBadge: false }),
+      themed({ configTarget: "mermaid-13", includeBadge: false }),
+    ];
+  }, [activeDiagramCode, exportOptions]);
 
   const { codeEditorOverride, setCodeEditorOverride, effectiveExportCode } = useCodeEditorOverride(
     exportCode,
@@ -576,7 +574,7 @@ export function ApplyTab({
               onCodeEditorOverrideChange={setCodeEditorOverride}
               effectiveExportCode={effectiveExportCode}
               activeDiagramCode={activeDiagramCode}
-              themedCode={themedCode}
+              themedCode={previewCode}
               typography={typography}
               target={resolveMermaidConfigTarget(exportOptions)}
               background={paletteColor(selectedPalette, "background")}
@@ -612,7 +610,7 @@ export function ApplyTab({
           selectedPalette={selectedPalette}
           exportOptions={exportOptions}
           effectiveThemeName={effectiveThemeName}
-          themedCode={themedCode}
+          imageCode={imageCode}
           typography={typography}
           allPalettes={allPalettes}
           rendererProfile={rendererProfile}

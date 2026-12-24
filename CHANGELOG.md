@@ -6,6 +6,9 @@
 
 ### Fixed
 - Copied code works for sequence and class diagrams. The attribution badge is flowchart syntax, but it was on by default and went into every diagram type, so Mermaid refused every sequence and class diagram that carried it, and state diagrams got stray boxes. It now goes only into flowcharts and is off until you turn it on.
+- Swimlanes keep their lanes and mindmaps their shape in code for GitHub and the other named destinations. Every such export set the `dagre` layout, which takes both away. Theming an older export again removes that setting.
+- The preview and the diff show the code that you copy. Both used Mermaid 13 code for every destination.
+- The Neo look takes its outlines from the theme. In 11 diagram types they ran from Mermaid's own blue to red.
 - A theme's font reaches the diagram. Mermaid blanks a theme variable that holds a hyphen, as in `sans-serif`, so no theme's font ever showed. The preview now loads the font before it sizes shapes, and SVG and PNG downloads carry it.
 - Charts can be read in the brand themes. Two series could share a color, and a bar or the largest pie slice could match the page. Series, slices, branches, people, flows, treemap sections and event kinds now get distinct colors that start from the theme's own. The distances are checked for red-green color blindness.
 - Every built-in theme passes the app's own readability check. Glee-fully titles now use the brand's coral for text, `#b8354a`, because the accent color was too pale. Gantt labels that run over days off, and a message from a participant to itself, can be read too.
@@ -17,6 +20,7 @@
 - SVG downloads are drawn with fixed colors, so they work outside browsers. In 0.12.0 and 0.12.1 they were solid black with no text in librsvg and resvg, because Mermaid 13 writes CSS variables.
 - PNG and SVG downloads paint the theme's background. Dark themes no longer export as light text on a white PNG.
 - A render error points at the line in your own code and offers to take you there.
+- Five files in `examples/` did not draw in any Mermaid version. A test now draws every file.
 - A single edited color can be reset in Compose and Apply. The reset button did not appear before.
 - The `.css` download now changes diagrams. The old file used names Mermaid never read.
 
@@ -25,12 +29,13 @@
 - **Readability** panel in Compose: lists color pairs that miss WCAG AA and offers one-click fixes. The preflight report in Apply names the same problems.
 - **What each color controls** in Reference, measured from Mermaid. A color picker also says when its color does nothing for the diagram on screen.
 - Examples for Cynefin, Railroad, Swimlane, Use Case and Tree View, so every diagram type has a gallery example.
+- `pnpm check:older-mermaid` draws every example with a theme in Mermaid 10, 11 and 12, which the app does not bundle.
 - The headless skill package runs the app's own engine and includes `check-drift.mjs`, which finds diagrams in a repository that lost the team theme.
 
 ### Changed
 - 18 diagram types are no longer labeled beta or experimental, because Mermaid 13 took them out of beta. Only JSON and YAML still are.
 - Syntax tips show one checked sample for each of 34 diagram types, with the notes from the capability registry.
-- The preview follows the chosen destination and can show a light page, a dark page or the theme's background.
+- The preview can show a light page, a dark page or the theme's background.
 - **Compare samples** shows all 34 themeable diagram types at once, in the theme you are editing.
 - Every Mermaid 13 diagram type with its own color variables is themed, with text colors chosen to be readable on their fill.
 - Compose and Apply give the diagram more room. On a 1280 by 800 screen the Apply preview was 152 pixels high and is now 416.
@@ -38,10 +43,11 @@
 - Preflight warns when a destination's Mermaid is too old for the diagram type. The oldest version for each type was measured on every minor release from 10.2 to 13.0. A `c4-beta` diagram gets a note that only Mermaid 13 draws it.
 - The 500-character warning for GitHub theme directives is gone. On 2026-12-23 GitHub applied a theme at every length tested, from 564 to 50,984 characters.
 
-### Exports for named destinations look different
-- Code for GitHub, GitLab, Notion, Obsidian, Confluence, CLI and Microsoft 365 now carries the Mermaid 13 theme plus the few names that Mermaid 10 to 12 read. Mermaid 13 ignores the extra names, so the export keeps working when a destination upgrades.
-- Text outside shapes is now a mid-tone so that it reads on both light and dark pages. It reaches 4.3:1 on white and on `#0d1117`, below the 4.5:1 AA level, because no single color reaches 4.5:1 on both.
-- C4 diagrams are colored through `config.c4`.
+### Exports look different
+- The default export works on Mermaid 10 to 13. It was for Mermaid 13 only, which few hosts run. It now carries the Mermaid 13 theme plus the few names that older versions read. For code without those names, choose Mermaid Live.
+- Code for GitHub, GitLab, Notion, Obsidian, Confluence, CLI and Microsoft 365 is made the same way, so it keeps working when a destination upgrades.
+- In code for a named destination, text outside shapes is now a mid-tone so that it reads on both light and dark pages. It reaches 4.3:1 on white and on `#0d1117`, below the 4.5:1 AA level, because no single color reaches 4.5:1 on both.
+- C4 diagrams are colored through `config.c4`, from a dark person to a lighter component. External elements are gray.
 - Types that first had a `-beta` name, such as Sankey, XY Chart, Radar and Architecture, are written with it, because every version since draws it. The plain names came later. Mermaid 10, for example, draws `sankey-beta` but not `sankey`.
 
 ---
