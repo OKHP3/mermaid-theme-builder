@@ -19,19 +19,19 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 - **35 diagram families** detected, with 19 native and 16 partial entries. The registry tracks 10 additional gaps.
 - **3 rendering looks** include Classic, Neo, and Hand-Drawn. The preview reports settings that Mermaid ignores.
 - **8 renderer profiles** - mermaid.live, GitHub, GitLab, Notion, Obsidian, Confluence, CLI, Microsoft Loop/M365 - with parity matrix and contextual look warnings
-- **5-tier typography hierarchy** — Diagram Title → Subgraph → Nested Subgraph → Node Label → Edge Label — with enforced parent-child sizing constraints
-- **Renderer-aware output format** — toggle between `%%{init}%%` directive and YAML frontmatter; defaults to the recommended format per renderer
-- **Built-in palettes** — Overkill Hill P³, AskJamie, Glee-fully, Ocean Depth, Forest Sage, Slate Ember, and Violet Mist
-- **Color editor** — click swatches, see the preview update, and reset one color at a time
-- **Readability checks** — color pairs that miss WCAG AA are listed, with one-click fixes
-- **Keeps your settings** — applying a theme preserves the diagram's title, layout, curve, and other configuration
-- **8-format Download menu** — `.mermaid`, `.svg`, `.png`, `.theme.json`, `.md`, `.txt` (scaffold), `.css`, `.bundle.json`
-- **Renderer-aware warnings** — alerts when the destination does not support the selected look or its Mermaid is too old for the diagram type
-- **Page theme** — a `.css` stylesheet that recolors every Mermaid 13 diagram on a site, with optional dark mode
-- **Stroke/border width control** — per-diagram node border width stepper in Compose (Default, 1–4 px)
-- **Extract mode** — dedicated Extract tab to pull a theme from existing themed Mermaid code
-- **100% client-side** — your Mermaid code, palette data, and exports stay in your browser. No backend or login. Privacy-respecting Plausible analytics records one aggregate pageview only, with no cookies and no diagram or palette data. UI fonts load from Google Fonts (fonts.googleapis.com) on first visit; no diagram data or palette data leaves the browser.
-- **Installable as a PWA** — service worker and web app manifest included; add to home screen or desktop for offline-capable access (app shell is cached; Google Fonts require a network connection)
+- **5-tier typography hierarchy:** Diagram Title → Subgraph → Nested Subgraph → Node Label → Edge Label — with enforced parent-child sizing constraints
+- **Renderer-aware output format:** toggle between `%%{init}%%` directive and YAML frontmatter; defaults to the recommended format per renderer
+- **Built-in palettes:** Overkill Hill P³, AskJamie, Glee-fully, Ocean Depth, Forest Sage, Slate Ember, and Violet Mist
+- **Color editor:** click swatches, see the preview update, and reset one color at a time
+- **Readability checks:** color pairs that miss WCAG AA are listed, with one-click fixes
+- **Keeps your settings:** applying a theme preserves the diagram's title, layout, curve, and other configuration
+- **8-format Download menu:** `.mermaid`, `.svg`, `.png`, `.theme.json`, `.md`, `.txt` (scaffold), `.css`, `.bundle.json`
+- **Renderer-aware warnings:** alerts when the destination does not support the selected look or its Mermaid is too old for the diagram type
+- **Page theme:** a `.css` stylesheet that recolors every Mermaid 13 diagram on a site, with optional dark mode
+- **Stroke/border width control:** per-diagram node border width stepper in Compose (Default, 1–4 px)
+- **Extract mode:** dedicated Extract tab to pull a theme from existing themed Mermaid code
+- **100% client-side:** your Mermaid code, palette data, and exports stay in your browser. No backend or login. Privacy-respecting Plausible analytics records one aggregate pageview only, with no cookies and no diagram or palette data. UI fonts load from Google Fonts (fonts.googleapis.com) on first visit; no diagram data or palette data leaves the browser.
+- **Installable as a PWA:** service worker and web app manifest included; add to home screen or desktop for offline-capable access (app shell is cached; Google Fonts require a network connection)
 
 ---
 

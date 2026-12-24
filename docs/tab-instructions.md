@@ -39,9 +39,9 @@ JSON and in the Prompt Scaffold header.
 
 Choose the visual rendering style applied to all diagrams:
 
-- **Classic** — original Mermaid angles and connectors
-- **Neo** — modern rounded nodes and cleaner connectors (Mermaid v11+)
-- **Hand-Drawn** — sketch style with irregular strokes
+- **Classic:** original Mermaid angles and connectors
+- **Neo:** modern rounded nodes and cleaner connectors (Mermaid v11+)
+- **Hand-Drawn:** sketch style with irregular strokes
 
 > Note: not all renderers support Neo or Hand-Drawn. Check compatibility before exporting.
 
@@ -119,13 +119,13 @@ theme's background. If warnings appear, adjust colors, typography, or look.
 
 Open **Export Theme** and choose the output you need:
 
-- **Export as Markdown** — a Markdown bootstrap to load into an AI assistant
-- **Generate Prompt Pattern** — a prompt scaffold with an `%%{init}%%` directive, YAML
+- **Export as Markdown:** a Markdown bootstrap to load into an AI assistant
+- **Generate Prompt Pattern:** a prompt scaffold with an `%%{init}%%` directive, YAML
   frontmatter, or both
-- **Share Via URL** — a link that carries the theme, not your diagram text
-- **Export to JSON** — the complete theme
-- **Download theme library** — saved themes in one file
-- **Page theme** — a `.css` file that recolors Mermaid 13 diagrams on a site, with
+- **Share Via URL:** a link that carries the theme, not your diagram text
+- **Export to JSON:** the complete theme
+- **Download theme library:** saved themes in one file
+- **Page theme:** a `.css` file that recolors Mermaid 13 diagrams on a site, with
   optional dark mode that follows the reader's system or the site's own switch
 
 ### 12. Copy or Export the Theme Contract
@@ -138,12 +138,12 @@ needed to reproduce the theme in any Mermaid environment.
 
 Paste or import the exported theme into:
 
-- **AI assistants** — ChatGPT, Claude, Copilot, Gemini, Perplexity (via Prompt Scaffold)
-- **Mermaid.ai** — paste the init directive above a new diagram
-- **GitHub** — embed in `.md` files or GitHub Wiki pages
-- **Notion / Obsidian** — paste into Mermaid code blocks (check renderer limits)
-- **Your own site** — add the page theme stylesheet
-- **Documentation sites** — any Markdown-based doc platform that renders Mermaid
+- **AI assistants:** ChatGPT, Claude, Copilot, Gemini, Perplexity (via Prompt Scaffold)
+- **Mermaid.ai:** paste the init directive above a new diagram
+- **GitHub:** embed in `.md` files or GitHub Wiki pages
+- **Notion / Obsidian:** paste into Mermaid code blocks (check renderer limits)
+- **Your own site:** add the page theme stylesheet
+- **Documentation sites:** any Markdown-based doc platform that renders Mermaid
 
 ---
 
@@ -183,9 +183,9 @@ If auto-detection is wrong, use the **family override** selector to set it manua
 
 Check for any immediate input diagnostics:
 
-- **Existing `%%{init}%%` directive** — the app warns that its block will be replaced
-- **Non-printable characters** — flagged as potential render failures
-- **Long labels** — warned as likely to overflow in constrained renderers
+- **Existing `%%{init}%%` directive:** the app warns that its block will be replaced
+- **Non-printable characters:** flagged as potential render failures
+- **Long labels:** warned as likely to overflow in constrained renderers
 
 ### 5. Choose an Active Theme
 
@@ -228,19 +228,19 @@ visual result matches intent before exporting.
 
 The advisory banner surfaces warnings specific to the detected family and active renderer:
 
-- **Renderer limitations** — e.g., the destination's Mermaid is too old for this diagram type
-- **Unsupported styling** — e.g., `classDef` node styles are ignored by this renderer
-- **classDef gaps** — a **No classDef** badge appears for families that don't support
+- **Renderer limitations:** e.g., the destination's Mermaid is too old for this diagram type
+- **Unsupported styling:** e.g., `classDef` node styles are ignored by this renderer
+- **classDef gaps:** a **No classDef** badge appears for families that don't support
   node-level class styling (e.g., Sequence diagrams)
-- **Readability** — theme color pairs that miss WCAG AA
+- **Readability:** theme color pairs that miss WCAG AA
 
 ### 10. Repair or Adjust if Needed
 
 If advisories indicate risk, go back and fix before exporting:
 
-- **Source** — edit the diagram code directly in the editor
-- **Theme** — return to Compose to adjust colors, look, or typography
-- **Target renderer** — reconsider which platform the diagram is destined for
+- **Source:** edit the diagram code directly in the editor
+- **Theme:** return to Compose to adjust colors, look, or typography
+- **Target renderer:** reconsider which platform the diagram is destined for
 - Loop returns to **step 2** (paste) after source edits, or **step 5** (choose theme)
   after palette changes
 
@@ -285,11 +285,11 @@ pre-loaded. Use this to:
 
 Paste or import the final styled diagram into the destination:
 
-- **GitHub** — `.md` files, GitHub Wiki, README, pull request descriptions
-- **Notion** — Mermaid code block (check renderer advisory for variable support)
-- **Obsidian** — Mermaid plugin block (plugin version determines theme support)
-- **Documentation sites** — GitBook, Docusaurus, MkDocs, Confluence, and others
-- **Project pages** — any platform that renders fenced Mermaid code blocks
+- **GitHub:** `.md` files, GitHub Wiki, README, pull request descriptions
+- **Notion:** Mermaid code block (check renderer advisory for variable support)
+- **Obsidian:** Mermaid plugin block (plugin version determines theme support)
+- **Documentation sites:** GitBook, Docusaurus, MkDocs, Confluence, and others
+- **Project pages:** any platform that renders fenced Mermaid code blocks
 
 ---
 
@@ -301,13 +301,13 @@ Paste or import the final styled diagram into the destination:
 
 The left sidebar organizes all examples into groups:
 
-- **Showcase** — advanced multi-feature examples (Overkill Rube Goldberg, etc.)
-- **Core Families** — Flowchart, Sequence, Class, ER, State, Gantt, Pie
-- **Specialized** — Timeline, Quadrant, XY Chart, Sankey, Block
-- **Visual Strategy** — Mindmap, Wardley Map, Event Modeling
-- **Project Management** — Gantt, User Journey, Git Graph
-- **C4 Architecture** — C4 Context, Container, Component, Dynamic
-- **Overkill & Edge Cases** — stress-test diagrams and renderer-edge examples
+- **Showcase:** advanced multi-feature examples (Overkill Rube Goldberg, etc.)
+- **Core Families:** Flowchart, Sequence, Class, ER, State, Gantt, Pie
+- **Specialized:** Timeline, Quadrant, XY Chart, Sankey, Block
+- **Visual Strategy:** Mindmap, Wardley Map, Event Modeling
+- **Project Management:** Gantt, User Journey, Git Graph
+- **C4 Architecture:** C4 Context, Container, Component, Dynamic
+- **Overkill & Edge Cases:** stress-test diagrams and renderer-edge examples
 
 Click **Browse all supported families** to open the full Diagram Family Inventory,
 which lists every registered Mermaid type with support status (Native / Legacy),
@@ -331,10 +331,10 @@ same diagram restyled in a different theme without reloading the example.
 
 Support badges on each example indicate rendering behavior:
 
-- **Native** — full theme variable support
-- **Beta** — limited or partial theme support
-- **Experimental** — unstable; may not render consistently across versions
-- **Canonical** — standard reference example for that family
+- **Native:** full theme variable support
+- **Beta:** limited or partial theme support
+- **Experimental:** unstable; may not render consistently across versions
+- **Canonical:** standard reference example for that family
 
 ### 4. Load into Apply Tab
 
@@ -378,10 +378,10 @@ Mermaid CLI (mmdc), and Microsoft 365 / Loop.
 The **Diagram Family Inventory** section lists every registered Mermaid diagram
 type with:
 
-- **Support status** — Native or Partial; documented gaps are listed separately
-- **Theme Confidence** — High, Medium, Generic Only, Low, or N/A
-- **Notation Compliance** — how closely the family follows standard Mermaid notation
-- **Beta / Experimental badges** — families with known instability or partial support
+- **Support status:** Native or Partial; documented gaps are listed separately
+- **Theme Confidence:** High, Medium, Generic Only, Low, or N/A
+- **Notation Compliance:** how closely the family follows standard Mermaid notation
+- **Beta / Experimental badges:** families with known instability or partial support
 
 Use this to understand which families will produce the most reliable themed output
 before committing to a diagram type for a project.
@@ -416,8 +416,8 @@ content.
 The badge legend at the top of the Reference tab explains every status indicator
 used across the app:
 
-- **Native** — full theme variable support in the active renderer
-- **Beta** — theme support is partial; some variables may be ignored
-- **Experimental** — the diagram type itself is unstable; output may vary
-- **Canonical** — this is the standard reference example for the family
-- **High / Low / Generic** — theme confidence levels from the family registry
+- **Native:** full theme variable support in the active renderer
+- **Beta:** theme support is partial; some variables may be ignored
+- **Experimental:** the diagram type itself is unstable; output may vary
+- **Canonical:** this is the standard reference example for the family
+- **High / Low / Generic:** theme confidence levels from the family registry

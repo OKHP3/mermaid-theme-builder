@@ -1,4 +1,4 @@
-# Product Brief — Mermaid Theme Builder v0.13.0
+# Product Brief: Mermaid Theme Builder v0.13.0
 
 **Project:** Mermaid Theme Builder
 **Owner:** Jamie Hill / OverKill Hill P³
@@ -85,10 +85,10 @@ See `docs/governance-profiles.md` for the full lifecycle mode definitions.
 
 Mermaid Theme Builder includes a full Diagram Inventory accessible from the Reference tab. The registry answers four questions for every tracked diagram type:
 
-1. **Does Mermaid support it?** — Support Status: Native, Partial, Emulatable, Gap, or External
-2. **How safely can Theme Builder theme it?** — Theme Confidence: High, Medium, Generic Only, Low, or N/A
-3. **Is the notation formally compliant?** — Notation Compliance: Mermaid-native, Approximation only, Not supported, or External tool recommended
-4. **What example should I start from?** — Each entry links to the OverKill Mermaid Example Pack
+1. **Does Mermaid support it?:** Support Status: Native, Partial, Emulatable, Gap, or External
+2. **How safely can Theme Builder theme it?:** Theme Confidence: High, Medium, Generic Only, Low, or N/A
+3. **Is the notation formally compliant?:** Notation Compliance: Mermaid-native, Approximation only, Not supported, or External tool recommended
+4. **What example should I start from?:** Each entry links to the OverKill Mermaid Example Pack
 
 ### Mermaid families tracked (35)
 Flowchart, Sequence, Class, State, ER, Journey, Gantt, Pie, Quadrant, Requirement, Git Graph, C4, Mindmap, Timeline, ZenUML, Sankey, XY Chart, Block, Packet, Kanban, Architecture, Radar, Treemap, Venn, Ishikawa, Wardley, Tree View, Event Modeling, Cynefin, Railroad, Swimlane, Use Case, Agentflow, JSON and YAML, Mermaid Version.

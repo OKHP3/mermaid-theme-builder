@@ -63,7 +63,7 @@ What the tool does:
 
 - Share links: send a theme as a URL. Your diagram text is not included.
 
-Technically: React 19, Vite 8, TypeScript 7.1, Mermaid 13.0.0. Browser-only — no
+Technically: React 19, Vite 8, TypeScript 7.1, Mermaid 13.0.0. Browser-only, no
 server or account, and no diagram content is sent anywhere. The hosted site records
 anonymous pageviews with Plausible. UI fonts load from Google Fonts. MIT licensed.
 
@@ -162,11 +162,11 @@ polished in one place can look wrong in another.
 
 **Core capabilities**
 
-→ Renderer-aware export — choose your destination (GitHub, Obsidian, GitLab,
+→ Renderer-aware export: choose your destination (GitHub, Obsidian, GitLab,
   mermaid.live, and others) and get code profiled for it, plus SVG, PNG, theme JSON,
   a CSS page theme, and a prompt scaffold.
 
-→ 34 themed diagram types — flowchart, sequence, class, state, ER, gitGraph,
+→ 34 themed diagram types: flowchart, sequence, class, state, ER, gitGraph,
   Gantt, pie, mindmap, timeline, kanban, C4, and more, each with the variables it reads.
 
 → Extract tab — paste existing Mermaid code and pull out the embedded palette
@@ -181,7 +181,7 @@ polished in one place can look wrong in another.
   canvas, PWA installable.
 
 **Technical**
-React 19, Vite 8, TypeScript 7.1, Mermaid 13.0.0. Browser-only — no server or
+React 19, Vite 8, TypeScript 7.1, Mermaid 13.0.0. Browser-only, no server or
 account, and no diagram content is sent anywhere. The hosted site records anonymous
 pageviews with Plausible. MIT licensed.
 ```
@@ -200,15 +200,15 @@ for which colors each diagram type reads, then wrapped a UI around it.
 
 A few things that might be interesting if you dig in:
 
-**What each color controls** — the Reference tab shows which colors each diagram type
+**What each color controls:** the Reference tab shows which colors each diagram type
 reads, measured from Mermaid. A separate matrix covers what each destination supports.
 
-**The SKILL.md export** — if you use Claude Code, Cursor, or GitHub Copilot, you can
+**The SKILL.md export:** if you use Claude Code, Cursor, or GitHub Copilot, you can
 drop the skill file into your project and your agent will know the renderer profiles.
 This means you can say "apply our brand palette to this diagram for GitHub" and get
 correct output without specifying which variables matter.
 
-**The Extract tab** — this one's underrated. Paste Mermaid code from anywhere and
+**The Extract tab:** this one's underrated. Paste Mermaid code from anywhere and
 the tool reconstructs the palette. Good for reverse-engineering someone else's theme
 or auditing diagrams before a brand refresh.
 
