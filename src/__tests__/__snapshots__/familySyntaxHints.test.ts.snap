@@ -71,11 +71,9 @@ exports[`getFamilySyntaxHint — content snapshots (all 28 registered hints) > s
   "classDefStatus": "no",
   "family": "eventModeling",
   "keyIdiom": "eventmodeling
-  title Order Lifecycle
-  Command PlaceOrder
-  Event OrderPlaced
-  Command ShipOrder
-  Event OrderShipped",
+  tf 01 cmd PlaceOrder
+  tf 02 evt OrderPlaced
+  tf 03 rmo OrderStatus",
   "themingNote": "New in Mermaid 11.15.0. Background and primary colors from themeVariables apply; per-element styling is not available. Not available in Mermaid installations older than 11.15.0.",
 }
 `;
@@ -251,7 +249,7 @@ exports[`getFamilySyntaxHint — content snapshots (all 28 registered hints) > s
   element AuthModule {
     type: simulation
   }
-  Auth_Req - satisfies -> AuthModule",
+  AuthModule - satisfies -> Auth_Req",
   "themingNote": "Requirement box backgrounds, borders, and text respond to themeVariables. Relationship lines use lineColor.",
 }
 `;
@@ -313,12 +311,11 @@ exports[`getFamilySyntaxHint — content snapshots (all 28 registered hints) > s
   "classDefStatus": "no",
   "family": "treeView",
   "keyIdiom": "treeView-beta
-  root["/"]
-    src["src/"]
-      lib["lib/"]
-        themeEngine.ts
-    public["public/"]",
-  "themingNote": "Experimental. Theming support is limited — background and primary text colors apply. This diagram type may not be stable across Mermaid versions.",
+  src/
+    lib/
+      theme-engine.ts
+    components/",
+  "themingNote": "Mermaid 13 uses separate colors for labels, directory names and descriptions. Check the background at your destination.",
 }
 `;
 
@@ -342,11 +339,11 @@ exports[`getFamilySyntaxHint — content snapshots (all 28 registered hints) > s
   "classDefStatus": "no",
   "family": "venn",
   "keyIdiom": "venn-beta
-  A[Measure]
-  B[Document]
-  C[Diagram]
-  A&B[Auditable Records]
-  A&B&C[Visual Governance]",
+  set A ["Measure"]
+  set B ["Document"]
+  set C ["Diagram"]
+  union A, B ["Auditable Records"]
+  union A, B, C ["Visual Governance"]",
   "themingNote": "Experimental. Circle fill colors and label text respond partially to themeVariables. Background applies reliably. Validate in your target renderer before publication.",
 }
 `;
@@ -360,8 +357,8 @@ exports[`getFamilySyntaxHint — content snapshots (all 28 registered hints) > s
   anchor User [0.95, 0.50]
   component Service [0.65, 0.45]
   component Platform [0.35, 0.30]
-  User --> Service
-  Service --> Platform",
+  User -> Service
+  Service -> Platform",
   "themingNote": "Beta. themeVariables apply to background colors. Component node and evolution axis styles are primarily managed by Mermaid's internal Wardley renderer. handDrawn look is not supported.",
 }
 `;

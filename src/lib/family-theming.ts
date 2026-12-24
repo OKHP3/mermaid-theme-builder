@@ -446,6 +446,63 @@ export function familyThemeOverlay(
         titleColor: titleColor,
       };
 
+    case "eventModeling": {
+      if (!mermaid13) return {};
+      // Every kind shares one label color. Adjust only the derived box fills.
+      const text = legibleText(primaryText, [background]);
+      return {
+        emTextColor: text,
+        emCommandFill: legibleFill(primary, text),
+        emEventFill: legibleFill(secondary, text),
+        emReadModelFill: legibleFill(tertiary, text),
+        emProcessorFill: legibleFill(clusterBkg, text),
+        emUiFill: legibleFill(mainBkg, text),
+        emSwimlaneBackgroundOdd: legibleFill(clusterBkg, text),
+        emSwimlaneLabelColor: text,
+        emRelationStroke: lineColor,
+        emArrowhead: lineColor,
+      };
+    }
+    case "cynefin": {
+      if (!mermaid13) return {};
+      const text = legibleText(primaryText, [background]);
+      return {
+        cynefinTextColor: text,
+        cynefinLabelColor: text,
+        cynefinClearBg: legibleFill(primary, text),
+        cynefinComplicatedBg: legibleFill(secondary, text),
+        cynefinComplexBg: legibleFill(tertiary, text),
+        cynefinChaoticBg: legibleFill(clusterBkg, text),
+        cynefinConfusionBg: legibleFill(mainBkg, text),
+        cynefinBoundaryColor: lineColor,
+      };
+    }
+    case "railroad": {
+      if (!mermaid13) return {};
+      const text = legibleText(primaryText, [background]);
+      return {
+        railroadRuleNameColor: text,
+        railroadTerminalFill: legibleFill(primary, text),
+        railroadTerminalTextColor: text,
+        railroadNonTerminalFill: legibleFill(secondary, text),
+        railroadNonTerminalTextColor: text,
+        railroadLineColor: lineColor,
+      };
+    }
+    case "treeView": {
+      if (!mermaid13) return {};
+      // Tree View paints labels directly on the canvas except on highlighted rows.
+      const text = legibleText(primaryText, [background]);
+      return {
+        treeViewLabelColor: text,
+        treeViewDirLabelColor: text,
+        treeViewDescriptionColor: text,
+        treeViewLineColor: lineColor,
+        treeViewIconColor: text,
+        treeViewHighlightBg: legibleFill(secondary, text),
+        treeViewHighlightStroke: primaryBorder,
+      };
+    }
     case "flowchart":
     case "requirementDiagram":
     case "architectureBeta":
@@ -453,10 +510,8 @@ export function familyThemeOverlay(
     case "kanban":
     case "ishikawa":
     case "wardley":
-    case "treeView":
     case "zenuml":
     case "radar":
-    case "eventModeling":
     case "unknown":
     default:
       return {};

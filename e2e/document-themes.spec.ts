@@ -1,4 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { DIAGRAM_CAPABILITIES } from "../src/data/mermaid-capabilities";
 
 const heading = "# Private process 4927";
 const prose = "Private prose 4927 must survive the export.";
@@ -68,6 +70,31 @@ async function downloadText(page: Page, button: Locator, extension: RegExp) {
   }
   return Buffer.concat(chunks).toString("utf8");
 }
+
+test("checks every registry example together and keeps Tree View labels readable", async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  const dialog = await openDocumentDialog(page);
+  const source = DIAGRAM_CAPABILITIES.map(
+    ({ exampleFile }) =>
+      "~~~mermaid\n" + readFileSync("examples/" + exampleFile, "utf8").trimEnd() + "\n~~~"
+  ).join("\n\n");
+  await dialog.getByRole("textbox", { name: "Markdown source" }).fill(source);
+  await dialog.getByRole("button", { name: "Check diagrams" }).click();
+  const save = dialog.getByRole("button", { name: "Save report" });
+  await expect(save).toBeEnabled({ timeout: 120_000 });
+  const { diagrams } = JSON.parse(await downloadText(page, save, /\.json$/));
+  expect(diagrams.map((row: { family: string }) => row.family)).toEqual(
+    DIAGRAM_CAPABILITIES.map((cap) => cap.id)
+  );
+  expect(diagrams.filter((row: { status: string }) => row.status === "error")).toEqual([]);
+  for (const family of ["treeView", "eventModeling", "cynefin", "railroad"]) {
+    const row = diagrams.find((entry: { family: string }) => entry.family === family);
+    expect(row.after.total, family).toBeGreaterThan(0);
+    expect(row.after.failed, family).toBe(0);
+  }
+});
 
 test("checks multiple Mermaid families, exports edited Markdown, and downloads source-free evidence", async ({
   page,

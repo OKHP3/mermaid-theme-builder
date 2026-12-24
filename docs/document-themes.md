@@ -26,6 +26,8 @@ Editing invalidates the previous check. **Stop check** cancels the remaining wor
 
 ## Boundaries
 
+The registry includes a source file for each of the 35 families. A separate test renders them individually with Mermaid 13. A second check runs them together as a document. With the default Classic theme, 31 blocks were ready, Kanban had unmeasured labels, Architecture produced renderer warnings, Ishikawa kept its existing directive and `info` stayed unchanged. This result describes the supplied examples. Check your own diagrams and destination before publishing.
+
 The scanner recognizes standalone backtick and tilde Mermaid fences with up to three leading spaces, skips fenced examples and standalone HTML comments, and uses nearby headings as navigation hints. It is intentionally a subset of Markdown. Check embedded HTML, container syntax such as nested lists or block quotes, and unusual template languages separately. Clipboard and text editors can normalize line endings. The saved Markdown preserves original lines as received, including CRLF on a whole-document paste where the browser supplies it.
 
 Document theming only changes a generated header. It never adds badges, timestamps or diagram nodes. Each generated header ends with a Mermaid comment carrying a small edit stamp. Keep the comment to allow updates. An edited header is left alone. The stamp detects ordinary edits and provides no authenticity guarantee.

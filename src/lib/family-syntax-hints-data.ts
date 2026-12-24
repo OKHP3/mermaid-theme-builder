@@ -117,7 +117,7 @@ export const HINTS: FamilySyntaxHint[] = [
   {
     family: "requirementDiagram",
     keyIdiom:
-      'requirementDiagram\n  requirement Auth_Req {\n    id: 1\n    text: "System must authenticate users"\n    risk: high\n    verifyMethod: test\n  }\n  element AuthModule {\n    type: simulation\n  }\n  Auth_Req - satisfies -> AuthModule',
+      'requirementDiagram\n  requirement Auth_Req {\n    id: 1\n    text: "System must authenticate users"\n    risk: high\n    verifyMethod: test\n  }\n  element AuthModule {\n    type: simulation\n  }\n  AuthModule - satisfies -> Auth_Req',
     classDefStatus: "no",
     themingNote:
       "Requirement box backgrounds, borders, and text respond to themeVariables. Relationship lines use lineColor.",
@@ -181,7 +181,7 @@ export const HINTS: FamilySyntaxHint[] = [
   {
     family: "venn",
     keyIdiom:
-      "venn-beta\n  A[Measure]\n  B[Document]\n  C[Diagram]\n  A&B[Auditable Records]\n  A&B&C[Visual Governance]",
+      'venn-beta\n  set A ["Measure"]\n  set B ["Document"]\n  set C ["Diagram"]\n  union A, B ["Auditable Records"]\n  union A, B, C ["Visual Governance"]',
     classDefStatus: "no",
     themingNote:
       "Experimental. Circle fill colors and label text respond partially to themeVariables. Background applies reliably. Validate in your target renderer before publication.",
@@ -197,23 +197,22 @@ export const HINTS: FamilySyntaxHint[] = [
   {
     family: "wardley",
     keyIdiom:
-      "wardley-beta\n  title Evolution Map\n  anchor User [0.95, 0.50]\n  component Service [0.65, 0.45]\n  component Platform [0.35, 0.30]\n  User --> Service\n  Service --> Platform",
+      "wardley-beta\n  title Evolution Map\n  anchor User [0.95, 0.50]\n  component Service [0.65, 0.45]\n  component Platform [0.35, 0.30]\n  User -> Service\n  Service -> Platform",
     classDefStatus: "no",
     themingNote:
       "Beta. themeVariables apply to background colors. Component node and evolution axis styles are primarily managed by Mermaid's internal Wardley renderer. handDrawn look is not supported.",
   },
   {
     family: "treeView",
-    keyIdiom:
-      'treeView-beta\n  root["/"]\n    src["src/"]\n      lib["lib/"]\n        themeEngine.ts\n    public["public/"]',
+    keyIdiom: "treeView-beta\n  src/\n    lib/\n      theme-engine.ts\n    components/",
     classDefStatus: "no",
     themingNote:
-      "Experimental. Theming support is limited — background and primary text colors apply. This diagram type may not be stable across Mermaid versions.",
+      "Mermaid 13 uses separate colors for labels, directory names and descriptions. Check the background at your destination.",
   },
   {
     family: "eventModeling",
     keyIdiom:
-      "eventmodeling\n  title Order Lifecycle\n  Command PlaceOrder\n  Event OrderPlaced\n  Command ShipOrder\n  Event OrderShipped",
+      "eventmodeling\n  tf 01 cmd PlaceOrder\n  tf 02 evt OrderPlaced\n  tf 03 rmo OrderStatus",
     classDefStatus: "no",
     themingNote:
       "New in Mermaid 11.15.0. Background and primary colors from themeVariables apply; per-element styling is not available. Not available in Mermaid installations older than 11.15.0.",
