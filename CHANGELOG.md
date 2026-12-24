@@ -2,6 +2,24 @@
 
 ---
 
+## [0.16.1] - 2026-12-24
+
+### Added
+- Write the reference files of the Mermaid skill family. Twelve of them were empty outlines: BPMN elements, gateways, swimlanes, sub-processes, C4, architecture, solution patterns, ER and class diagrams, schema documentation, output formats and publishing. A reference for block and packet diagrams and two process examples are new.
+- List all 35 diagram types of Mermaid 13 in the core skill, with the word that draws in every version since the type appeared. The list stopped at 27 types and Mermaid 11.15.
+- Draw SVG and text in the publish skill with the command that ships with Mermaid 13, without a browser. PNG still uses mermaid-cli. Both versions are pinned.
+- Test every diagram in the skill references against Mermaid's grammar, and the list of types against the registry.
+
+### Changed
+- Follow BPMN in the `okhp3-mermaid-bpmn` skill: one shape for every task, and a thin, double or thick ring for start, intermediate and end events. Recommend real swimlanes from Mermaid 11.16. Drop the claim that no other skill covers BPMN.
+- Bring back the worked examples and renderer tests that only the copies in OKHP3/skillz had.
+
+### Fixed
+- Keep a translucent theme background translucent in SVG and PNG downloads.
+- Stop the repair skill from moving the diagram type above the front matter.
+
+---
+
 ## [0.16.0] - 2026-12-24
 
 ### Added

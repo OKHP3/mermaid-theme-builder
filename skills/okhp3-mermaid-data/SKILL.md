@@ -9,7 +9,7 @@ description: >
 license: MIT
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "0.3.0"
+  version: "0.4.0"
   category: diagramming
   catalog_display_name: "Data Models"
   catalog_role: "domain"

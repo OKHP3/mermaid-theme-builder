@@ -11,7 +11,8 @@ description: >
 license: MIT
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "0.3.0"
+  version: "0.4.0"
+  maturity: usable
   category: diagramming
   catalog_display_name: "Repair"
   catalog_role: "workflow"
@@ -79,7 +80,16 @@ Fix: convert to plain text equivalent. Do not change the semantic content of the
 Fix: correct the JSON syntax. Do not alter the values inside the config block.
 
 **Diagram type keyword on the wrong line.**
-Fix: move the type declaration to line 1. Do not alter the diagram body.
+Fix: make the type declaration the first line after any front matter and comments. Do not alter the diagram body.
+
+**Node ID that reads as an arrowhead.**
+`x-->y` and `a---oB` fail or draw a cross or circle, because `x` and `o` next to a link are arrowheads. Fix: put a space between the ID and the link, or rename the ID.
+
+**Diagram type that the host does not know.**
+The source is correct and the host is too old. Check the "Since" column in `okhp3-mermaid-core/references/type-selection-matrix.md`. Fix: use the `-beta` name if the host knows only that. Otherwise say which version the type needs. Do not redraw it as another type without asking.
+
+**Front matter that is not on the first line.**
+Fix: move the block between the `---` lines to the top. Do not alter its values.
 
 If the failure mode does not match any of these patterns, describe the error and the affected line(s) before attempting a fix. Attempting a repair without understanding the failure mode often introduces new failures.
 

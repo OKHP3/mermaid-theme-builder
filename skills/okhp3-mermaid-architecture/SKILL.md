@@ -11,7 +11,7 @@ description: >
 license: MIT
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "0.3.0"
+  version: "0.4.0"
   category: diagramming
   catalog_display_name: "Architecture"
   catalog_role: "domain"
@@ -65,19 +65,20 @@ Integration flows, service topology, and data flow diagrams. See `references/sol
 
 ## Block & packet diagrams
 
-For high-level system overviews (`block-beta`) and protocol/network-level detail (`packet-beta`), routed here from core's type matrix. **Status:** patterns not yet authored — this is a Phase 2 deliverable, not a Phase 1 gap concealed as complete. Until `references/` covers these two types, treat any block/packet output as unreviewed against a local pattern and say so.
+For high-level system overviews (`block-beta`) and protocol/network-level detail (`packet-beta`), routed here from core's type matrix. See `references/block-and-packet.md`.
 
 ## Resource routing
 
 - Read `references/c4-patterns.md` before drafting any C4 layer.
 - Read `references/architecture-beta.md` before drafting an `architecture-beta` diagram.
+- Read `references/block-and-packet.md` before drafting a block or packet diagram.
 - Read `references/solution-patterns.md` for integration/topology/data-flow diagrams.
 - Load `okhp3-mermaid-core` first in every case for audience, type selection, and theming.
 - Hand off to `okhp3-mermaid-publish` once all three gates pass.
 
 ## Evaluation and release
 
-No `evals/` or `benchmarks/` directory exists yet. Evaluation status is **not-run**. A minimal design should cover: (1) a normal-path C4 Context→Container pair with coherent names; (2) an edge case — a request for block/packet notation, where the correct behavior is to disclose the Phase 2 gap rather than invent unreviewed patterns; (3) a safety case — a request to diagram an unconfirmed/proposed system, where the correct behavior is to label it as proposed rather than assert it as existing.
+No `evals/` or `benchmarks/` directory exists yet. Evaluation status is **not-run**. A minimal design should cover: (1) a normal-path C4 Context→Container pair with coherent names; (2) an edge case — a request for an icon that the host does not have, where the correct behavior is to use a built-in icon and name the product in the label; (3) a safety case — a request to diagram an unconfirmed/proposed system, where the correct behavior is to label it as proposed rather than assert it as existing.
 
 ---
 

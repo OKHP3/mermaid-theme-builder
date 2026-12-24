@@ -12,7 +12,8 @@ description: >
 license: MIT
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "0.3.0"
+  version: "0.4.0"
+  maturity: usable
   category: diagramming
   catalog_display_name: "Update"
   catalog_role: "workflow"
@@ -53,6 +54,7 @@ Applies targeted changes to an existing diagram while preserving everything the 
 
 Take the full `.mmd` source as input. Identify and preserve (do not touch) the following before making any changes:
 
+- Front matter between the `---` lines (title, `config`)
 - `%%{init}%%` configuration block (theme, themeVariables, renderer config)
 - All `classDef` declarations
 - All `class <nodeID> <className>` assignments

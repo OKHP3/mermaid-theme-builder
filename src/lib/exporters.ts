@@ -54,7 +54,8 @@ function paintBackground(svg: string, background: string): string {
     .split(/[\s,]+/);
   if (!color?.a || viewBox?.length !== 4) return svg;
   const [x, y, width, height] = viewBox.map(Number);
-  const rect = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${toHex(color)}"/>`;
+  const opacity = color.a < 1 ? ` fill-opacity="${Number(color.a.toFixed(3))}"` : "";
+  const rect = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${toHex(color)}"${opacity}/>`;
   return svg.replace(SVG_OPENING, (opening) => opening + rect);
 }
 

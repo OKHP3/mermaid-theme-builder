@@ -89,6 +89,16 @@ describe("renderToSvg", () => {
     );
   });
 
+  it("keeps a translucent background translucent", async () => {
+    vi.mocked(mermaid.render).mockResolvedValueOnce({
+      svg: '<svg viewBox="0 0 10 10"><g/></svg>',
+      bindFunctions: undefined,
+    });
+    expect(
+      await renderToSvg("flowchart LR\n  A --> B", undefined, { background: "#00000080" })
+    ).toContain('fill="#000000" fill-opacity="0.502"');
+  });
+
   it.each(["transparent", 'red"/><script>alert(1)</script>', 'rgb(1,2,3)"/><script/>'])(
     "never writes an imported background into the file as is: %s",
     async (background) => {
