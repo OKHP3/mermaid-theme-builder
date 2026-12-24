@@ -14,7 +14,7 @@ import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
 import type { RendererProfile } from "@/data/renderer-parity";
 import { getRendererDefaultOutputFormat, runsOlderMermaid } from "@/data/renderer-parity";
 import type { MermaidLook } from "@/lib/theme-engine";
-import { CLASSDEF_CAPABLE_FAMILIES, resolveMermaidConfigTarget } from "@/lib/theme-engine";
+import { resolveMermaidConfigTarget } from "@/lib/theme-engine";
 import { readsOnAnyPage } from "@/lib/family-theming";
 import { FamilySyntaxHint } from "@/components/FamilySyntaxHint";
 import type { Palette } from "@/lib/palettes";
@@ -64,72 +64,47 @@ export function buildPreflightReport(opts: {
   const items: PreflightItem[] = [];
   let hasIssues = false;
 
-  // ── 1. Theme-variable coverage ──────────────────────────────────────────
+  // ── 1. Theme coverage ───────────────────────────────────────────────────
   const confidence = capability?.themeConfidence ?? "not-applicable";
-  switch (confidence) {
-    case "high":
-      items.push({
-        status: "preserved",
-        feature: "Theme colors",
-        detail: "Full themeVariable coverage — all palette colors apply as expected.",
-      });
-      break;
-    case "medium":
-      items.push({
-        status: "degraded",
-        feature: "Theme colors",
-        detail:
-          "Partial coverage — primary / secondary / tertiary colors apply; some diagram-specific elements may use Mermaid's internal defaults.",
-      });
-      hasIssues = true;
-      break;
-    case "generic-only":
-      items.push({
-        status: "degraded",
-        feature: "Theme colors",
-        detail:
-          "Background and text colors apply; diagram-specific fills (bars, slices, branches) use Mermaid's internal palette and cannot be overridden via themeVariables.",
-      });
-      hasIssues = true;
-      break;
-    case "low":
-    case "not-applicable":
-      items.push({
-        status: "unsupported",
-        feature: "Theme colors",
-        detail: "Theme variables do not apply to this diagram type.",
-      });
-      hasIssues = true;
-      break;
+  const themeNeedsNewer =
+    rendererProfile !== undefined &&
+    runsOlderMermaid(rendererProfile, capability?.themeNeedsMermaid);
+  if (capability) {
+    const isFull = confidence === "high" && !themeNeedsNewer;
+    items.push({
+      status: isFull ? "preserved" : themeNeedsNewer ? "unsupported" : "degraded",
+      feature: "Theme colors",
+      detail: capability.notes,
+    });
+    if (!isFull) hasIssues = true;
   }
 
   // ── 2. classDef support ─────────────────────────────────────────────────
-  if (CLASSDEF_CAPABLE_FAMILIES.includes(family)) {
-    const cdSupported = capability?.supportsClassDef ?? false;
+  if (capability && capability.classDef !== "none") {
+    const isFull = capability.classDef === "full";
     items.push({
-      status: cdSupported ? "preserved" : "degraded",
-      feature: "Per-node color classes (classDef)",
-      detail: cdSupported
-        ? "classDef fully supported — per-node color overrides work as expected."
-        : "classDef is not supported for this diagram type; palette-level theming only.",
+      status: isFull ? "preserved" : "degraded",
+      feature: "Style classes (classDef)",
+      detail: isFull
+        ? "Every class in the class library works here"
+        : "This type takes classes, but not every one in the class library",
     });
-    if (!cdSupported) hasIssues = true;
   }
 
   // ── 3. Look support ─────────────────────────────────────────────────────
   if (look !== "classic") {
-    const supportedLooks = capability?.supportedLooks ?? [];
-    const lookOk = supportedLooks.length === 0 || supportedLooks.includes(look);
+    const isSupported = capability?.supportedLooks.includes(look) ?? true;
     const lookLabel = look === "neo" ? "Neo" : "Hand Drawn";
+    const typeLabel = capability?.displayName ?? family;
     items.push({
-      status: lookOk ? "preserved" : "unsupported",
+      status: isSupported ? "preserved" : "degraded",
       feature: `Look: ${lookLabel}`,
-      detail: lookOk
-        ? `'${lookLabel}' look is supported for ${capability?.displayName ?? family}.`
-        : `'${lookLabel}' look is NOT supported for ${capability?.displayName ?? family}.`,
-      actionLabel: lookOk ? undefined : "Look picker → Classic",
+      detail: isSupported
+        ? `${lookLabel} changes how a ${typeLabel} is drawn`
+        : `Mermaid draws a ${typeLabel} the same way in every look`,
+      actionLabel: isSupported ? undefined : "Look picker → Classic",
     });
-    if (!lookOk) hasIssues = true;
+    if (!isSupported) hasIssues = true;
   }
 
   // ── 4. Renderer-specific checks ─────────────────────────────────────────
@@ -183,8 +158,8 @@ export function buildPreflightReport(opts: {
 
     // classDef on renderer
     if (
-      CLASSDEF_CAPABLE_FAMILIES.includes(family) &&
-      capability?.supportsClassDef &&
+      capability &&
+      capability.classDef !== "none" &&
       rendererProfile.classDefSupport !== "full"
     ) {
       items.push({

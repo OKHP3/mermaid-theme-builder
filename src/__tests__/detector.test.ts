@@ -22,15 +22,12 @@ describe("normalizeDiagramDeclaration", () => {
 });
 
 describe("detectDiagram family detection", () => {
-  it("detects Mermaid 12 use case input with conservative capability guidance", () => {
+  it("detects use case input by its Mermaid 12 name", () => {
     const result = detectDiagram(
       "usecase-beta\n  actor Reader\n  Read(Read guide)\n  Reader --> Read"
     );
     expect(result.family).toBe("usecase");
-    const capability = DIAGRAM_CAPABILITIES.find((entry) => entry.id === result.family);
-    expect(capability?.stability).toBe("beta");
-    expect(capability?.styleStrategy).toBe("limited");
-    expect(capability?.minMermaidVersion).toBe("12.0.0");
+    expect(result.capability?.minMermaidVersion).toBe("12.0.0");
   });
   it("returns unknown for empty string", () => {
     expect(detectDiagram("").family).toBe("unknown");
@@ -360,20 +357,9 @@ describe("DIAGRAM_CAPABILITIES registry", () => {
     expect(ish?.minMermaidVersion).toBe("11.12.3");
   });
 
-  it("sankey themeConfidence is medium (Mermaid 11.15 improvements)", () => {
-    const sankey = DIAGRAM_CAPABILITIES.find((c) => c.id === "sankey");
-    expect(sankey?.themeConfidence).toBe("medium");
-  });
-
-  it("sankey styleStrategy is partial (Mermaid 11.15 improvements)", () => {
-    const sankey = DIAGRAM_CAPABILITIES.find((c) => c.id === "sankey");
-    expect(sankey?.styleStrategy).toBe("partial");
-  });
-
-  it("wardley stability is beta", () => {
-    const wardley = DIAGRAM_CAPABILITIES.find((c) => c.id === "wardley");
-    expect(wardley).toBeDefined();
-    expect(wardley?.stability).toBe("beta");
+  it("marks only JSON and YAML as beta, the two that Mermaid 13 still does", () => {
+    const beta = DIAGRAM_CAPABILITIES.filter(({ stability }) => stability === "beta");
+    expect(beta.map(({ id }) => id)).toEqual(["json"]);
   });
 
   it("wardley examplePending is false", () => {

@@ -14,16 +14,16 @@ describe("cross-diagram previews", () => {
     }
   });
 
-  it("separates local coverage from destination limits and unknown destinations", () => {
-    const sample = CROSS_DIAGRAM_SAMPLES[0];
-    expect(previewCompatibility(sample.capability, "notion", "handDrawn")).toMatchObject({
+  it("says what a destination does with the theme, and when none is chosen", () => {
+    expect(previewCompatibility("notion")).toMatchObject({
       destination: "Notion",
-      look: "None",
+      fonts: "None",
       externalValidation: "External renderer not validated",
     });
-    expect(previewCompatibility(sample.capability, "missing", "classic").destination).toBe(
-      "Choose a destination in Apply"
-    );
+    expect(previewCompatibility("missing")).toMatchObject({
+      destination: "Choose a destination in Apply",
+      colors: "Not checked",
+    });
   });
 
   it("serializes rendering and recovers after failure", async () => {

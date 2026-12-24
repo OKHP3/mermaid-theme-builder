@@ -2,7 +2,6 @@ import { EXAMPLE_CATALOG, type ExampleEntry } from "@/data/example-library";
 import { DIAGRAM_CAPABILITIES, type DiagramCapability } from "@/data/mermaid-capabilities";
 import { getRendererById, supportLabel } from "@/data/renderer-parity";
 import { detectDiagram } from "@/lib/detector";
-import type { MermaidLook } from "@/lib/theme-engine";
 
 export interface DiagramSample {
   entry: ExampleEntry;
@@ -22,23 +21,12 @@ export const CROSS_DIAGRAM_SAMPLES: DiagramSample[] = DIAGRAM_CAPABILITIES.flatM
   return entry ? [{ entry, capability }] : [];
 });
 
-export function previewCompatibility(
-  capability: DiagramCapability,
-  rendererTarget: string,
-  look: MermaidLook
-) {
+/** What the chosen destination does with the theme, for the caption above the samples. */
+export function previewCompatibility(rendererTarget: string) {
   const renderer = getRendererById(rendererTarget);
   return {
-    family: capability.displayName,
-    coverage: capability.styleStrategy === "full" ? "Full theme surface" : "Limited theme surface",
     destination: renderer?.displayName ?? "Choose a destination in Apply",
     colors: renderer ? supportLabel(renderer.themeVariableSupport) : "Not checked",
-    look:
-      capability.supportedLooks?.length && !capability.supportedLooks.includes(look)
-        ? "Not supported by this family"
-        : renderer
-          ? supportLabel(renderer.looksSupported[look])
-          : "Not checked",
     fonts: renderer ? supportLabel(renderer.customFontSupport) : "Not checked",
     externalValidation: "External renderer not validated",
   };

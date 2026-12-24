@@ -96,11 +96,7 @@ export function ThemeSheet({ options, background, onOpenSample, onUseTheme }: Th
     };
   }, [options, scope]);
 
-  const guidance = previewCompatibility(
-    CROSS_DIAGRAM_SAMPLES[0].capability,
-    options.rendererTarget ?? "",
-    options.look ?? "classic"
-  );
+  const guidance = previewCompatibility(options.rendererTarget ?? "");
 
   return (
     <section className="theme-sheet" aria-label="Cross-diagram sample gallery">

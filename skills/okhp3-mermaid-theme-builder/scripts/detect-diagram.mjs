@@ -30,11 +30,10 @@ export function detectDiagramFamily(code) {
 
 function list() {
   console.log(`Mermaid ${MERMAID_VERSION_VERIFIED}: ${DIAGRAM_CAPABILITIES.length} families`);
-  console.log("id | name | stability | styling | classDef");
+  console.log("id | name | stability | theme | classDef");
   for (const cap of DIAGRAM_CAPABILITIES) {
-    const classDef = cap.supportsClassDef ? "yes" : "no";
     console.log(
-      `${cap.id} | ${cap.displayName} | ${cap.stability} | ${cap.styleStrategy} | ${classDef}`
+      `${cap.id} | ${cap.displayName} | ${cap.stability} | ${cap.themeConfidence} | ${cap.classDef}`
     );
   }
   console.log(`\n${BUILTIN_PALETTES.length} palettes\nid | name | use`);

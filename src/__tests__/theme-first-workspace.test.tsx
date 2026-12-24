@@ -83,7 +83,7 @@ describe("Theme-first Apply workspace", () => {
   });
 
   it("keeps family-only guidance reachable without an external renderer", () => {
-    render(<ApplyTab {...props} inputCode={'pie\n "First" : 50\n "Second" : 50'} />);
+    render(<ApplyTab {...props} inputCode={'json\n{"first": 50, "second": 50}'} />);
     expect(screen.getByText("Review compatibility guidance")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Expand preflight report details" }));
     expect(screen.getByText("Compatibility Preflight")).toBeTruthy();
