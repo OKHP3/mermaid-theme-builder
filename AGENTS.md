@@ -597,7 +597,7 @@ ecosystem palettes only.
 This repository is the visual governance layer in the OKHP³ Visual Language Stack.
 Sibling projects include:
 
-- **BPMN for Mermaid** (`okhp3-bpmn-for-mermaid`) -- process structure and workflow
+- **BPMN for Mermaid** (`okhp3-visual-process-modeling`) -- process structure and workflow
   modeling notation layer
 - **skillz** -- agent-skill execution substrate; this repo ships as the
   `okhp3-mermaid-theme-builder` skillz-compatible skill package
