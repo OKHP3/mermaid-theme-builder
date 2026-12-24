@@ -23,6 +23,8 @@ interface DiagramPreviewPanelProps {
   diagrams: DiagramEntry[];
   safeDiagramIdx: number;
   onActiveDiagramIdxChange: (updater: number | ((prev: number) => number)) => void;
+  /** Page color the active theme declares. Used for the themed preview only. */
+  themeCanvasColor?: string;
 }
 
 export function DiagramPreviewPanel({
@@ -38,6 +40,7 @@ export function DiagramPreviewPanel({
   diagrams,
   safeDiagramIdx,
   onActiveDiagramIdxChange,
+  themeCanvasColor,
 }: DiagramPreviewPanelProps) {
   const previewCode = previewMode === "themed" ? themedCode : activeDiagramCode;
 
@@ -207,7 +210,12 @@ export function DiagramPreviewPanel({
           {previewMode === "diff" ? (
             <DiffView oldText={activeDiagramCode} newText={themedCode} className="w-full h-full" />
           ) : (
-            <MermaidPreview code={previewCode} className="w-full h-full" typography={typography} />
+            <MermaidPreview
+              code={previewCode}
+              className="w-full h-full"
+              typography={typography}
+              canvasColor={previewMode === "themed" ? themeCanvasColor : undefined}
+            />
           )}
         </div>
       )}

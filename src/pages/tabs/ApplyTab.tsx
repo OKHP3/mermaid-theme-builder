@@ -29,6 +29,7 @@ import { DiagramDetectHeader } from "./apply/DiagramDetectHeader";
 import { PreflightPanel, buildPreflightReport } from "./apply/PreflightPanel";
 import { DiagramPreviewPanel, type PreviewMode } from "./apply/DiagramPreviewPanel";
 import { ExportToolbar } from "./apply/ExportToolbar";
+import { declaredCanvas } from "@/lib/legibility";
 import { ColorEditorPanel } from "./apply/ColorEditorPanel";
 
 interface ApplyTabProps {
@@ -625,6 +626,7 @@ export function ApplyTab({
               diagrams={diagrams}
               safeDiagramIdx={safeDiagramIdx}
               onActiveDiagramIdxChange={setActiveDiagramIdx}
+              themeCanvasColor={declaredCanvas(selectedPalette.colors)}
             />
           </div>
         </section>

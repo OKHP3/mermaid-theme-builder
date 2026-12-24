@@ -23,6 +23,9 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 - **Renderer-aware output format** — toggle between `%%{init}%%` directive and YAML frontmatter; defaults to the recommended format per renderer
 - **Built-in brand palettes** — Overkill Hill P³, AskJamie, Glee-fully, plus Ocean Depth, Forest Sage, Slate Ember, Violet Mist and more
 - **Two-way color editor** — click swatches, preview updates live
+- **Legibility check** - every preview measures label contrast against WCAG AA, lists each color pairing, and can outline low-contrast labels. Compose shows a contrast grid with one-step fixes. See [legibility](docs/legibility.md).
+- **Legibility guard** - derived label and fill pairings are kept at AA when a theme is applied. Colors you declare are never rewritten.
+- **Color vision simulation** - preview any diagram as protanopia, deuteranopia, tritanopia, or without color. Approximate, and never applied to exports.
 - **8-format Download menu** — `.mermaid`, `.svg`, `.png`, `.theme.json`, `.md`, `.txt` (scaffold), `.css`, `.bundle.json`
 - **Renderer-aware warnings** — contextual alerts when selected look is unsupported by target renderer
 - **Stroke/border width control** — per-diagram node border width stepper in Compose (Default, 1–4 px)

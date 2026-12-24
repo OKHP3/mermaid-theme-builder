@@ -127,7 +127,7 @@ export interface ExportOptions {
 }
 
 const TOOL_URL = "https://overkillhill.com/projects/mermaid-theme-builder/";
-const TOOL_VERSION = "0.12.1";
+const TOOL_VERSION = "0.13.0";
 
 export function resolveMermaidConfigTarget(
   options: Pick<ExportOptions, "rendererTarget" | "configTarget">
@@ -229,10 +229,11 @@ function resolveThemeVariables(
   family: DiagramFamily,
   configTarget: MermaidConfigTarget,
   fontSize?: string,
-  typography?: TypographySettings
+  typography?: TypographySettings,
+  look?: MermaidLook
 ): Record<string, ThemeVariableValue> {
   const baseVars = buildThemeVars(palette);
-  const overlay = familyThemeOverlay(palette, family, configTarget === "mermaid-13");
+  const overlay = familyThemeOverlay(palette, family, configTarget === "mermaid-13", look);
   // Base palette tokens win over family-derived defaults so user edits propagate.
   const vars = { ...overlay, ...baseVars };
 
@@ -269,7 +270,7 @@ function buildInitDirective(
   advanced: AdvancedMermaidConfig | undefined,
   configTarget: MermaidConfigTarget
 ): string {
-  const vars = resolveThemeVariables(palette, family, configTarget, fontSize, typography);
+  const vars = resolveThemeVariables(palette, family, configTarget, fontSize, typography, look);
 
   const varEntries = Object.entries(vars)
     .filter(([k]) => k !== "fontFamily")
@@ -569,7 +570,7 @@ function buildFrontmatter(
   advanced: AdvancedMermaidConfig | undefined,
   configTarget: MermaidConfigTarget
 ): string {
-  const vars = resolveThemeVariables(palette, family, configTarget, fontSize, typography);
+  const vars = resolveThemeVariables(palette, family, configTarget, fontSize, typography, look);
 
   const varEntries = Object.entries(vars)
     .filter(([k]) => k !== "fontFamily")
