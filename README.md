@@ -10,11 +10,15 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 
 **[Live Tool](https://okhp3.github.io/mermaid-theme-builder/)** · **[Project Page](https://overkillhill.com/projects/mermaid-theme-builder/)** · **[Article](https://overkillhill.com/writings/first-diagram-is-a-liar/)**
 
+**New here?** Start with the [visual guide](docs/visual-guide.md). **Working with an AI agent?** Point it at the [agent quickstart](docs/agent-quickstart.md) or at [`llms.txt`](https://okhp3.github.io/mermaid-theme-builder/llms.txt).
+
 ![Mermaid Theme Builder — Apply tab showing the Extract navigation tab, palette picker, %%{init}%% and YAML format toggle, code panel, and live themed preview](docs/screenshot-latest.jpg)
 
 ---
 
 ## Features
+
+- **[Theme a document](docs/document-themes.md)** in Apply. Paste Markdown, check every eligible Mermaid block, compare label contrast, and save the changes you choose. Take a style brief to the next document.
 
 - **35 diagram families** detected, with 19 native and 16 partial entries. The registry tracks 10 additional gaps.
 - **3 rendering looks** include Classic, Neo, and Hand-Drawn. The preview reports settings that Mermaid ignores.
@@ -220,6 +224,8 @@ Built by [OverKill Hill P³](https://overkillhill.com/).
 This repo ships a SKILL.md-compatible agent skill at `skills/okhp3-mermaid-theme-builder/`. It packages the theming logic (palette registry, renderer profiles, prompt scaffold generation) into a headless, browser-free format consumable by Claude Code, GitHub Copilot, Cursor, Gemini CLI, VS Code, and OpenAI Codex.
 
 **Skill path:** `skills/okhp3-mermaid-theme-builder/SKILL.md`
+
+**Agent quickstart:** [`docs/agent-quickstart.md`](docs/agent-quickstart.md) maps common requests to exact actions, lists the script signatures, and records where the skill and the app differ.
 
 **Trigger example:**
 

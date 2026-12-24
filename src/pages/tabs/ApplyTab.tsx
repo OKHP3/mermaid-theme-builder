@@ -31,6 +31,7 @@ import { DiagramPreviewPanel, type PreviewMode } from "./apply/DiagramPreviewPan
 import { ExportToolbar } from "./apply/ExportToolbar";
 import { declaredCanvas } from "@/lib/legibility";
 import { ColorEditorPanel } from "./apply/ColorEditorPanel";
+import { DocumentThemes } from "./apply/DocumentThemes";
 
 interface ApplyTabProps {
   completeTheme?: GovernanceProfile;
@@ -152,6 +153,7 @@ export function ApplyTab({
   advancedMermaidConfig = {},
 }: ApplyTabProps) {
   const [showColorEditor, setShowColorEditor] = useState(false);
+  const [showDocument, setShowDocument] = useState(false);
   const [advisoryDismissed, setAdvisoryDismissed] = useState(false);
   const [familyHintDismissed, setFamilyHintDismissed] = useState(false);
   const [showScaffoldModal, setShowScaffoldModal] = useState(false);
@@ -448,6 +450,13 @@ export function ApplyTab({
 
   return (
     <div className="theme-workbench" data-workspace-focus={workspaceFocus}>
+      {showDocument && (
+        <DocumentThemes
+          input={inputCode}
+          options={exportOptions}
+          onClose={() => setShowDocument(false)}
+        />
+      )}
       <header className="workspace-header">
         <div className="workspace-identity">
           <span className="workspace-eyebrow">Use your theme</span>
@@ -470,6 +479,14 @@ export function ApplyTab({
             }}
           >
             Paste next diagram
+          </button>
+          <button
+            type="button"
+            className="workspace-button"
+            aria-haspopup="dialog"
+            onClick={() => setShowDocument(true)}
+          >
+            Theme a document
           </button>
           <button type="button" className="workspace-button" onClick={() => onSwitchTab("compose")}>
             Edit theme

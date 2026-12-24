@@ -46,6 +46,10 @@ Flat pnpm workspace. The Mermaid Theme Builder is the root application package, 
 
 ## Artifact
 
+### Document themes
+
+Version 0.14.0 adds a transient Markdown review in Apply. Follow the [document smoke test](docs/document-themes.md) after a fresh build. The document stays in the open dialog. The root package owns the feature and the renderer. Keep the two Replit packages separate.
+
 ### Mermaid 13 compatibility
 
 The 0.12.0 package uses Mermaid 13.0.0 with built-in ZenUML, ELK layout loaders and the hand-drawn plugin. Node 26.15.1 and Python 3.15.3 are CI pins. The workspace selectors remain separate. Verify the actual host before changing them. See [the migration review](docs/mermaid-13-review.md).

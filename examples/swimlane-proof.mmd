@@ -1,0 +1,10 @@
+swimlane-beta LR
+  subgraph Author
+    Draft
+    Revise
+  end
+  subgraph Editor
+    Review
+    Approve
+  end
+  Draft --> Review --> Revise --> Approve

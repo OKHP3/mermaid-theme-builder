@@ -788,8 +788,8 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
       "Sense-making workshops, decision context mapping, organizational complexity analysis.",
     warning:
       "Beta. Validate Cynefin rendering in the target Mermaid environment before publication.",
-    exampleFile: null,
-    examplePending: true,
+    exampleFile: "cynefin-review.mmd",
+    examplePending: false,
     minMermaidVersion: "11.16.0",
     supportedLooks: ["classic"],
     unsupportedLooks: ["neo", "handDrawn"],
@@ -814,8 +814,8 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
       "Language syntax references, parser documentation, command and configuration grammar.",
     warning:
       "Beta. Validate Railroad Diagram rendering in the target Mermaid environment before publication.",
-    exampleFile: null,
-    examplePending: true,
+    exampleFile: "railroad-export.mmd",
+    examplePending: false,
     minMermaidVersion: "11.16.0",
     supportedLooks: ["classic"],
     unsupportedLooks: ["neo", "handDrawn"],
@@ -840,8 +840,8 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
       "Cross-functional workflows, ownership mapping, service handoffs, and process responsibility analysis.",
     warning:
       "Beta. Validate Swimlane Diagram rendering in the target Mermaid environment before publication.",
-    exampleFile: null,
-    examplePending: true,
+    exampleFile: "swimlane-proof.mmd",
+    examplePending: false,
     minMermaidVersion: "11.16.0",
     supportedLooks: ["classic"],
     unsupportedLooks: ["neo", "handDrawn"],
@@ -864,8 +864,8 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
     bestUsedFor: "System scope and actor interactions.",
     warning:
       "Requires Mermaid 12.0.0 or newer. Validate in the target renderer before publication.",
-    exampleFile: null,
-    examplePending: true,
+    exampleFile: "usecase-review.mmd",
+    examplePending: false,
     minMermaidVersion: "12.0.0",
     supportedLooks: ["classic"],
     unsupportedLooks: [],
