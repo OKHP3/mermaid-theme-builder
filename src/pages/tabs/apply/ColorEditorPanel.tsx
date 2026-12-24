@@ -1,13 +1,13 @@
 import { useEffect, useRef } from "react";
 import type { DiagramFamily } from "@/data/mermaid-capabilities";
-import type { Palette } from "@/lib/palettes";
+import type { Palette, ThemeColor } from "@/lib/palettes";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { unusedNote } from "@/lib/color-coverage";
 
 interface ColorEditorPanelProps {
   selectedPalette: Palette;
-  /** The colors this theme started from, by key. */
-  baseValues: Map<string, string>;
+  /** The colors that Reset goes back to. */
+  baseColors: ThemeColor[];
   hasCustomizations: boolean;
   onColorChange: (key: string, value: string) => void;
   onResetPalette: () => void;
@@ -18,7 +18,7 @@ interface ColorEditorPanelProps {
 
 export function ColorEditorPanel({
   selectedPalette,
-  baseValues,
+  baseColors,
   hasCustomizations,
   onColorChange,
   onResetPalette,
@@ -133,7 +133,7 @@ export function ColorEditorPanel({
                 key={color.key}
                 color={color}
                 onChange={onColorChange}
-                baseValue={baseValues.get(color.key)}
+                baseValue={baseColors.find(({ key }) => key === color.key)?.value}
                 note={unusedNote(selectedPalette, color.key, family)}
               />
             ))}

@@ -1,16 +1,15 @@
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
 import type { Palette, ThemeColor } from "@/lib/palettes";
-import { BRAND_PALETTES, UTILITY_PALETTES, baseColorValues, paletteColor } from "@/lib/palettes";
+import { BRAND_PALETTES, UTILITY_PALETTES, paletteColor } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
 import {
   generateThemedCode,
   generateMarkdownExport,
-  generatePromptScaffoldWithFormat,
   resolveMermaidConfigTarget,
   type ExportOptions,
-  type ScaffoldFormat,
   type MermaidLook,
 } from "@/lib/theme-engine";
+import { generatePromptScaffoldWithFormat, type ScaffoldFormat } from "@/lib/prompt-scaffold";
 import { MermaidPreview } from "@/components/MermaidPreview";
 import { PageThemePanel } from "@/components/PageThemePanel";
 import { ThemeSheet } from "@/components/ThemeSheet";
@@ -50,9 +49,9 @@ import {
   enforceHierarchy,
   isDefaultTypography,
   hasFontFamilyInjectionChars,
-  loadGoogleFont,
   sanitizeFontFamily,
 } from "@/lib/typography";
+import { loadWebFont } from "@/lib/web-fonts";
 import type { MyThemeSlot } from "@/lib/my-theme-slots";
 
 const FONT_FAMILY_OPTIONS = [
@@ -86,7 +85,7 @@ function FontFamilySelect({
   // Restored typography settings should load their selected font just as a
   // newly chosen preset does, without requesting unused fonts on page load.
   useEffect(() => {
-    loadGoogleFont(value);
+    void loadWebFont(value);
   }, [value]);
 
   return (
@@ -96,7 +95,7 @@ function FontFamilySelect({
         onChange={(e) => {
           const v = e.target.value;
           if (v === "__custom__") return; // keep current custom value
-          loadGoogleFont(v);
+          void loadWebFont(v);
           onChange(v);
         }}
         className="w-full text-xs bg-background border border-border rounded-md px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
@@ -142,6 +141,8 @@ interface ComposeTabProps {
   selectedPaletteId: string;
   onSelectPalette: (id: string) => void;
   customColors: Record<string, ThemeColor[]>;
+  /** The colors that Reset goes back to. */
+  baseColors?: ThemeColor[];
   onColorChange: (key: string, value: string) => void;
   onResetPalette: () => void;
   hasCustomizations: boolean;
@@ -223,18 +224,9 @@ interface ComposeTabProps {
   onAdvancedMermaidConfigChange?: (v: import("@/lib/theme-engine").AdvancedMermaidConfig) => void;
 }
 
-/**
- * Returns the option label for a preview diagram picker entry.
- * Appends "· Beta" or "· Experimental" when the entry carries that badge,
- * so users see the signal before picking rather than only after.
- * The middle-dot separator matches the badge text used in Examples tab chips
- * (e.g. "Canonical · Beta"), giving a consistent cross-surface signal.
- * "Canonical · Beta" entries surface only the "· Beta" suffix.
- */
+/** Say that a type is in beta before someone picks it. */
 function previewOptionLabel(entry: { label: string; badge?: string }): string {
-  if (entry.badge?.includes("Experimental")) return `${entry.label} · Experimental`;
-  if (entry.badge?.includes("Beta")) return `${entry.label} · Beta`;
-  return entry.label;
+  return entry.badge === "Beta" ? `${entry.label} · Beta` : entry.label;
 }
 
 export function ComposeTab({
@@ -243,6 +235,7 @@ export function ComposeTab({
   onSelectPalette,
   customColors,
   onColorChange,
+  baseColors = [],
   onResetPalette,
   hasCustomizations,
   includeMetaComments,
@@ -447,12 +440,7 @@ export function ComposeTab({
     return DIAGRAM_CAPABILITIES.find((c) => c.id === family) ?? null;
   }, [sampleEntry]);
 
-  // True when the selected preview diagram has limited theme-variable support.
-  const isBetaPreview = Boolean(
-    sampleEntry.badge &&
-    (sampleEntry.badge.includes("Beta") || sampleEntry.badge.includes("Experimental"))
-  );
-  const previewBadgeLabel = sampleEntry.badge?.includes("Experimental") ? "Experimental" : "Beta";
+  const isBetaPreview = sampleEntry.badge === "Beta";
 
   const sampleThemedCode = useMemo(
     () =>
@@ -699,7 +687,6 @@ export function ComposeTab({
     () => [...BRAND_PALETTES, ...UTILITY_PALETTES, ...userPalettes],
     [userPalettes]
   );
-  const baseValues = baseColorValues(selectedPaletteId, allPalettes);
   const isCurrentUserPalette = userPalettes.some((p) => p.id === selectedPaletteId);
 
   return (
@@ -994,7 +981,7 @@ export function ComposeTab({
                         key={color.key}
                         color={color}
                         onChange={onColorChange}
-                        baseValue={baseValues.get(color.key)}
+                        baseValue={baseColors.find(({ key }) => key === color.key)?.value}
                         note={unusedNote(
                           selectedPalette,
                           color.key,
@@ -1849,9 +1836,8 @@ export function ComposeTab({
                 />
               </svg>
               <span className="flex-1">
-                <span className="font-semibold">{previewBadgeLabel} diagram type</span>
-                {" — "}theme variable support is limited for this family. The preview may not
-                reflect all palette colors.
+                <span className="font-semibold">Beta diagram type.</span> Mermaid may still change
+                its syntax. Check the result in your destination before you publish.
               </span>
               <button
                 type="button"

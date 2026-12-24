@@ -1,6 +1,8 @@
 import type { MermaidConfig } from "mermaid";
+import { readDiagramSource } from "./author-settings";
 import { detectDiagram, normalizeDiagramDeclaration } from "./detector";
 import type { MermaidConfigTarget } from "./theme-engine";
+import { loadWebFont } from "./web-fonts";
 
 export interface RenderDiagramOptions {
   /** The Mermaid generation to imitate. Decides everything the diagram leaves unset. */
@@ -77,7 +79,11 @@ export async function renderDiagram(
     renderer = undefined;
     throw error;
   });
-  const mermaid = await renderer;
+  const { fontFamily } = readDiagramSource(code).settings.replaced;
+  const [mermaid] = await Promise.all([
+    renderer,
+    typeof fontFamily === "string" && loadWebFont(fontFamily),
+  ]);
   const config = {
     ...PAGE_DEFAULTS[target],
     ...(staticColors ? { output: { cssVariables: false } } : {}),

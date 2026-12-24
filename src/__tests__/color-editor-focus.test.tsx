@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ColorEditorPanel } from "@/pages/tabs/apply/ColorEditorPanel";
-import { BRAND_PALETTES, baseColorValues } from "@/lib/palettes";
+import { BRAND_PALETTES } from "@/lib/palettes";
 
 afterEach(cleanup);
 
@@ -11,7 +11,7 @@ it("preserves focused text and selection across draft-save renders while using t
   const latestClose = vi.fn();
   const props = {
     selectedPalette: BRAND_PALETTES[0],
-    baseValues: baseColorValues(BRAND_PALETTES[0].id, BRAND_PALETTES),
+    baseColors: BRAND_PALETTES[0].colors,
     hasCustomizations: false,
     onColorChange: vi.fn(),
     onResetPalette: vi.fn(),
@@ -39,7 +39,7 @@ it("offers a reset for an edited color only", () => {
   render(
     <ColorEditorPanel
       selectedPalette={{ ...base, colors }}
-      baseValues={baseColorValues(base.id, BRAND_PALETTES)}
+      baseColors={base.colors}
       hasCustomizations
       onColorChange={onColorChange}
       onResetPalette={vi.fn()}

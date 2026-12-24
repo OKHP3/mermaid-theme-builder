@@ -1,20 +1,19 @@
 import { useState, useCallback, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { useCodeEditorOverride } from "@/hooks/useCodeEditorOverride";
 import type { Palette, ThemeColor } from "@/lib/palettes";
-import { BRAND_PALETTES, UTILITY_PALETTES, baseColorValues, paletteColor } from "@/lib/palettes";
+import { BRAND_PALETTES, UTILITY_PALETTES, paletteColor } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
 import { detectDiagram, type DetectionResult } from "@/lib/detector";
 import { getCapabilityById, type DiagramFamily } from "@/data/mermaid-capabilities";
 import { splitDiagrams } from "@/lib/diagram-split";
 import {
   generateThemedCode,
-  generatePromptScaffoldWithFormat,
   CLASSDEF_CAPABLE_FAMILIES,
   resolveMermaidConfigTarget,
   type ExportOptions,
-  type ScaffoldFormat,
   type MermaidLook,
 } from "@/lib/theme-engine";
+import { generatePromptScaffoldWithFormat, type ScaffoldFormat } from "@/lib/prompt-scaffold";
 import { writeToClipboard } from "@/lib/clipboard";
 import { PromptScaffoldModal } from "@/components/PromptScaffoldModal";
 import { isExtractedPaletteId } from "@/lib/extractor";
@@ -36,6 +35,8 @@ interface ApplyTabProps {
   selectedPaletteId: string;
   onSelectPalette: (id: string) => void;
   customColors: Record<string, ThemeColor[]>;
+  /** The colors that Reset goes back to. */
+  baseColors?: ThemeColor[];
   onColorChange: (key: string, value: string) => void;
   onResetPalette: () => void;
   hasCustomizations: boolean;
@@ -99,6 +100,7 @@ export function ApplyTab({
   onSelectPalette,
   customColors,
   onColorChange,
+  baseColors = [],
   onResetPalette,
   hasCustomizations,
   inputCode,
@@ -328,15 +330,7 @@ export function ApplyTab({
     // non-printable chars, long labels, and diagram breaker checks).
     w.push(...detection.warnings);
     const cap = effectiveDetection.capability;
-    if (effectiveDetection.family !== "unknown" && cap && cap.warning) {
-      const isPurelyPositive =
-        cap.supportStatus === "native" &&
-        cap.themeConfidence === "high" &&
-        cap.stability === "stable";
-      if (!isPurelyPositive) {
-        w.push(cap.warning);
-      }
-    }
+    if (effectiveDetection.family !== "unknown" && cap?.warning) w.push(cap.warning);
     if (familyOverride && detection.family !== "unknown" && detection.family !== familyOverride) {
       w.push(
         `Manual family override active — auto-detect saw "${detection.label}", you selected "${effectiveDetection.label}". Clear the override from the family chip to restore auto-detect.`
@@ -345,12 +339,11 @@ export function ApplyTab({
     return w;
   }, [effectiveDetection, detection, familyOverride]);
 
+  // Everything takes the theme unless the note says otherwise.
   const showCapabilityNote =
-    effectiveDetection.capability &&
-    (effectiveDetection.capability.notes || effectiveDetection.capability.warning) &&
-    (effectiveDetection.capability.themeConfidence === "generic-only" ||
-      effectiveDetection.capability.themeConfidence === "not-applicable" ||
-      effectiveDetection.capability.stability !== "stable");
+    effectiveDetection.capability !== null &&
+    (effectiveDetection.capability.themeConfidence !== "high" ||
+      effectiveDetection.capability.stability === "beta");
 
   const promptIsThemeOnly =
     effectiveDetection.family !== "unknown" &&
@@ -637,7 +630,7 @@ export function ApplyTab({
       {showColorEditor && (
         <ColorEditorPanel
           selectedPalette={selectedPalette}
-          baseValues={baseColorValues(selectedPaletteId, allPalettes)}
+          baseColors={baseColors}
           hasCustomizations={hasCustomizations}
           onColorChange={onColorChange}
           onResetPalette={onResetPalette}

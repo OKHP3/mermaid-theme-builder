@@ -324,10 +324,6 @@ export function baseColorsFor(paletteId: string, themes: Palette[]): ThemeColor[
   return (themes.find(({ id }) => id === paletteId) ?? BRAND_PALETTES[0]).colors;
 }
 
-export function baseColorValues(paletteId: string, themes: Palette[]): Map<string, string> {
-  return new Map(baseColorsFor(paletteId, themes).map(({ key, value }) => [key, value]));
-}
-
 export function paletteColor(palette: Palette, key: string): string | undefined {
   return palette.colors.find((color) => color.key === key)?.value;
 }

@@ -4,6 +4,7 @@ import { renderDiagram, type RenderDiagramOptions } from "./mermaid-renderer";
 import { buildPageThemeCss } from "./page-theme-css";
 import { PALETTE_TOOL_VERSION, REQUIRED_COLOR_KEYS, KNOWN_COLOR_KEYS } from "./palettes";
 import { type TypographySettings, generateTypographyCss, isDefaultTypography } from "./typography";
+import { embedWebFonts } from "./web-fonts";
 
 /**
  * Trigger a browser download for a string blob. Same-origin, no backend.
@@ -62,7 +63,8 @@ function paintBackground(svg: string, background: string): string {
  *
  * Uses the preview's renderer so a download keeps the same geometry and
  * plugins, with plain colors so the file also works outside a browser. When
- * `typography` is supplied, its CSS is embedded so all five tiers match.
+ * `typography` is supplied, its CSS is embedded so all five tiers match. The
+ * file carries the web fonts it names.
  */
 export async function renderToSvg(
   code: string,
@@ -72,12 +74,12 @@ export async function renderToSvg(
   const id = `mtb-export-${Date.now().toString(36)}`;
   const { svg: rendered } = await renderDiagram(id, code, { target, staticColors: true });
   const svg = background ? paintBackground(rendered, background) : rendered;
-  if (!typography || isDefaultTypography(typography)) return svg;
-  const css = generateTypographyCss(typography);
-  if (!css.trim()) return svg;
+  const css =
+    typography && !isDefaultTypography(typography) ? generateTypographyCss(typography).trim() : "";
   // Embed a <style> block just before </svg> so the rules apply to the
   // diagram elements that Mermaid has already emitted.
-  return svg.replace(/<\/svg>\s*$/, `<style>/* MTB typography */\n${css}\n</style></svg>`);
+  const style = css && `<style>/* MTB typography */\n${css}\n</style>`;
+  return embedWebFonts(svg.replace(/<\/svg>\s*$/, () => `${style}</svg>`));
 }
 
 /**

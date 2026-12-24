@@ -659,10 +659,12 @@ export function AppShell() {
 
   const classDefCount = useMemo(() => getClassDefs(selectedPalette).length, [selectedPalette]);
 
-  const baseColors = useMemo(
-    () => baseColorsFor(selectedPaletteId, allPalettes),
-    [selectedPaletteId, allPalettes]
-  );
+  // Reset goes back to the last save. A theme that was never saved has nothing to go back to.
+  const baseColors = useMemo(() => {
+    if (!activeMyThemeSlotId) return baseColorsFor(selectedPaletteId, allPalettes);
+    const saved = themeLibrary.state?.themes.find(({ id }) => id === activeMyThemeSlotId);
+    return (saved ?? selectedPalette).colors;
+  }, [activeMyThemeSlotId, themeLibrary.state, selectedPalette, selectedPaletteId, allPalettes]);
   const hasCustomizations = selectedPalette.colors.some(({ key, value }) =>
     baseColors.some((base) => base.key === key && base.value !== value)
   );
@@ -1842,6 +1844,7 @@ export function AppShell() {
                 selectedPaletteId={selectedPaletteId}
                 onSelectPalette={handleSelectPalette}
                 customColors={customColors}
+                baseColors={baseColors}
                 onColorChange={handleColorChange}
                 onResetPalette={handleResetPalette}
                 hasCustomizations={hasCustomizations}
@@ -1906,6 +1909,7 @@ export function AppShell() {
                   selectedPaletteId={selectedPaletteId}
                   onSelectPalette={handleSelectPalette}
                   customColors={customColors}
+                  baseColors={baseColors}
                   onColorChange={handleColorChange}
                   onResetPalette={handleResetPalette}
                   hasCustomizations={hasCustomizations}
