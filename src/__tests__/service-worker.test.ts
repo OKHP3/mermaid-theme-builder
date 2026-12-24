@@ -129,6 +129,30 @@ describe("application-scoped offline cache", () => {
     ]);
   });
 
+  it("keeps secondary document navigations out of shell handling and cache", async () => {
+    const h = harness();
+    for (const path of ["guide/", "guide/index.html", "llms.txt"]) {
+      expect(await h.dispatch("fetch", navigation(path))).toBeUndefined();
+    }
+    expect(h.fetch).not.toHaveBeenCalled();
+    expect([...h.stores.values()].flatMap((store) => [...store.keys()])).toEqual([]);
+  });
+
+  it("handles the root and explicit index shell with query strings", async () => {
+    const h = harness();
+    h.fetch.mockResolvedValueOnce(response("<html>root app</html>"));
+    expect(await (await h.dispatch("fetch", navigation("?tab=apply")))!.text()).toBe(
+      "<html>root app</html>"
+    );
+    h.fetch.mockResolvedValueOnce(response("<html>index app</html>"));
+    expect(await (await h.dispatch("fetch", navigation("index.html?tab=reference")))!.text()).toBe(
+      "<html>index app</html>"
+    );
+    expect([...h.stores.values()].flatMap((store) => [...store.keys()])).toEqual([
+      `${scope}index.html`,
+    ]);
+  });
+
   it("does not replace a good shell with a development page or an error page", async () => {
     const h = harness();
     h.fetch.mockResolvedValueOnce(response("<html>production</html>"));

@@ -12,7 +12,9 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 
 **[Live Tool](https://okhp3.github.io/mermaid-theme-builder/)** · **[Project Page](https://overkillhill.com/projects/mermaid-theme-builder/)** · **[Article](https://overkillhill.com/writings/first-diagram-is-a-liar/)**
 
-**New here?** Start with the [visual guide](docs/visual-guide.md). **Working with an AI agent?** Point it at the [agent quickstart](docs/agent-quickstart.md) or at [`llms.txt`](https://okhp3.github.io/mermaid-theme-builder/llms.txt).
+**New here?** Start with the [illustrated walkthrough](docs/visual-guide.md). In a build with the new guide, choose **Reference → Visual guide** to try three palettes, copy a practice chapter or prepare an agent brief. For a local checkout, open [the interactive guide](public/guide/index.html) in a browser.
+
+**Working with an agent?** Give it [the short instructions](public/llms.txt) or [the agent quickstart](docs/agent-quickstart.md) once. Then try “Ocean Depth for GitHub. Keep the revision loop.” with the [practice chapter](public/guide/review.md).
 
 ![Mermaid Theme Builder — Apply tab showing the Extract navigation tab, palette picker, %%{init}%% and YAML format toggle, code panel, and live themed preview](docs/screenshot-latest.jpg)
 

@@ -31,6 +31,10 @@ async function rememberShell(response) {
   await writeCache(SHELL_URL, response);
 }
 
+function isShellNavigation(url) {
+  return url.pathname === APP_SCOPE.pathname || url.pathname === `${APP_SCOPE.pathname}index.html`;
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     fetch(SHELL_URL, { cache: "reload" }).then(async (response) => {
@@ -99,7 +103,7 @@ self.addEventListener("fetch", (event) => {
   )
     return;
 
-  if (request.mode === "navigate") {
+  if (request.mode === "navigate" && isShellNavigation(url)) {
     event.respondWith(navigationResponse(request));
   } else if (!url.search && HASHED_ASSET.test(url.pathname.slice(APP_SCOPE.pathname.length))) {
     event.respondWith(assetResponse(request));
