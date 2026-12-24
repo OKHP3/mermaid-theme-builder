@@ -5,6 +5,9 @@ import { renderDiagram, type RenderDiagramOptions } from "@/lib/mermaid-renderer
 import { describeRenderError, type RenderProblem } from "@/lib/render-error";
 import { createStyleCapture } from "@/lib/style-cleanup";
 import { queuePreviewRender } from "@/lib/preview-render-queue";
+import { type LegibilityReport, measureSvgLegibility } from "@/lib/legibility";
+import { setVisionMode, useVisionMode, visionModeInfo } from "@/lib/vision-simulation";
+import { LegibilityPanel } from "@/components/LegibilityPanel";
 
 interface MermaidPreviewProps extends Pick<RenderDiagramOptions, "target"> {
   code: string;
@@ -16,6 +19,22 @@ interface MermaidPreviewProps extends Pick<RenderDiagramOptions, "target"> {
   source?: string;
   /** Lets the author jump to the line that Mermaid stopped at. */
   onShowLine?: (line: number) => void;
+}
+
+interface OutlineBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+interface Measurement {
+  /** The SVG string and page color the report was measured from. */
+  svg: string;
+  pageColor: string | undefined;
+  report: LegibilityReport;
+  /** Positions of failing labels, in unscaled preview coordinates. */
+  outlines: OutlineBox[];
 }
 
 /** Mermaid puts code in backticks inside its messages. */
@@ -127,6 +146,13 @@ function IconFit() {
   );
 }
 
+/** Short stable hash of a rendered SVG string. */
+function renderKey(svg: string): string {
+  let hash = 5381;
+  for (let i = 0; i < svg.length; i++) hash = ((hash << 5) + hash + svg.charCodeAt(i)) | 0;
+  return (hash >>> 0).toString(36);
+}
+
 function scopedTypographyCss(css: string, scopeId: string): string {
   const scope = `#${scopeId}`;
   return css
@@ -218,8 +244,19 @@ export function MermaidPreview({
   onShowLine,
 }: MermaidPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  // The latest measurement, tagged with the render it describes. It is shown
+  // only while that render is still the one on screen and still matches the
+  // source, so a stale result can never be read as the current diagram's.
+  const [measurement, setMeasurement] = useState<Measurement | null>(null);
+  const [renderedCode, setRenderedCode] = useState("");
+  const [legibilityOpen, setLegibilityOpen] = useState(false);
+  const [outlineFailing, setOutlineFailing] = useState(false);
+  const visionMode = useVisionMode();
   const [error, setError] = useState<RenderProblem | null>(null);
   const [page, setPage] = useState<PreviewPage>("theme");
+  const activePage = page === "theme" && !background ? "light" : page;
+  const pageColor = { theme: background, light: LIGHT_PAGE, dark: DARK_PAGE }[activePage];
   const [svgContent, setSvgContent] = useState<string>("");
   const [warnings, setWarnings] = useState<string[]>([]);
   const [injectedCss, setInjectedCss] = useState<string>("");
@@ -462,6 +499,7 @@ export function MermaidPreview({
           const messages = [...new Set((result.warnings ?? []).map((warning) => warning.message))];
           setWarnings(messages);
           setSvgContent(result.svg);
+          setRenderedCode(code);
           setInjectedCss(
             capturedCss ? scopeInjectedCss(capturedCss, `mermaid-preview-${uniqueId}`) : ""
           );
@@ -513,16 +551,117 @@ export function MermaidPreview({
     return () => ro.disconnect();
   }, [svgContent, fitToWindow]);
 
+  // Measure label contrast once the SVG and its scoped styles are in the DOM.
+  // A hidden or zero-size preview is measured when it first gets a size.
+  useEffect(() => {
+    if (!svgContent) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    let canceled = false;
+    let frame = 0;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    let attempts = 0;
+    let observer: ResizeObserver | undefined;
+
+    const measure = () => {
+      if (canceled) return;
+      const svg = stage.querySelector("svg");
+      if (!svg) return;
+      try {
+        const report = measureSvgLegibility(svg as SVGSVGElement, { canvasColor: pageColor });
+        // Text with no measurable box means layout has not settled. Try again
+        // shortly instead of reporting an empty diagram.
+        if (
+          report.total + report.unmeasured === 0 &&
+          attempts < 5 &&
+          svg.querySelector("text, foreignObject")
+        ) {
+          attempts += 1;
+          retry = setTimeout(schedule, 120);
+          return;
+        }
+        const stageRect = stage.getBoundingClientRect();
+        const zoom = scaleRef.current || 1;
+        setMeasurement({
+          svg: svgContent,
+          pageColor,
+          report,
+          outlines: report.labels
+            .filter((label) => label.level === "fail")
+            .map((label) => ({
+              left: (label.rect.left - stageRect.left) / zoom,
+              top: (label.rect.top - stageRect.top) / zoom,
+              width: label.rect.width / zoom,
+              height: label.rect.height / zoom,
+            })),
+        });
+      } catch {
+        // Measurement is advisory. A renderer quirk must never break the preview.
+        setMeasurement(null);
+      }
+    };
+
+    const schedule = () => {
+      // Two frames: one for React to commit the scoped styles, one for layout.
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(measure);
+      });
+    };
+
+    const rect = stage.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      schedule();
+    } else if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => {
+        const next = stage.getBoundingClientRect();
+        if (next.width > 0 && next.height > 0) {
+          observer?.disconnect();
+          schedule();
+        }
+      });
+      observer.observe(stage);
+    }
+
+    return () => {
+      canceled = true;
+      cancelAnimationFrame(frame);
+      clearTimeout(retry);
+      observer?.disconnect();
+    };
+  }, [svgContent, typographyCss, injectedCss, pageColor]);
+
+  const current =
+    measurement !== null &&
+    measurement.svg === svgContent &&
+    measurement.pageColor === pageColor &&
+    renderedCode === code
+      ? measurement
+      : null;
+  const legibility = current?.report ?? null;
+  const outlineBoxes = current?.outlines ?? [];
+  const legibilityKey = current ? renderKey(current.svg) : undefined;
+
+  const visionFilterDomId = `mtb-vision-${uniqueId}`;
+  const visionMatrix = visionModeInfo(visionMode).matrix;
+
   const btnBase = "forge-preview-btn";
   const isEmpty = !code.trim();
   const isLoadingInitial = loading && !svgContent && !error;
 
   const previewScopeId = `mermaid-preview-${uniqueId}`;
-  const activePage = page === "theme" && !background ? "light" : page;
-  const pageColor = { theme: background, light: LIGHT_PAGE, dark: DARK_PAGE }[activePage];
 
   return (
-    <div id={previewScopeId} className={`relative overflow-hidden ${className ?? ""}`}>
+    <div
+      id={previewScopeId}
+      className={`relative overflow-hidden ${className ?? ""}`}
+      data-legibility-state={legibility ? "measured" : "pending"}
+      data-legibility-key={legibilityKey}
+      data-legibility-total={legibility?.total}
+      data-legibility-failing={legibility?.failing}
+      data-legibility-unmeasured={legibility?.unmeasured}
+      data-vision-mode={visionMode}
+    >
       {typographyCss && <style>{typographyCss}</style>}
       {injectedCss && <style>{injectedCss}</style>}
       {/* Always-mounted screen reader live region — stays in the DOM across all render states */}
@@ -616,13 +755,50 @@ export function MermaidPreview({
           >
             <div
               style={{
+                position: "relative",
                 transform: `translate(${translate.x}px, ${translate.y}px) scale(${scale})`,
                 transformOrigin: "center center",
                 flexShrink: 0,
+                filter: visionMatrix ? `url(#${visionFilterDomId})` : undefined,
               }}
-              dangerouslySetInnerHTML={{ __html: svgContent }}
-            />
+            >
+              <div ref={stageRef} dangerouslySetInnerHTML={{ __html: svgContent }} />
+              {outlineFailing &&
+                outlineBoxes.map((box, index) => (
+                  <span
+                    key={index}
+                    aria-hidden="true"
+                    data-legibility-outline
+                    className="pointer-events-none absolute rounded-sm border-2 border-dashed border-destructive"
+                    style={{
+                      left: box.left - 3,
+                      top: box.top - 3,
+                      width: box.width + 6,
+                      height: box.height + 6,
+                    }}
+                  />
+                ))}
+            </div>
           </div>
+
+          {visionMatrix && (
+            <svg width="0" height="0" aria-hidden="true" className="absolute" focusable="false">
+              <filter id={visionFilterDomId} colorInterpolationFilters="linearRGB">
+                <feColorMatrix type="matrix" values={visionMatrix} />
+              </filter>
+            </svg>
+          )}
+
+          <LegibilityPanel
+            report={legibility}
+            open={legibilityOpen}
+            onOpenChange={setLegibilityOpen}
+            outline={outlineFailing}
+            onOutlineChange={setOutlineFailing}
+            visionMode={visionMode}
+            onVisionModeChange={setVisionMode}
+            canvasFromTheme={activePage === "theme"}
+          />
 
           {warnings.length > 0 && (
             <details className="absolute top-2 left-2 z-10 max-h-[60%] max-w-[90%] overflow-auto rounded-md border border-border bg-background px-3 py-2 text-xs text-foreground shadow-sm">

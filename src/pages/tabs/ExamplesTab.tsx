@@ -1,9 +1,10 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import { paletteColor, type Palette, type ThemeColor } from "@/lib/palettes";
+import type { Palette, ThemeColor } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
 import { detectDiagram } from "@/lib/detector";
 import { MermaidPreview } from "@/components/MermaidPreview";
+import { declaredCanvas } from "@/lib/legibility";
 import { DiagramInventory } from "@/components/DiagramInventory";
 import { SHOWCASE_META } from "@/data/examples";
 import { type ExampleItem, ALL_EXAMPLES, SECTIONS, filterExamples } from "@/lib/examples-filter";
@@ -452,7 +453,7 @@ export function ExamplesTab({
                 code={themedPreviewCode}
                 source={selectedExample.content}
                 className="w-full h-full"
-                background={paletteColor(selectedPalette, "background")}
+                background={declaredCanvas(selectedPalette.colors)}
               />
             ) : (
               <div className="flex items-center justify-center h-full text-muted-foreground text-sm">

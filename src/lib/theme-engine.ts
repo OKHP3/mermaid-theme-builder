@@ -139,7 +139,7 @@ export interface ExportOptions {
 }
 
 export const TOOL_URL = "https://overkillhill.com/projects/mermaid-theme-builder/";
-const TOOL_VERSION = "0.13.0";
+const TOOL_VERSION = "0.14.0";
 
 export function resolveMermaidConfigTarget(
   options: Pick<ExportOptions, "rendererTarget" | "configTarget">
@@ -213,12 +213,12 @@ function advancedSettings(advanced?: AdvancedMermaidConfig): SettingMap {
 }
 
 function resolveThemeVariables(
-  { palette, diagramFamily: family, look, fontSize, typography, forPreview }: ThemeOptions,
+  { palette, diagramFamily: family, look, fontSize, typography, forPreview, diagram }: ThemeOptions,
   configTarget: MermaidConfigTarget
 ): Record<string, ThemeVariableValue> {
   const baseVars = buildThemeVars(palette);
   const overlay = {
-    ...familyThemeOverlay(palette, family, configTarget),
+    ...familyThemeOverlay(palette, family, configTarget, diagram),
     ...(look === "neo" && neoColors(palette, family, forPreview || configTarget === "mermaid-13")),
   };
   // Base palette tokens win over family-derived defaults so user edits propagate.
@@ -286,7 +286,10 @@ type ThemeOptions = Pick<
   | "typography"
   | "advancedMermaidConfig"
   | "forPreview"
->;
+> & {
+  /** The code to theme. Some colors depend on what it draws. */
+  diagram?: string;
+};
 
 /** Everything an export writes into a diagram's settings, next to what the author set. */
 export function exportSettings(
@@ -410,7 +413,7 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
   const source = readDiagramSource(originalCode);
   const { settings: author, body: strippedCode } = source;
   const settings = exportSettings(
-    options,
+    { ...options, diagram: strippedCode },
     configTarget,
     withSankeyColors(source, palette, diagramFamily)
   );

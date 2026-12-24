@@ -106,6 +106,15 @@ Run the following manual test scenarios:
 
 ---
 
+### Test I. Legibility
+
+- [ ] Run `pnpm exec playwright test e2e/legibility.spec.ts`. Every built-in
+      theme must pass the gallery sweep with zero labels below AA.
+- [ ] After a Mermaid upgrade, treat a sweep failure as a capability change.
+      Fix the overlay in `src/lib/family-theming.ts`, not the test.
+- [ ] Open a preview badge and confirm the pairings list, the outline option,
+      and the color vision selector. See `docs/legibility.md`.
+
 ## Pre-release: internal link validation
 
 Run the internal Markdown link checker before tagging. This catches broken relative links (renamed files, moved docs) before they reach main.

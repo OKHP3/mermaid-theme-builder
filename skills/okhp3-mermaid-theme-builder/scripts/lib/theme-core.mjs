@@ -1394,87 +1394,178 @@ yellowgreen 9acd32
 `.matchAll(/([a-z]+) ([0-9a-f]{6})/g)].map(([, name, hex]) => [name, `#${hex}`]));
 // src/lib/contrast.ts
 /**
-* WCAG 2 contrast for theme colors.
+* Color contrast for theme colors and for diagrams that were drawn.
 *
-* A palette names one text color, but diagram types put text on many fills.
-* These helpers pick an ink that can be read on the fill it sits on, and they
-* keep the palette's own color whenever that color already passes.
+* Implements the WCAG 2.x relative luminance and contrast ratio formulas, and helpers that pick or
+* move a color until it can be read. Pure functions only. No DOM access, so every export is
+* unit-testable.
+*
+* Reference: https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio
 */
-/** WCAG 2 level AA for normal text. */
-var AA_TEXT = 4.5;
+/** WCAG 2.x thresholds for text contrast. */
+var CONTRAST_AA_NORMAL = 4.5;
 /** Pages that a theme has to survive on. Most hosts do not paint a theme's own background. */
 var LIGHT_PAGE = "#ffffff";
 /** The default canvas of GitHub's dark mode. */
 var DARK_PAGE = "#0d1117";
-var HEX = /^#(?:([0-9a-f]{3,4})|([0-9a-f]{6})(?:[0-9a-f]{2})?)$/i;
-var NUMBER = String.raw`(\d+(?:\.\d+)?)`;
-var ALPHA = String.raw`(?:[\s,/]+[\d.]+%?)?\s*\)$`;
-var RGB = new RegExp(String.raw`^rgba?\(\s*${NUMBER}[\s,]+${NUMBER}[\s,]+${NUMBER}${ALPHA}`, "i");
-var HSL = new RegExp(String.raw`^hsla?\(\s*${NUMBER}(?:deg)?[\s,]+${NUMBER}%[\s,]+${NUMBER}%${ALPHA}`, "i");
-/**
-* Read a hex, rgb(), hsl() or named color. Alpha is ignored. Returns null for anything else, so
-* a color that can be read is also safe to write into a stylesheet.
-*/
-function parseColor(value) {
-	const text = CSS_COLOR_NAMES.get(value.trim().toLowerCase()) ?? value.trim();
-	const hex = HEX.exec(text);
-	if (hex) {
-		const digits = hex[1] ? [...hex[1].slice(0, 3)].map((digit) => digit + digit).join("") : hex[2];
-		const number = parseInt(digits, 16);
+function clampByte(n) {
+	return Math.min(255, Math.max(0, Math.round(n)));
+}
+function clampUnit(n) {
+	return Math.min(1, Math.max(0, n));
+}
+function hslToRgb(h, s, l) {
+	const hue = (h % 360 + 360) % 360 / 360;
+	const sat = clampUnit(s);
+	const light = clampUnit(l);
+	if (sat === 0) {
+		const v = clampByte(light * 255);
 		return {
-			r: number >> 16,
-			g: number >> 8 & 255,
-			b: number & 255
+			r: v,
+			g: v,
+			b: v
 		};
 	}
-	const hsl = HSL.exec(text);
-	if (hsl) {
-		const [hue, saturation, lightness] = hsl.slice(1, 4).map(Number);
-		return parseColor(fromHsl(hue % 360, Math.min(1, saturation / 100), Math.min(1, lightness / 100)));
-	}
-	const rgb = RGB.exec(text);
-	if (!rgb) return null;
-	const [r, g, b] = rgb.slice(1, 4).map((channel) => Math.min(255, Number(channel)));
+	const q = light < .5 ? light * (1 + sat) : light + sat - light * sat;
+	const p = 2 * light - q;
+	const channel = (t) => {
+		let x = t;
+		if (x < 0) x += 1;
+		if (x > 1) x -= 1;
+		if (x < 1 / 6) return p + (q - p) * 6 * x;
+		if (x < .5) return q;
+		if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6;
+		return p;
+	};
 	return {
-		r,
-		g,
-		b
+		r: clampByte(channel(hue + 1 / 3) * 255),
+		g: clampByte(channel(hue) * 255),
+		b: clampByte(channel(hue - 1 / 3) * 255)
 	};
 }
-function toHex({ r, g, b }) {
-	return `#${[
-		r,
-		g,
-		b
-	].map((channel) => Math.round(channel).toString(16).padStart(2, "0")).join("")}`;
+function rgbToHsl(r, g, b) {
+	const rn = r / 255;
+	const gn = g / 255;
+	const bn = b / 255;
+	const max = Math.max(rn, gn, bn);
+	const min = Math.min(rn, gn, bn);
+	const l = (max + min) / 2;
+	if (max === min) return {
+		h: 0,
+		s: 0,
+		l
+	};
+	const d = max - min;
+	const s = l > .5 ? d / (2 - max - min) : d / (max + min);
+	let h;
+	if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+	else if (max === gn) h = (bn - rn) / d + 2;
+	else h = (rn - gn) / d + 4;
+	return {
+		h: h * 60,
+		s,
+		l
+	};
 }
-function luminance({ r, g, b }) {
-	const [red, green, blue] = [
-		r,
-		g,
-		b
-	].map((channel) => {
-		const value = channel / 255;
-		return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
-	});
-	return .2126 * red + .7152 * green + .0722 * blue;
+var HEX = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/;
+var NUMBER = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?`;
+/** A color function with three channels and an alpha, written with commas or spaces. */
+var FUNCTION = new RegExp(String.raw`^(rgba?|hsla?|color)\(\s*(srgb\s+)?` + String.raw`(${NUMBER}%?)(?:deg)?[\s,]+(${NUMBER}%?)[\s,]+(${NUMBER}%?)` + String.raw`(?:[\s,/]+(${NUMBER}%?))?\s*\)$`);
+/**
+* Parse a CSS color string into RGBA.
+*
+* Supports hex (3, 4, 6, 8 digits), rgb(), rgba(), hsl(), hsla(), color(srgb ...), `transparent`
+* and named colors. Returns null for `none`, empty strings, gradients, and anything else it cannot
+* read. Callers treat null as "not measured", never as a pass. The whole value has to be a color,
+* so one that can be read is also safe to write into a stylesheet.
+*/
+function parseColor(input) {
+	const value = input?.trim().toLowerCase() ?? "";
+	if (value === "transparent") return {
+		r: 0,
+		g: 0,
+		b: 0,
+		a: 0
+	};
+	const text = CSS_COLOR_NAMES.get(value) ?? value;
+	if (HEX.test(text)) {
+		const size = text.length > 5 ? 2 : 1;
+		const [r, g, b, a = 255] = (text.slice(1).match(size === 2 ? /../g : /./g) ?? []).map((part) => Number.parseInt(size === 2 ? part : part + part, 16));
+		return {
+			r,
+			g,
+			b,
+			a: a / 255
+		};
+	}
+	const [, name, space, first, second, third, alpha = "1"] = FUNCTION.exec(text) ?? [];
+	if (!name || name === "color" !== Boolean(space)) return null;
+	const unit = (token) => token.endsWith("%") ? Number.parseFloat(token) / 100 : Number.parseFloat(token);
+	const a = clampUnit(unit(alpha));
+	if (name.startsWith("hsl")) {
+		const percent = (token) => Number.parseFloat(token) / 100;
+		return {
+			...hslToRgb(Number.parseFloat(first), percent(second), percent(third)),
+			a
+		};
+	}
+	const channel = (token) => clampByte(token.endsWith("%") || space ? unit(token) * 255 : unit(token));
+	return {
+		r: channel(first),
+		g: channel(second),
+		b: channel(third),
+		a
+	};
 }
-/** Contrast ratio from 1 to 21, or null when a color cannot be read. */
-function contrastRatio(first, second) {
-	const a = parseColor(first);
-	const b = parseColor(second);
-	if (!a || !b) return null;
-	const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-	return (light + .05) / (dark + .05);
+function toHex(color) {
+	const part = (n) => clampByte(n).toString(16).padStart(2, "0");
+	return `#${part(color.r)}${part(color.g)}${part(color.b)}`;
+}
+/** Composite a possibly translucent color over an opaque backdrop. */
+function compositeOver(top, backdrop) {
+	const a = clampUnit(top.a);
+	return {
+		r: top.r * a + backdrop.r * (1 - a),
+		g: top.g * a + backdrop.g * (1 - a),
+		b: top.b * a + backdrop.b * (1 - a),
+		a: 1
+	};
+}
+function linearize(channel) {
+	const c = channel / 255;
+	return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+}
+/** WCAG relative luminance of an opaque sRGB color, 0 (black) to 1 (white). */
+function relativeLuminance(color) {
+	return .2126 * linearize(color.r) + .7152 * linearize(color.g) + .0722 * linearize(color.b);
+}
+/**
+* WCAG contrast ratio between text and its background, 1 to 21.
+* A translucent text color is composited over the background first.
+* The background must already be opaque.
+*/
+function contrastRatio(foreground, background) {
+	const l1 = relativeLuminance(foreground.a < 1 ? compositeOver(foreground, background) : foreground);
+	const l2 = relativeLuminance(background);
+	const lighter = Math.max(l1, l2);
+	const darker = Math.min(l1, l2);
+	return (lighter + .05) / (darker + .05);
+}
+/** Contrast ratio for two CSS color strings, or null when either is unreadable. */
+function contrastRatioOf(foreground, background) {
+	const fg = parseColor(foreground);
+	const bg = parseColor(background);
+	if (!fg || !bg || bg.a < 1) return null;
+	return contrastRatio(fg, bg);
 }
 /** True when the pair passes, or when it cannot be judged. */
-function passesContrast(ink, fill, minimum = AA_TEXT) {
-	const ratio = contrastRatio(ink, fill);
+function passesContrast(ink, fill, minimum = CONTRAST_AA_NORMAL) {
+	const ratio = contrastRatioOf(ink, fill);
 	return ratio === null || ratio >= minimum;
 }
 function isDarkColor(value) {
 	const color = parseColor(value);
-	return color !== null && luminance(color) < .179;
+	return color !== null && relativeLuminance(color) < .179;
 }
 /**
 * Pick the first candidate that can be read on `fill`.
@@ -1483,95 +1574,58 @@ function isDarkColor(value) {
 * of white or black always reaches 4.5:1. An unreadable fill, such as a CSS
 * keyword, leaves the preferred ink alone.
 */
-function readableInk(fill, candidates, minimum = AA_TEXT) {
+function readableInk(fill, candidates, minimum = CONTRAST_AA_NORMAL) {
 	const [preferred] = candidates;
-	if (!parseColor(fill)) return preferred;
 	return [
 		...candidates,
 		"#ffffff",
 		"#111827",
 		"#000000"
-	].find((ink) => {
-		const ratio = contrastRatio(ink, fill);
-		return ratio !== null && ratio >= minimum;
-	}) ?? preferred;
-}
-function toHsl({ r, g, b }) {
-	const [red, green, blue] = [
-		r / 255,
-		g / 255,
-		b / 255
-	];
-	const max = Math.max(red, green, blue);
-	const min = Math.min(red, green, blue);
-	const lightness = (max + min) / 2;
-	const delta = max - min;
-	if (delta === 0) return [
-		0,
-		0,
-		lightness
-	];
-	const saturation = delta / (1 - Math.abs(2 * lightness - 1));
-	let hue;
-	if (max === red) hue = ((green - blue) / delta + 6) % 6;
-	else if (max === green) hue = (blue - red) / delta + 2;
-	else hue = (red - green) / delta + 4;
-	return [
-		hue * 60,
-		saturation,
-		lightness
-	];
-}
-function fromHsl(hue, saturation, lightness) {
-	const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
-	const channel = (offset) => {
-		const k = (offset + hue / 30) % 12;
-		const value = lightness - chroma / 2 * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-		return Math.min(1, Math.max(0, value)) * 255;
-	};
-	return toHex({
-		r: channel(0),
-		g: channel(8),
-		b: channel(4)
-	});
+	].find((ink) => (contrastRatioOf(ink, fill) ?? 0) >= minimum) ?? preferred;
 }
 /**
 * Move a color's lightness just far enough to be read on `fill`, keeping its
 * hue and saturation. A brand accent stays recognizable where a swap to black
-* or white would lose it.
+* or white would lose it. The engine calls this for every derived color, so it
+* takes 16 steps where `nearestAccessibleColor` tries 200. `toward` is the
+* lightness it moves to, 0 or 1.
 */
-function adjustForContrast(color, fill, minimum = AA_TEXT) {
+function adjustForContrast(color, fill, minimum = CONTRAST_AA_NORMAL, toward = isDarkColor(fill) ? 1 : 0) {
 	const rgb = parseColor(color);
-	if (!rgb || !parseColor(fill) || passesContrast(color, fill, minimum)) return color;
-	const [hue, saturation, lightness] = toHsl(rgb);
-	const target = isDarkColor(fill) ? 1 : 0;
-	let failing = lightness;
-	let passing = target;
+	if (!rgb || passesContrast(color, fill, minimum)) return color;
+	const { h, s, l } = rgbToHsl(rgb.r, rgb.g, rgb.b);
+	const at = (lightness) => toHex(hslToRgb(h, s, lightness));
+	let failing = l;
+	let passing = toward;
 	for (let step = 0; step < 16; step++) {
 		const middle = (failing + passing) / 2;
-		if (passesContrast(fromHsl(hue, saturation, middle), fill, minimum)) passing = middle;
+		if (passesContrast(at(middle), fill, minimum)) passing = middle;
 		else failing = middle;
 	}
-	return fromHsl(hue, saturation, passing);
+	return at(passing);
 }
-/**
-* The same hue at the lightness that reads equally well on a light and a dark page, for text that
-* lands on a page whose color the reader chooses. No color reaches 4.5:1 on both pages. The best
-* possible is 4.35:1, and this comes within rounding of it.
-*/
-function inkForAnyPage(color) {
+/** The same hue at the lightness that reads equally well on a light and a dark fill. */
+function inkBetween(color, light, dark) {
 	const rgb = parseColor(color);
-	if (!rgb) return color;
-	const [hue, saturation] = toHsl(rgb);
+	if (!rgb || contrastRatioOf(light, dark) === null) return color;
+	const { h, s } = rgbToHsl(rgb.r, rgb.g, rgb.b);
+	const at = (lightness) => toHex(hslToRgb(h, s, lightness));
 	let tooDark = 0;
 	let tooLight = 1;
 	for (let step = 0; step < 16; step++) {
 		const middle = (tooDark + tooLight) / 2;
-		const ink = fromHsl(hue, saturation, middle);
-		if (contrastRatio(ink, "#ffffff") > contrastRatio(ink, "#0d1117")) tooDark = middle;
+		const ink = at(middle);
+		if (contrastRatioOf(ink, light) > contrastRatioOf(ink, dark)) tooDark = middle;
 		else tooLight = middle;
 	}
-	return fromHsl(hue, saturation, tooLight);
+	return at(tooLight);
+}
+/**
+* The ink for text that lands on a page whose color the reader chooses. No color reaches 4.5:1 on
+* both pages. The best possible is 4.35:1, and this comes within rounding of it.
+*/
+function inkForAnyPage(color) {
+	return inkBetween(color, LIGHT_PAGE, DARK_PAGE);
 }
 /**
 * For a type that writes a large label in the color of its shape, moved by `shift` in lightness
@@ -1581,9 +1635,9 @@ function inkForAnyPage(color) {
 function fillForShiftedInk(color, shift) {
 	const rgb = parseColor(color);
 	if (!rgb) return color;
-	const [hue, saturation] = toHsl(rgb);
-	const at = (lightness) => fromHsl(hue, Math.min(saturation, .55), Math.min(1, Math.max(0, lightness)));
-	const onBothPages = (hex) => Math.min(contrastRatio(hex, LIGHT_PAGE), contrastRatio(hex, DARK_PAGE));
+	const { h, s } = rgbToHsl(rgb.r, rgb.g, rgb.b);
+	const at = (lightness) => toHex(hslToRgb(h, Math.min(s, .55), lightness));
+	const onBothPages = (hex) => Math.min(contrastRatioOf(hex, LIGHT_PAGE), contrastRatioOf(hex, DARK_PAGE));
 	return Array.from({ length: 101 }, (_, i) => i / 100).filter((lightness) => onBothPages(at(lightness + shift)) >= 3 * 1.15).map(at).sort((a, b) => onBothPages(b) - onBothPages(a))[0] ?? color;
 }
 // src/lib/chart-colors.ts
@@ -1714,14 +1768,17 @@ function chartColors(anchors, surfaces, count, { ink, visible = VISIBLE } = {}) 
 	});
 	const atHue = (hue, chroma) => steps.map((lightness) => candidate(toHex(fromLch(lightness, chroma, hue))));
 	const hues = Array.from({ length: 360 / HUE_STEP }, (_, i) => atHue(i * HUE_STEP, STRENGTH)).flat().filter(({ views: [[, a, b]] }) => Math.hypot(a, b) >= .1);
-	/** `share` is how much of the asked contrast to insist on, from 1 down to 0. */
-	const clears = (hex, share) => surfaces.every((surface) => (contrastRatio(hex, surface) ?? 21) >= 1 + (visible - 1) * share) && (!ink || (contrastRatio(hex, ink) ?? 21) >= 1 + 3.5 * share);
+	/** How much of the asked contrast to insist on, from 1 down to 0: with the text, then the page. */
+	const clears = (hex, [text, page]) => surfaces.every((surface) => (contrastRatioOf(hex, surface) ?? 21) >= 1 + (visible - 1) * page) && (!ink || (contrastRatioOf(hex, ink) ?? 21) >= 1 + 3.5 * text);
 	const share = [
-		1,
-		.75,
-		.5,
-		.25
-	].find((step) => hues.filter(({ hex }) => clears(hex, step)).length >= count) ?? 0;
+		[1, 1],
+		[1, .75],
+		[1, .5],
+		[1, .25],
+		[.75, .25],
+		[.5, .25],
+		[.25, .25]
+	].find((step) => hues.filter(({ hex }) => clears(hex, step)).length >= count) ?? [0, 0];
 	const fits = ({ hex }) => clears(hex, share);
 	const wheel = hues.filter(fits);
 	const own = anchors.flatMap((color) => {
@@ -1763,6 +1820,11 @@ function looksAlike(first, second) {
 	const b = parseColor(second);
 	return !!a && !!b && Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b) < 40;
 }
+/** A color at a tenth of its strength, over whatever page is behind it. */
+function faint(color) {
+	const rgb = parseColor(color);
+	return rgb ? `${toHex(rgb)}1a` : color;
+}
 /** CSS `brightness(120%)`, which Mermaid applies to timeline event boxes and their text. */
 function brighten(color) {
 	const rgb = parseColor(color);
@@ -1775,6 +1837,10 @@ function slots(prefix, count, value, first = 0) {
 }
 /** Read a list by slot number, for slots that count from `first`. */
 var at = (colors, first = 0) => (slot) => colors[slot - first];
+/** The ink that reads on any page reaches 4.35:1 on white. This leaves a fill a little color. */
+var ON_ANY_PAGE = 4;
+/** Figures, databases and other icons in a sequence diagram have their names on the page. */
+var NAMES_ON_PAGE = /^\s*(?:create\s+)?(?:actor\s|participant\s[^\n]*@\{)/im;
 /**
 * `anyPage` is for a host that shows the diagram on a light or a dark page, whichever the reader
 * chose. Text on the page then uses one ink that can be read on both.
@@ -1803,13 +1869,21 @@ function paletteRoles(palette, anyPage = false) {
 	const on = (fill, preferred = primaryText) => readableInk(fill, [preferred, ...inks]);
 	/** Accent text on the page or a pale surface. Moves lightness only, so the hue survives. */
 	const accent = (color, surface = background) => adjustForContrast(color, surface);
+	const splitsText = !find("textColor") && !passesContrast(primaryText, background);
 	/** Plain text on the page. */
-	const body = accent(find("textColor") ?? primaryText);
+	const body = splitsText && passesContrast(titleColor, background) ? titleColor : accent(find("textColor") ?? primaryText);
 	/** The same, for text that a diagram type draws outside its shapes. */
 	const pageText = anyPage ? inkForAnyPage(body) : body;
 	const pageTitle = anyPage ? inkForAnyPage(titleColor) : accent(titleColor);
+	/** One ink for the page and a fill, where no color can be read well on both. */
+	const between = (color, fill) => isDarkColor(background) ? inkBetween(color, fill, background) : inkBetween(color, background, fill);
 	/** A fill that `ink` can be read on. */
 	const fit = (fill, ink = body) => adjustForContrast(fill, ink);
+	/** A fill for the ink that reads on any page. It stays pale or dark, whichever it was. */
+	const carry = (fill) => adjustForContrast(fill, pageText, ON_ANY_PAGE, isDarkColor(fill) ? 0 : 1);
+	const nodeText = on(mainBkg, find("textColor") ?? primaryText);
+	/** Every second row of a table, where the text is the same as in the first. */
+	const stripe = fit(tertiary, nodeText);
 	/** The ink that reads on the most of several fills that have to share one. */
 	const shared = (fills) => {
 		const readable = (ink) => fills.filter((fill) => passesContrast(ink, fill)).length;
@@ -1831,7 +1905,7 @@ function paletteRoles(palette, anyPage = false) {
 		primaryBorder,
 		mix(primary, lineColor, .5)
 	].reduce((chosen, color) => {
-		if ((contrastRatio(color, background) ?? 21) >= 1.5 && !chosen.some((other) => looksAlike(color, other))) chosen.push(color);
+		if ((contrastRatioOf(color, background) ?? 21) >= 1.5 && !chosen.some((other) => looksAlike(color, other))) chosen.push(color);
 		return chosen;
 	}, []);
 	if (series.length === 0) series.push(lineColor);
@@ -1848,8 +1922,12 @@ function paletteRoles(palette, anyPage = false) {
 		secondary,
 		titleColor
 	], surfaces, count, options);
-	/** Text for the inside of a chart color. */
-	const chartInk = !anyPage && isDarkColor(background) ? background : "#ffffff";
+	/**
+	* Text for the inside of a chart color. A dark page doubles as the ink where it is close enough
+	* to black. A mid-tone one would leave no colors that carry it.
+	*/
+	const deepPage = (contrastRatioOf(background, "#ffffff") ?? 0) >= 12;
+	const chartInk = anyPage || !isDarkColor(background) ? "#ffffff" : deepPage ? background : "#000000";
 	/** Chart colors as a surface for plain text: pale in a light theme, deep in a dark one. */
 	const tints = (count) => chart(count).map((color) => fit(mix(color, background, .6)));
 	/** A box whose ink also reads on the page, for names that are drawn outside their box. */
@@ -1873,6 +1951,8 @@ function paletteRoles(palette, anyPage = false) {
 	};
 	return {
 		anyPage,
+		splitsText,
+		between,
 		boxAndPage,
 		chart,
 		chartInk,
@@ -1895,6 +1975,9 @@ function paletteRoles(palette, anyPage = false) {
 		pageText,
 		pageTitle,
 		fit,
+		carry,
+		nodeText,
+		stripe,
 		shared,
 		hue,
 		soft
@@ -1929,7 +2012,7 @@ var EVENT_MODEL_KINDS = [
 /** Categorical slots of the `cScale` scale, each with its own ink and a visible rule. */
 function scaleSlots(p, color) {
 	const inks = slots("cScaleLabel", 12, (i) => p.on(color(i)));
-	if ((contrastRatio(inks.cScaleLabel11, p.background) ?? 21) < 3) inks.cScaleLabel11 = p.body;
+	if (p.anyPage || !passesContrast(inks.cScaleLabel11, p.background)) inks.cScaleLabel11 = p.pageText;
 	const passes = (ink, fill) => passesContrast(ink, fill) && passesContrast(brighten(ink), brighten(fill));
 	return {
 		...slots("cScale", 12, (i) => {
@@ -1957,7 +2040,7 @@ function sharedInk(p, fills) {
 	const ink = p.on(Object.values(fills)[0]);
 	return [ink, Object.fromEntries(Object.entries(fills).map(([key, fill]) => [key, p.fit(fill, ink)]))];
 }
-function overlay(p, family) {
+function overlay(p, family, diagram) {
 	const { background, lineColor, nodeBorder, primaryBorder, titleColor, edgeLabelBkg, body } = p;
 	const { pageText, pageTitle: title } = p;
 	const labelInk = p.accent(titleColor, edgeLabelBkg);
@@ -1970,7 +2053,10 @@ function overlay(p, family) {
 	};
 	switch (family) {
 		case "sequenceDiagram": {
-			const actor = p.boxAndPage([p.primaryText]);
+			const actor = p.anyPage && NAMES_ON_PAGE.test(diagram) ? {
+				fill: p.carry(p.mainBkg),
+				ink: pageText
+			} : p.boxAndPage([p.primaryText]);
 			const labelBox = p.fit(p.secondary);
 			return {
 				actorBkg: actor.fill,
@@ -1984,7 +2070,7 @@ function overlay(p, family) {
 				labelTextColor: p.on(labelBox),
 				loopTextColor: title,
 				...note,
-				activationBkgColor: p.anyPage ? p.secondary : p.fit(p.secondary, title),
+				activationBkgColor: p.anyPage ? p.carry(p.secondary) : p.fit(p.secondary, title),
 				activationBorderColor: primaryBorder,
 				sequenceNumberColor: p.on(lineColor)
 			};
@@ -2006,7 +2092,7 @@ function overlay(p, family) {
 		}
 		case "erDiagram": return {
 			rowOdd: p.mainBkg,
-			rowEven: p.tertiary,
+			rowEven: p.stripe,
 			erEdgeLabelBackground: background,
 			erEdgeLabelColor: p.accent(titleColor)
 		};
@@ -2016,7 +2102,7 @@ function overlay(p, family) {
 			...note
 		};
 		case "gantt": {
-			const sections = [
+			const bands = [
 				p.mainBkg,
 				p.tertiary,
 				p.secondary
@@ -2024,10 +2110,16 @@ function overlay(p, family) {
 				if (p.anyPage) return "transparent";
 				return passesContrast(titleColor, background) && !passesContrast(titleColor, mix(background, fill, .2)) ? background : fill;
 			});
-			const outside = p.anyPage ? title : sections.reduce((ink, fill) => adjustForContrast(ink, mix(background, fill, .2)), title);
+			const overPage = bands.map((fill) => mix(background, fill, .2));
+			const onBands = p.anyPage ? title : overPage.reduce((ink, fill) => p.accent(ink, fill), title);
+			const split = !p.anyPage && [background, ...overPage].some((fill) => !passesContrast(onBands, fill));
+			const sections = split ? bands.map(() => background) : bands;
+			const outside = split ? title : onBands;
 			const [taskInk, task] = sharedInk(p, { taskBkgColor: p.primary });
 			const stateFills = [p.secondary, p.tertiary];
-			const stateInk = stateFills.every((fill) => passesContrast(outside, fill)) ? outside : p.shared(stateFills);
+			const surfaces = [...stateFills, background];
+			const stateInk = p.anyPage ? pageText : [outside, p.shared(stateFills)].find((ink) => surfaces.every((fill) => passesContrast(ink, fill))) ?? body;
+			const [active, done] = stateFills.map((fill) => p.anyPage ? p.carry(fill) : p.fit(fill, stateInk));
 			const crit = "#dc2626";
 			return {
 				sectionBkgColor: sections[0],
@@ -2038,16 +2130,16 @@ function overlay(p, family) {
 				taskBorderColor: primaryBorder,
 				taskTextOutsideColor: outside,
 				taskTextDarkColor: stateInk,
-				activeTaskBkgColor: p.fit(p.secondary, stateInk),
+				activeTaskBkgColor: active,
 				activeTaskBorderColor: primaryBorder,
-				doneTaskBkgColor: p.fit(p.tertiary, stateInk),
+				doneTaskBkgColor: done,
 				doneTaskBorderColor: primaryBorder,
 				critBkgColor: crit,
 				critBorderColor: "#7f1d1d",
 				critTextColor: p.on(crit),
 				gridColor: lineColor,
 				todayLineColor: lineColor,
-				excludeBkgColor: p.anyPage ? "#80808033" : adjustForContrast(p.tertiary, outside, 5),
+				excludeBkgColor: p.anyPage ? faint("#808080") : adjustForContrast(p.tertiary, outside, 5),
 				vertLineColor: p.anyPage ? title : p.accent(primaryBorder)
 			};
 		}
@@ -2059,7 +2151,7 @@ function overlay(p, family) {
 				p.mainBkg
 			];
 			return {
-				...slots("fillType", 8, (i) => p.fit(order[i % order.length])),
+				...slots("fillType", 8, (i) => (p.anyPage ? p.carry : p.fit)(order[i % order.length])),
 				...slots("actor", 6, at(p.chart(6))),
 				faceColor: p.fit(p.tertiary, "#666666")
 			};
@@ -2194,7 +2286,7 @@ function overlay(p, family) {
 				c4ElementTextColor: ink,
 				c4RelationColor: lineColor,
 				c4TitleColor: title,
-				c4BoundaryColor: p.accent(lineColor),
+				c4BoundaryColor: p.anyPage ? inkForAnyPage(lineColor) : p.accent(lineColor),
 				c4EdgeLabelBackground: edgeLabelBkg,
 				c4EdgeLabelColor: p.on(edgeLabelBkg, body)
 			};
@@ -2230,7 +2322,7 @@ function overlay(p, family) {
 			treemapTitleColor: title
 		};
 		case "venn": {
-			const shift = (contrastRatio(background, "#000000") ?? 21) < 11 ? .3 : -.3;
+			const shift = (contrastRatioOf(background, "#000000") ?? 21) < 11 ? .3 : -.3;
 			return {
 				...slots("venn", 8, at(p.chart(8).map((color) => p.anyPage ? fillForShiftedInk(color, shift) : color), 1), 1),
 				vennTitleTextColor: title,
@@ -2257,7 +2349,7 @@ function overlay(p, family) {
 			treeViewLineColor: lineColor,
 			treeViewIconColor: p.accent(lineColor),
 			treeViewDescriptionColor: p.anyPage ? pageText : p.accent(p.accent(mix(body, background, .25)), mainFill),
-			treeViewHighlightBg: mainFill,
+			treeViewHighlightBg: p.anyPage ? p.carry(p.mainBkg) : mainFill,
 			treeViewHighlightStroke: lineColor
 		};
 		case "zenuml": return {
@@ -2305,12 +2397,12 @@ function overlay(p, family) {
 				"Chaotic",
 				"Clear",
 				"Confusion"
-			].map((domain, i) => [`cynefin${domain}Bg`, p.soft(i)])),
+			].map((domain, i) => [`cynefin${domain}Bg`, p.anyPage ? faint(p.hue(i)) : p.soft(i)])),
 			cynefinBoundaryColor: lineColor,
 			cynefinCliffColor: adjustForContrast(isDarkColor(background) ? "#ff6b6b" : "#8b0000", background, 3),
 			cynefinArrowColor: lineColor,
-			cynefinTextColor: body,
-			cynefinLabelColor: body
+			cynefinTextColor: pageText,
+			cynefinLabelColor: pageText
 		};
 		case "railroad": return {
 			railroadTerminalFill: clusterFill,
@@ -2325,10 +2417,11 @@ function overlay(p, family) {
 			railroadSpecialStroke: nodeBorder,
 			railroadRuleNameColor: title
 		};
+		case "ishikawa": return p.splitsText ? { textColor: p.between(body, p.mainBkg) } : {};
 		case "usecase": return {
 			usecaseActorBkg: mainFill,
 			usecaseActorBorder: primaryBorder,
-			usecaseBkg: mainFill,
+			usecaseBkg: p.anyPage ? p.carry(p.mainBkg) : p.fit(p.mainBkg, p.primaryText),
 			usecaseBorder: nodeBorder,
 			usecaseBoundaryBkg: clusterFill,
 			usecaseBoundaryBorder: lineColor,
@@ -2374,7 +2467,7 @@ function olderNames(p, family) {
 	switch (family) {
 		case "erDiagram": return {
 			attributeBackgroundColorOdd: p.mainBkg,
-			attributeBackgroundColorEven: p.tertiary
+			attributeBackgroundColorEven: p.stripe
 		};
 		case "stateDiagram": return {
 			innerEndBackground: nodeBorder,
@@ -2389,6 +2482,7 @@ function olderNames(p, family) {
 			axisColor: lineColor,
 			graticuleColor: lineColor
 		} };
+		case "packet": return { packet: { titleColor: p.pageTitle } };
 		case "railroad": return {
 			secondBkg: p.fit(p.clusterBkg),
 			secondaryTextColor: body
@@ -2398,7 +2492,7 @@ function olderNames(p, family) {
 			lineColor
 		} };
 		case "cynefin": {
-			const tint = (index) => `${p.hue(index)}1f`;
+			const tint = (index) => faint(p.hue(index));
 			return { cynefin: {
 				complexBg: tint(0),
 				complicatedBg: tint(1),
@@ -2459,13 +2553,18 @@ function olderC4Colors(palette) {
 * variables a type reads on its own, and picks an ink that can be read on every fill, so a
 * sequence, state or chart diagram looks like part of the theme.
 *
-* Every target but Mermaid 13 also gets the names that older versions read.
+* Every target but Mermaid 13 also gets the names that older versions read. `diagram` is the code
+* to theme, for a type whose colors depend on what it draws.
 */
-function familyThemeOverlay(palette, family, target = "legacy") {
+function familyThemeOverlay(palette, family, target = "legacy", diagram = "") {
 	const p = paletteRoles(palette, target === "legacy");
-	return target === "mermaid-13" ? overlay(p, family) : {
-		...overlay(p, family),
-		...olderNames(p, family)
+	return {
+		...p.splitsText && {
+			textColor: p.body,
+			nodeTextColor: p.on(p.mainBkg)
+		},
+		...overlay(p, family, diagram),
+		...target !== "mermaid-13" && olderNames(p, family)
 	};
 }
 /** What the Neo look paints in other places than Classic. `isNeoTheme` is for Mermaid 13. */
@@ -2500,30 +2599,40 @@ function neoColors(palette, family, isNeoTheme) {
 	}
 }
 var BOTH = ["textColor", "titleColor"];
+/** Nodes have a color of their own, which leaves `textColor` for the title. */
+var TITLE = ["textColor", "nodeTextColor"];
 /**
-* Types that write on the page in a text color that every type shares. Types that use the color
-* mostly inside shapes are left out, because a shape needs the theme's own.
+* Types that write on the page in a text color that every type shares. Class, state and ER diagrams
+* are left out. Mermaid 10 to 12 use the color inside their shapes, which have the theme's own fill.
 */
 var SHARED_PAGE_TEXT = {
+	agentflow: [...TITLE, "titleColor"],
 	architectureBeta: BOTH,
 	c4Diagram: BOTH,
+	flowchart: TITLE,
 	gantt: BOTH,
 	info: ["textColor"],
 	ishikawa: BOTH,
-	journey: ["titleColor"],
+	journey: ["textColor"],
 	radar: BOTH,
 	railroad: ["titleColor"],
+	requirementDiagram: ["textColor"],
 	sankey: ["textColor"],
+	sequenceDiagram: ["textColor"],
+	swimlane: TITLE,
 	timeline: BOTH,
 	treemap: ["titleColor"],
+	usecase: ["primaryTextColor"],
 	venn: BOTH
 };
 /** Those colors for a host whose page can be light or dark. They replace the palette's own. */
 function pageTextColors(palette, family) {
-	const { pageText, pageTitle } = paletteRoles(palette, true);
+	const { pageText, pageTitle, nodeText } = paletteRoles(palette, true);
 	const inks = {
 		textColor: pageText,
-		titleColor: pageTitle
+		titleColor: pageTitle,
+		primaryTextColor: pageText,
+		nodeTextColor: nodeText
 	};
 	return Object.fromEntries((SHARED_PAGE_TEXT[family] ?? []).map((key) => [key, inks[key]]));
 }
@@ -3092,7 +3201,7 @@ var BUILTIN_PALETTES = [
 			{
 				key: "titleColor",
 				label: "Title color",
-				value: "#b8354a"
+				value: "#d02d44"
 			},
 			{
 				key: "edgeLabelBackground",
@@ -3393,7 +3502,7 @@ function sanitizeSourceUrl(u) {
 	}
 }
 var TOOL_URL = "https://overkillhill.com/projects/mermaid-theme-builder/";
-var TOOL_VERSION = "0.13.0";
+var TOOL_VERSION = "0.14.0";
 function resolveMermaidConfigTarget(options) {
 	const { configTarget, rendererTarget } = options;
 	if (configTarget) return configTarget;
@@ -3444,10 +3553,10 @@ function advancedSettings(advanced) {
 		...deterministicIds && deterministicIDSeed && { deterministicIDSeed }
 	};
 }
-function resolveThemeVariables({ palette, diagramFamily: family, look, fontSize, typography, forPreview }, configTarget) {
+function resolveThemeVariables({ palette, diagramFamily: family, look, fontSize, typography, forPreview, diagram }, configTarget) {
 	const baseVars = buildThemeVars(palette);
 	const overlay = {
-		...familyThemeOverlay(palette, family, configTarget),
+		...familyThemeOverlay(palette, family, configTarget, diagram),
 		...look === "neo" && neoColors(palette, family, forPreview || configTarget === "mermaid-13")
 	};
 	const pageColors = configTarget === "legacy" ? pageTextColors(palette, family) : {};
@@ -3605,7 +3714,10 @@ function generateThemedCode(originalCode, options) {
 	const configTarget = resolveMermaidConfigTarget(options);
 	const source = readDiagramSource(originalCode);
 	const { settings: author, body: strippedCode } = source;
-	const settings = exportSettings(options, configTarget, withSankeyColors(source, palette, diagramFamily));
+	const settings = exportSettings({
+		...options,
+		diagram: strippedCode
+	}, configTarget, withSankeyColors(source, palette, diagramFamily));
 	const isFrontmatter = options.outputFormat === "frontmatter";
 	const themeDirective = isFrontmatter ? toFrontmatter(settings, author.frontmatter) : toInitDirective(settings);
 	const metaComments = includeMetaComments ? buildMetaComments(palette, themeName) : null;
@@ -4584,7 +4696,7 @@ function inkOn(fill, inks, opacity) {
 		...inks,
 		"#000000",
 		"#ffffff"
-	].find((ink) => (contrastRatio(dimmed(ink), fill) ?? 0) >= 4.5) ?? readableInk(fill, inks);
+	].find((ink) => (contrastRatioOf(dimmed(ink), fill) ?? 0) >= 4.5) ?? readableInk(fill, inks);
 }
 /** Six levels of emphasis for flowchart subgraphs. */
 function buildSubgraphTiers(palette) {

@@ -62,10 +62,11 @@ color that does nothing for the sample on screen says so.
 
 Click any color swatch to open the color picker. Changes update the live preview instantly.
 
-### 6. Check Readability
+### 6. Check Legibility
 
-The **Readability** panel lists color pairs that miss WCAG AA and offers one-click
-fixes. You can also reset a single edited color.
+Open the **Legibility** section to see each text color on each fill, with its contrast
+ratio. Pairings below WCAG AA get a one-click fix. You can also reset a single edited
+color.
 
 ### 7. Configure Typography Settings
 
@@ -231,7 +232,7 @@ The advisory banner surfaces warnings specific to the detected family and active
 - **Renderer limitations:** e.g., the destination's Mermaid is too old for this diagram type
 - **Classes:** a **No classDef** badge appears for types that have no classes
   (e.g., Sequence diagrams)
-- **Readability:** theme color pairs that miss WCAG AA
+- **Legibility:** theme color pairs that miss WCAG AA
 
 ### 10. Repair or Adjust if Needed
 

@@ -7,7 +7,14 @@
  * are measured for full color vision and for red-green color blindness.
  */
 
-import { AA_TEXT, contrastRatio, isDarkColor, parseColor, toHex, type Rgb } from "./contrast";
+import {
+  CONTRAST_AA_NORMAL,
+  contrastRatioOf,
+  isDarkColor,
+  parseColor,
+  toHex,
+  type Rgb,
+} from "./contrast";
 
 type Lab = [lightness: number, a: number, b: number];
 
@@ -125,15 +132,25 @@ export function chartColors(
     .flat()
     .filter(({ views: [[, a, b]] }) => Math.hypot(a, b) >= 0.1);
 
-  /** `share` is how much of the asked contrast to insist on, from 1 down to 0. */
-  const clears = (hex: string, share: number) =>
-    surfaces.every((surface) => (contrastRatio(hex, surface) ?? 21) >= 1 + (visible - 1) * share) &&
-    (!ink || (contrastRatio(hex, ink) ?? 21) >= 1 + (AA_TEXT - 1) * share);
-  // On a mid-tone page or under a mid-tone ink hardly any color clears both. Take the best there is.
+  /** How much of the asked contrast to insist on, from 1 down to 0: with the text, then the page. */
+  const clears = (hex: string, [text, page]: readonly [number, number]) =>
+    surfaces.every(
+      (surface) => (contrastRatioOf(hex, surface) ?? 21) >= 1 + (visible - 1) * page
+    ) &&
+    (!ink || (contrastRatioOf(hex, ink) ?? 21) >= 1 + (CONTRAST_AA_NORMAL - 1) * text);
+  // On a mid-tone page hardly any color clears both, so the page gives way before the text does.
+  const shares = [
+    [1, 1],
+    [1, 0.75],
+    [1, 0.5],
+    [1, 0.25],
+    [0.75, 0.25],
+    [0.5, 0.25],
+    [0.25, 0.25],
+  ] as const;
   const share =
-    [1, 0.75, 0.5, 0.25].find(
-      (step) => hues.filter(({ hex }) => clears(hex, step)).length >= count
-    ) ?? 0;
+    shares.find((step) => hues.filter(({ hex }) => clears(hex, step)).length >= count) ??
+    ([0, 0] as const);
   const fits = ({ hex }: { hex: string }) => clears(hex, share);
   const wheel = hues.filter(fits);
 

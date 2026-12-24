@@ -52,7 +52,7 @@ exports[`generateMarkdownExport snapshots — BRAND_PALETTES × SIMPLE_DIAGRAM >
 Paste the code block below into any Mermaid-compatible renderer. The \`%%{init}%%\` directive applies the theme automatically.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart TD
   A[User Request] --> B[Validate Input]
   B --> C[Return Response]
@@ -157,7 +157,7 @@ exports[`generateMarkdownExport snapshots — customThemeName path > palette "Gl
 Paste the code block below into any Mermaid-compatible renderer. The \`%%{init}%%\` directive applies the theme automatically.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart TD
   A[User Request] --> B[Validate Input]
   B --> C[Return Response]
@@ -1144,7 +1144,7 @@ Choose one format based on your renderer. Use one config block per diagram.
 Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ### Format B (YAML frontmatter)
@@ -1174,7 +1174,7 @@ config:
     mainBkg: "#fffdfa"
     nodeBorder: "#d94f63"
     clusterBkg: "#f9f3ef"
-    titleColor: "#b8354a"
+    titleColor: "#d02d44"
     edgeLabelBackground: "#fff7f1"
     fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
@@ -1199,7 +1199,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: Glee-fully
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -1214,16 +1214,16 @@ flowchart LR
   classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
   classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
   classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-dasharray:5
+  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
   classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
   classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
   classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
-  classDef question fill:#fffdfa,stroke:#d94f63,color:#b8354a,stroke-dasharray:3
+  classDef question fill:#fffdfa,stroke:#d94f63,color:#d02d44,stroke-dasharray:3
   classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
   classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
   classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
-  classDef scope fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-width:2px
+  classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-width:2px
   classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
   classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
   class A primary
@@ -1256,22 +1256,22 @@ Give each subgraph one of these styles. Replace \`SubgraphName\` with its id.
 
 \`\`\`
     %% Tier 1: the main system boundary
-    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#b8354a
+    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#d02d44
 
     %% Tier 2: a secondary system or a group of services
-    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#b8354a
+    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#d02d44
 
     %% Tier 3: a supporting group
     style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
 
     %% Tier 4: an infrastructure boundary
-    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-dasharray:5
+    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
 
     %% Tier 5: an external system
     style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6: a note, without a fill
-    style SubgraphName fill:transparent,stroke:#d94f63,color:#b8354a,stroke-dasharray:2
+    style SubgraphName fill:transparent,stroke:#d94f63,color:#d02d44,stroke-dasharray:2
 \`\`\`
 
 ---
@@ -1301,7 +1301,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 - Node fill: \`#fffdfa\`
 - Node border: \`#d94f63\`
 - Cluster background: \`#f9f3ef\`
-- Title color: \`#b8354a\`
+- Title color: \`#d02d44\`
 
 ### Font
 
@@ -1329,7 +1329,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: Glee-fully
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -1435,7 +1435,7 @@ Do NOT use this theme for:
 Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ---
@@ -1457,7 +1457,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: Glee-fully
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -1472,16 +1472,16 @@ flowchart LR
   classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
   classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
   classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-dasharray:5
+  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
   classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
   classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
   classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
-  classDef question fill:#fffdfa,stroke:#d94f63,color:#b8354a,stroke-dasharray:3
+  classDef question fill:#fffdfa,stroke:#d94f63,color:#d02d44,stroke-dasharray:3
   classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
   classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
   classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
-  classDef scope fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-width:2px
+  classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-width:2px
   classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
   classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
   class A primary
@@ -1514,22 +1514,22 @@ Give each subgraph one of these styles. Replace \`SubgraphName\` with its id.
 
 \`\`\`
     %% Tier 1: the main system boundary
-    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#b8354a
+    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#d02d44
 
     %% Tier 2: a secondary system or a group of services
-    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#b8354a
+    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#d02d44
 
     %% Tier 3: a supporting group
     style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
 
     %% Tier 4: an infrastructure boundary
-    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-dasharray:5
+    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
 
     %% Tier 5: an external system
     style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6: a note, without a fill
-    style SubgraphName fill:transparent,stroke:#d94f63,color:#b8354a,stroke-dasharray:2
+    style SubgraphName fill:transparent,stroke:#d94f63,color:#d02d44,stroke-dasharray:2
 \`\`\`
 
 ---
@@ -1559,7 +1559,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 - Node fill: \`#fffdfa\`
 - Node border: \`#d94f63\`
 - Cluster background: \`#f9f3ef\`
-- Title color: \`#b8354a\`
+- Title color: \`#d02d44\`
 
 ### Font
 
@@ -1587,7 +1587,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: Glee-fully
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -1715,7 +1715,7 @@ config:
     mainBkg: "#fffdfa"
     nodeBorder: "#d94f63"
     clusterBkg: "#f9f3ef"
-    titleColor: "#b8354a"
+    titleColor: "#d02d44"
     edgeLabelBackground: "#fff7f1"
     fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
@@ -1762,7 +1762,7 @@ config:
     mainBkg: "#fffdfa"
     nodeBorder: "#d94f63"
     clusterBkg: "#f9f3ef"
-    titleColor: "#b8354a"
+    titleColor: "#d02d44"
     edgeLabelBackground: "#fff7f1"
     fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
@@ -1780,16 +1780,16 @@ flowchart LR
   classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
   classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
   classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-dasharray:5
+  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
   classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
   classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
   classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
-  classDef question fill:#fffdfa,stroke:#d94f63,color:#b8354a,stroke-dasharray:3
+  classDef question fill:#fffdfa,stroke:#d94f63,color:#d02d44,stroke-dasharray:3
   classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
   classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
   classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
-  classDef scope fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-width:2px
+  classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-width:2px
   classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
   classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
   class A primary
@@ -1822,22 +1822,22 @@ Give each subgraph one of these styles. Replace \`SubgraphName\` with its id.
 
 \`\`\`
     %% Tier 1: the main system boundary
-    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#b8354a
+    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#d02d44
 
     %% Tier 2: a secondary system or a group of services
-    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#b8354a
+    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#d02d44
 
     %% Tier 3: a supporting group
     style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
 
     %% Tier 4: an infrastructure boundary
-    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-dasharray:5
+    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
 
     %% Tier 5: an external system
     style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6: a note, without a fill
-    style SubgraphName fill:transparent,stroke:#d94f63,color:#b8354a,stroke-dasharray:2
+    style SubgraphName fill:transparent,stroke:#d94f63,color:#d02d44,stroke-dasharray:2
 \`\`\`
 
 ---
@@ -1867,7 +1867,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 - Node fill: \`#fffdfa\`
 - Node border: \`#d94f63\`
 - Cluster background: \`#f9f3ef\`
-- Title color: \`#b8354a\`
+- Title color: \`#d02d44\`
 
 ### Font
 
@@ -1917,7 +1917,7 @@ config:
     mainBkg: "#fffdfa"
     nodeBorder: "#d94f63"
     clusterBkg: "#f9f3ef"
-    titleColor: "#b8354a"
+    titleColor: "#d02d44"
     edgeLabelBackground: "#fff7f1"
     fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
@@ -3814,7 +3814,7 @@ Choose one format based on your renderer. Use one config block per diagram.
 Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ### Format B (YAML frontmatter)
@@ -3844,7 +3844,7 @@ config:
     mainBkg: "#fffdfa"
     nodeBorder: "#d94f63"
     clusterBkg: "#f9f3ef"
-    titleColor: "#b8354a"
+    titleColor: "#d02d44"
     edgeLabelBackground: "#fff7f1"
     fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
@@ -3869,7 +3869,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -3884,16 +3884,16 @@ flowchart LR
   classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
   classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
   classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-dasharray:5
+  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
   classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
   classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
   classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
-  classDef question fill:#fffdfa,stroke:#d94f63,color:#b8354a,stroke-dasharray:3
+  classDef question fill:#fffdfa,stroke:#d94f63,color:#d02d44,stroke-dasharray:3
   classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
   classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
   classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
-  classDef scope fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-width:2px
+  classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-width:2px
   classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
   classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
   class A primary
@@ -3926,22 +3926,22 @@ Give each subgraph one of these styles. Replace \`SubgraphName\` with its id.
 
 \`\`\`
     %% Tier 1: the main system boundary
-    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#b8354a
+    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#d02d44
 
     %% Tier 2: a secondary system or a group of services
-    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#b8354a
+    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#d02d44
 
     %% Tier 3: a supporting group
     style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
 
     %% Tier 4: an infrastructure boundary
-    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-dasharray:5
+    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
 
     %% Tier 5: an external system
     style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6: a note, without a fill
-    style SubgraphName fill:transparent,stroke:#d94f63,color:#b8354a,stroke-dasharray:2
+    style SubgraphName fill:transparent,stroke:#d94f63,color:#d02d44,stroke-dasharray:2
 \`\`\`
 
 ---
@@ -3971,7 +3971,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 - Node fill: \`#fffdfa\`
 - Node border: \`#d94f63\`
 - Cluster background: \`#f9f3ef\`
-- Title color: \`#b8354a\`
+- Title color: \`#d02d44\`
 
 ### Font
 
@@ -3999,7 +3999,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -4105,7 +4105,7 @@ Do NOT use this theme for:
 Use the \`%%{init}%%\` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.
 
 \`\`\`
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 \`\`\`
 
 ---
@@ -4127,7 +4127,7 @@ Add these lines right after the theme directive:
 These classes are the only colors to give to single items. The last line shows how to apply one.
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -4142,16 +4142,16 @@ flowchart LR
   classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
   classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
   classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-dasharray:5
+  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
   classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
   classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
   classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
-  classDef question fill:#fffdfa,stroke:#d94f63,color:#b8354a,stroke-dasharray:3
+  classDef question fill:#fffdfa,stroke:#d94f63,color:#d02d44,stroke-dasharray:3
   classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
   classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
   classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
-  classDef scope fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-width:2px
+  classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-width:2px
   classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
   classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
   class A primary
@@ -4184,22 +4184,22 @@ Give each subgraph one of these styles. Replace \`SubgraphName\` with its id.
 
 \`\`\`
     %% Tier 1: the main system boundary
-    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#b8354a
+    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#d02d44
 
     %% Tier 2: a secondary system or a group of services
-    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#b8354a
+    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#d02d44
 
     %% Tier 3: a supporting group
     style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
 
     %% Tier 4: an infrastructure boundary
-    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-dasharray:5
+    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
 
     %% Tier 5: an external system
     style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6: a note, without a fill
-    style SubgraphName fill:transparent,stroke:#d94f63,color:#b8354a,stroke-dasharray:2
+    style SubgraphName fill:transparent,stroke:#d94f63,color:#d02d44,stroke-dasharray:2
 \`\`\`
 
 ---
@@ -4229,7 +4229,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 - Node fill: \`#fffdfa\`
 - Node border: \`#d94f63\`
 - Cluster background: \`#f9f3ef\`
-- Title color: \`#b8354a\`
+- Title color: \`#d02d44\`
 
 ### Font
 
@@ -4257,7 +4257,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 ## Example
 
 \`\`\`mermaid
-%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#b8354a", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "Open Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#fffdfa", "primaryTextColor": "#2e2b29", "primaryBorderColor": "#d94f63", "lineColor": "#d94f63", "secondaryColor": "#f6f2ee", "secondaryTextColor": "#2e2b29", "secondaryBorderColor": "#d94f63", "tertiaryColor": "#e5d9ce", "tertiaryTextColor": "#2e2b29", "tertiaryBorderColor": "#d94f63", "textColor": "#2e2b29", "background": "#fff7f1", "mainBkg": "#fffdfa", "nodeBorder": "#d94f63", "clusterBkg": "#f9f3ef", "titleColor": "#d02d44", "edgeLabelBackground": "#fff7f1", "fontFamily": "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 %% Theme: My Brand
 %% Theme ID: glee-fully
 %% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -4385,7 +4385,7 @@ config:
     mainBkg: "#fffdfa"
     nodeBorder: "#d94f63"
     clusterBkg: "#f9f3ef"
-    titleColor: "#b8354a"
+    titleColor: "#d02d44"
     edgeLabelBackground: "#fff7f1"
     fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
@@ -4432,7 +4432,7 @@ config:
     mainBkg: "#fffdfa"
     nodeBorder: "#d94f63"
     clusterBkg: "#f9f3ef"
-    titleColor: "#b8354a"
+    titleColor: "#d02d44"
     edgeLabelBackground: "#fff7f1"
     fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---
@@ -4450,16 +4450,16 @@ flowchart LR
   classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
   classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
   classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-dasharray:5
+  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
   classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
   classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
   classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
-  classDef question fill:#fffdfa,stroke:#d94f63,color:#b8354a,stroke-dasharray:3
+  classDef question fill:#fffdfa,stroke:#d94f63,color:#d02d44,stroke-dasharray:3
   classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
   classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
   classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
-  classDef scope fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-width:2px
+  classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-width:2px
   classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
   classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
   class A primary
@@ -4492,22 +4492,22 @@ Give each subgraph one of these styles. Replace \`SubgraphName\` with its id.
 
 \`\`\`
     %% Tier 1: the main system boundary
-    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#b8354a
+    style SubgraphName fill:#fffdfa,stroke:#d94f63,color:#d02d44
 
     %% Tier 2: a secondary system or a group of services
-    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#b8354a
+    style SubgraphName fill:#f6f2ee,stroke:#d94f63,color:#d02d44
 
     %% Tier 3: a supporting group
     style SubgraphName fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
 
     %% Tier 4: an infrastructure boundary
-    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#b8354a,stroke-dasharray:5
+    style SubgraphName fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
 
     %% Tier 5: an external system
     style SubgraphName fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8,opacity:0.7
 
     %% Tier 6: a note, without a fill
-    style SubgraphName fill:transparent,stroke:#d94f63,color:#b8354a,stroke-dasharray:2
+    style SubgraphName fill:transparent,stroke:#d94f63,color:#d02d44,stroke-dasharray:2
 \`\`\`
 
 ---
@@ -4537,7 +4537,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 - Node fill: \`#fffdfa\`
 - Node border: \`#d94f63\`
 - Cluster background: \`#f9f3ef\`
-- Title color: \`#b8354a\`
+- Title color: \`#d02d44\`
 
 ### Font
 
@@ -4587,7 +4587,7 @@ config:
     mainBkg: "#fffdfa"
     nodeBorder: "#d94f63"
     clusterBkg: "#f9f3ef"
-    titleColor: "#b8354a"
+    titleColor: "#d02d44"
     edgeLabelBackground: "#fff7f1"
     fontFamily: "Open Sans, Segoe UI, Roboto, Helvetica Neue, Arial"
 ---

@@ -2,7 +2,9 @@
 
 ## Revitalization status (2026-12-23)
 
-Version 0.13.0 keeps diagram settings when a theme is applied, writes SVG files that work outside browsers, themes every Mermaid 13 diagram type that has colors, and adds page themes, readability checks, and a color reference. It is not yet merged, tagged, or deployed. See the [changelog](../CHANGELOG.md).
+Version 0.14.0 keeps diagram settings when a theme is applied, writes SVG files that work outside browsers, themes every Mermaid 13 diagram type that has colors, and adds page themes and a color reference. It is not yet merged, tagged, or deployed. See the [changelog](../CHANGELOG.md).
+
+Version 0.13.0 added a measured legibility check, a legibility guard in the theme engine, and color vision simulation. A browser sweep of every built-in theme and gallery example found 1,135 of 8,436 labels below WCAG AA in 0.12.1. The guard brought that to 10, all in one example that hard-codes its own label colors. See [legibility check and guard](legibility.md). Tag and Pages status establish release, not this note.
 
 The 0.12.1 patch keeps destination controls and syntax guidance readable in narrow source panes. It retains the 0.12.0 renderer and stored themes.
 

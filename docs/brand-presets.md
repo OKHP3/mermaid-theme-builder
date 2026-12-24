@@ -145,11 +145,11 @@ The OKHP3 sites share these design tokens. The OKHP3 theme takes its orange and 
 | Node fill | `mainBkg` | `#fffdfa` |
 | Node border | `nodeBorder` | `#d94f63` |
 | Cluster background | `clusterBkg` | `#f9f3ef` |
-| Title color | `titleColor` | `#b8354a` |
+| Title color | `titleColor` | `#d02d44` |
 | Edge label bg | `edgeLabelBackground` | `#fff7f1` |
 | Font family | `fontFamily` | `Open Sans, system-ui, sans-serif` |
 
-Titles use the brand's own coral for text, `#b8354a`. The accent, `#d94f63`, is too pale for text on these backgrounds (3.6:1, and WCAG AA asks for 4.5:1).
+Titles use the brand's own coral for text, `#d02d44`. The accent, `#d94f63`, is too pale for text on these backgrounds (3.6:1, and WCAG AA asks for 4.5:1).
 
 ### Use for
 - Personal task and productivity diagrams

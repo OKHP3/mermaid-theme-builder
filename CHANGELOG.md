@@ -2,7 +2,7 @@
 
 ---
 
-## [0.13.0] - 2026-12-23
+## [0.14.0] - 2026-12-23
 
 ### Fixed
 - Copied code works for sequence and class diagrams. The attribution badge is flowchart syntax, but it was on by default and went into every diagram type, so Mermaid refused every sequence and class diagram that carried it, and state diagrams got stray boxes. It now goes only into flowcharts and is off until you turn it on.
@@ -10,32 +10,36 @@
 - The preview and the diff show the code that you copy. Both used Mermaid 13 code for every destination.
 - The Neo look takes its outlines from the theme. In 11 diagram types they ran from Mermaid's own blue to red.
 - A theme's font reaches the diagram. Mermaid blanks a theme variable that holds a hyphen, as in `sans-serif`, so no theme's font ever showed. The preview now loads the font before it sizes shapes, and SVG and PNG downloads carry it.
-- Charts can be read in the brand themes. Two series could share a color, and a bar or the largest pie slice could match the page. Series, slices, branches, people, flows, treemap sections and event kinds now get distinct colors that start from the theme's own. The distances are checked for red-green color blindness.
-- Every built-in theme passes the app's own readability check. Glee-fully titles now use the brand's coral for text, `#b8354a`, because the accent color was too pale. Gantt labels that run over days off, and a message from a participant to itself, can be read too.
+- Charts can be told apart in the brand themes. Two series could share a color, and a bar or the largest pie slice could match the page. Series, slices, branches, people, flows, treemap sections and event kinds now get distinct colors that start from the theme's own. The distances are checked for red-green color blindness.
+- Themes with dark nodes on a light page, or light nodes on a dark one, keep node text and page text apart. One color served both, so one of them was hard to read.
 - Prompt scaffolds hold only examples that Mermaid draws. Six of 35 did not parse, 16 taught flowchart classes for another diagram type, and one named a keyword that does not exist. They are also shorter.
 - Reset on a saved theme goes back to its last save. It loaded the colors of another palette before.
 - Syntax warnings agree with Mermaid's own parser. They no longer appear on diagrams that draw, and they catch brackets in an unquoted label.
-- Contrast checks and the page theme read named, `rgb()` and `hsl()` colors. They were skipped before.
 - Applying a theme keeps your diagram's title, layout, curve and other settings. Before, they were deleted, and theming a diagram twice with the badge on could break its syntax.
-- SVG downloads are drawn with fixed colors, so they work outside browsers. In 0.12.0 and 0.12.1 they were solid black with no text in librsvg and resvg, because Mermaid 13 writes CSS variables.
+- SVG downloads are drawn with fixed colors, so they work outside browsers. Since 0.12.0 they were solid black with no text in librsvg and resvg, because Mermaid 13 writes CSS variables.
 - PNG and SVG downloads paint the theme's background. Dark themes no longer export as light text on a white PNG.
 - A render error points at the line in your own code and offers to take you there.
 - Five files in `examples/` did not draw in any Mermaid version. A test now draws every file.
 - A single edited color can be reset in Compose and Apply. The reset button did not appear before.
 - The `.css` download now changes diagrams. The old file used names Mermaid never read.
+- The contrast badge measures a faded group the way SVG draws it. A readable label that shares an `opacity` group with its shape is no longer reported below AA.
+- The contrast badge counts CSS backgrounds painted by HTML labels. A label on a CSS gradient or image counts as not measured.
+
+### Security
+- Resolve es-toolkit to 1.54.0 and postcss-selector-parser to 6.1.6 in the Workbench package for GHSA-mc5p-3gj7-h877 and GHSA-67xj-gfww-g738.
 
 ### Added
 - **Page theme** (Compose, under Export Theme, and the `.css` download): a stylesheet that recolors every Mermaid 13 diagram on a site. Optional dark mode follows the reader's system or the site's own switch.
-- **Readability** panel in Compose: lists color pairs that miss WCAG AA and offers one-click fixes. The preflight report in Apply names the same problems.
 - **What each color controls** in Reference, measured from Mermaid. A color picker also says when its color does nothing for the diagram on screen.
 - Examples for Cynefin, Railroad, Swimlane, Use Case and Tree View, so every diagram type has a gallery example.
 - `pnpm check:older-mermaid` draws every example with a theme in Mermaid 10, 11 and 12, which the app does not bundle.
-- The headless skill package runs the app's own engine and includes `check-drift.mjs`, which finds diagrams in a repository that lost the team theme.
+- The headless skill package runs the app's own engine and palettes, so its output is as readable as the app's. It includes `check-drift.mjs`, which finds diagrams in a repository that lost the team theme.
 
 ### Changed
 - 18 diagram types are no longer labeled beta or experimental, because Mermaid 13 took them out of beta. Only JSON and YAML still are.
 - Syntax tips show one checked sample for each of 34 diagram types, with the notes from the capability registry.
-- The preview can show a light page, a dark page or the theme's background.
+- The preview can show a light page, a dark page or the theme's background, and the contrast badge measures against the one you choose.
+- The Legibility section in Compose also checks body text on nodes and on edge labels. The preflight report in Apply says when a theme's own text is hard to read.
 - **Compare samples** shows all 34 themeable diagram types at once, in the theme you are editing.
 - Every Mermaid 13 diagram type with its own color variables is themed, with text colors chosen to be readable on their fill.
 - Compose and Apply give the diagram more room. On a 1280 by 800 screen the Apply preview was 152 pixels high and is now 416.
@@ -46,9 +50,29 @@
 ### Exports look different
 - The default export works on Mermaid 10 to 13. It was for Mermaid 13 only, which few hosts run. It now carries the Mermaid 13 theme plus the few names that older versions read. For code without those names, choose Mermaid Live.
 - Code for GitHub, GitLab, Notion, Obsidian, Confluence, CLI and Microsoft 365 is made the same way, so it keeps working when a destination upgrades.
-- In code for a named destination, text outside shapes is now a mid-tone so that it reads on both light and dark pages. It reaches 4.3:1 on white and on `#0d1117`, below the 4.5:1 AA level, because no single color reaches 4.5:1 on both.
+- In code for a named destination, text outside shapes is now a mid-tone so that it reads on both light and dark pages. It reaches 4.3:1 on white and on `#0d1117`, below the 4.5:1 AA level, because no single color reaches 4.5:1 on both. Journeys, use cases, Gantt task states, and sequence diagrams with a figure use one color inside and outside their shapes, so their shapes turn pale or dark enough to carry it.
 - C4 diagrams are colored through `config.c4`, from a dark person to a lighter component. External elements are gray.
 - Types that first had a `-beta` name, such as Sankey, XY Chart, Radar and Architecture, are written with it, because every version since draws it. The plain names came later. Mermaid 10, for example, draws `sankey-beta` but not `sankey`.
+
+---
+
+## [0.13.0] - 2026-12-23
+
+### Added
+- Measure text contrast in every diagram preview. A badge reports how many labels reach WCAG AA. Its details list each color pairing with its ratio and can outline low-contrast labels on the diagram.
+- Check a theme's own colors in Compose. The Legibility section shows every text color on every fill and fixes a low-contrast pairing in one step.
+- Simulate protanopia, deuteranopia, tritanopia, and no color in any preview. The simulation is never stored and never applied to exports.
+
+### Changed
+- Keep derived labels readable. Family-specific colors such as actor labels, pie slices, branch labels, and scale slots now reach AA on the fill they are drawn on. Colors a palette declares are never rewritten.
+- Color Mermaid 13 mindmaps and treemaps from the palette. Packet and Venn labels now follow dark themes.
+- Darken the Glee-fully title color from `#d94f63` to `#d02d44`. The coral stays as the border and line color.
+
+### Fixed
+- Stop Ocean Depth, Forest Sage, and Violet Mist from drawing dark labels on dark fills in sequence, state, Gantt, journey, quadrant, timeline, mindmap, C4, and Git diagrams. A sweep of every built-in theme and gallery example found 1,135 of 8,436 labels below AA before this release and 10 after, all in one example that hard-codes its own label colors.
+- Remove a race in the Examples scroll-restore browser check.
+
+See [legibility check and guard](docs/legibility.md) for the method, limits, and regression gates.
 
 ---
 
@@ -263,7 +287,8 @@ Phase 2 P0 capability fixes, plus documentation truth sync across all public sur
 
 **Verdict: v0.6.0.** v1.0.0 remains blocked by its other roadmap gates; the WCAG 2.1 AA automated audit gate now passes.
 
-[Unreleased]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/OKHP3/mermaid-theme-builder/compare/v0.11.1...v0.12.0

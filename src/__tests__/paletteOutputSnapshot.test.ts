@@ -19,7 +19,7 @@
 import { describe, it, expect } from "vitest";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
 import { BRAND_PALETTES } from "@/lib/palettes";
-import { contrastRatio, passesContrast } from "@/lib/contrast";
+import { contrastRatioOf, passesContrast } from "@/lib/contrast";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -306,7 +306,7 @@ describe("generateThemedCode — erDiagram overlay variables resolve from palett
       const ink = output.match(/"erEdgeLabelColor": "([^"]*)"/)?.[1] ?? "";
       // The title color is kept unless it cannot be read on the page.
       if (passesContrast(title, page)) expect(ink).toBe(title);
-      else expect(contrastRatio(ink, page)).toBeGreaterThanOrEqual(4.5);
+      else expect(contrastRatioOf(ink, page)).toBeGreaterThanOrEqual(4.5);
     });
 
     it(`palette "${palette.name}" ER output does not contain another palette's primaryColor`, () => {
@@ -1050,7 +1050,7 @@ describe("generateThemedCode — xychart series start from the theme's accent", 
     expect(colors).toHaveLength(10);
     expect(new Set(colors).size).toBe(10);
     for (const color of colors) {
-      expect(contrastRatio(color, paletteColor(palette, "background"))).toBeGreaterThanOrEqual(3);
+      expect(contrastRatioOf(color, paletteColor(palette, "background"))).toBeGreaterThanOrEqual(3);
     }
   });
 });

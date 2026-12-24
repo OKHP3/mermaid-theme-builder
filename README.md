@@ -19,11 +19,13 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 - **35 diagram families** detected, with 19 native and 16 partial entries. The registry tracks 10 additional gaps.
 - **3 rendering looks** include Classic, Neo, and Hand-Drawn. The preview reports settings that Mermaid ignores.
 - **8 renderer profiles** - mermaid.live, GitHub, GitLab, Notion, Obsidian, Confluence, CLI, Microsoft Loop/M365 - with parity matrix and contextual look warnings
-- **5-tier typography hierarchy:** Diagram Title → Subgraph → Nested Subgraph → Node Label → Edge Label — with enforced parent-child sizing constraints
+- **5-tier typography hierarchy:** Diagram Title → Subgraph → Nested Subgraph → Node Label → Edge Label, with enforced parent-child sizing constraints
 - **Renderer-aware output format:** toggle between `%%{init}%%` directive and YAML frontmatter; defaults to the recommended format per renderer
 - **Built-in palettes:** Overkill Hill P³, AskJamie, Glee-fully, Ocean Depth, Forest Sage, Slate Ember, and Violet Mist
 - **Color editor:** click swatches, see the preview update, and reset one color at a time
-- **Readability checks:** color pairs that miss WCAG AA are listed, with one-click fixes
+- **Legibility check:** every preview measures label contrast against WCAG AA, lists each color pairing, and can outline low-contrast labels. Compose shows a contrast grid with one-step fixes. See [legibility](docs/legibility.md).
+- **Legibility guard:** the label and fill colors that the app derives are chosen to reach AA. Colors you declare are never rewritten.
+- **Color vision simulation:** preview any diagram as protanopia, deuteranopia, tritanopia, or without color. Approximate, and never applied to exports.
 - **Keeps your settings:** applying a theme preserves the diagram's title, layout, curve, and other configuration
 - **8-format Download menu:** `.mermaid`, `.svg`, `.png`, `.theme.json`, `.md`, `.txt` (scaffold), `.css`, `.bundle.json`
 - **Renderer-aware warnings:** alerts when the destination does not support the selected look or its Mermaid is too old for the diagram type
@@ -70,7 +72,7 @@ rollback limits. Release tags and Pages runs provide deployment evidence.
 
 | Tab | Purpose |
 |-----|---------|
-| **Compose** | Design a theme, configure 5-tier typography and border width, check readability, export a prompt scaffold or page theme |
+| **Compose** | Design a theme, configure 5-tier typography and border width, check legibility, export a prompt scaffold or page theme |
 | **Apply** | Paste Mermaid code → select palette → select look → select renderer target → toggle output format → preview live → export |
 | **Examples** | Browse diagram examples by family, preview with current theme, load into Apply |
 | **Reference** | Diagram capability registry, what each color controls, renderer parity matrix, class library |

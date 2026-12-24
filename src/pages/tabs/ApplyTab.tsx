@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { useCodeEditorOverride } from "@/hooks/useCodeEditorOverride";
 import type { Palette, ThemeColor } from "@/lib/palettes";
-import { BRAND_PALETTES, UTILITY_PALETTES, paletteColor } from "@/lib/palettes";
+import { BRAND_PALETTES, UTILITY_PALETTES } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
 import { detectDiagram, type DetectionResult } from "@/lib/detector";
 import { getCapabilityById, type DiagramFamily } from "@/data/mermaid-capabilities";
@@ -27,6 +27,7 @@ import { DiagramDetectHeader } from "./apply/DiagramDetectHeader";
 import { PreflightPanel, buildPreflightReport } from "./apply/PreflightPanel";
 import { DiagramPreviewPanel, type PreviewMode } from "./apply/DiagramPreviewPanel";
 import { ExportToolbar } from "./apply/ExportToolbar";
+import { declaredCanvas } from "@/lib/legibility";
 import { ColorEditorPanel } from "./apply/ColorEditorPanel";
 
 interface ApplyTabProps {
@@ -577,7 +578,7 @@ export function ApplyTab({
               themedCode={previewCode}
               typography={typography}
               target={resolveMermaidConfigTarget(exportOptions)}
-              background={paletteColor(selectedPalette, "background")}
+              background={declaredCanvas(selectedPalette.colors)}
               onShowLine={showSourceLine}
               isMultiDiagram={isMultiDiagram}
               diagrams={diagrams}

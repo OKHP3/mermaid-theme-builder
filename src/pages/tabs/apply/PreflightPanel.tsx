@@ -19,7 +19,7 @@ import { readsOnAnyPage } from "@/lib/family-theming";
 import { FamilySyntaxHint } from "@/components/FamilySyntaxHint";
 import type { Palette } from "@/lib/palettes";
 import { isDarkColor } from "@/lib/contrast";
-import { auditTheme } from "@/lib/theme-audit";
+import { countDeclaredIssues } from "@/components/ContrastGridPanel";
 
 // ─── Public types ─────────────────────────────────────────────────────────────
 
@@ -171,11 +171,11 @@ export function buildPreflightReport(opts: {
     }
   }
 
-  // Theme readability
-  const unreadable = auditTheme(selectedPalette).some((check) => !check.page && !check.passes);
+  // Text colors that the theme declares
+  const unreadable = countDeclaredIssues(selectedPalette.colors) > 0;
   items.push({
     status: unreadable ? "degraded" : "preserved",
-    feature: "Readability",
+    feature: "Legibility",
     detail: unreadable
       ? "Some text in this theme is hard to read"
       : "All text in this theme can be read",

@@ -3,15 +3,17 @@ import type { DiagramFamily } from "./detector";
 import { chartColors } from "./chart-colors";
 import {
   adjustForContrast,
-  contrastRatio,
+  contrastRatioOf,
   DARK_PAGE,
   fillForShiftedInk,
+  inkBetween,
   inkForAnyPage,
   isDarkColor,
   LIGHT_PAGE,
   parseColor,
   passesContrast,
   readableInk,
+  toHex,
 } from "./contrast";
 
 export type ThemeVariableValue = string | Record<string, string>;
@@ -46,6 +48,12 @@ function looksAlike(first: string, second: string): boolean {
   return !!a && !!b && Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b) < 40;
 }
 
+/** A color at a tenth of its strength, over whatever page is behind it. */
+function faint(color: string): string {
+  const rgb = parseColor(color);
+  return rgb ? `${toHex(rgb)}1a` : color;
+}
+
 /** CSS `brightness(120%)`, which Mermaid applies to timeline event boxes and their text. */
 function brighten(color: string): string {
   const rgb = parseColor(color);
@@ -74,6 +82,12 @@ const at =
   (slot: number) =>
     colors[slot - first];
 
+/** The ink that reads on any page reaches 4.35:1 on white. This leaves a fill a little color. */
+const ON_ANY_PAGE = 4;
+
+/** Figures, databases and other icons in a sequence diagram have their names on the page. */
+const NAMES_ON_PAGE = /^\s*(?:create\s+)?(?:actor\s|participant\s[^\n]*@\{)/im;
+
 /**
  * `anyPage` is for a host that shows the diagram on a light or a dark page, whichever the reader
  * chose. Text on the page then uses one ink that can be read on both.
@@ -100,13 +114,29 @@ function paletteRoles(palette: Palette, anyPage = false) {
   const on = (fill: string, preferred = primaryText) => readableInk(fill, [preferred, ...inks]);
   /** Accent text on the page or a pale surface. Moves lightness only, so the hue survives. */
   const accent = (color: string, surface = background) => adjustForContrast(color, surface);
+  // Dark nodes on a light page have text that cannot be read on the page.
+  const splitsText = !find("textColor") && !passesContrast(primaryText, background);
   /** Plain text on the page. */
-  const body = accent(find("textColor") ?? primaryText);
+  const body =
+    splitsText && passesContrast(titleColor, background)
+      ? titleColor
+      : accent(find("textColor") ?? primaryText);
   /** The same, for text that a diagram type draws outside its shapes. */
   const pageText = anyPage ? inkForAnyPage(body) : body;
   const pageTitle = anyPage ? inkForAnyPage(titleColor) : accent(titleColor);
+  /** One ink for the page and a fill, where no color can be read well on both. */
+  const between = (color: string, fill: string) =>
+    isDarkColor(background)
+      ? inkBetween(color, fill, background)
+      : inkBetween(color, background, fill);
   /** A fill that `ink` can be read on. */
   const fit = (fill: string, ink = body) => adjustForContrast(fill, ink);
+  /** A fill for the ink that reads on any page. It stays pale or dark, whichever it was. */
+  const carry = (fill: string) =>
+    adjustForContrast(fill, pageText, ON_ANY_PAGE, isDarkColor(fill) ? 0 : 1);
+  const nodeText = on(mainBkg, find("textColor") ?? primaryText);
+  /** Every second row of a table, where the text is the same as in the first. */
+  const stripe = fit(tertiary, nodeText);
   /** The ink that reads on the most of several fills that have to share one. */
   const shared = (fills: string[]) => {
     const readable = (ink: string) => fills.filter((fill) => passesContrast(ink, fill)).length;
@@ -128,7 +158,7 @@ function paletteRoles(palette: Palette, anyPage = false) {
     primaryBorder,
     mix(primary, lineColor, 0.5),
   ].reduce<string[]>((chosen, color) => {
-    const shows = (contrastRatio(color, background) ?? 21) >= 1.5;
+    const shows = (contrastRatioOf(color, background) ?? 21) >= 1.5;
     if (shows && !chosen.some((other) => looksAlike(color, other))) chosen.push(color);
     return chosen;
   }, []);
@@ -146,8 +176,13 @@ function paletteRoles(palette: Palette, anyPage = false) {
       count,
       options
     );
-  /** Text for the inside of a chart color. */
-  const chartInk = !anyPage && isDarkColor(background) ? background : "#ffffff";
+  /**
+   * Text for the inside of a chart color. A dark page doubles as the ink where it is close enough
+   * to black. A mid-tone one would leave no colors that carry it.
+   */
+  const deepPage = (contrastRatioOf(background, "#ffffff") ?? 0) >= 12;
+  const chartInk =
+    anyPage || !isDarkColor(background) ? "#ffffff" : deepPage ? background : "#000000";
   /** Chart colors as a surface for plain text: pale in a light theme, deep in a dark one. */
   const tints = (count: number) => chart(count).map((color) => fit(mix(color, background, 0.6)));
 
@@ -165,6 +200,8 @@ function paletteRoles(palette: Palette, anyPage = false) {
 
   return {
     anyPage,
+    splitsText,
+    between,
     boxAndPage,
     chart,
     chartInk,
@@ -187,6 +224,9 @@ function paletteRoles(palette: Palette, anyPage = false) {
     pageText,
     pageTitle,
     fit,
+    carry,
+    nodeText,
+    stripe,
     shared,
     hue,
     soft,
@@ -222,7 +262,9 @@ const EVENT_MODEL_KINDS = ["Ui", "Processor", "ReadModel", "Command", "Event"];
 function scaleSlots(p: Roles, color: (index: number) => string): Record<string, string> {
   const inks = slots("cScaleLabel", 12, (i) => p.on(color(i)));
   // Slot 11 also colors the timeline axis, so its ink has to show on the page.
-  if ((contrastRatio(inks.cScaleLabel11, p.background) ?? 21) < 3) inks.cScaleLabel11 = p.body;
+  if (p.anyPage || !passesContrast(inks.cScaleLabel11, p.background)) {
+    inks.cScaleLabel11 = p.pageText;
+  }
   // Mermaid brightens timeline events, so a pair has to pass both ways.
   const passes = (ink: string, fill: string) =>
     passesContrast(ink, fill) && passesContrast(brighten(ink), brighten(fill));
@@ -252,7 +294,7 @@ function sharedInk(p: Roles, fills: Record<string, string>): [string, Record<str
   ];
 }
 
-function overlay(p: Roles, family: DiagramFamily): Overlay {
+function overlay(p: Roles, family: DiagramFamily, diagram: string): Overlay {
   const { background, lineColor, nodeBorder, primaryBorder, titleColor, edgeLabelBkg, body } = p;
   const { pageText, pageTitle: title } = p;
   const labelInk = p.accent(titleColor, edgeLabelBkg);
@@ -266,8 +308,11 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
 
   switch (family) {
     case "sequenceDiagram": {
-      // An `actor` is a stick figure with its name on the page, so actor text must read on both.
-      const actor = p.boxAndPage([p.primaryText]);
+      // Names in boxes and names on the page share one ink.
+      const actor =
+        p.anyPage && NAMES_ON_PAGE.test(diagram)
+          ? { fill: p.carry(p.mainBkg), ink: pageText }
+          : p.boxAndPage([p.primaryText]);
       const labelBox = p.fit(p.secondary);
       return {
         actorBkg: actor.fill,
@@ -282,7 +327,7 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
         loopTextColor: title,
         ...note,
         // The text of a message to oneself starts on this bar.
-        activationBkgColor: p.anyPage ? p.secondary : p.fit(p.secondary, title),
+        activationBkgColor: p.anyPage ? p.carry(p.secondary) : p.fit(p.secondary, title),
         activationBorderColor: primaryBorder,
         sequenceNumberColor: p.on(lineColor),
       };
@@ -308,7 +353,7 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
     case "erDiagram":
       return {
         rowOdd: p.mainBkg,
-        rowEven: p.tertiary,
+        rowEven: p.stripe,
         erEdgeLabelBackground: background,
         erEdgeLabelColor: p.accent(titleColor),
       };
@@ -320,22 +365,34 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
       // Section bands are drawn at 20% over the page. Their titles and outside labels sit on them.
       // A band gives way only where it, and not the title color itself, causes the failure. On an
       // unknown page no band color suits both a light and a dark one, so there are none.
-      const sections = [p.mainBkg, p.tertiary, p.secondary].map((fill) => {
+      const bands = [p.mainBkg, p.tertiary, p.secondary].map((fill) => {
         if (p.anyPage) return "transparent";
         return passesContrast(titleColor, background) &&
           !passesContrast(titleColor, mix(background, fill, 0.2))
           ? background
           : fill;
       });
-      const outside = p.anyPage
+      const overPage = bands.map((fill) => mix(background, fill, 0.2));
+      const onBands = p.anyPage
         ? title
-        : sections.reduce((ink, fill) => adjustForContrast(ink, mix(background, fill, 0.2)), title);
+        : overPage.reduce((ink, fill) => p.accent(ink, fill), title);
+      // On a mid-tone page one band can want a light ink and the next a dark one. Drop the bands.
+      const split =
+        !p.anyPage && [background, ...overPage].some((fill) => !passesContrast(onBands, fill));
+      const sections = split ? bands.map(() => background) : bands;
+      const outside = split ? title : onBands;
       const [taskInk, task] = sharedInk(p, { taskBkgColor: p.primary });
-      // Active and done tasks share one ink. Keep the title color where it reads on both.
+      // Active and done tasks share one ink, which also writes the label beside a short active bar.
       const stateFills = [p.secondary, p.tertiary];
-      const stateInk = stateFills.every((fill) => passesContrast(outside, fill))
-        ? outside
-        : p.shared(stateFills);
+      const surfaces = [...stateFills, background];
+      const stateInk = p.anyPage
+        ? pageText
+        : ([outside, p.shared(stateFills)].find((ink) =>
+            surfaces.every((fill) => passesContrast(ink, fill))
+          ) ?? body);
+      const [active, done] = stateFills.map((fill) =>
+        p.anyPage ? p.carry(fill) : p.fit(fill, stateInk)
+      );
       const crit = "#dc2626";
       return {
         sectionBkgColor: sections[0],
@@ -346,9 +403,9 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
         taskBorderColor: primaryBorder,
         taskTextOutsideColor: outside,
         taskTextDarkColor: stateInk,
-        activeTaskBkgColor: p.fit(p.secondary, stateInk),
+        activeTaskBkgColor: active,
         activeTaskBorderColor: primaryBorder,
-        doneTaskBkgColor: p.fit(p.tertiary, stateInk),
+        doneTaskBkgColor: done,
         doneTaskBorderColor: primaryBorder,
         critBkgColor: crit,
         critBorderColor: "#7f1d1d",
@@ -356,8 +413,8 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
         gridColor: lineColor,
         todayLineColor: lineColor,
         // Outside labels run over the days off, which a section band can cover too, so aim a little
-        // above AA. Gray at 20% shows on a light and a dark page.
-        excludeBkgColor: p.anyPage ? "#80808033" : adjustForContrast(p.tertiary, outside, 5),
+        // above AA. A faint gray shows on a light and a dark page.
+        excludeBkgColor: p.anyPage ? faint("#808080") : adjustForContrast(p.tertiary, outside, 5),
         // Also the color of the marker's label.
         vertLineColor: p.anyPage ? title : p.accent(primaryBorder),
       };
@@ -366,7 +423,7 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
     case "journey": {
       const order = [p.primary, p.secondary, p.tertiary, p.mainBkg];
       return {
-        ...slots("fillType", 8, (i) => p.fit(order[i % order.length])),
+        ...slots("fillType", 8, (i) => (p.anyPage ? p.carry : p.fit)(order[i % order.length])),
         ...slots("actor", 6, at(p.chart(6))),
         // Mermaid draws the eyes and the mouth in this gray.
         faceColor: p.fit(p.tertiary, "#666666"),
@@ -512,7 +569,7 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
         c4ElementTextColor: ink,
         c4RelationColor: lineColor,
         c4TitleColor: title,
-        c4BoundaryColor: p.accent(lineColor),
+        c4BoundaryColor: p.anyPage ? inkForAnyPage(lineColor) : p.accent(lineColor),
         c4EdgeLabelBackground: edgeLabelBkg,
         c4EdgeLabelColor: p.on(edgeLabelBkg, body),
       };
@@ -559,7 +616,7 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
     case "venn": {
       // Mermaid names each circle in its own color, 30 points lighter on a background it calls
       // dark (a luminance under a half) and 30 points darker on any other.
-      const shift = (contrastRatio(background, "#000000") ?? 21) < 11 ? 0.3 : -0.3;
+      const shift = (contrastRatioOf(background, "#000000") ?? 21) < 11 ? 0.3 : -0.3;
       const circles = p
         .chart(8)
         .map((color) => (p.anyPage ? fillForShiftedInk(color, shift) : color));
@@ -596,7 +653,7 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
         treeViewDescriptionColor: p.anyPage
           ? pageText
           : p.accent(p.accent(mix(body, background, 0.25)), mainFill),
-        treeViewHighlightBg: mainFill,
+        treeViewHighlightBg: p.anyPage ? p.carry(p.mainBkg) : mainFill,
         treeViewHighlightStroke: lineColor,
       };
 
@@ -655,7 +712,8 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
         ...Object.fromEntries(
           ["Complex", "Complicated", "Chaotic", "Clear", "Confusion"].map((domain, i) => [
             `cynefin${domain}Bg`,
-            p.soft(i),
+            // A faint tint, because labels on it have to read on a light and a dark page.
+            p.anyPage ? faint(p.hue(i)) : p.soft(i),
           ])
         ),
         cynefinBoundaryColor: lineColor,
@@ -665,8 +723,8 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
           3
         ),
         cynefinArrowColor: lineColor,
-        cynefinTextColor: body,
-        cynefinLabelColor: body,
+        cynefinTextColor: pageText,
+        cynefinLabelColor: pageText,
       };
 
     case "railroad":
@@ -684,11 +742,16 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
         railroadRuleNameColor: title,
       };
 
+    case "ishikawa":
+      // One color writes in the boxes and beside the bones.
+      return p.splitsText ? { textColor: p.between(body, p.mainBkg) } : {};
+
     case "usecase":
       return {
         usecaseActorBkg: mainFill,
         usecaseActorBorder: primaryBorder,
-        usecaseBkg: mainFill,
+        // Mermaid writes on these, and names the actors, in the palette's own text color.
+        usecaseBkg: p.anyPage ? p.carry(p.mainBkg) : p.fit(p.mainBkg, p.primaryText),
         usecaseBorder: nodeBorder,
         usecaseBoundaryBkg: clusterFill,
         usecaseBoundaryBorder: lineColor,
@@ -742,7 +805,7 @@ function olderNames(p: Roles, family: DiagramFamily): Overlay {
     case "erDiagram":
       return {
         attributeBackgroundColorOdd: p.mainBkg,
-        attributeBackgroundColorEven: p.tertiary,
+        attributeBackgroundColorEven: p.stripe,
       };
     case "stateDiagram":
       return {
@@ -758,13 +821,15 @@ function olderNames(p: Roles, family: DiagramFamily): Overlay {
       };
     case "radar":
       return { radar: { axisColor: lineColor, graticuleColor: lineColor } };
+    case "packet":
+      // The blocks are light gray with black labels, and the numbers are black. No theme changes that.
+      return { packet: { titleColor: p.pageTitle } };
     case "railroad":
       return { secondBkg: p.fit(p.clusterBkg), secondaryTextColor: body };
     case "treeView":
       return { treeView: { labelColor: p.pageText, lineColor } };
     case "cynefin": {
-      // A faint tint, because labels on it have to read on a light and a dark page.
-      const tint = (index: number) => `${p.hue(index)}1f`;
+      const tint = (index: number) => faint(p.hue(index));
       return {
         cynefin: {
           complexBg: tint(0),
@@ -831,17 +896,22 @@ export function olderC4Colors(palette: Palette): Record<string, string> {
  * variables a type reads on its own, and picks an ink that can be read on every fill, so a
  * sequence, state or chart diagram looks like part of the theme.
  *
- * Every target but Mermaid 13 also gets the names that older versions read.
+ * Every target but Mermaid 13 also gets the names that older versions read. `diagram` is the code
+ * to theme, for a type whose colors depend on what it draws.
  */
 export function familyThemeOverlay(
   palette: Palette,
   family: DiagramFamily,
-  target: MermaidConfigTarget = "legacy"
-) {
+  target: MermaidConfigTarget = "legacy",
+  diagram = ""
+): Overlay {
   const p = paletteRoles(palette, target === "legacy");
-  return target === "mermaid-13"
-    ? overlay(p, family)
-    : { ...overlay(p, family), ...olderNames(p, family) };
+  return {
+    // Mermaid writes text in one color, on nodes and on the page.
+    ...(p.splitsText && { textColor: p.body, nodeTextColor: p.on(p.mainBkg) }),
+    ...overlay(p, family, diagram),
+    ...(target !== "mermaid-13" && olderNames(p, family)),
+  };
 }
 
 /** What the Neo look paints in other places than Classic. `isNeoTheme` is for Mermaid 13. */
@@ -876,46 +946,54 @@ export function neoColors(palette: Palette, family: DiagramFamily, isNeoTheme: b
   }
 }
 
-const BOTH = ["textColor", "titleColor"] as const;
+type SharedInk = "textColor" | "titleColor" | "primaryTextColor" | "nodeTextColor";
+const BOTH: readonly SharedInk[] = ["textColor", "titleColor"];
+/** Nodes have a color of their own, which leaves `textColor` for the title. */
+const TITLE: readonly SharedInk[] = ["textColor", "nodeTextColor"];
 /**
- * Types that write on the page in a text color that every type shares. Types that use the color
- * mostly inside shapes are left out, because a shape needs the theme's own.
+ * Types that write on the page in a text color that every type shares. Class, state and ER diagrams
+ * are left out. Mermaid 10 to 12 use the color inside their shapes, which have the theme's own fill.
  */
-const SHARED_PAGE_TEXT: Partial<Record<DiagramFamily, readonly (typeof BOTH)[number][]>> = {
+const SHARED_PAGE_TEXT: Partial<Record<DiagramFamily, readonly SharedInk[]>> = {
+  agentflow: [...TITLE, "titleColor"],
   architectureBeta: BOTH,
   c4Diagram: BOTH,
+  flowchart: TITLE,
   gantt: BOTH,
   info: ["textColor"],
   ishikawa: BOTH,
-  journey: ["titleColor"],
+  journey: ["textColor"],
   radar: BOTH,
   railroad: ["titleColor"],
+  requirementDiagram: ["textColor"],
   sankey: ["textColor"],
+  sequenceDiagram: ["textColor"],
+  swimlane: TITLE,
   timeline: BOTH,
   treemap: ["titleColor"],
+  usecase: ["primaryTextColor"],
   venn: BOTH,
 };
 
 /** True when text that this type draws outside its shapes reads on a light and a dark page. */
 export function readsOnAnyPage(family: DiagramFamily): boolean {
+  // Mermaid 10 to 12 write C4 relations in a gray that no theme changes.
+  if (family === "c4Diagram") return false;
   return (
     family in SHARED_PAGE_TEXT ||
-    [
-      "sequenceDiagram",
-      "pie",
-      "quadrantChart",
-      "gitGraph",
-      "cynefin",
-      "treeView",
-      "usecase",
-    ].includes(family)
+    ["pie", "quadrantChart", "gitGraph", "cynefin", "treeView"].includes(family)
   );
 }
 
 /** Those colors for a host whose page can be light or dark. They replace the palette's own. */
 export function pageTextColors(palette: Palette, family: DiagramFamily): Record<string, string> {
-  const { pageText, pageTitle } = paletteRoles(palette, true);
-  const inks = { textColor: pageText, titleColor: pageTitle };
+  const { pageText, pageTitle, nodeText } = paletteRoles(palette, true);
+  const inks: Record<SharedInk, string> = {
+    textColor: pageText,
+    titleColor: pageTitle,
+    primaryTextColor: pageText,
+    nodeTextColor: nodeText,
+  };
   return Object.fromEntries((SHARED_PAGE_TEXT[family] ?? []).map((key) => [key, inks[key]]));
 }
 

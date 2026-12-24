@@ -35,7 +35,7 @@
 import { describe, it, expect } from "vitest";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
 import { BRAND_PALETTES } from "@/lib/palettes";
-import { contrastRatio, parseColor, passesContrast } from "@/lib/contrast";
+import { contrastRatioOf, parseColor, passesContrast } from "@/lib/contrast";
 import { EXAMPLE_CATALOG } from "@/data/example-library";
 
 // ---------------------------------------------------------------------------
@@ -77,7 +77,7 @@ function expectTitleInk(
   if (passesContrast(title, surface || page) && passesContrast(title, page)) {
     expect(emitted(output, key)).toBe(title);
   } else {
-    expect(contrastRatio(emitted(output, key), surface || page)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatioOf(emitted(output, key), surface || page)).toBeGreaterThanOrEqual(4.5);
   }
 }
 
@@ -226,7 +226,7 @@ describe("pie overlay invariants", () => {
       const slices = [...output.matchAll(/"pie\d+": "(#\w+)"/g)].map((match) => match[1]);
       const ink = /"pieSectionTextColor": "(#\w+)"/.exec(output)![1];
       expect(new Set(slices).size).toBe(12);
-      for (const slice of slices) expect(contrastRatio(ink, slice)).toBeGreaterThanOrEqual(4.5);
+      for (const slice of slices) expect(contrastRatioOf(ink, slice)).toBeGreaterThanOrEqual(4.5);
     });
 
     it(`"${palette.name}": pieTitleTextColor = titleColor`, () => {
@@ -347,7 +347,7 @@ for (const overlay of REMAINING_FAMILY_OVERLAY_MAPPINGS) {
             expect(
               passesContrast(ink, token) && passesContrast(brighten(ink), brighten(token))
             ).toBe(false);
-            expect(contrastRatio(ink, emitted(output, overlayKey))).toBeGreaterThanOrEqual(4.5);
+            expect(contrastRatioOf(ink, emitted(output, overlayKey))).toBeGreaterThanOrEqual(4.5);
           } else {
             expect(output).toContain(`"${overlayKey}": "${token}"`);
           }

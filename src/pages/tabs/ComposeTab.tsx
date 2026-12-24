@@ -11,11 +11,12 @@ import {
 } from "@/lib/theme-engine";
 import { generatePromptScaffoldWithFormat, type ScaffoldFormat } from "@/lib/prompt-scaffold";
 import { MermaidPreview } from "@/components/MermaidPreview";
+import { declaredCanvas } from "@/lib/legibility";
+import { ContrastGridPanel, countDeclaredIssues } from "@/components/ContrastGridPanel";
 import { PageThemePanel } from "@/components/PageThemePanel";
 import { ThemeSheet } from "@/components/ThemeSheet";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { unusedNote } from "@/lib/color-coverage";
-import { ContrastPanel } from "@/components/ContrastPanel";
 import { PromptScaffoldModal } from "@/components/PromptScaffoldModal";
 import { GENERIC_EXAMPLE } from "@/data/examples";
 import { EXAMPLE_CATALOG, EXAMPLE_GROUPS } from "@/data/example-library";
@@ -315,6 +316,11 @@ export function ComposeTab({
   const [openSection, setOpenSection] = useState<string | null>(null);
   const colorsOpen = openSection === "colors";
   const lookOpen = openSection === "look";
+  const legibilityOpen = openSection === "legibility";
+  const declaredIssueCount = useMemo(
+    () => countDeclaredIssues(selectedPalette.colors),
+    [selectedPalette.colors]
+  );
   const typographyOpen = openSection === "typography";
   const advancedOpen = openSection === "advanced";
   const myPalettesOpen = openSection === "export";
@@ -994,11 +1000,45 @@ export function ComposeTab({
             </div>
           </div>
 
-          <ContrastPanel
-            key={selectedPaletteId}
-            palette={selectedPalette}
-            onColorChange={onColorChange}
-          />
+          {/* ── Legibility ── */}
+          <div className="border-b border-border">
+            <button
+              type="button"
+              onClick={() => toggleSection("legibility")}
+              className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left hover:bg-muted/40 transition-colors select-none"
+              aria-expanded={legibilityOpen}
+            >
+              <span className="text-xs font-medium text-foreground">Legibility</span>
+              <span className="flex items-center gap-2">
+                <span
+                  className={`text-[10px] ${
+                    declaredIssueCount > 0
+                      ? "font-semibold text-destructive"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  {declaredIssueCount > 0 ? `${declaredIssueCount} below AA` : "AA"}
+                </span>
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  className={`w-4 h-4 text-muted-foreground transition-transform shrink-0 ${legibilityOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </span>
+            </button>
+            {legibilityOpen && (
+              <div className="border-t border-border">
+                <ContrastGridPanel colors={selectedPalette.colors} onColorChange={onColorChange} />
+              </div>
+            )}
+          </div>
 
           {/* ── Typography ── */}
           <div className="border-b border-border">
@@ -1857,7 +1897,7 @@ export function ComposeTab({
               className="w-full h-full"
               typography={typography}
               target={resolveMermaidConfigTarget(exportOptions)}
-              background={paletteColor(selectedPalette, "background")}
+              background={declaredCanvas(selectedPalette.colors)}
             />
           </div>
           {!galleryOpen && sampleCapability && (

@@ -17,7 +17,13 @@ import {
   getRendererById,
   rendererToScaffoldSection,
 } from "../data/renderer-parity";
-import { AA_TEXT, adjustForContrast, contrastRatio, parseColor, readableInk } from "./contrast";
+import {
+  CONTRAST_AA_NORMAL,
+  adjustForContrast,
+  contrastRatioOf,
+  parseColor,
+  readableInk,
+} from "./contrast";
 import { declareForOlderMermaid } from "./detector";
 import { sankeyColors } from "./family-theming";
 import { COLOR_LABELS, type Palette } from "./palettes";
@@ -128,7 +134,7 @@ function inkOn(fill: string, inks: string[], opacity: number): string {
   if (opacity === 1) return readableInk(fill, inks);
   const dimmed = (ink: string) => blend(fill, ink, opacity);
   const passing = [...inks, "#000000", "#ffffff"].find(
-    (ink) => (contrastRatio(dimmed(ink), fill) ?? 0) >= AA_TEXT
+    (ink) => (contrastRatioOf(dimmed(ink), fill) ?? 0) >= CONTRAST_AA_NORMAL
   );
   return passing ?? readableInk(fill, inks);
 }

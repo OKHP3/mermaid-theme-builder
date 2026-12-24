@@ -1,10 +1,11 @@
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
 import { removeThemeSettings } from "@/lib/earlier-export";
-import { COLOR_LABELS, paletteColor, type Palette, type ThemeColor } from "@/lib/palettes";
+import { COLOR_LABELS, type Palette, type ThemeColor } from "@/lib/palettes";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { DiffView } from "@/components/DiffView";
 import { ExtractDiffHint } from "@/components/ExtractDiffHint";
 import { MermaidPreview } from "@/components/MermaidPreview";
+import { declaredCanvas } from "@/lib/legibility";
 import {
   extractTheme,
   makeExtractedPaletteId,
@@ -568,7 +569,7 @@ export function ExtractTab({
                       code={previewCode}
                       source={pastedCode}
                       className="w-full min-h-[280px]"
-                      background={paletteColor(effectivePalette, "background")}
+                      background={declaredCanvas(effectivePalette.colors)}
                     />
                   ) : (
                     <div className="flex items-center justify-center h-[280px] text-muted-foreground text-xs">

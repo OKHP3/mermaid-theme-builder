@@ -25,6 +25,7 @@
         "textColor"
       ],
       "core": [
+        "background",
         "lineColor",
         "primaryBorderColor",
         "primaryTextColor",
@@ -181,6 +182,7 @@
         "titleColor"
       ],
       "core": [
+        "background",
         "clusterBkg",
         "edgeLabelBackground",
         "lineColor",
@@ -246,6 +248,7 @@
         "textColor"
       ],
       "core": [
+        "background",
         "primaryTextColor",
         "textColor"
       ]
@@ -257,6 +260,7 @@
         "textColor"
       ],
       "core": [
+        "background",
         "lineColor",
         "mainBkg",
         "primaryTextColor",
@@ -552,7 +556,6 @@
         "mainBkg",
         "nodeBorder",
         "primaryBorderColor",
-        "primaryTextColor",
         "tertiaryColor",
         "textColor",
         "titleColor"
@@ -570,6 +573,7 @@
         "titleColor"
       ],
       "core": [
+        "background",
         "clusterBkg",
         "edgeLabelBackground",
         "lineColor",

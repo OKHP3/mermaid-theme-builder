@@ -19,16 +19,16 @@ const items = (id: string, family?: DiagramFamily, renderer?: string) =>
   itemsFor(theme(id), family, renderer);
 const item = (id: string, feature: string) => items(id).find((entry) => entry.feature === feature);
 
-describe("preflight readability items", () => {
+describe("preflight legibility items", () => {
   it("passes a readable theme and flags an unreadable one", () => {
-    expect(item("askjamie", "Readability")?.status).toBe("preserved");
+    expect(item("askjamie", "Legibility")?.status).toBe("preserved");
     const paleTitles = {
       ...theme("askjamie"),
       colors: theme("askjamie").colors.map((c) =>
         c.key === "titleColor" ? { ...c, value: "#e8e0d8" } : c
       ),
     };
-    expect(itemsFor(paleTitles).find((entry) => entry.feature === "Readability")).toMatchObject({
+    expect(itemsFor(paleTitles).find((entry) => entry.feature === "Legibility")).toMatchObject({
       status: "degraded",
       detail: "Some text in this theme is hard to read",
       editTheme: true,
@@ -46,8 +46,9 @@ describe("preflight readability items", () => {
     expect(features("sequenceDiagram", "github")).toContain("Light and dark pages");
     expect(features("sequenceDiagram", "github")).not.toContain("Dark background");
     expect(features("sequenceDiagram")).toContain("Dark background");
-    // Flowchart titles share their color with node text, so the warning still applies.
-    expect(features("flowchart", "github")).toContain("Dark background");
+    expect(features("flowchart", "github")).toContain("Light and dark pages");
+    // Class diagrams write titles in the color of the text in their boxes.
+    expect(features("classDiagram", "github")).toContain("Dark background");
   });
 });
 

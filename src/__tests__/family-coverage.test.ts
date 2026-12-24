@@ -3,7 +3,7 @@ import { createMermaid } from "mermaid";
 import { familyThemeOverlay, sankeyNodeNames } from "@/lib/family-theming";
 import { generatePromptScaffold } from "@/lib/prompt-scaffold";
 import { generateThemedCode, getClassDefs } from "@/lib/theme-engine";
-import { contrastRatio } from "@/lib/contrast";
+import { contrastRatioOf } from "@/lib/contrast";
 import { BUILTIN_PALETTES, type Palette } from "@/lib/palettes";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
 import type { DiagramFamily } from "@/lib/detector";
@@ -303,141 +303,13 @@ describe("Mermaid 13 overlays", () => {
 });
 
 const TARGETS = ["mermaid-13", "any-version", "legacy"] as const;
-const PAGE = "background";
-const numbered = (ink: string, fill: string, count: number, first = 0): [string, string][] =>
-  range(count).map((i) => [`${ink}${i + first}`, `${fill}${i + first}`]);
-const onPage = (...inks: string[]): [string, string][] => inks.map((ink) => [ink, PAGE]);
-const onEach = (ink: string, ...fills: string[]): [string, string][] =>
-  fills.map((fill) => [ink, fill]);
-
-/** Ink and fill, by the variable that carries each. */
-const PAIRS: Partial<Record<DiagramFamily, [string, string][]>> = {
-  sequenceDiagram: [
-    ["actorTextColor", "actorBkg"],
-    ["labelTextColor", "labelBoxBkgColor"],
-    ["noteTextColor", "noteBkgColor"],
-    ["sequenceNumberColor", "signalColor"],
-    ["signalTextColor", "activationBkgColor"],
-    ...onPage("actorTextColor", "signalTextColor", "loopTextColor"),
-  ],
-  stateDiagram: [
-    ["stateLabelColor", "stateBkg"],
-    ["compositeTitleColor", "compositeTitleBackground"],
-    ["transitionLabelColor", "stateEdgeLabelBackground"],
-    ["noteTextColor", "noteBkgColor"],
-    ...onPage("stateLabelColor"),
-  ],
-  erDiagram: [["erEdgeLabelColor", "erEdgeLabelBackground"]],
-  classDiagram: [
-    ["classText", "mainBkg"],
-    ["classEdgeLabelColor", "edgeLabelBackground"],
-    ["noteTextColor", "noteBkgColor"],
-  ],
-  journey: range(8).map((i) => ["primaryTextColor", `fillType${i}`]),
-  gantt: [
-    ["taskTextColor", "taskBkgColor"],
-    ["taskTextDarkColor", "activeTaskBkgColor"],
-    ["taskTextDarkColor", "doneTaskBkgColor"],
-    ["critTextColor", "critBkgColor"],
-    ["taskTextOutsideColor", "excludeBkgColor"],
-    ...onPage("taskTextOutsideColor", "vertLineColor"),
-  ],
-  pie: [
-    ...range(12).map((i): [string, string] => ["pieSectionTextColor", `pie${i + 1}`]),
-    ...onPage("pieTitleTextColor", "pieLegendTextColor"),
-  ],
-  gitGraph: [...numbered("gitBranchLabel", "git", 8), ["tagLabelColor", "tagLabelBackground"]],
-  quadrantChart: range(4).flatMap((i): [string, string][] => [
-    [`quadrant${i + 1}TextFill`, `quadrant${i + 1}Fill`],
-    ["quadrantPointTextFill", `quadrant${i + 1}Fill`],
-  ]),
-  timeline: [...numbered("cScaleLabel", "cScale", 12), ...onPage("cScaleLabel11")],
-  mindmap: [...numbered("cScaleLabel", "cScale", 11, 1), ["gitBranchLabel0", "git0"]],
-  kanban: numbered("kanbanColumnLabel", "kanbanColumn", 12),
-  c4Diagram: [
-    ...["Person", "System", "Container", "Component"].flatMap((kind): [string, string][] => [
-      ["c4ElementTextColor", `c4${kind}BgColor`],
-      ["c4ElementTextColor", `c4External${kind}BgColor`],
-    ]),
-    ["c4EdgeLabelColor", "c4EdgeLabelBackground"],
-    ...onPage("c4TitleColor", "c4BoundaryColor", "c4PersonColor", "c4ContainerColor"),
-  ],
-  requirementDiagram: [
-    ["requirementTextColor", "requirementBackground"],
-    ["relationLabelColor", "relationLabelBackground"],
-  ],
-  packet: [
-    ["packetLabelColor", "packetBlockFillColor"],
-    ...onPage("packetStartByteColor", "packetEndByteColor", "packetTitleColor"),
-  ],
-  treemap: [...numbered("cScaleLabel", "cScale", 12), ...numbered("cScaleLeafLabel", "cScale", 12)],
-  venn: onPage("vennTitleTextColor", "vennSetTextColor"),
-  wardley: [
-    ["wardleyAnnotationTextColor", "wardleyAnnotationFill"],
-    ...onPage("wardleyAxisTextColor", "wardleyComponentLabelColor"),
-  ],
-  treeView: [
-    ["treeViewLabelColor", "treeViewHighlightBg"],
-    ...onPage("treeViewLabelColor", "treeViewDirLabelColor", "treeViewDescriptionColor"),
-  ],
-  zenuml: [
-    ["zenumlActorTextColor", "zenumlActorBkg"],
-    ["zenumlFragmentTextColor", "zenumlFragmentBkg"],
-    ["zenumlDividerTextColor", "zenumlDividerBkg"],
-    ["zenumlSequenceColor", "zenumlFragmentBkg"],
-    ...onPage("zenumlMessageTextColor", "zenumlCommentColor", "zenumlSequenceColor"),
-  ],
-  eventModeling: [
-    ...["Ui", "Processor", "ReadModel", "Command", "Event"].map((kind): [string, string] => [
-      "emTextColor",
-      `em${kind}Fill`,
-    ]),
-    ["emSwimlaneLabelColor", "emSwimlaneBackgroundOdd"],
-  ],
-  cynefin: ["Complex", "Complicated", "Chaotic", "Clear", "Confusion"].map((domain) => [
-    "cynefinTextColor",
-    `cynefin${domain}Bg`,
-  ]),
-  railroad: [
-    ["railroadTerminalTextColor", "railroadTerminalFill"],
-    ["railroadNonTerminalTextColor", "railroadNonTerminalFill"],
-    ...onPage("railroadRuleNameColor"),
-  ],
-  usecase: [
-    ["usecaseEdgeLabelColor", "usecaseEdgeLabelBackground"],
-    ["noteTextColor", "noteBkgColor"],
-  ],
-  agentflow: [["agentflowEdgeLabelColor", "agentflowEdgeLabelBackground"]],
-  json: [
-    ["jsonHeaderTextColor", "jsonHeaderBkg0"],
-    ...["Key", "String", "Number", "Boolean", "Null", "Summary"].flatMap((kind) =>
-      onEach(`json${kind}Color`, "jsonBoxBkg")
-    ),
-  ],
-};
-
 const tokens = (palette: Palette) =>
   Object.fromEntries(palette.colors.map((color) => [color.key, color.value]));
 
 describe.each(BUILTIN_PALETTES)("$id contrast", (palette) => {
-  it("reaches 4.5:1 for every ink and fill pair of the Mermaid 13 overlays", () => {
-    const failing = Object.entries(PAIRS).flatMap(([family, pairs]) => {
-      const vars = {
-        edgeLabelBackground: tokens(palette).background,
-        ...familyThemeOverlay(palette, family as DiagramFamily, "mermaid-13"),
-        ...tokens(palette),
-      } as Record<string, string>;
-      return pairs.flatMap(([ink, fill]) => {
-        const ratio = contrastRatio(vars[ink], vars[fill]);
-        return ratio !== null && ratio >= 4.5 ? [] : [`${family} ${ink}/${fill} ${ratio}`];
-      });
-    });
-    expect(failing).toEqual([]);
-  });
-
   it("gives every semantic class an ink that reads on its fill", () => {
     for (const def of getClassDefs(palette)) {
-      expect(contrastRatio(def.color, def.fill), def.name).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatioOf(def.color, def.fill), def.name).toBeGreaterThanOrEqual(4.5);
     }
   });
 
@@ -452,7 +324,7 @@ describe.each(BUILTIN_PALETTES)("$id contrast", (palette) => {
     expect(tiers).toHaveLength(6);
     for (const [line, fill, color] of tiers) {
       const behind = fill === "transparent" ? tokens(palette).background : fill;
-      expect(contrastRatio(color, behind), line).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatioOf(color, behind), line).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

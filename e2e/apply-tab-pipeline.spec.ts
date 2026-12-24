@@ -380,6 +380,7 @@ test("sequence preview renders with the selected palette styles", async ({ page 
   // The theme's node fill. Its dark primary color cannot carry the theme's dark text.
   await expect(actor).toHaveCSS("fill", "rgb(219, 234, 254)");
   await expect(actor).toHaveCSS("stroke", "rgb(13, 48, 96)");
+  await expect(sequenceSvg.locator(".actor-top text").first()).toHaveCSS("fill", "rgb(61, 57, 55)");
 
   const messageLine = sequenceSvg.locator("line.messageLine0").first();
   await expect(messageLine).toHaveCount(1);

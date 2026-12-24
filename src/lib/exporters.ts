@@ -52,7 +52,7 @@ function paintBackground(svg: string, background: string): string {
     .exec(svg)?.[1]
     .trim()
     .split(/[\s,]+/);
-  if (!color || viewBox?.length !== 4) return svg;
+  if (!color?.a || viewBox?.length !== 4) return svg;
   const [x, y, width, height] = viewBox.map(Number);
   const rect = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${toHex(color)}"/>`;
   return svg.replace(SVG_OPENING, (opening) => opening + rect);

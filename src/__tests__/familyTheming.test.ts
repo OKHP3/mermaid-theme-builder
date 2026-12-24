@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
-import { AA_TEXT, DARK_PAGE, LIGHT_PAGE, contrastRatio } from "@/lib/contrast";
+import { CONTRAST_AA_NORMAL, DARK_PAGE, LIGHT_PAGE, contrastRatioOf } from "@/lib/contrast";
 import type { DiagramFamily } from "@/lib/detector";
 import { familyThemeOverlay, olderC4Colors } from "@/lib/family-theming";
 import { BUILTIN_PALETTES, type Palette } from "@/lib/palettes";
@@ -40,8 +40,8 @@ describe("familyThemeOverlay for older Mermaid versions", () => {
       const overlay = familyThemeOverlay(theme, "eventModeling");
       for (const kind of ["Ui", "Processor", "ReadModel", "Command", "Event"]) {
         const fill = overlay[`em${kind}Fill`] as string;
-        expect(contrastRatio("#000000", fill), `${theme.id} ${kind}`).toBeGreaterThanOrEqual(
-          AA_TEXT
+        expect(contrastRatioOf("#000000", fill), `${theme.id} ${kind}`).toBeGreaterThanOrEqual(
+          CONTRAST_AA_NORMAL
         );
       }
     }
@@ -68,8 +68,8 @@ describe("C4 on older Mermaid versions", () => {
     for (const theme of BUILTIN_PALETTES) {
       for (const [name, color] of Object.entries(olderC4Colors(theme))) {
         if (!name.endsWith("_bg_color")) continue;
-        expect(contrastRatio("#ffffff", color), `${theme.id} ${name}`).toBeGreaterThanOrEqual(
-          AA_TEXT
+        expect(contrastRatioOf("#ffffff", color), `${theme.id} ${name}`).toBeGreaterThanOrEqual(
+          CONTRAST_AA_NORMAL
         );
       }
     }
@@ -94,7 +94,14 @@ describe("C4 on older Mermaid versions", () => {
 describe("text outside the shapes", () => {
   // Drawn on the page by Mermaid, not on a fill of the theme.
   const ON_PAGE: Partial<Record<DiagramFamily, string[]>> = {
-    sequenceDiagram: ["signalTextColor", "loopTextColor"],
+    flowchart: ["textColor"],
+    swimlane: ["textColor"],
+    agentflow: ["textColor", "titleColor"],
+    requirementDiagram: ["textColor"],
+    sequenceDiagram: ["textColor", "signalTextColor", "loopTextColor"],
+    journey: ["textColor"],
+    usecase: ["primaryTextColor"],
+    cynefin: ["cynefinTextColor", "cynefinLabelColor"],
     pie: ["pieTitleTextColor", "pieLegendTextColor"],
     quadrantChart: ["quadrantTitleFill", "quadrantXAxisTextFill", "quadrantYAxisTextFill"],
     gitGraph: ["commitLabelColor"],
@@ -122,7 +129,7 @@ describe("text outside the shapes", () => {
         const colors = colorsFor(theme, family as DiagramFamily, "github");
         for (const name of names) {
           for (const page of [LIGHT_PAGE, DARK_PAGE]) {
-            const ratio = contrastRatio(colors[name], page);
+            const ratio = contrastRatioOf(colors[name], page);
             expect(ratio, `${theme.id} ${family} ${name} on ${page}`).toBeGreaterThan(4.25);
           }
         }
@@ -138,7 +145,9 @@ describe("text outside the shapes", () => {
 
   it("leaves types alone that use the shared text color inside their shapes", () => {
     const dark = BUILTIN_PALETTES.find(({ id }) => id === "overkill-hill")!;
-    expect(colorsFor(dark, "flowchart", "github").textColor).toBe("#e5e7eb");
-    expect(colorsFor(dark, "journey", "github").textColor).toBe("#e5e7eb");
+    expect(colorsFor(dark, "classDiagram", "github").textColor).toBe("#e5e7eb");
+    expect(colorsFor(dark, "stateDiagram", "github").textColor).toBe("#e5e7eb");
+    // A flowchart writes only its title in that color, because nodes have one of their own.
+    expect(colorsFor(dark, "flowchart", "github").nodeTextColor).toBe("#e5e7eb");
   });
 });

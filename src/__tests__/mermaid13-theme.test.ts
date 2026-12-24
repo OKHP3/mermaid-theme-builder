@@ -2,7 +2,7 @@ import mermaid from "mermaid";
 import { handDrawn } from "@mermaid-js/plugin-hand-drawn";
 import { beforeAll, describe, expect, it } from "vitest";
 import { SYNTAX_GUIDES } from "@/data/syntax-guides";
-import { contrastRatio } from "@/lib/contrast";
+import { contrastRatioOf } from "@/lib/contrast";
 import type { DiagramFamily } from "@/lib/detector";
 import { BRAND_PALETTES, BUILTIN_PALETTES } from "@/lib/palettes";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
@@ -18,7 +18,7 @@ const palette = {
       primaryColor: "#345678",
       primaryTextColor: "#cafe01",
       textColor: "#adbe02",
-      tertiaryColor: "#8899aa",
+      tertiaryColor: "#223344",
       fontFamily: "Courier New",
     };
     return { ...color, value: values[color.key] ?? color.value };
@@ -95,7 +95,7 @@ describe("Mermaid 13 theme output", () => {
     const { svg, warnings } = await mermaid.render("themed-er", source);
 
     expect(svg).toMatch(/<rect[^>]*fill="#123456"/);
-    expect(svg).toMatch(/<rect[^>]*fill="#8899aa"/);
+    expect(svg).toMatch(/<rect[^>]*fill="#223344"/);
     expect(warnings).toEqual([]);
   });
 
@@ -157,13 +157,13 @@ describe("the Neo look", () => {
       JSON.parse(/%%\{init: (.*)\}%%/.exec(neo(family, theme, target))![1]).themeVariables;
     for (const target of ["mermaid-13", "any-version"] as const) {
       const { cScaleLabel0, git0 } = variables("mindmap", target);
-      expect(contrastRatio(cScaleLabel0, git0)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatioOf(cScaleLabel0, git0)).toBeGreaterThanOrEqual(4.5);
     }
     // Neo writes branch names in node boxes, not on the lanes.
     const git = variables("gitGraph", "mermaid-13");
     const inks = [1, 2, 3, 4, 5, 6, 7].map((slot) => git[`gitBranchLabel${slot}`]);
     for (const ink of [git.gitTextInk, ...inks]) {
-      expect(contrastRatio(ink, git.mainBkg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatioOf(ink, git.mainBkg)).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chartColors } from "@/lib/chart-colors";
-import { contrastRatio, DARK_PAGE, LIGHT_PAGE, parseColor } from "@/lib/contrast";
+import { contrastRatioOf, DARK_PAGE, LIGHT_PAGE, parseColor } from "@/lib/contrast";
 import { BUILTIN_PALETTES, paletteColor, type Palette } from "@/lib/palettes";
 
 /** OKLab distance, times 100. Under 15, two colors side by side are hard to tell apart. */
@@ -37,7 +37,7 @@ describe.each(BUILTIN_PALETTES)("$id chart colors", (palette) => {
     expect(new Set(colors).size).toBe(8);
     for (const [i, color] of colors.entries()) {
       for (const surface of surfaces) {
-        expect(contrastRatio(color, surface), color).toBeGreaterThanOrEqual(3);
+        expect(contrastRatioOf(color, surface), color).toBeGreaterThanOrEqual(3);
       }
       const next = colors[(i + 1) % colors.length];
       expect(distance(color, next), `${color} ${next}`).toBeGreaterThanOrEqual(12);
@@ -48,7 +48,7 @@ describe.each(BUILTIN_PALETTES)("$id chart colors", (palette) => {
     for (const color of chartColors(anchors(palette), [LIGHT_PAGE, DARK_PAGE], 8, {
       ink: "#fff",
     })) {
-      expect(contrastRatio(color, "#fff"), color).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatioOf(color, "#fff"), color).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

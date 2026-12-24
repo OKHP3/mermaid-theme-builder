@@ -840,11 +840,13 @@
 .studio-inspector {
   width: calc(var(--spacing) * 80);
 }
-.studio-inspector > div > button {
+.studio-inspector > div > [aria-expanded],
+.studio-inspector > div > div:has(> button[aria-expanded]) {
   font-size: var(--text-sm);
   min-height: calc(var(--spacing) * 12);
 }
-.studio-inspector > div > button > span {
+.studio-inspector > div > [aria-expanded] > span,
+.studio-inspector > div > div > button[aria-expanded] > span {
   font-size: inherit;
 }
 .studio-preview {

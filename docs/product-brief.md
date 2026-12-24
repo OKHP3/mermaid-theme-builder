@@ -1,8 +1,8 @@
-# Product Brief: Mermaid Theme Builder v0.13.0
+# Product Brief: Mermaid Theme Builder v0.14.0
 
 **Project:** Mermaid Theme Builder
 **Owner:** Jamie Hill / OverKill Hill P³
-**Status:** Active. v0.13.0 is packaged but not yet merged, tagged, or deployed
+**Status:** Active. v0.14.0 is packaged but not yet merged, tagged, or deployed
 **Last updated:** 2026-12-23
 
 ---

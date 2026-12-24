@@ -1,94 +1,265 @@
 /**
- * WCAG 2 contrast for theme colors.
+ * Color contrast for theme colors and for diagrams that were drawn.
  *
- * A palette names one text color, but diagram types put text on many fills.
- * These helpers pick an ink that can be read on the fill it sits on, and they
- * keep the palette's own color whenever that color already passes.
+ * Implements the WCAG 2.x relative luminance and contrast ratio formulas, and helpers that pick or
+ * move a color until it can be read. Pure functions only. No DOM access, so every export is
+ * unit-testable.
+ *
+ * Reference: https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio
  */
 
 import { CSS_COLOR_NAMES } from "../data/css-color-names";
 
-/** WCAG 2 level AA for normal text. */
-export const AA_TEXT = 4.5;
-/** WCAG 2 level AA for large text: 24px, or 18.66px bold. */
-export const AA_LARGE_TEXT = 3;
+export interface Rgba {
+  /** Red, 0 to 255. */
+  r: number;
+  /** Green, 0 to 255. */
+  g: number;
+  /** Blue, 0 to 255. */
+  b: number;
+  /** Alpha, 0 to 1. */
+  a: number;
+}
+
+export type Rgb = Omit<Rgba, "a">;
+
+/** WCAG 2.x thresholds for text contrast. */
+export const CONTRAST_AA_NORMAL = 4.5;
+export const CONTRAST_AA_LARGE = 3;
+export const CONTRAST_AAA_NORMAL = 7;
+export const CONTRAST_AAA_LARGE = 4.5;
 
 /** Pages that a theme has to survive on. Most hosts do not paint a theme's own background. */
 export const LIGHT_PAGE = "#ffffff";
 /** The default canvas of GitHub's dark mode. */
 export const DARK_PAGE = "#0d1117";
 
-export interface Rgb {
-  r: number;
-  g: number;
-  b: number;
+export type ContrastLevel = "AAA" | "AA" | "fail";
+
+/** Headroom added to a suggested replacement color. */
+const SUGGESTION_MARGIN = 0.1;
+
+function clampByte(n: number): number {
+  return Math.min(255, Math.max(0, Math.round(n)));
 }
 
-const HEX = /^#(?:([0-9a-f]{3,4})|([0-9a-f]{6})(?:[0-9a-f]{2})?)$/i;
-const NUMBER = String.raw`(\d+(?:\.\d+)?)`;
-const ALPHA = String.raw`(?:[\s,/]+[\d.]+%?)?\s*\)$`;
-const RGB = new RegExp(String.raw`^rgba?\(\s*${NUMBER}[\s,]+${NUMBER}[\s,]+${NUMBER}${ALPHA}`, "i");
-const HSL = new RegExp(
-  String.raw`^hsla?\(\s*${NUMBER}(?:deg)?[\s,]+${NUMBER}%[\s,]+${NUMBER}%${ALPHA}`,
-  "i"
+function clampUnit(n: number): number {
+  return Math.min(1, Math.max(0, n));
+}
+
+export function hslToRgb(h: number, s: number, l: number): Rgb {
+  const hue = (((h % 360) + 360) % 360) / 360;
+  const sat = clampUnit(s);
+  const light = clampUnit(l);
+  if (sat === 0) {
+    const v = clampByte(light * 255);
+    return { r: v, g: v, b: v };
+  }
+  const q = light < 0.5 ? light * (1 + sat) : light + sat - light * sat;
+  const p = 2 * light - q;
+  const channel = (t: number) => {
+    let x = t;
+    if (x < 0) x += 1;
+    if (x > 1) x -= 1;
+    if (x < 1 / 6) return p + (q - p) * 6 * x;
+    if (x < 1 / 2) return q;
+    if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6;
+    return p;
+  };
+  return {
+    r: clampByte(channel(hue + 1 / 3) * 255),
+    g: clampByte(channel(hue) * 255),
+    b: clampByte(channel(hue - 1 / 3) * 255),
+  };
+}
+
+export function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number } {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h: number;
+  if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+  else if (max === gn) h = (bn - rn) / d + 2;
+  else h = (rn - gn) / d + 4;
+  return { h: h * 60, s, l };
+}
+
+const HEX = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/;
+const NUMBER = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?`;
+/** A color function with three channels and an alpha, written with commas or spaces. */
+const FUNCTION = new RegExp(
+  String.raw`^(rgba?|hsla?|color)\(\s*(srgb\s+)?` +
+    String.raw`(${NUMBER}%?)(?:deg)?[\s,]+(${NUMBER}%?)[\s,]+(${NUMBER}%?)` +
+    String.raw`(?:[\s,/]+(${NUMBER}%?))?\s*\)$`
 );
 
 /**
- * Read a hex, rgb(), hsl() or named color. Alpha is ignored. Returns null for anything else, so
- * a color that can be read is also safe to write into a stylesheet.
+ * Parse a CSS color string into RGBA.
+ *
+ * Supports hex (3, 4, 6, 8 digits), rgb(), rgba(), hsl(), hsla(), color(srgb ...), `transparent`
+ * and named colors. Returns null for `none`, empty strings, gradients, and anything else it cannot
+ * read. Callers treat null as "not measured", never as a pass. The whole value has to be a color,
+ * so one that can be read is also safe to write into a stylesheet.
  */
-export function parseColor(value: string): Rgb | null {
-  const text = CSS_COLOR_NAMES.get(value.trim().toLowerCase()) ?? value.trim();
-  const hex = HEX.exec(text);
-  if (hex) {
-    const digits = hex[1] ? [...hex[1].slice(0, 3)].map((digit) => digit + digit).join("") : hex[2];
-    const number = parseInt(digits, 16);
-    return { r: number >> 16, g: (number >> 8) & 255, b: number & 255 };
-  }
-  const hsl = HSL.exec(text);
-  if (hsl) {
-    const [hue, saturation, lightness] = hsl.slice(1, 4).map(Number);
-    return parseColor(
-      fromHsl(hue % 360, Math.min(1, saturation / 100), Math.min(1, lightness / 100))
+export function parseColor(input: string | null | undefined): Rgba | null {
+  const value = input?.trim().toLowerCase() ?? "";
+  if (value === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
+  const text = CSS_COLOR_NAMES.get(value) ?? value;
+
+  if (HEX.test(text)) {
+    const size = text.length > 5 ? 2 : 1;
+    const [r, g, b, a = 255] = (text.slice(1).match(size === 2 ? /../g : /./g) ?? []).map((part) =>
+      Number.parseInt(size === 2 ? part : part + part, 16)
     );
+    return { r, g, b, a: a / 255 };
   }
-  const rgb = RGB.exec(text);
-  if (!rgb) return null;
-  const [r, g, b] = rgb.slice(1, 4).map((channel) => Math.min(255, Number(channel)));
-  return { r, g, b };
+
+  const [, name, space, first, second, third, alpha = "1"] = FUNCTION.exec(text) ?? [];
+  if (!name || (name === "color") !== Boolean(space)) return null;
+  const unit = (token: string) =>
+    token.endsWith("%") ? Number.parseFloat(token) / 100 : Number.parseFloat(token);
+  const a = clampUnit(unit(alpha));
+  if (name.startsWith("hsl")) {
+    const percent = (token: string) => Number.parseFloat(token) / 100;
+    return { ...hslToRgb(Number.parseFloat(first), percent(second), percent(third)), a };
+  }
+  const channel = (token: string) =>
+    clampByte(token.endsWith("%") || space ? unit(token) * 255 : unit(token));
+  return { r: channel(first), g: channel(second), b: channel(third), a };
 }
 
-export function toHex({ r, g, b }: Rgb): string {
-  return `#${[r, g, b].map((channel) => Math.round(channel).toString(16).padStart(2, "0")).join("")}`;
+export function toHex(color: Rgb): string {
+  const part = (n: number) => clampByte(n).toString(16).padStart(2, "0");
+  return `#${part(color.r)}${part(color.g)}${part(color.b)}`;
 }
 
-function luminance({ r, g, b }: Rgb): number {
-  const [red, green, blue] = [r, g, b].map((channel) => {
-    const value = channel / 255;
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+/** Composite a possibly translucent color over an opaque backdrop. */
+export function compositeOver(top: Rgba, backdrop: Rgba): Rgba {
+  const a = clampUnit(top.a);
+  return {
+    r: top.r * a + backdrop.r * (1 - a),
+    g: top.g * a + backdrop.g * (1 - a),
+    b: top.b * a + backdrop.b * (1 - a),
+    a: 1,
+  };
 }
 
-/** Contrast ratio from 1 to 21, or null when a color cannot be read. */
-export function contrastRatio(first: string, second: string): number | null {
-  const a = parseColor(first);
-  const b = parseColor(second);
-  if (!a || !b) return null;
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (light + 0.05) / (dark + 0.05);
+function linearize(channel: number): number {
+  const c = channel / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+/** WCAG relative luminance of an opaque sRGB color, 0 (black) to 1 (white). */
+export function relativeLuminance(color: Rgb): number {
+  return 0.2126 * linearize(color.r) + 0.7152 * linearize(color.g) + 0.0722 * linearize(color.b);
+}
+
+/**
+ * WCAG contrast ratio between text and its background, 1 to 21.
+ * A translucent text color is composited over the background first.
+ * The background must already be opaque.
+ */
+export function contrastRatio(foreground: Rgba, background: Rgba): number {
+  const fg = foreground.a < 1 ? compositeOver(foreground, background) : foreground;
+  const l1 = relativeLuminance(fg);
+  const l2 = relativeLuminance(background);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** Contrast ratio for two CSS color strings, or null when either is unreadable. */
+export function contrastRatioOf(foreground: string, background: string): number | null {
+  const fg = parseColor(foreground);
+  const bg = parseColor(background);
+  if (!fg || !bg || bg.a < 1) return null;
+  return contrastRatio(fg, bg);
 }
 
 /** True when the pair passes, or when it cannot be judged. */
-export function passesContrast(ink: string, fill: string, minimum = AA_TEXT): boolean {
-  const ratio = contrastRatio(ink, fill);
+export function passesContrast(ink: string, fill: string, minimum = CONTRAST_AA_NORMAL): boolean {
+  const ratio = contrastRatioOf(ink, fill);
   return ratio === null || ratio >= minimum;
 }
+
+/**
+ * Large text per WCAG: at least 24 CSS px, or at least 18.66 CSS px when bold.
+ */
+export function isLargeText(fontSizePx: number, fontWeight: number): boolean {
+  if (!Number.isFinite(fontSizePx)) return false;
+  if (fontSizePx >= 24) return true;
+  return fontSizePx >= 18.66 && fontWeight >= 700;
+}
+
+export function contrastLevel(ratio: number, large = false): ContrastLevel {
+  const aaa = large ? CONTRAST_AAA_LARGE : CONTRAST_AAA_NORMAL;
+  const aa = large ? CONTRAST_AA_LARGE : CONTRAST_AA_NORMAL;
+  // Compare on the two-decimal value people read, so a displayed 4.50 passes.
+  const shown = Math.round(ratio * 100) / 100;
+  if (shown >= aaa) return "AAA";
+  if (shown >= aa) return "AA";
+  return "fail";
+}
+
+export function formatRatio(ratio: number): string {
+  return `${(Math.round(ratio * 100) / 100).toFixed(2)}:1`;
+}
+
+/**
+ * Find the closest color to `foreground` that reaches `target` contrast on
+ * every background. Hue and saturation are kept; only lightness moves.
+ *
+ * Returns the original color when it already passes, the nearest passing
+ * lightness otherwise, and null when no lightness of that hue satisfies all
+ * backgrounds at once. A null result means a fill has to change instead.
+ */
+export function nearestAccessibleColor(
+  foreground: string,
+  backgrounds: string[],
+  target: number = CONTRAST_AA_NORMAL
+): string | null {
+  const fg = parseColor(foreground);
+  const bgs = backgrounds.map(parseColor);
+  if (!fg || bgs.length === 0 || bgs.some((bg) => !bg || bg.a < 1)) return null;
+  const opaqueBgs = bgs as Rgba[];
+
+  const reaches = (candidate: Rgba, goal: number) =>
+    opaqueBgs.every((bg) => Math.round(contrastRatio(candidate, bg) * 100) / 100 >= goal);
+
+  const opaqueFg: Rgba = { ...fg, a: 1 };
+  if (reaches(opaqueFg, target)) return toHex(opaqueFg);
+
+  const { h, s, l } = rgbToHsl(fg.r, fg.g, fg.b);
+  // A color that has to move goes slightly past the threshold when it can, so
+  // the suggestion does not sit on a rounding edge.
+  for (const goal of [target + SUGGESTION_MARGIN, target]) {
+    let best: { color: Rgba; distance: number } | null = null;
+    for (let step = 0; step <= 200; step++) {
+      const lightness = step / 200;
+      const candidate: Rgba = { ...hslToRgb(h, s, lightness), a: 1 };
+      if (!reaches(candidate, goal)) continue;
+      const distance = Math.abs(lightness - l);
+      if (!best || distance < best.distance) best = { color: candidate, distance };
+    }
+    if (best) return toHex(best.color);
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Choosing colors for the theme engine                                */
+/* ------------------------------------------------------------------ */
 
 export function isDarkColor(value: string): boolean {
   const color = parseColor(value);
   // Mid-gray by contrast: white text reads better below this point, black text above it.
-  return color !== null && luminance(color) < 0.179;
+  return color !== null && relativeLuminance(color) < 0.179;
 }
 
 /**
@@ -101,82 +272,64 @@ export function isDarkColor(value: string): boolean {
 export function readableInk(
   fill: string,
   candidates: readonly string[],
-  minimum = AA_TEXT
+  minimum = CONTRAST_AA_NORMAL
 ): string {
   const [preferred] = candidates;
-  if (!parseColor(fill)) return preferred;
   const inks = [...candidates, "#ffffff", "#111827", "#000000"];
-  const passing = inks.find((ink) => {
-    const ratio = contrastRatio(ink, fill);
-    return ratio !== null && ratio >= minimum;
-  });
-  return passing ?? preferred;
-}
-
-function toHsl({ r, g, b }: Rgb): [number, number, number] {
-  const [red, green, blue] = [r / 255, g / 255, b / 255];
-  const max = Math.max(red, green, blue);
-  const min = Math.min(red, green, blue);
-  const lightness = (max + min) / 2;
-  const delta = max - min;
-  if (delta === 0) return [0, 0, lightness];
-  const saturation = delta / (1 - Math.abs(2 * lightness - 1));
-  let hue: number;
-  if (max === red) hue = ((green - blue) / delta + 6) % 6;
-  else if (max === green) hue = (blue - red) / delta + 2;
-  else hue = (red - green) / delta + 4;
-  return [hue * 60, saturation, lightness];
-}
-
-function fromHsl(hue: number, saturation: number, lightness: number): string {
-  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
-  const channel = (offset: number) => {
-    const k = (offset + hue / 30) % 12;
-    const value = lightness - (chroma / 2) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-    return Math.min(1, Math.max(0, value)) * 255;
-  };
-  return toHex({ r: channel(0), g: channel(8), b: channel(4) });
+  return inks.find((ink) => (contrastRatioOf(ink, fill) ?? 0) >= minimum) ?? preferred;
 }
 
 /**
  * Move a color's lightness just far enough to be read on `fill`, keeping its
  * hue and saturation. A brand accent stays recognizable where a swap to black
- * or white would lose it.
+ * or white would lose it. The engine calls this for every derived color, so it
+ * takes 16 steps where `nearestAccessibleColor` tries 200. `toward` is the
+ * lightness it moves to, 0 or 1.
  */
-export function adjustForContrast(color: string, fill: string, minimum = AA_TEXT): string {
+export function adjustForContrast(
+  color: string,
+  fill: string,
+  minimum = CONTRAST_AA_NORMAL,
+  toward = isDarkColor(fill) ? 1 : 0
+): string {
   const rgb = parseColor(color);
-  if (!rgb || !parseColor(fill) || passesContrast(color, fill, minimum)) return color;
-  const [hue, saturation, lightness] = toHsl(rgb);
-  const target = isDarkColor(fill) ? 1 : 0;
-  // The ratio rises steadily toward the target, so a bisection finds the nearest passing step.
-  let failing = lightness;
-  let passing = target;
+  if (!rgb || passesContrast(color, fill, minimum)) return color;
+  const { h, s, l } = rgbToHsl(rgb.r, rgb.g, rgb.b);
+  const at = (lightness: number) => toHex(hslToRgb(h, s, lightness));
+  // The ratio rises steadily toward black or white, so a bisection finds the nearest passing step.
+  let failing = l;
+  let passing = toward;
   for (let step = 0; step < 16; step++) {
     const middle = (failing + passing) / 2;
-    if (passesContrast(fromHsl(hue, saturation, middle), fill, minimum)) passing = middle;
+    if (passesContrast(at(middle), fill, minimum)) passing = middle;
     else failing = middle;
   }
-  return fromHsl(hue, saturation, passing);
+  return at(passing);
 }
 
-/**
- * The same hue at the lightness that reads equally well on a light and a dark page, for text that
- * lands on a page whose color the reader chooses. No color reaches 4.5:1 on both pages. The best
- * possible is 4.35:1, and this comes within rounding of it.
- */
-export function inkForAnyPage(color: string): string {
+/** The same hue at the lightness that reads equally well on a light and a dark fill. */
+export function inkBetween(color: string, light: string, dark: string): string {
   const rgb = parseColor(color);
-  if (!rgb) return color;
-  const [hue, saturation] = toHsl(rgb);
+  if (!rgb || contrastRatioOf(light, dark) === null) return color;
+  const { h, s } = rgbToHsl(rgb.r, rgb.g, rgb.b);
+  const at = (lightness: number) => toHex(hslToRgb(h, s, lightness));
   let tooDark = 0;
   let tooLight = 1;
   for (let step = 0; step < 16; step++) {
     const middle = (tooDark + tooLight) / 2;
-    const ink = fromHsl(hue, saturation, middle);
-    if (contrastRatio(ink, LIGHT_PAGE)! > contrastRatio(ink, DARK_PAGE)!) tooDark = middle;
+    const ink = at(middle);
+    if (contrastRatioOf(ink, light)! > contrastRatioOf(ink, dark)!) tooDark = middle;
     else tooLight = middle;
   }
-  return fromHsl(hue, saturation, tooLight);
+  return at(tooLight);
+}
+
+/**
+ * The ink for text that lands on a page whose color the reader chooses. No color reaches 4.5:1 on
+ * both pages. The best possible is 4.35:1, and this comes within rounding of it.
+ */
+export function inkForAnyPage(color: string): string {
+  return inkBetween(color, LIGHT_PAGE, DARK_PAGE);
 }
 
 /**
@@ -187,15 +340,14 @@ export function inkForAnyPage(color: string): string {
 export function fillForShiftedInk(color: string, shift: number): string {
   const rgb = parseColor(color);
   if (!rgb) return color;
-  const [hue, saturation] = toHsl(rgb);
+  const { h, s } = rgbToHsl(rgb.r, rgb.g, rgb.b);
   // A strong yellow or teal is so light that its darker twin would be black.
-  const at = (lightness: number) =>
-    fromHsl(hue, Math.min(saturation, 0.55), Math.min(1, Math.max(0, lightness)));
+  const at = (lightness: number) => toHex(hslToRgb(h, Math.min(s, 0.55), lightness));
   const onBothPages = (hex: string) =>
-    Math.min(contrastRatio(hex, LIGHT_PAGE)!, contrastRatio(hex, DARK_PAGE)!);
+    Math.min(contrastRatioOf(hex, LIGHT_PAGE)!, contrastRatioOf(hex, DARK_PAGE)!);
   // The shape is tinted, which takes a little contrast from the label.
   const readable = Array.from({ length: 101 }, (_, i) => i / 100)
-    .filter((lightness) => onBothPages(at(lightness + shift)) >= AA_LARGE_TEXT * 1.15)
+    .filter((lightness) => onBothPages(at(lightness + shift)) >= CONTRAST_AA_LARGE * 1.15)
     .map(at);
   return readable.sort((a, b) => onBothPages(b) - onBothPages(a))[0] ?? color;
 }
