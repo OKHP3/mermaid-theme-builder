@@ -9,6 +9,12 @@
 - Copy or save the resulting Markdown with prose, existing settings, and skipped diagrams intact. Reapply another theme without stacking generated headers.
 - Save a reusable style brief with the selected families' headers and a separate JSON report with counts and contrast measurements. Both omit diagram bodies.
 
+- The visual guide in `docs/visual-guide.md` uses seven themed diagrams to explain starting points, the four steps, what Apply changes, the legibility check, exports, and the wider stack.
+- Agent quickstart in `docs/agent-quickstart.md` and an `llms.txt` served at the site root, so an agent can route a styling request without a long prompt.
+
+### Changed
+- Refresh `docs/okhp3-visual-language-stack.md` with a rendered stack map, current skill names, version pointers and the one-owner rule for skill packages.
+
 ### Compatibility
 - Checks run locally in Mermaid 13.0.0. Legacy exports use a Mermaid 13 equivalent for preview. Verify the result in the destination renderer. Existing single-diagram exports and saved themes keep their formats.
 
