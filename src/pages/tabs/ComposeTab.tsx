@@ -995,7 +995,11 @@ export function ComposeTab({
                         color={color}
                         onChange={onColorChange}
                         baseValue={baseValues.get(color.key)}
-                        note={unusedNote(selectedPalette, color.key, sampleCapability?.id)}
+                        note={unusedNote(
+                          selectedPalette,
+                          color.key,
+                          galleryOpen ? undefined : sampleCapability?.id
+                        )}
                       />
                     ))}
                 </div>

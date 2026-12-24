@@ -45,6 +45,14 @@ describe("unusedNote", () => {
     expect(unusedNote(theme("ocean-depth"), "primaryTextColor", "flowchart")).toBeUndefined();
   });
 
+  it("names a color that no diagram type uses", () => {
+    const [unused] = COLOR_KEYS.filter((key) => familiesUsing(key).length === 0);
+    expect(unusedNote(theme("overkill-hill"), unused)).toBe("Not used by any diagram type");
+    expect(unusedNote(theme("overkill-hill"), unused, "flowchart")).toBe(
+      "Not used by any diagram type"
+    );
+  });
+
   it("says nothing without a measured diagram type", () => {
     expect(unusedNote(theme("overkill-hill"), "primaryTextColor", "unknown")).toBeUndefined();
     expect(unusedNote(theme("overkill-hill"), "primaryTextColor")).toBeUndefined();

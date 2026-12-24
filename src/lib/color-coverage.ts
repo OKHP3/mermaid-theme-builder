@@ -29,12 +29,15 @@ export function familyUses(family: DiagramFamily, key: string, palette?: Palette
   return measured[setsText ? "all" : "core"].includes(key);
 }
 
-/** What to say next to a color that does nothing for the diagram type on screen. */
+/** What to say next to a color that does nothing for the type on screen, or for any type. */
 export function unusedNote(
   palette: Palette,
   key: string,
   family?: DiagramFamily
 ): string | undefined {
+  if (COLOR_KEYS.includes(key) && familiesUsing(key).length === 0) {
+    return "Not used by any diagram type";
+  }
   if (!family || familyUses(family, key, palette) !== false) return undefined;
   return `Not used by ${getCapabilityById(family)?.displayName ?? family}`;
 }
