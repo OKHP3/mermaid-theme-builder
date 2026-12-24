@@ -73,16 +73,27 @@ test("reports each status with file, line and family", () => {
 test("format, key order, color spelling, comments and author settings are not drift", () => {
   const init = themed();
   const variables = JSON.parse(/"themeVariables": (\{[^}]*\})/.exec(init)[1]);
+  const font = /"fontFamily": "([^"]*)"/.exec(init)[1];
   const yaml = Object.entries(variables)
     .reverse()
     .map(([key, value]) => `    ${key}: '${value.startsWith("#") ? value.toUpperCase() : value}'`)
     .join("\n");
   const root = folder({
-    "front.mmd": `---\ntitle: Mine\nconfig:\n  themeVariables:\n${yaml}\n  theme: base\n  layout: elk\n  flowchart:\n    curve: linear\n---\n%% a note\n${PLAIN}\n`,
+    "front.mmd": `---\ntitle: Mine\nconfig:\n  themeVariables:\n${yaml}\n  theme: base\n  fontFamily: "${font}"\n  layout: elk\n  flowchart:\n    curve: linear\n---\n%% a note\n${PLAIN}\n`,
   });
   const { code, results } = check(root, ".");
   assert.deepEqual(results[0].differences, []);
   assert.equal(code, 0);
+});
+
+test("a fix keeps the diagram when an old directive sits inside a comment", () => {
+  const note = '%% old: %%{init: {"theme": "dark"}}%%';
+  const root = folder({ "a.mmd": `${note}\n${PLAIN}\n` });
+  assert.equal(check(root, "--fix", ".").results[0].fixed, true);
+  const { code, results } = check(root, ".");
+  assert.equal(code, 0);
+  assert.equal(results[0].family, "flowchart");
+  assert.match(read(root, "a.mmd"), /flowchart TD\n {2}A --> B\n$/);
 });
 
 test("an extra variable or a per-diagram override is drift", () => {

@@ -7,14 +7,19 @@
  * `%%{init: ...}%%` directives, so both are read here and merged in Mermaid's
  * own order: front matter first, then each directive.
  *
- * The readers cover the YAML and JSON subset that Mermaid config uses. They
- * have no dependencies and never throw: a block that cannot be read is
- * reported through `unreadable` so the UI can say that its settings are lost.
+ * Nothing here throws. A block that cannot be read is reported through
+ * `unreadable` so the UI can say that its settings are lost.
  */
 
-export type SettingValue =
-  string | number | boolean | null | SettingValue[] | { [key: string]: SettingValue };
-export type SettingMap = { [key: string]: SettingValue };
+import {
+  readDirectiveJson,
+  readYamlEntry,
+  yamlKeyLength,
+  type SettingMap,
+  type SettingValue,
+} from "./settings-reader";
+
+export type { SettingMap, SettingValue } from "./settings-reader";
 
 export interface AuthorSettings {
   /** Front matter outside `config`, line for line: title, displayMode and so on. */
@@ -22,7 +27,7 @@ export interface AuthorSettings {
   /** Config that is not a theme setting. */
   config: SettingMap;
   /** Theme settings that the applied theme replaces, by config path. */
-  replaced: string[];
+  replaced: SettingMap;
   /** A front matter or init block exists but could not be read. */
   unreadable: boolean;
 }
@@ -55,266 +60,135 @@ const HOST_KEYS = new Set([
   "suppressErrorRendering",
   "dompurifyConfig",
 ]);
-const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
-const MAX_DEPTH = 12;
 
-const FRONTMATTER = /^---[^\S\n]*\n([\s\S]*?\n)??---[^\S\n]*(?:\n|$)/;
-const INIT_DIRECTIVE =
-  /%%[^\S\n]*\{\s*(?:init|initialize)\s*:\s*([\s\S]*?)\}\s*%%[^\S\n]*(?:\n|$)?/g;
 const FRONTMATTER_NOTE = "# Mermaid v10.5+ preferred format";
 
 export function isSettingMap(value: SettingValue | undefined): value is SettingMap {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Merge nested maps. Later values win, as they do in Mermaid. */
+/** Merge nested maps the way Mermaid does: later values win, lists add up, null is skipped. */
 export function mergeSettings(base: SettingMap, next: SettingMap): SettingMap {
   const merged: SettingMap = { ...base };
   for (const [key, value] of Object.entries(next)) {
+    if (value === null) continue;
     const current = merged[key];
-    merged[key] =
-      isSettingMap(current) && isSettingMap(value) ? mergeSettings(current, value) : value;
+    if (isSettingMap(current) && isSettingMap(value)) merged[key] = mergeSettings(current, value);
+    else if (Array.isArray(current) && Array.isArray(value)) {
+      merged[key] = [...new Set([...current, ...value])];
+    } else merged[key] = value;
   }
   return merged;
 }
 
-function parseScalar(raw: string): SettingValue {
-  const text = raw.trim();
-  if (text === "" || text === "~" || text === "null") return null;
-  if (text === "true") return true;
-  if (text === "false") return false;
-  if (/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/.test(text)) return Number(text);
-  return text;
+const FENCE = /^---\s*$/;
+/** A blank line, a comment, or a directive that fills its line. Front matter may follow these. */
+const BEFORE_FENCE = /^\s*(?:%%(?!\{).*|%%\{(?:(?!\}%%).)*\}%%\s*)?$/;
+
+/** The row of the fence that opens front matter, or -1. */
+function openingFence(lines: string[]): number {
+  const row = lines.findIndex((line) => !BEFORE_FENCE.test(line));
+  return row >= 0 && FENCE.test(lines[row].trimStart()) ? row : -1;
 }
 
-/** Read `{...}`, `[...]`, quoted and plain values. Covers JSON, JSON5-style and YAML flow. */
-class FlowReader {
-  private index = 0;
-
-  constructor(private readonly text: string) {}
-
-  readAll(): SettingValue {
-    const value = this.value(0);
-    this.space();
-    if (this.index < this.text.length) throw new Error("Unexpected text after value");
-    return value;
-  }
-
-  private space(): void {
-    while (this.index < this.text.length && /\s/.test(this.text[this.index])) this.index++;
-  }
-
-  private value(depth: number): SettingValue {
-    if (depth > MAX_DEPTH) throw new Error("Config is nested too deeply");
-    this.space();
-    const char = this.text[this.index];
-    if (char === "{") return this.map(depth);
-    if (char === "[") return this.list(depth);
-    if (char === '"' || char === "'") return this.quoted(char);
-    return this.plain(/[,}\]\n]/);
-  }
-
-  private map(depth: number): SettingMap {
-    const result: SettingMap = {};
-    this.index++;
-    for (;;) {
-      this.space();
-      if (this.index >= this.text.length) throw new Error("Unclosed map");
-      if (this.text[this.index] === "}") {
-        this.index++;
-        return result;
-      }
-      const char = this.text[this.index];
-      const key =
-        char === '"' || char === "'" ? this.quoted(char) : String(this.plain(/[:,}\]\n]/));
-      this.space();
-      if (this.text[this.index] !== ":") throw new Error("Expected a colon");
-      this.index++;
-      const value = this.value(depth + 1);
-      if (!UNSAFE_KEYS.has(key)) result[key] = value;
-      this.comma("}");
-    }
-  }
-
-  private list(depth: number): SettingValue[] {
-    const result: SettingValue[] = [];
-    this.index++;
-    for (;;) {
-      this.space();
-      if (this.index >= this.text.length) throw new Error("Unclosed list");
-      if (this.text[this.index] === "]") {
-        this.index++;
-        return result;
-      }
-      result.push(this.value(depth + 1));
-      this.comma("]");
-    }
-  }
-
-  private comma(close: string): void {
-    this.space();
-    if (this.text[this.index] === ",") this.index++;
-    else if (this.text[this.index] !== close) throw new Error("Expected a comma");
-  }
-
-  private quoted(quote: string): string {
-    let result = "";
-    for (this.index++; this.index < this.text.length; this.index++) {
-      const char = this.text[this.index];
-      if (char === quote) {
-        // YAML writes a single quote inside single quotes as two.
-        if (quote === "'" && this.text[this.index + 1] === "'") {
-          result += "'";
-          this.index++;
-          continue;
-        }
-        this.index++;
-        return result;
-      }
-      if (char === "\\" && quote === '"') {
-        const escape = this.text[++this.index];
-        if (escape === "u") {
-          result += String.fromCharCode(
-            parseInt(this.text.slice(this.index + 1, this.index + 5), 16)
-          );
-          this.index += 4;
-        } else result += { n: "\n", t: "\t", r: "\r" }[escape] ?? escape;
-        continue;
-      }
-      result += char;
-    }
-    throw new Error("Unclosed string");
-  }
-
-  private plain(stop: RegExp): SettingValue {
-    const start = this.index;
-    while (this.index < this.text.length && !stop.test(this.text[this.index])) this.index++;
-    return parseScalar(this.text.slice(start, this.index));
-  }
+/** Separate front matter from the text around it, where Mermaid would find it. */
+function splitFrontmatter(text: string): { block: string[]; before: string; after: string } {
+  const lines = text.split("\n");
+  const open = openingFence(lines);
+  const indent = /^\s*/.exec(lines[open] ?? "")![0];
+  const close = lines.findIndex(
+    (line, row) => row > open && line.startsWith(indent) && FENCE.test(line.slice(indent.length))
+  );
+  if (open < 0 || close < 0) return { block: [], before: "", after: text };
+  return {
+    block: lines
+      .slice(open + 1, close)
+      .map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line)),
+    before: lines.slice(0, open).join("\n") + (open > 0 ? "\n" : ""),
+    after: lines.slice(close + 1).join("\n"),
+  };
 }
 
-const indentOf = (line: string): number => line.length - line.trimStart().length;
-const isBlank = (line: string): boolean => /^\s*(?:#.*)?$/.test(line);
-
-/** Split `key: value`, honoring quotes around the key. */
-function splitEntry(line: string): { key: string; value: string } | null {
-  const match =
-    /^\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^']|'')*)'|([^\s#"'[{][^#]*?))\s*:(?:\s+([\s\S]*))?$/.exec(
-      line
-    );
-  if (!match) return null;
-  return { key: (match[1] ?? match[2] ?? match[3]).trim(), value: match[4] ?? "" };
+/** Where the text after the front matter starts. */
+export function frontmatterEnd(code: string): number {
+  return code.length - splitFrontmatter(code).after.length;
 }
 
-function stripComment(value: string): string {
-  let quote = "";
-  for (let i = 0; i < value.length; i++) {
-    const char = value[i];
-    if (quote) {
-      if (char === "\\" && quote === '"') i++;
-      else if (char === quote) quote = "";
-    } else if (char === '"' || char === "'") quote = char;
-    else if (char === "#" && (i === 0 || /\s/.test(value[i - 1]))) return value.slice(0, i);
-  }
-  return value;
-}
+const CONFIG_KEY = /^(["']?)config\1\s*:(?=\s|$)/;
 
-/** Read the YAML block at `state.index` whose lines sit at `indent` or deeper. */
-function readBlock(
-  lines: string[],
-  state: { index: number },
-  indent: number,
-  depth: number
-): SettingValue {
-  if (depth > MAX_DEPTH) throw new Error("Config is nested too deeply");
-  const map: SettingMap = {};
-  const list: SettingValue[] = [];
-  let isList = false;
-
-  while (state.index < lines.length) {
-    const line = lines[state.index];
-    if (isBlank(line)) {
-      state.index++;
-      continue;
-    }
-    if (/^\s*\t/.test(line)) throw new Error("Tabs cannot indent YAML");
-    const lineIndent = indentOf(line);
-    if (lineIndent < indent) break;
-    if (lineIndent > indent) throw new Error("Unexpected indentation");
-
-    if (/^-(?:\s|$)/.test(line.trimStart())) {
-      isList = true;
-      state.index++;
-      list.push(readInline(stripComment(line.trimStart().slice(1)), lines, state));
-      continue;
-    }
-    if (isList) break;
-
-    const entry = splitEntry(line);
-    if (!entry) throw new Error("Expected a key");
-    state.index++;
-    const inline = stripComment(entry.value).trim();
-    let value: SettingValue;
-    if (/^[|>][-+]?$/.test(inline)) {
-      value = readBlockText(lines, state, indent, inline[0] === "|");
-    } else if (inline) {
-      value = readInline(inline, lines, state);
-    } else {
-      let next = state.index;
-      while (next < lines.length && isBlank(lines[next])) next++;
-      const nextIndent = next < lines.length ? indentOf(lines[next]) : -1;
-      const listAtKey = nextIndent === indent && /^\s*-(?:\s|$)/.test(lines[next] ?? "");
-      value =
-        nextIndent > indent || listAtKey ? readBlock(lines, state, nextIndent, depth + 1) : null;
-    }
-    if (!UNSAFE_KEYS.has(entry.key)) map[entry.key] = value;
-  }
-  return isList ? list : map;
-}
-
-/** A flow collection may continue on later lines until its brackets close. */
-function readInline(first: string, lines: string[], state: { index: number }): SettingValue {
-  let text = first.trim();
-  if (!/^[[{"']/.test(text)) {
-    // Config has no lists of maps. Refuse one rather than flatten it to text.
-    if (/^-/.test(lines[state.index - 1]?.trimStart() ?? "") && splitEntry(text)) {
-      throw new Error("Lists of maps are not supported");
-    }
-    return parseScalar(text);
-  }
-  for (;;) {
+function readFrontmatter(block: string[]): {
+  lines: string[];
+  config: SettingMap;
+  isReadable: boolean;
+} {
+  const lines = block.filter((line) => !line.startsWith(FRONTMATTER_NOTE));
+  let config: SettingMap = {};
+  let isReadable = true;
+  let found = 0;
+  for (let row; (row = lines.findIndex((line) => CONFIG_KEY.test(line))) >= 0;) {
+    // An unreadable config ends where the next entry starts.
+    let end = lines.findIndex((line, i) => i > row && /^\S/.test(line) && yamlKeyLength(line) > 0);
+    if (end < 0) end = lines.length;
     try {
-      return new FlowReader(text).readAll();
-    } catch (error) {
-      if (!/^[[{]/.test(text) || state.index >= lines.length) throw error;
-      text += `\n${stripComment(lines[state.index++])}`;
+      const entry = readYamlEntry(lines, row);
+      if (isSettingMap(entry.value)) config = entry.value;
+      end = entry.end;
+    } catch {
+      isReadable = false;
     }
+    lines.splice(row, end - row);
+    // Mermaid refuses a second one.
+    if (++found > 1) isReadable = false;
   }
+  while (lines.length > 0 && !lines[lines.length - 1].trim()) lines.pop();
+  return { lines, config, isReadable };
 }
 
-function readBlockText(
-  lines: string[],
-  state: { index: number },
-  indent: number,
-  keepBreaks: boolean
-): string {
-  const text: string[] = [];
-  while (state.index < lines.length) {
-    const line = lines[state.index];
-    if (line.trim() && indentOf(line) <= indent) break;
-    text.push(line.trim());
-    state.index++;
+const DIRECTIVE = /%%\{\s*(\w+)\s*:?\s*/y;
+const REST_OF_LINE = /[^\S\n]*(?:\n|$)/y;
+
+/** Cut out the init directives. Mermaid reads them anywhere in the text, even inside a comment. */
+function takeDirectives(text: string): { body: string; payloads: string[]; isClosed: boolean } {
+  const payloads: string[] = [];
+  let body = "";
+  let copied = 0;
+  // True while nothing on the current line was kept.
+  let isLineEmpty = true;
+  for (let at = 0, open; (open = text.indexOf("%%{", at)) >= 0;) {
+    const close = text.indexOf("}%%", open + 3);
+    if (close < 0) {
+      const isClosed = !/%%\{\s*init(?:ialize)?\b/.test(text.slice(open));
+      return { body: body + text.slice(copied), payloads, isClosed };
+    }
+    DIRECTIVE.lastIndex = open;
+    const [opening, name] = DIRECTIVE.exec(text) ?? [];
+    at = name ? close + 3 : open + 3;
+    if (opening === undefined || (name !== "init" && name !== "initialize")) continue;
+    payloads.push(text.slice(open + opening.length, close).trim());
+
+    let before = text.slice(copied, open);
+    const lineStart = before.lastIndexOf("\n") + 1;
+    const line = before.slice(lineStart);
+    isLineEmpty = (isLineEmpty || lineStart > 0) && !line.trim();
+    REST_OF_LINE.lastIndex = at;
+    const rest = REST_OF_LINE.exec(text);
+    if (isLineEmpty && rest) {
+      before = before.slice(0, lineStart);
+      at += rest[0].length;
+    }
+    body += before;
+    copied = at;
   }
-  return text.join(keepBreaks ? "\n" : " ").trim();
+  return { body: body + text.slice(copied), payloads, isClosed: true };
 }
 
 /** Drop theme settings, noting which ones went. */
-function withoutThemeSettings(config: SettingMap, replaced: string[]): SettingMap {
+function withoutThemeSettings(config: SettingMap, replaced: SettingMap): SettingMap {
   const kept: SettingMap = {};
   for (const [key, value] of Object.entries(config)) {
     if (HOST_KEYS.has(key)) continue;
     if (THEME_KEYS.has(key)) {
-      replaced.push(key);
+      replaced[key] = value;
       continue;
     }
     if (!isSettingMap(value)) {
@@ -323,7 +197,7 @@ function withoutThemeSettings(config: SettingMap, replaced: string[]): SettingMa
     }
     const scoped: SettingMap = {};
     for (const [scopedKey, scopedValue] of Object.entries(value)) {
-      if (SCOPED_THEME_KEYS.has(scopedKey)) replaced.push(`${key}.${scopedKey}`);
+      if (SCOPED_THEME_KEYS.has(scopedKey)) replaced[`${key}.${scopedKey}`] = scopedValue;
       else scoped[scopedKey] = scopedValue;
     }
     if (Object.keys(scoped).length > 0) kept[key] = scoped;
@@ -331,35 +205,11 @@ function withoutThemeSettings(config: SettingMap, replaced: string[]): SettingMa
   return kept;
 }
 
-function readFrontmatter(block: string): { lines: string[]; config: SettingMap; failed: boolean } {
-  const lines = block.replace(/\n$/, "").split("\n");
-  const kept: string[] = [];
-  const configLines: string[] = [];
-  let target = kept;
-  for (const line of lines) {
-    if (line.startsWith(FRONTMATTER_NOTE)) continue;
-    // Entries start in the first column. Nested lines follow the entry they belong to.
-    if (/^\S/.test(line) && !line.startsWith("#")) {
-      target = splitEntry(line)?.key === "config" ? configLines : kept;
-    }
-    target.push(line);
-  }
-  while (kept.length > 0 && !kept[kept.length - 1].trim()) kept.pop();
-  if (configLines.length === 0) return { lines: kept, config: {}, failed: false };
-  try {
-    const parsed = readBlock(configLines, { index: 0 }, 0, 0);
-    const config = isSettingMap(parsed) ? parsed.config : null;
-    return { lines: kept, config: isSettingMap(config) ? config : {}, failed: false };
-  } catch {
-    return { lines: kept, config: {}, failed: true };
-  }
-}
-
 const METADATA_LINE =
   /^%% (?:Theme|Theme ID|Theme Version|Created with|Tool URL|Tool Version|Theme Created|Theme Updated|Brand source): /;
 const METADATA_MARKER = "%% Created with: Mermaid Theme Builder";
-const BADGE_LINE =
-  /^\s*(?:(?:MTB_ATTR|_mtb_attr)\s*[([]|classDef mtb_watermark\b|class MTB_ATTR\b|(?:style|click) (?:MTB_ATTR|_mtb_attr)\b)/;
+const WATERMARK_LINE =
+  /^\s*(?:(?:MTB_ATTR|_mtb_attr)\s*[([]|state ".*" as MTB_ATTR\b|classDef mtb_watermark\b|class MTB_ATTR\b|(?:style|click) (?:MTB_ATTR|_mtb_attr)\b)/;
 
 /**
  * Remove lines that an earlier export added, so a diagram can be themed again
@@ -378,45 +228,42 @@ function withoutBuilderLines(body: string): string {
       i = end - 1;
       continue;
     }
-    if (!BADGE_LINE.test(lines[i])) kept.push(lines[i]);
+    if (!WATERMARK_LINE.test(lines[i])) kept.push(lines[i]);
   }
   return kept.join("\n");
 }
 
 /** Separate a diagram from the settings around it. */
 export function readDiagramSource(code: string): DiagramSource {
-  const text = code.replace(/\r\n?/g, "\n").trimStart();
-  const settings: AuthorSettings = {
-    frontmatter: [],
-    config: {},
-    replaced: [],
-    unreadable: false,
-  };
-  let config: SettingMap = {};
-  let rest = text;
+  const text = code.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const { block, before, after } = splitFrontmatter(text);
+  const frontmatter = readFrontmatter(block);
+  const { body, payloads, isClosed } = takeDirectives(before + after);
 
-  const frontmatter = FRONTMATTER.exec(text);
-  if (frontmatter) {
-    const parsed = readFrontmatter(frontmatter[1] ?? "");
-    settings.frontmatter = parsed.lines;
-    settings.unreadable = parsed.failed;
-    config = parsed.config;
-    rest = text.slice(frontmatter[0].length);
-  }
-
-  rest = rest.replace(INIT_DIRECTIVE, (_directive, payload: string) => {
+  let { config, isReadable } = frontmatter;
+  for (const payload of payloads) {
+    if (!payload) continue;
     try {
-      const parsed = new FlowReader(payload).readAll();
-      if (!isSettingMap(parsed)) throw new Error("Expected a map");
-      config = mergeSettings(config, parsed);
+      const parsed = readDirectiveJson(payload);
+      if (isSettingMap(parsed)) config = mergeSettings(config, parsed);
+      else isReadable = false;
     } catch {
-      settings.unreadable = true;
+      isReadable = false;
     }
-    return "";
-  });
+  }
+  // Mermaid does not read a block that is never closed, or a second one.
+  const hasStrayBlock = openingFence(body.split("\n")) >= 0;
 
-  settings.config = withoutThemeSettings(config, settings.replaced);
-  return { settings, body: withoutBuilderLines(rest).trimStart() };
+  const replaced: SettingMap = {};
+  return {
+    settings: {
+      frontmatter: frontmatter.lines,
+      config: withoutThemeSettings(config, replaced),
+      replaced,
+      unreadable: !isReadable || !isClosed || hasStrayBlock,
+    },
+    body: withoutBuilderLines(body).trimStart(),
+  };
 }
 
 /** Settings that Mermaid 13 no longer reads, by section. `*` stands for the root. */
@@ -435,7 +282,7 @@ export function withoutSettingsRemovedIn13(config: SettingMap): SettingMap {
   const kept: SettingMap = {};
   for (const [key, value] of Object.entries(config)) {
     if (REMOVED_IN_13["*"].includes(key)) continue;
-    const removed = REMOVED_IN_13[key];
+    const removed = Object.hasOwn(REMOVED_IN_13, key) ? REMOVED_IN_13[key] : undefined;
     if (!removed || !isSettingMap(value)) {
       kept[key] = value;
       continue;
@@ -446,9 +293,12 @@ export function withoutSettingsRemovedIn13(config: SettingMap): SettingMap {
   return kept;
 }
 
-/** JSON for an init directive. `%%` inside a value would end the directive early. */
+/**
+ * JSON for an init directive. `%%` inside a value would end the directive early,
+ * and Mermaid reads a bare `'` as the end of a string.
+ */
 export function settingToJson(value: SettingValue): string {
-  return JSON.stringify(value).replaceAll("%%", "\\u0025\\u0025");
+  return JSON.stringify(value).replaceAll("%%", "\\u0025\\u0025").replaceAll("'", "\\u0027");
 }
 
 const PLAIN_YAML = /^[A-Za-z][\w.-]*$/;

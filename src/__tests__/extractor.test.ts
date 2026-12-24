@@ -6,6 +6,7 @@ import {
   isExtractedPaletteId,
   makeExtractedPaletteId,
 } from "@/lib/extractor";
+import mermaid from "mermaid";
 import { generateThemedCode } from "@/lib/theme-engine";
 import type { ExportOptions } from "@/lib/theme-engine";
 import { BUILTIN_PALETTES } from "@/lib/palettes";
@@ -634,26 +635,47 @@ describe("extractTheme — skips mtb_watermark classDef", () => {
 // extractTheme — frontmatter takes precedence over init directive
 // ---------------------------------------------------------------------------
 
-describe("extractTheme — frontmatter takes precedence over init directive", () => {
-  const CODE = `---
+describe("extractTheme reads what Mermaid would apply", () => {
+  it("lets a directive win over front matter", async () => {
+    const code = `---
 config:
-  theme: base
   themeVariables:
-    primaryColor: "#frontmatter"
+    primaryColor: "#111111"
 ---
-%%{init: {theme: dark, themeVariables: {primaryColor: "#directive"}}}%%
+%%{init: {"themeVariables": {"primaryColor": "#222222"}}}%%
 flowchart TD
   A --> B`;
-
-  it("uses frontmatter sourceFormat", () => {
-    expect(extractTheme(CODE).sourceFormat).toBe("frontmatter");
+    const parsed = await mermaid.parse(code);
+    const extracted = extractTheme(code);
+    expect(parsed && parsed.config).toEqual({ themeVariables: extracted.themeVariables });
+    expect(extracted.themeVariables).toEqual({ primaryColor: "#222222" });
+    expect(extracted.sourceFormat).toBe("init-directive");
   });
 
-  it("uses frontmatter primaryColor, not directive value", () => {
-    expect(extractTheme(CODE).themeVariables.primaryColor).toBe("#frontmatter");
+  it("takes the font from the root setting, where every version reads it", () => {
+    const code =
+      '%%{init: {"fontFamily": "Inter, sans-serif", "themeVariables": {"fontFamily": "Arial"}}}%%\npie';
+    expect(extractTheme(code).themeVariables.fontFamily).toBe("Inter, sans-serif");
+  });
+
+  it("recovers a theme from a directive that Mermaid refuses", () => {
+    const code =
+      "%%{init: {theme: base, themeVariables: {primaryColor: #336699, lineColor: '#112233',},}}%%\npie";
+    expect(extractTheme(code)).toMatchObject({
+      themeName: "base",
+      themeVariables: { primaryColor: "#336699", lineColor: "#112233" },
+    });
+  });
+
+  it("reads a classDef that names several classes or ends in a semicolon", () => {
+    const code = "flowchart TD\n  A --> B\n  classDef one,two fill:#ff0000,stroke:#00ff00;";
+    const style = { fill: "#ff0000", stroke: "#00ff00" };
+    expect(extractTheme(code).classDefs).toEqual([
+      { name: "one", ...style },
+      { name: "two", ...style },
+    ]);
   });
 });
-
 // ---------------------------------------------------------------------------
 // hasExtractableTheme
 // ---------------------------------------------------------------------------

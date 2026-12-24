@@ -1,7 +1,7 @@
 import mermaid from "mermaid";
 import { describe, expect, it } from "vitest";
 import { detectDiagram } from "@/lib/detector";
-import { readDiagramSource, type SettingMap } from "@/lib/author-settings";
+import { mergeSettings, readDiagramSource, type SettingMap } from "@/lib/author-settings";
 import { BUILTIN_PALETTES } from "@/lib/palettes";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
 import { DEFAULT_TYPOGRAPHY } from "@/lib/typography";
@@ -86,21 +86,6 @@ describe("theming keeps the author's settings", () => {
     expect(config.themeVariables).not.toMatchObject({ actorBkg: "#ff0000" });
   });
 
-  it("reads the same config as Mermaid from flow style, lists and quoted values", async () => {
-    const source = `---
-config: {theme: forest, layout: 'elk', flowchart: {curve: "stepAfter", nodeSpacing: 12.5}}
----
-flowchart LR
-  A --> B`;
-    const { settings } = readDiagramSource(source);
-    expect(settings.config).toEqual({
-      layout: "elk",
-      flowchart: { curve: "stepAfter", nodeSpacing: 12.5 },
-    });
-    const { theme: _theme, ...original } = await configOf(source);
-    expect(settings.config).toMatchObject(original);
-  });
-
   it("removes a theme that only applies to one diagram type, because it would win", async () => {
     const code = themed(`---
 config:
@@ -166,6 +151,144 @@ erDiagram
 
   it("accepts Windows line endings", () => {
     expect(themed(WITH_FRONTMATTER.replaceAll("\n", "\r\n"))).toBe(themed(WITH_FRONTMATTER));
+  });
+});
+
+const BODY = "flowchart LR\n  A --> B";
+const frontmatter = (yaml: string) => `---\n${yaml}\n---\n${BODY}`;
+
+/** Sources whose settings Mermaid reads without a complaint. */
+const READABLE = {
+  "nested maps with comments": frontmatter(`# first
+config: # second
+  # third
+  layout: elk # fourth
+  flowchart:
+    curve: basis   # fifth
+# sixth
+    nodeSpacing: 80`),
+  "flow style over several lines": frontmatter(
+    `config: {layout: 'elk', flowchart: {curve: "stepAfter",\n  nodeSpacing: 12.5}}`
+  ),
+  "JSON with its bracket in the first column": frontmatter(`title: Orders
+config: {
+  "layout": "elk",
+  "flowchart": { "curve": "basis" }
+}
+accTitle: Orders`),
+  "quoted keys": frontmatter(`"config":\n  'layout': elk\n  "flowchart" :\n    curve: basis`),
+  "every way to write a boolean or null": frontmatter(
+    `config:\n  sequence:\n    mirrorActors: False\n    wrap: TRUE\n    rightAngles: Null\n    messageAlign: "false"`
+  ),
+  "every way to write a number": frontmatter(
+    `config:\n  gantt:\n    barHeight: 0x1F\n    barGap: 0o17\n    topPadding: .5\n    leftPadding: 007\n    fontSize: +1.2e1\n    rightPadding: -4`
+  ),
+  "text that only looks like a number": frontmatter(
+    `config:\n  gantt:\n    axisFormat: 1_000\n    tickInterval: 1day`
+  ),
+  "a value on its own line": frontmatter(
+    `config:\n  flowchart:\n    curve:\n      basis\n  layout: elk`
+  ),
+  "plain text over several lines": frontmatter(
+    `config:\n  gantt:\n    axisFormat: week\n      of\n\n      %d\n  layout: elk`
+  ),
+  "quoted text over several lines": frontmatter(
+    `config:\n  gantt:\n    axisFormat: "week\n      of \\\n      %d"\n  layout: 'e\n\n    lk'`
+  ),
+  escapes: frontmatter(
+    String.raw`config:\n  gantt:\n    axisFormat: "\U0001F600 \x41 \u00e9 \t \" \\ \/"`.replaceAll(
+      "\\n  ",
+      "\n  "
+    )
+  ),
+  "apostrophes and percent signs": frontmatter(
+    `config:\n  gantt:\n    axisFormat: 'it''s %%d }%% day'\n    tickInterval: "it's"`
+  ),
+  "block text": frontmatter(
+    `config:\n  gantt:\n    axisFormat: |-\n      %d\n        of\n\n      %m\n    tickInterval: >\n      one\n      two\n\n      three\n  layout: elk`
+  ),
+  "a list at the indent of its key": frontmatter(
+    `config:\n  journey:\n    actorColours:\n    - "#ff0000"\n    - blue # last\n  layout: elk`
+  ),
+  "lists of maps and lists": frontmatter(
+    `config:\n  custom:\n    - name: a\n      size: 1\n    -\n      name: b\n    - - 1\n      - 2\n    - [3, {x: 4}]`
+  ),
+  "indented front matter": `  ---\n  title: Orders\n  config:\n    layout: elk\n  ---\n  ${BODY}`,
+  "a comment and a directive before front matter": `\n%% Orders\n%%{init: {"flowchart": {"curve": "basis"}}}%%\n---\nconfig:\n  layout: elk\n---\n${BODY}`,
+  "names that every object has": frontmatter(`config:\n  toString:\n    a: 1\n  layout: elk`),
+  "a directive in single quotes": `%%{init: {'layout': 'elk', 'flowchart': {'nodeSpacing': 80}}}%%\n${BODY}`,
+  "a directive without a colon": `%%{init {"layout": "elk"}}%%\n${BODY}`,
+  "a directive over several lines": `%%{\n  initialize: {\n    "layout": "elk"\n  }\n}%%\n${BODY}`,
+  "a directive inside a comment": `%% old: %%{init: {"layout": "elk"}}%%\n${BODY}`,
+  "a directive on the header's line": `%%{init: {"layout": "elk"}}%% ${BODY}`,
+  "a directive after the header": `flowchart LR\n  A --> B\n  %%{init: {"layout": "elk"}}%%\n  B --> C`,
+  "directives and front matter for one section": `---\nconfig:\n  flowchart:\n    curve: basis\n    nodeSpacing: 80\n---\n%%{init: {"flowchart": {"curve": "linear"}}}%%\n%%{init: {"flowchart": {"rankSpacing": 90}}}%%\n${BODY}`,
+  "a comment that is not a directive": `%% {init: {"layout": "elk"}}%%\n${BODY}`,
+};
+
+describe("author settings, compared with what Mermaid reads", () => {
+  const THEME = ["theme", "themeVariables", "look", "handDrawn", "fontFamily"];
+  const authorConfigOf = async (code: string) =>
+    Object.fromEntries(
+      Object.entries(await configOf(code)).filter(([key]) => !THEME.includes(key))
+    );
+
+  describe.each(Object.entries(READABLE))("%s", (_name, source) => {
+    it("reads the same settings", async () => {
+      const { settings } = readDiagramSource(source);
+      expect(settings.unreadable).toBe(false);
+      expect(mergeSettings({}, settings.config)).toEqual(await authorConfigOf(source));
+    });
+
+    it.each(COMBINATIONS)("exports them in $outputFormat for $configTarget", async (options) => {
+      const code = themed(source, options);
+      const { layout = "dagre", ...rest } = await authorConfigOf(source);
+      const exported = await authorConfigOf(code);
+      if (options.configTarget === "legacy") expect(exported).toEqual({ layout, ...rest });
+      else expect(exported).toEqual(await authorConfigOf(source));
+      const type = async (text: string) => ((await mermaid.parse(text)) || {}).diagramType;
+      expect(await type(code)).toBe(await type(source));
+      expect(themed(code, options)).toBe(code);
+    });
+  });
+
+  it.each([
+    ["a tag", frontmatter("config:\n  layout: !!str elk")],
+    ["an anchor", frontmatter("config:\n  flowchart: &shared\n    curve: basis")],
+    ["a repeated key", frontmatter("config:\n  layout: elk\n  layout: dagre")],
+    ["a tab for indentation", frontmatter("config:\n\tlayout: elk")],
+    ["uneven indentation", frontmatter("config:\n  layout: elk\n    curve: basis")],
+    ["an unknown escape", frontmatter('config:\n  layout: "\\q"')],
+    ["text after a comment", frontmatter("config:\n  layout: elk # no\n    more")],
+    ["a list in a map", frontmatter("config:\n  layout: elk\n  - a")],
+    ["an open bracket", frontmatter("config:\n  flowchart: {curve: basis")],
+    ["front matter that never closes", `---\ntitle: Orders\n${BODY}`],
+    ["bare words in a directive", `%%{init: {layout: elk}}%%\n${BODY}`],
+    ["an apostrophe in a directive", `%%{init: {"gantt": {"axisFormat": "it's"}}}%%\n${BODY}`],
+    ["a directive that never closes", `%%{init: {"layout": "elk"}\n${BODY}`],
+  ])("reports %s, which Mermaid refuses or ignores", async (_name, source) => {
+    const config = await mermaid.parse(source, { suppressErrors: true });
+    expect(config ? config.config : {}).not.toMatchObject({ layout: "elk" });
+    expect(readDiagramSource(source).settings.unreadable).toBe(true);
+  });
+
+  it("skips null and adds lists up when it merges, as Mermaid does", () => {
+    const merged = mergeSettings(
+      { curve: "linear", colors: ["red"] },
+      { curve: null, colors: ["red", "blue"] }
+    );
+    expect(merged).toEqual({ curve: "linear", colors: ["red", "blue"] });
+  });
+
+  it("stays fast on hostile input", () => {
+    const start = performance.now();
+    detectDiagram(`${"%%{init: ".repeat(20_000)}\n${BODY}`);
+    themed(`${"%%{init: ".repeat(20_000)}\n${BODY}`);
+    themed(frontmatter(`config:\n  a: [\n${"    1,\n".repeat(20_000)}  ]`));
+    themed(frontmatter(`config:\n  a${" ".repeat(50_000)}b`));
+    themed(frontmatter(`config:\n  ${"a ".repeat(50_000)}`));
+    themed(`%%{init: ${"[".repeat(50_000)}${"]".repeat(50_000)}}%%\n${BODY}`);
+    expect(performance.now() - start).toBeLessThan(3000);
   });
 });
 

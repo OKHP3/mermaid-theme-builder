@@ -4,6 +4,7 @@ import {
   BUILTIN_PALETTES,
   completeThemeToPalette,
   createGovernanceProfile,
+  frontmatterEnd,
   generateThemedCode,
   getRendererDefaultOutputFormat,
   paletteToCompleteTheme,
@@ -11,13 +12,8 @@ import {
   RENDERER_PROFILES,
 } from "./theme-core.mjs";
 
-const THEME_KEY =
-  /(^|[\s{,"'])(theme|themeVariables|themeCSS|look|handDrawn|darkMode|fontFamily)(?=["']?[ \t]*:)/gm;
-const MARK = "~";
-const FRONTMATTER = /^---[^\S\n]*\n([\s\S]*?\n)??---[^\S\n]*(?:\n|$)/;
-const DIRECTIVE = /%%[^\S\n]*\{\s*(?:init|initialize)\s*:[\s\S]*?\}\s*%%/g;
 const METADATA = /^%% Created with: Mermaid Theme Builder/m;
-const BADGE = /^\s*(?:MTB_ATTR|_mtb_attr)\s*[([]/m;
+const BADGE = /^\s*(?:(?:MTB_ATTR|_mtb_attr)\s*[([]|state ".*" as MTB_ATTR\b)/m;
 
 export function builtinTheme(id) {
   const palette = BUILTIN_PALETTES.find((entry) => entry.id === id);
@@ -43,28 +39,32 @@ export function toTheme(input, caller) {
   });
 }
 
-// The app writes these three into a directive without escaping, so check their types.
+// A theme file can hold anything under these three keys.
 function advancedConfig(config = {}) {
   const safe = {};
   for (const key of ["htmlLabels", "deterministicIds"]) {
     if (typeof config[key] === "boolean") safe[key] = config[key];
   }
   const seed = config.deterministicIDSeed;
-  if (typeof seed === "string" && /^[\w .-]*$/.test(seed)) safe.deterministicIDSeed = seed;
+  if (typeof seed === "string") safe.deterministicIDSeed = seed;
   return safe;
+}
+
+function hasSettings(code) {
+  const { config, replaced } = readDiagramSource(code).settings;
+  return Object.keys({ ...config, ...replaced }).length > 0;
 }
 
 /** The options the app would use to export `source` with `theme`. */
 export function exportOptions(theme, family, { renderer, source = "" } = {}) {
   const rendererTarget = renderer ?? theme.rendererTarget;
   const profile = RENDERER_PROFILES.find((entry) => entry.id === rendererTarget);
-  const text = source.replace(/\r\n?/g, "\n").trimStart();
   let outputFormat = theme.outputFormatOverridden
     ? theme.outputFormat
     : getRendererDefaultOutputFormat(rendererTarget);
   // Keep the format the diagram already uses.
-  if (/^[ \t]*config[ \t]*:/m.test(FRONTMATTER.exec(text)?.[1] ?? "")) outputFormat = "frontmatter";
-  else if (/^[ \t]*%%\{\s*init(?:ialize)?\s*:/m.test(text)) outputFormat = "init-directive";
+  if (hasSettings(source.slice(0, frontmatterEnd(source)))) outputFormat = "frontmatter";
+  else if (hasSettings(source)) outputFormat = "init-directive";
   if (profile?.initDirectiveSupport === "partial") outputFormat = "init-directive";
   return {
     palette: completeThemeToPalette(theme),
@@ -78,8 +78,8 @@ export function exportOptions(theme, family, { renderer, source = "" } = {}) {
     rendererTarget,
     outputFormat,
     // Refresh what an earlier export added. Never add it to a diagram that lacks it.
-    includeMetaComments: METADATA.test(text),
-    includeBadge: BADGE.test(text),
+    includeMetaComments: METADATA.test(source),
+    includeBadge: BADGE.test(source),
   };
 }
 
@@ -89,40 +89,14 @@ export function themedCode(source, theme, family, settings) {
 
 function flatten(value, path, into) {
   if (value && typeof value === "object" && !Array.isArray(value)) {
-    for (const [key, child] of Object.entries(value)) {
-      flatten(child, [...path, key.replace(MARK, "")], into);
-    }
-  } else {
-    into.set(path.join("."), value);
-  }
+    for (const [key, child] of Object.entries(value)) flatten(child, `${path}.${key}`, into);
+  } else into.set(path, value);
 }
 
-/**
- * The theme settings a diagram carries, merged in Mermaid's order.
- *
- * The app's reader returns author settings only. Marking the theme keys makes it
- * hand those back as well, so the skill needs no second parser.
- */
+/** The theme settings a diagram carries, by path, merged in Mermaid's order. */
 export function readThemeSettings(code) {
-  const mark = (block) => block.replace(THEME_KEY, `$1$2${MARK}`);
-  const marked = code
-    .replace(/^\uFEFF/, "")
-    .replace(/\r\n?/g, "\n")
-    .trimStart()
-    .replace(FRONTMATTER, mark)
-    .replace(DIRECTIVE, mark);
-  const { settings, body } = readDiagramSource(marked);
+  const { replaced, unreadable } = readDiagramSource(code).settings;
   const values = new Map();
-  const visit = (config, path) => {
-    for (const [key, value] of Object.entries(config)) {
-      if (key.endsWith(MARK)) flatten(value, [...path, key.slice(0, -1)], values);
-      else if (path.length === 0 && value && typeof value === "object") visit(value, [key]);
-    }
-  };
-  visit(settings.config, []);
-  const unreadable =
-    settings.unreadable ||
-    /%%\s*\{\s*(?:init|initialize)\b/.test(body) ||
-    /^---[^\S\n]*$/m.test(body.split("\n", 1)[0]);
+  for (const [path, value] of Object.entries(replaced)) flatten(value, path, values);
   return { values, unreadable };
 }

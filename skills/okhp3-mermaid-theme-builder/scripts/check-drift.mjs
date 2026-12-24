@@ -157,8 +157,9 @@ function processFile(path, theme, renderer, fix) {
     if (!reason) {
       const themed = themedCode(code, theme, result.family, { renderer });
       const replacement = rewrite(lines, block, themed, eol);
-      // Never write something that would still fail the check.
-      if (checkDiagram(text(replacement), theme, renderer).status === "matches") {
+      // Never write something that would still fail the check, or that is no longer that diagram.
+      const verified = checkDiagram(text(replacement), theme, renderer);
+      if (verified.status === "matches" && verified.family === result.family) {
         lines = [...lines.slice(0, block.start), ...replacement, ...lines.slice(block.end)];
         result.fixed = true;
         changed = true;
