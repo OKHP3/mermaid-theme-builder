@@ -107,7 +107,7 @@ async function openExamplesTab(page: Page): Promise<void> {
 }
 
 async function expectVisibleInExamplesSidebar(page: Page, exampleId: string): Promise<void> {
-  const isVisibleWithinSidebar = await page.evaluate((id: string) => {
+  const isVisibleWithinSidebar = (id: string) => {
     const sidebar = document.querySelector<HTMLDivElement>(
       "div.overflow-y-auto:has([data-example-id])"
     );
@@ -123,12 +123,13 @@ async function expectVisibleInExamplesSidebar(page: Page, exampleId: string): Pr
       buttonRect.right > sidebarRect.left &&
       buttonRect.left < sidebarRect.right
     );
-  }, exampleId);
+  };
 
-  expect(
-    isVisibleWithinSidebar,
-    `Expected ${exampleId} to be visible within the Examples sidebar.`
-  ).toBe(true);
+  await expect
+    .poll(() => page.evaluate(isVisibleWithinSidebar, exampleId), {
+      message: `Expected ${exampleId} to be visible within the Examples sidebar.`,
+    })
+    .toBe(true);
 }
 
 // ---------------------------------------------------------------------------
@@ -179,7 +180,7 @@ test("user click after fresh start does not auto-scroll the sidebar", async ({ p
   // restore will be queued (pendingScrollIdRef stays null throughout).
   await page.addInitScript(() => {
     localStorage.clear();
-      localStorage.setItem("mtb.firstVisit", "true");
+    localStorage.setItem("mtb.firstVisit", "true");
     sessionStorage.clear();
   });
   await page.goto("/");

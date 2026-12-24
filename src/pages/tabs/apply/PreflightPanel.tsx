@@ -376,7 +376,7 @@ export function PreflightPanel({
           <span className="flex-1 min-w-0 text-[10px] text-amber-800 dark:text-amber-200/80 leading-snug">
             {allIssues[0]}
             {allIssues.length > 1 && (
-              <span className="text-amber-600 dark:text-amber-400 ml-1">
+              <span className="text-amber-800 dark:text-amber-400 ml-1">
                 +{allIssues.length - 1} more
               </span>
             )}
@@ -388,7 +388,7 @@ export function PreflightPanel({
               aria-label={
                 expanded ? "Collapse preflight report" : "Expand preflight report details"
               }
-              className="shrink-0 text-[9px] font-medium text-amber-600 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-200 transition-colors px-1.5 py-0.5 rounded border border-amber-500/30 hover:border-amber-500/60"
+              className="shrink-0 text-[9px] font-medium text-amber-800 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-200 transition-colors px-1.5 py-0.5 rounded border border-amber-500/30 hover:border-amber-500/60"
             >
               {expanded ? "Collapse" : "Details"}
             </button>

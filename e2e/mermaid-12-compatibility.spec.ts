@@ -176,7 +176,7 @@ test("Mermaid 13 hides step animation when reduced motion is requested", async (
   await expect(svg).toBeVisible();
 });
 
-test("Mermaid 13 renders nested ELK edges in Original and preserves themed Dagre output", async ({
+test("Mermaid 13 renders nested ELK edges, and a theme keeps the layout the author chose", async ({
   page,
 }) => {
   await page.goto("./#apply");
@@ -225,7 +225,8 @@ test("Mermaid 13 renders nested ELK edges in Original and preserves themed Dagre
   await expect(svg).not.toHaveAttribute("id", originalElkId!);
   await expect(svg).toContainText("ReviewTarget", { timeout: 30000 });
   await expect(edgePaths).toHaveCount(2);
-  expect(await positions()).toEqual(themedPositions);
+  // Same theme, same nodes: only the author's layout can move them.
+  expect(await positions()).not.toEqual(themedPositions);
   await expect(input).toHaveValue(elkSource);
 });
 

@@ -135,7 +135,7 @@ test.describe("Import success toast", () => {
   }) => {
     await openComposeAndImport(page, CLEAN_PALETTE_JSON);
 
-    const toast = page.locator('[role="status"]');
+    const toast = page.getByRole("status", { name: "Notification" });
     await expect(toast).toBeVisible({ timeout: 4_000 });
     await expect(toast).toContainText("Imported 1 complete theme");
 
@@ -151,7 +151,7 @@ test.describe("Import success toast", () => {
   }) => {
     await openComposeAndImport(page, CLEAN_BUNDLE_JSON);
 
-    const toast = page.locator('[role="status"]');
+    const toast = page.getByRole("status", { name: "Notification" });
     await expect(toast).toBeVisible({ timeout: 4_000 });
     await expect(toast).toContainText("Imported 2 complete themes");
     await expect(toast).not.toContainText("Imported palette:");
