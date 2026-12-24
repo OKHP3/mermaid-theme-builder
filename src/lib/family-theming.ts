@@ -646,10 +646,10 @@ function overlay(p: Roles, family: DiagramFamily, diagram: string): Overlay {
     case "treeView":
       return {
         treeViewLabelColor: pageText,
-        treeViewDirLabelColor: title,
+        // Folder names and descriptions also sit on highlighted rows.
+        treeViewDirLabelColor: p.anyPage ? title : p.accent(title, mainFill),
         treeViewLineColor: lineColor,
         treeViewIconColor: p.accent(lineColor),
-        // Descriptions also sit on highlighted rows.
         treeViewDescriptionColor: p.anyPage
           ? pageText
           : p.accent(p.accent(mix(body, background, 0.25)), mainFill),

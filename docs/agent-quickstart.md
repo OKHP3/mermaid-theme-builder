@@ -1,6 +1,6 @@
 # Agent quickstart
 
-**Last reviewed:** 2026-12-23 for Mermaid Theme Builder 0.14.0, skill package
+**Last reviewed:** 2026-12-23 for Mermaid Theme Builder 0.15.0, skill package
 0.7.0, and Mermaid 13.0.0.
 
 This page tells an AI agent how to use Mermaid Theme Builder without a long
@@ -57,6 +57,7 @@ flowchart TD
 | The person says something like | Do this | Return |
 |---|---|---|
 | "Style, theme, color or brand this diagram" | Normalize, detect, apply, validate | One fenced `mermaid` block |
+| "Theme every diagram in this chapter" | Use [Theme a document](document-themes.md) in Apply. Check the local results and confirm any flagged changes with the author. | Markdown with selected changes, skipped block count and an optional style brief or JSON report |
 | "Make this render on GitHub, Notion, Confluence..." | Apply, then list that destination's caveats | Styled block plus caveats |
 | "Keep my diagrams consistent in this chat" | Generate a prompt scaffold | The scaffold document |
 | "What theme is this diagram using" | Read its `%%{init}%%` or frontmatter block | The theme variables found |

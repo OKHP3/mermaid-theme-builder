@@ -100,7 +100,7 @@ The [AgenticSkills](https://agenticskills.io/) submission is recorded above. The
 
 ```
 Name:         Mermaid Theme Builder
-Version:      v0.14.0
+Version:      v0.15.0
 GitHub:       https://github.com/OKHP3/mermaid-theme-builder
 Live app:     https://okhp3.github.io/mermaid-theme-builder/
 Project page: https://overkillhill.com/projects/mermaid-theme-builder/

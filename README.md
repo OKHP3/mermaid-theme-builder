@@ -18,6 +18,8 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 
 ## Features
 
+- **[Theme a document](docs/document-themes.md)** in Apply. Paste Markdown, check every eligible Mermaid block, compare label contrast, and save the changes you choose. Take a style brief to the next document.
+
 - **35 diagram families** detected, with 19 native and 16 partial entries. The registry tracks 10 additional gaps.
 - **3 rendering looks** include Classic, Neo, and Hand-Drawn. The preview reports settings that Mermaid ignores.
 - **8 renderer profiles** - mermaid.live, GitHub, GitLab, Notion, Obsidian, Confluence, CLI, Microsoft Loop/M365 - with parity matrix and contextual look warnings

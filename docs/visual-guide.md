@@ -1,6 +1,6 @@
 # Visual guide
 
-**Last reviewed:** 2026-12-23 for Mermaid Theme Builder 0.14.0 and Mermaid 13.0.0.
+**Last reviewed:** 2026-12-23 for Mermaid Theme Builder 0.15.0 and Mermaid 13.0.0.
 
 This guide shows how Mermaid Theme Builder works, in pictures first. It is
 written for people using the app. If you are an AI agent, or you are setting one
@@ -221,6 +221,11 @@ declared. Method and limits are in [`legibility.md`](legibility.md).
 ---
 
 ## 6. Which export goes where
+
+For a chapter with multiple diagrams, choose [Theme a document](document-themes.md)
+in Apply. Check the diagrams and select the changes to keep. Save Markdown to
+publish, the style brief to repeat the settings, or the JSON report to review
+the label measurements without sharing the diagram text.
 
 | You want to | Use | Notes |
 |---|---|---|

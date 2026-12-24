@@ -2345,7 +2345,7 @@ function overlay(p, family, diagram) {
 		};
 		case "treeView": return {
 			treeViewLabelColor: pageText,
-			treeViewDirLabelColor: title,
+			treeViewDirLabelColor: p.anyPage ? title : p.accent(title, mainFill),
 			treeViewLineColor: lineColor,
 			treeViewIconColor: p.accent(lineColor),
 			treeViewDescriptionColor: p.anyPage ? pageText : p.accent(p.accent(mix(body, background, .25)), mainFill),
@@ -3502,7 +3502,7 @@ function sanitizeSourceUrl(u) {
 	}
 }
 var TOOL_URL = "https://overkillhill.com/projects/mermaid-theme-builder/";
-var TOOL_VERSION = "0.14.0";
+var TOOL_VERSION = "0.15.0";
 function resolveMermaidConfigTarget(options) {
 	const { configTarget, rendererTarget } = options;
 	if (configTarget) return configTarget;

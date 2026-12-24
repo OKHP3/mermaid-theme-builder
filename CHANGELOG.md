@@ -2,7 +2,7 @@
 
 ---
 
-## [0.14.0] - 2026-12-23
+## [0.15.0] - 2026-12-24
 
 ### Fixed
 - Copied code works for sequence and class diagrams. The attribution badge is flowchart syntax, but it was on by default and went into every diagram type, so Mermaid refused every sequence and class diagram that carried it, and state diagrams got stray boxes. It now goes only into flowcharts and is off until you turn it on.
@@ -19,11 +19,8 @@
 - SVG downloads are drawn with fixed colors, so they work outside browsers. Since 0.12.0 they were solid black with no text in librsvg and resvg, because Mermaid 13 writes CSS variables.
 - PNG and SVG downloads paint the theme's background. Dark themes no longer export as light text on a white PNG.
 - A render error points at the line in your own code and offers to take you there.
-- Five files in `examples/` did not draw in any Mermaid version. A test now draws every file.
 - A single edited color can be reset in Compose and Apply. The reset button did not appear before.
 - The `.css` download now changes diagrams. The old file used names Mermaid never read.
-- The contrast badge measures a faded group the way SVG draws it. A readable label that shares an `opacity` group with its shape is no longer reported below AA.
-- The contrast badge counts CSS backgrounds painted by HTML labels. A label on a CSS gradient or image counts as not measured.
 
 ### Security
 - Resolve es-toolkit to 1.54.0 and postcss-selector-parser to 6.1.6 in the Workbench package for GHSA-mc5p-3gj7-h877 and GHSA-67xj-gfww-g738.
@@ -31,13 +28,12 @@
 ### Added
 - **Page theme** (Compose, under Export Theme, and the `.css` download): a stylesheet that recolors every Mermaid 13 diagram on a site. Optional dark mode follows the reader's system or the site's own switch.
 - **What each color controls** in Reference, measured from Mermaid. A color picker also says when its color does nothing for the diagram on screen.
-- Examples for Cynefin, Railroad, Swimlane, Use Case and Tree View, so every diagram type has a gallery example.
+- Every diagram type has a gallery example. Cynefin, Railroad, Swimlane, Use Case and Tree View did not.
 - `pnpm check:older-mermaid` draws every example with a theme in Mermaid 10, 11 and 12, which the app does not bundle.
 - The headless skill package runs the app's own engine and palettes, so its output is as readable as the app's. It includes `check-drift.mjs`, which finds diagrams in a repository that lost the team theme.
-- Visual guide for people in `docs/visual-guide.md`: six themed diagrams for the idea, starting points, the four steps, what Apply changes, the legibility check, and the wider stack.
-- Agent quickstart in `docs/agent-quickstart.md` and an `llms.txt` served at the site root, so an agent can route a styling request without a long prompt.
 
 ### Changed
+- **Theme a document** writes headers that work on Mermaid 10 to 13, like the rest of Apply, and names the versions or the destination that they are for. Its check draws the exported colors.
 - 18 diagram types are no longer labeled beta or experimental, because Mermaid 13 took them out of beta. Only JSON and YAML still are.
 - Syntax tips show one checked sample for each of 34 diagram types, with the notes from the capability registry.
 - The preview can show a light page, a dark page or the theme's background, and the contrast badge measures against the one you choose.
@@ -48,7 +44,6 @@
 - "Primary (nodes)" is now **Primary** and "Main background" is now **Node fill**, because Mermaid fills flowchart, class and ER nodes from `mainBkg`.
 - Preflight warns when a destination's Mermaid is too old for the diagram type. The oldest version for each type was measured on every minor release from 10.2 to 13.0. A `c4-beta` diagram gets a note that only Mermaid 13 draws it.
 - The 500-character warning for GitHub theme directives is gone. On 2026-12-23 GitHub applied a theme at every length tested, from 564 to 50,984 characters.
-- Refresh `docs/okhp3-visual-language-stack.md`: a rendered stack map, current skill names, version pointers in place of stale numbers, and the one-owner rule for skill packages.
 
 ### Exports look different
 - The default export works on Mermaid 10 to 13. It was for Mermaid 13 only, which few hosts run. It now carries the Mermaid 13 theme plus the few names that older versions read. For code without those names, choose Mermaid Live.
@@ -56,6 +51,29 @@
 - In code for a named destination, text outside shapes is now a mid-tone so that it reads on both light and dark pages. It reaches 4.3:1 on white and on `#0d1117`, below the 4.5:1 AA level, because no single color reaches 4.5:1 on both. Journeys, use cases, Gantt task states, and sequence diagrams with a figure use one color inside and outside their shapes, so their shapes turn pale or dark enough to carry it.
 - C4 diagrams are colored through `config.c4`, from a dark person to a lighter component. External elements are gray.
 - Types that first had a `-beta` name, such as Sankey, XY Chart, Radar and Architecture, are written with it, because every version since draws it. The plain names came later. Mermaid 10, for example, draws `sankey-beta` but not `sankey`.
+
+---
+
+## [0.14.0] - 2026-12-23
+
+### Added
+- Apply one theme to multiple diagrams in a Markdown document. Preview the original and themed diagrams, compare measured label contrast, and choose which changes to include.
+- Copy or save the resulting Markdown with prose, existing settings, and skipped diagrams intact. Reapply another theme without stacking generated headers.
+- Save a reusable style brief with the selected families' headers and a separate JSON report with counts and contrast measurements. Both omit diagram bodies.
+- All 35 registered families now have a source example tested with Mermaid 13. Added Cynefin, Railroad, Swimlane and Use Case examples.
+- The visual guide in `docs/visual-guide.md` uses seven themed diagrams to explain starting points, the four steps, what Apply changes, the legibility check, exports, and the wider stack.
+- Agent quickstart in `docs/agent-quickstart.md` and an `llms.txt` served at the site root, so an agent can route a styling request without a long prompt.
+
+### Changed
+- Refresh `docs/okhp3-visual-language-stack.md` with a rendered stack map, current skill names, version pointers and the one-owner rule for skill packages.
+
+### Compatibility
+- Checks run locally in Mermaid 13.0.0. Legacy exports use a Mermaid 13 equivalent for preview. Verify the result in the destination renderer. Existing single-diagram exports and saved themes keep their formats.
+
+### Fixed
+- Repair five examples rejected by the Mermaid 13 renderer and update the related syntax hints. Set readable label colors for Tree View, Event Modeling, Cynefin and Railroad without changing declared palette colors.
+- Measure labels inside a faded group the way SVG draws them. A readable label that shares an `opacity` group with its shape is no longer reported below AA.
+- Include CSS backgrounds painted by HTML labels in the contrast measurement. A label on a CSS gradient or image counts as not measured.
 
 ---
 

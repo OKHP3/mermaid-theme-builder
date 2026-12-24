@@ -19,7 +19,7 @@ Complete every item before triggering any post.
 - [ ] agenticskills.io submission completed (see `DISTRIBUTION.md`)
 - [ ] agentskills.my submission completed (see `DISTRIBUTION.md`)
 - [ ] overkillhill.com project page confirmed live at v1.0.0 (bump after version cut)
-- [x] Product Hunt gallery screenshots captured for 0.14.0 (see Gallery Plan section below)
+- [x] Product Hunt gallery screenshots captured for 0.15.0 (see Gallery Plan section below)
 - [ ] README screenshot updated to show v1.0.0 UI (Apply tab with format toggle)
 - [ ] Demo GIF or short video ready (optional but significantly improves PH conversion)
 

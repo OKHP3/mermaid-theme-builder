@@ -8,10 +8,24 @@ import {
   type DiagramFamily,
 } from "@/data/mermaid-capabilities";
 import { EXAMPLE_CATALOG } from "@/data/example-library";
+import { detectDiagram } from "@/lib/detector";
 
 const EXAMPLES_DIR = path.resolve(import.meta.dirname, "../../examples");
 
 describe("Mermaid 13 example rendering", () => {
+  it.each(DIAGRAM_CAPABILITIES)(
+    "detects and renders the registered $id source unchanged",
+    async ({ id, exampleFile, examplePending }) => {
+      expect(examplePending).toBe(false);
+      expect(exampleFile).toBeTruthy();
+      const source = fs
+        .readFileSync(path.join(EXAMPLES_DIR, exampleFile!), "utf8")
+        .replaceAll("\r\n", "\n");
+      expect(detectDiagram(source).family).toBe(id);
+      const { svg } = await mermaid.render("registry-" + id, source);
+      expect(svg).toContain("<svg");
+    }
+  );
   it.each([
     ["agentflow-review", "Diagram review"],
     ["json-service-manifest", "formats"],

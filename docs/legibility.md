@@ -1,6 +1,6 @@
 # Legibility check and guard
 
-Added in Mermaid Theme Builder 0.13.0 and extended in 0.14.0. Reviewed
+Added in Mermaid Theme Builder 0.13.0 and extended in 0.14.0 and 0.15.0. Reviewed
 December 23, 2026 against Mermaid 13.0.0.
 
 Mermaid Theme Builder is a personal OverKill Hill P3 project by Jamie Hill.
@@ -9,6 +9,15 @@ Mermaid.ai, or any third-party brand represented by user-entered colors.
 
 A theme that cannot be read is not a theme. This page records what the app
 measures, what the theme engine guarantees, and where both stop.
+
+## Document checks in 0.14.0
+
+The [document review](document-themes.md) measures the original and proposed
+versions separately. In the default Classic theme, Tree View, Event Modeling,
+Cynefin and Railroad initially had 63 of 65 measured labels below AA across
+their four registry examples. With Mermaid 13 family variables for the canvas,
+labels and derived fills, all 65 cleared their thresholds. The original gallery
+study below used a different sample. Unmeasured labels still need review.
 
 ## What was wrong
 
@@ -35,7 +44,7 @@ one failing label. The 10 that remain belong to one gallery example,
 lines hard-code pale label colors for shapes that have no fill. A theme cannot
 override colors an author writes into the diagram, and the check reports them.
 
-Version 0.14.0 has examples for five more diagram types. The same 10 labels
+Version 0.15.0 has examples for five more diagram types. The same 10 labels
 remain.
 
 Hand-drawn is not in the table. See the limits below.
@@ -179,7 +188,7 @@ variable is consumed shows up there first.
 ## Known follow-ups
 
 - The headless skill in `skills/okhp3-mermaid-theme-builder/` runs this engine
-  since 0.14.0. The copy in the Skillz catalog is older and does not apply the
+  since 0.15.0. The copy in the Skillz catalog is older and does not apply the
   guard. Mirror the package there.
 - Measuring hatched fills would need pixel sampling of the rendered SVG.
 - The check is not yet part of exported artifacts. A contrast summary in the

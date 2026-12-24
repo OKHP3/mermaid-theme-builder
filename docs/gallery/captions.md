@@ -1,6 +1,6 @@
 # Product Hunt Gallery: Captions and Alt Text
 
-Screenshots for the Product Hunt listing, taken from version 0.14.0 at 1280×800 with
+Screenshots for the Product Hunt listing, taken from version 0.15.0 at 1280×800 with
 `node scripts/capture-gallery.mjs`. Take them again when the app changes.
 
 ---

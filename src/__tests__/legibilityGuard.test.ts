@@ -107,6 +107,8 @@ const PAIRS: Partial<Record<DiagramFamily, [string, string][]>> = {
   ],
   treeView: [
     ["treeViewLabelColor", "treeViewHighlightBg"],
+    ["treeViewDirLabelColor", "treeViewHighlightBg"],
+    ["treeViewDescriptionColor", "treeViewHighlightBg"],
     ...onPage("treeViewLabelColor", "treeViewDirLabelColor", "treeViewDescriptionColor"),
   ],
   zenuml: [
@@ -123,9 +125,11 @@ const PAIRS: Partial<Record<DiagramFamily, [string, string][]>> = {
     ]),
     ["emSwimlaneLabelColor", "emSwimlaneBackgroundOdd"],
   ],
-  cynefin: ["Complex", "Complicated", "Chaotic", "Clear", "Confusion"].map((domain) => [
-    "cynefinTextColor",
-    `cynefin${domain}Bg`,
+  cynefin: ["cynefinTextColor", "cynefinLabelColor"].flatMap((ink) => [
+    ...["Complex", "Complicated", "Chaotic", "Clear", "Confusion"].map(
+      (domain): [string, string] => [ink, `cynefin${domain}Bg`]
+    ),
+    ...onPage(ink),
   ]),
   railroad: [
     ["railroadTerminalTextColor", "railroadTerminalFill"],
