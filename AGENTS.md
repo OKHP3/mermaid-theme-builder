@@ -671,6 +671,15 @@ actions without changing storage or dependency pins. PR #139 merged as ded312b
 after required checks. Pages run 41790125567 and live v0.10.0-ded312b were verified
 on 2026-11-04. See `docs/cross-diagram-preview.md`.
 
+**Guides for people and agents.** `docs/visual-guide.md` is the picture-first
+guide for people using the app. `docs/agent-quickstart.md` is the routing and
+contract page for agents using the product, and `public/llms.txt` is its index,
+served at the site root. They state tab names, export formats, destinations,
+palette ids, renderer ids, and skill script signatures. When any of those
+change, update all three in the same change. Diagrams in the visual guide are
+engine output for the Overkill Hill P3 palette and the GitHub destination;
+regenerate them through `generateThemedCode` instead of editing colors by hand.
+
 Increment 2 (v0.9.0) was released on 2026-11-04 from PR #137, merge 3e4ef7b. Its
 additive `mtb.state.v2` library preserves `mtb.state.v1`, separates drafts from
 named saves. Pages run 41787273594 and live v0.9.0-3e4ef7b were verified.

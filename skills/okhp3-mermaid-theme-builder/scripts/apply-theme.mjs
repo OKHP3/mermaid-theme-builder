@@ -27,7 +27,7 @@ const REQUIRED_VARS = [
  * @param {string} code - Mermaid diagram code
  * @param {Object|string} palette - Palette ID, palette with themeVariables, or app theme
  * @param {Object} [options]
- * @param {string} [options.renderer] - Renderer profile ID. Omit for Mermaid 13.
+ * @param {string} [options.renderer] - Renderer profile ID. Omit for code that works on Mermaid 10 to 13.
  * @returns {string} Themed Mermaid code
  * @throws {Error} If the palette is invalid or the diagram's settings cannot be read
  */

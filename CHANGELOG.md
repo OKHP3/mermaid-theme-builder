@@ -34,6 +34,8 @@
 - Examples for Cynefin, Railroad, Swimlane, Use Case and Tree View, so every diagram type has a gallery example.
 - `pnpm check:older-mermaid` draws every example with a theme in Mermaid 10, 11 and 12, which the app does not bundle.
 - The headless skill package runs the app's own engine and palettes, so its output is as readable as the app's. It includes `check-drift.mjs`, which finds diagrams in a repository that lost the team theme.
+- Visual guide for people in `docs/visual-guide.md`: six themed diagrams for the idea, starting points, the four steps, what Apply changes, the legibility check, and the wider stack.
+- Agent quickstart in `docs/agent-quickstart.md` and an `llms.txt` served at the site root, so an agent can route a styling request without a long prompt.
 
 ### Changed
 - 18 diagram types are no longer labeled beta or experimental, because Mermaid 13 took them out of beta. Only JSON and YAML still are.
@@ -46,6 +48,7 @@
 - "Primary (nodes)" is now **Primary** and "Main background" is now **Node fill**, because Mermaid fills flowchart, class and ER nodes from `mainBkg`.
 - Preflight warns when a destination's Mermaid is too old for the diagram type. The oldest version for each type was measured on every minor release from 10.2 to 13.0. A `c4-beta` diagram gets a note that only Mermaid 13 draws it.
 - The 500-character warning for GitHub theme directives is gone. On 2026-12-23 GitHub applied a theme at every length tested, from 564 to 50,984 characters.
+- Refresh `docs/okhp3-visual-language-stack.md`: a rendered stack map, current skill names, version pointers in place of stale numbers, and the one-owner rule for skill packages.
 
 ### Exports look different
 - The default export works on Mermaid 10 to 13. It was for Mermaid 13 only, which few hosts run. It now carries the Mermaid 13 theme plus the few names that older versions read. For code without those names, choose Mermaid Live.

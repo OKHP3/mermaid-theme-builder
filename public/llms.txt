@@ -1,0 +1,32 @@
+# Mermaid Theme Builder
+
+> A browser-only tool that applies a saved visual theme to Mermaid diagram code and returns styled Mermaid code. It changes the theme block only and never rewrites nodes, edges or labels. No account, no upload, no AI call. A personal OverKill Hill P3 project by Jamie Hill, not affiliated with Mermaid, Mermaid Chart or Mermaid.ai.
+
+Version 0.14.0, on Mermaid 13.0.0. Detects 35 diagram families. Destinations: mermaid.live, GitHub, GitLab, Notion, Obsidian, Confluence, Mermaid CLI, Microsoft Loop and M365.
+
+If you are an agent, start with the agent quickstart. It maps common requests to exact actions and lists the rules that always hold.
+
+## For agents
+
+- [Agent quickstart](https://github.com/OKHP3/mermaid-theme-builder/blob/main/docs/agent-quickstart.md): routes, request-to-action table, script signatures, rules, and what counts as done
+- [Skill package](https://github.com/OKHP3/mermaid-theme-builder/blob/main/skills/okhp3-mermaid-theme-builder/SKILL.md): the Agent Skills contract with dependency-free Node scripts
+- [Palettes](https://github.com/OKHP3/mermaid-theme-builder/blob/main/skills/okhp3-mermaid-theme-builder/assets/palettes.json): seven palettes with every theme variable
+- [Repository guide](https://github.com/OKHP3/mermaid-theme-builder/blob/main/AGENTS.md): required reading before changing the codebase
+
+## For people
+
+- [Visual guide](https://github.com/OKHP3/mermaid-theme-builder/blob/main/docs/visual-guide.md): how the app works, in diagrams
+- [Tab instructions](https://github.com/OKHP3/mermaid-theme-builder/blob/main/docs/tab-instructions.md): every control, step by step
+- [Legibility](https://github.com/OKHP3/mermaid-theme-builder/blob/main/docs/legibility.md): how label contrast is measured and kept at WCAG AA
+
+## Reference
+
+- [Theming reference](https://github.com/OKHP3/mermaid-theme-builder/blob/main/docs/mermaid-theming-reference.md): theme variables by diagram family
+- [Renderer compatibility](https://github.com/OKHP3/mermaid-theme-builder/blob/main/docs/renderer-compatibility.md): what each destination renders
+- [Diagram output contract](https://github.com/OKHP3/mermaid-theme-builder/blob/main/docs/diagram-output-contract.md): the format shared across the stack
+
+## Related projects
+
+- [BPMN for Mermaid](https://okhp3.github.io/mermaid-diagram-bpmn/): business process diagrams as text
+- [Skillz](https://okhp3.github.io/skillz/): the catalog of agent skills
+- [The First Diagram Is Usually a Liar](https://overkillhill.com/writings/first-diagram-is-a-liar/): why a tidy diagram still needs checking

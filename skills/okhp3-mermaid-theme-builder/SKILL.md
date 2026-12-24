@@ -118,7 +118,7 @@ node scripts/check-drift.mjs --theme team.theme.json [--renderer github] [--fix]
 
 ## Worked examples
 
-**Theme a flowchart for GitHub.** `node scripts/apply-theme.mjs overkill-hill flow.mmd github`. Tell the user that GitHub blocks custom fonts and CSS, and has no Hand-Drawn look.
+**Theme a flowchart for GitHub.** `node scripts/apply-theme.mjs overkill-hill flow.mmd github`. Tell the user that GitHub blocks custom fonts and CSS.
 
 **Keep a team's repository consistent.** Run `check-drift.mjs --theme team.theme.json docs` and report it. Add `--fix` only if asked.
 
