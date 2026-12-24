@@ -31,6 +31,7 @@ import {
   KNOWN_COLOR_KEYS,
   type Palette,
   type ThemeColor,
+  COLOR_LABELS,
   baseColorsFor,
   getEffectiveThemeName,
 } from "@/lib/palettes";
@@ -959,6 +960,38 @@ export function AppShell() {
     },
     [requestThemeSwitch, selectThemeNow]
   );
+
+  const handleStartFresh = useCallback(() => {
+    requestThemeSwitch(() => {
+      const neutral = {
+        primaryColor: "#e2e8f0",
+        primaryTextColor: "#0f172a",
+        primaryBorderColor: "#475569",
+        lineColor: "#334155",
+        secondaryColor: "#f1f5f9",
+        tertiaryColor: "#cbd5e1",
+        background: "#ffffff",
+        mainBkg: "#ffffff",
+        nodeBorder: "#475569",
+        clusterBkg: "#f8fafc",
+        titleColor: "#0f172a",
+        edgeLabelBackground: "#ffffff",
+        fontFamily: "DM Sans, sans-serif",
+      };
+      const profile = createGovernanceProfile({
+        name: `My theme ${myThemeSlotsRef.current.length + 1}`,
+        colors: Object.entries(neutral).map(([key, value]) => ({
+          key,
+          label: COLOR_LABELS[key] ?? key,
+          value,
+        })),
+        includeMetaComments: false,
+      });
+      workingDrafts.current.set(profile.id, profile);
+      applyCompleteTheme(profile, true);
+      setToast("New theme with neutral colors and default settings. Your diagram is unchanged.");
+    });
+  }, [requestThemeSwitch, applyCompleteTheme]);
 
   const handleAddMyThemeSlot = useCallback(() => {
     requestThemeSwitch(() => {
@@ -1905,6 +1938,8 @@ export function AppShell() {
             >
               {activeTab === "compose" && (
                 <ComposeTab
+                  workingSource={inputCode}
+                  onStartFresh={handleStartFresh}
                   selectedPalette={selectedPalette}
                   selectedPaletteId={selectedPaletteId}
                   onSelectPalette={handleSelectPalette}
@@ -2037,6 +2072,7 @@ export function AppShell() {
               )}
               {activeTab === "extract" && (
                 <ExtractTab
+                  workingSource={inputCode}
                   onUseExtractedTheme={handleUseExtractedTheme}
                   onSwitchTab={setActiveTab}
                   onShowToast={showToast}
