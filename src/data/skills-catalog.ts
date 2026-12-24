@@ -42,7 +42,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-core",
     displayName: "Mermaid Core",
-    version: "0.3.0",
+    version: "0.4.0",
     role: "foundation",
     description:
       "Foundation skill for all Mermaid diagram work — load this first. Handles diagram type selection, the OKHP3 design system, file naming, and the three-gate validation framework.",
@@ -51,7 +51,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-architecture",
     displayName: "Architecture",
-    version: "0.3.0",
+    version: "0.4.0",
     role: "domain",
     description:
       "System and solution architecture diagrams — C4 model (Context/Container/Component/Code), architecture-beta cloud diagrams, block diagrams, and integration flows.",
@@ -60,7 +60,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-bpmn",
     displayName: "BPMN / Business Process",
-    version: "0.3.0",
+    version: "0.4.0",
     role: "domain",
     description:
       "BPMN-informed business process modeling — workflows, approval chains, swim lanes, cross-department handoffs, and decision gateways in Mermaid syntax.",
@@ -69,7 +69,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-data",
     displayName: "Data Models",
-    version: "0.3.0",
+    version: "0.4.0",
     role: "domain",
     description:
       "Entity-relationship diagrams, class diagrams, and schema documentation — data models and object structures with cardinality and relationship annotations.",
@@ -105,7 +105,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-publish",
     displayName: "Publish & Export",
-    version: "0.3.0",
+    version: "0.4.0",
     role: "workflow",
     description:
       "Render and publish finished diagrams — local PNG/SVG output, Markdown embedding, and Mermaid Chart MCP for shareable links. Use after passing all three validation gates.",
@@ -114,7 +114,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-repair",
     displayName: "Repair",
-    version: "0.3.0",
+    version: "0.4.0",
     role: "workflow",
     description:
       "Syntax repair for broken Mermaid diagrams — diagnoses parse failures and applies the minimum fix without restructuring content, style, or labels.",
@@ -123,7 +123,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-update",
     displayName: "Update",
-    version: "0.3.0",
+    version: "0.4.0",
     role: "workflow",
     description:
       "Style-preserving update of an existing diagram — applies the minimum diff for new nodes, revised labels, or restructured flow without touching classDef or theme config.",

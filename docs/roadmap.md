@@ -2,6 +2,8 @@
 
 ## Revitalization status (2026-12-23)
 
+Version 0.16.1 fills the reference files of the Mermaid skill family, brings the core skill to all 35 diagram types and tests both against Mermaid.
+
 Version 0.16.0 checks a document against the chosen destination. Recheck the same text for another renderer, inspect flagged blocks and keep incompatible diagrams unchanged. See [document themes](document-themes.md).
 
 Version 0.15.0 keeps diagram settings when a theme is applied, writes SVG files that work outside browsers, themes every Mermaid 13 diagram type that has colors, and adds page themes and a color reference. See the [changelog](../CHANGELOG.md).

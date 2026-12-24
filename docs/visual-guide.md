@@ -1,6 +1,6 @@
 # Visual guide
 
-**Last reviewed:** 2026-12-24 for Mermaid Theme Builder 0.16.0 and Mermaid 13.0.0.
+**Last reviewed:** 2026-12-24 for Mermaid Theme Builder 0.16.1 and Mermaid 13.0.0.
 
 This guide shows how Mermaid Theme Builder works, in pictures first. It is
 written for people using the app. If you are an AI agent, or you are setting one

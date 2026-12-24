@@ -2,7 +2,7 @@
 
 > A browser-only tool that applies a saved visual theme to Mermaid diagram code and returns styled Mermaid code. It changes the theme block only and never rewrites nodes, edges or labels. No account, no upload, no AI call. A personal OverKill Hill P3 project by Jamie Hill, not affiliated with Mermaid, Mermaid Chart or Mermaid.ai.
 
-Version 0.16.0 runs Mermaid 13.0.0 and detects 35 diagram families. Destinations include mermaid.live, GitHub, GitLab, Notion, Obsidian, Confluence, Mermaid CLI, Microsoft Loop and M365.
+Version 0.16.1 runs Mermaid 13.0.0 and detects 35 diagram families. Destinations include mermaid.live, GitHub, GitLab, Notion, Obsidian, Confluence, Mermaid CLI, Microsoft Loop and M365.
 
 If you are an agent, start with the agent quickstart. It maps common requests to exact actions and lists the rules that always hold.
 

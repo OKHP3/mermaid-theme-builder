@@ -30,6 +30,9 @@ jobs:
         working-directory: skills/okhp3-mermaid-theme-builder
         run: node --test tests/*.test.mjs
 
+      - name: Test the render script of the publish skill
+        run: bash skills/okhp3-mermaid-publish/tests/render-pipeline.test.sh
+
       - name: Setup stable Python for support utilities
         uses: actions/setup-python@v7
         with:

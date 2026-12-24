@@ -1,0 +1,46 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { createMermaid } from "mermaid";
+import { describe, expect, it } from "vitest";
+import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
+import { detectDiagram } from "@/lib/detector";
+
+const read = (file: string) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+const references = readdirSync("skills", { recursive: true, encoding: "utf8" })
+  .map((file) => join("skills", file))
+  .filter((file) => /[\\/]references[\\/].*\.(md|mmd)$/.test(file));
+const diagrams = references.flatMap((file) => {
+  const text = read(file);
+  const codes = file.endsWith(".mmd")
+    ? [text]
+    : [...text.matchAll(/^```mermaid\n([\s\S]*?)^```/gm)].map(([, code]) => code!);
+  return codes.map((code, index) => ({ name: `${file} #${index + 1}`, code }));
+});
+
+describe("references of the agent skills", () => {
+  it.each(diagrams)("$name follows Mermaid's grammar", async ({ code }) => {
+    await expect(createMermaid().parse(code)).resolves.toBeTruthy();
+  });
+
+  it.each(references)("%s is written, not an outline", (file) => {
+    expect(read(file)).not.toMatch(/TOC for Phase|Phase \d (authoring|deliverable)/);
+  });
+
+  it("lists every diagram type of this Mermaid version, and since when it draws", () => {
+    const rows = read("skills/okhp3-mermaid-core/references/type-selection-matrix.md").matchAll(
+      /^\| ([^|]+) \| `([^`]+)` \| (\S+) \|/gm
+    );
+    const listed = [...rows].map(([, name, keyword, since]) => ({
+      name,
+      id: detectDiagram(`${keyword}\n`).family,
+      since,
+    }));
+    expect(listed).toEqual(
+      DIAGRAM_CAPABILITIES.map(({ displayName, id, minMermaidVersion }) => ({
+        name: displayName,
+        id,
+        since: minMermaidVersion === "10.0.0" ? "10" : minMermaidVersion,
+      }))
+    );
+  });
+});

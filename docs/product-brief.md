@@ -1,4 +1,4 @@
-# Product Brief: Mermaid Theme Builder v0.16.0
+# Product Brief: Mermaid Theme Builder v0.16.1
 
 **Project:** Mermaid Theme Builder
 **Owner:** Jamie Hill / OverKill Hill P³
