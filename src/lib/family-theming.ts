@@ -508,7 +508,8 @@ function mermaid13Overlay(p: Roles, family: DiagramFamily): Overlay | undefined 
         treeViewDirLabelColor: title,
         treeViewLineColor: lineColor,
         treeViewIconColor: p.accent(lineColor),
-        treeViewDescriptionColor: p.accent(mix(body, background, 0.25)),
+        // Descriptions also sit on highlighted rows.
+        treeViewDescriptionColor: p.accent(p.accent(mix(body, background, 0.25)), mainFill),
         treeViewHighlightBg: mainFill,
         treeViewHighlightStroke: lineColor,
       };

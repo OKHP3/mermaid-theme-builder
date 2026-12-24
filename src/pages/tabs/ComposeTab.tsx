@@ -15,6 +15,7 @@ import { MermaidPreview } from "@/components/MermaidPreview";
 import { PageThemePanel } from "@/components/PageThemePanel";
 import { ThemeSheet } from "@/components/ThemeSheet";
 import { ColorSwatch } from "@/components/ColorSwatch";
+import { unusedNote } from "@/lib/color-coverage";
 import { ContrastPanel } from "@/components/ContrastPanel";
 import { PromptScaffoldModal } from "@/components/PromptScaffoldModal";
 import { GENERIC_EXAMPLE } from "@/data/examples";
@@ -994,7 +995,7 @@ export function ComposeTab({
                         color={color}
                         onChange={onColorChange}
                         baseValue={baseValues.get(color.key)}
-                        family={sampleCapability?.id}
+                        note={unusedNote(selectedPalette, color.key, sampleCapability?.id)}
                       />
                     ))}
                 </div>

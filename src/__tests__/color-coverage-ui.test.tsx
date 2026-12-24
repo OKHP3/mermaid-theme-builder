@@ -4,8 +4,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ColorCoverageTable } from "@/components/ColorCoverageTable";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { getCapabilityById } from "@/data/mermaid-capabilities";
-import { COLOR_LABELS } from "@/lib/palettes";
-import { COLOR_KEYS, MEASURED_FAMILIES, familiesUsing, familyUses } from "@/lib/color-coverage";
+import { BUILTIN_PALETTES, COLOR_LABELS } from "@/lib/palettes";
+import {
+  COLOR_KEYS,
+  MEASURED_FAMILIES,
+  familiesUsing,
+  familyUses,
+  unusedNote,
+} from "@/lib/color-coverage";
 
 afterEach(cleanup);
 
@@ -28,34 +34,47 @@ describe("color coverage accessors", () => {
   });
 });
 
-describe("ColorSwatch coverage note", () => {
-  function swatch({ family, key }: (typeof pairs)[number]) {
+describe("unusedNote", () => {
+  const theme = (id: string) => BUILTIN_PALETTES.find((palette) => palette.id === id)!;
+
+  it("depends on whether the theme sets its own text color", () => {
+    // A theme with a text color uses that for node text, so its primary text color does nothing.
+    expect(unusedNote(theme("overkill-hill"), "primaryTextColor", "flowchart")).toBe(
+      "Not used by Flowchart"
+    );
+    expect(unusedNote(theme("ocean-depth"), "primaryTextColor", "flowchart")).toBeUndefined();
+  });
+
+  it("says nothing without a measured diagram type", () => {
+    expect(unusedNote(theme("overkill-hill"), "primaryTextColor", "unknown")).toBeUndefined();
+    expect(unusedNote(theme("overkill-hill"), "primaryTextColor")).toBeUndefined();
+  });
+});
+
+describe("ColorSwatch note", () => {
+  const controls = (note?: string) => {
     render(
       <ColorSwatch
-        color={{ key, label: "An older label", value: "#123456" }}
-        family={family}
+        color={{ key: "mainBkg", label: "An older label", value: "#123456" }}
+        note={note}
         onChange={() => {}}
       />
     );
     return [
-      screen.getByRole("textbox", { name: `Hex value for ${COLOR_LABELS[key]}` }),
-      screen.getByRole("button", { name: `Color picker for ${COLOR_LABELS[key]}` }),
+      screen.getByRole("textbox", { name: `Hex value for ${COLOR_LABELS.mainBkg}` }),
+      screen.getByRole("button", { name: `Color picker for ${COLOR_LABELS.mainBkg}` }),
     ];
-  }
+  };
 
-  it("describes both controls when the diagram type does not use the color", () => {
-    const note = `Not used by ${getCapabilityById(unused.family)!.displayName}`;
-    for (const control of swatch(unused)) {
+  it("describes both controls", () => {
+    for (const control of controls("Not used by Flowchart")) {
       const id = control.getAttribute("aria-describedby")!;
-      expect(document.getElementById(id)?.textContent).toBe(note);
+      expect(document.getElementById(id)?.textContent).toBe("Not used by Flowchart");
     }
   });
 
-  it("says nothing when the diagram type uses the color", () => {
-    for (const control of swatch(used)) {
-      expect(control.getAttribute("aria-describedby")).toBeNull();
-    }
-    expect(screen.queryByText(/Not used by/)).toBeNull();
+  it("adds no description without a note", () => {
+    for (const control of controls()) expect(control.getAttribute("aria-describedby")).toBeNull();
   });
 });
 

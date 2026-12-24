@@ -16,7 +16,7 @@ const item = (id: string, feature: string) => items(id).find((entry) => entry.fe
 describe("preflight readability items", () => {
   it("passes a readable theme and flags an unreadable one", () => {
     expect(item("askjamie", "Readability")?.status).toBe("preserved");
-    expect(item("ocean-depth", "Readability")).toMatchObject({
+    expect(item("glee-fully", "Readability")).toMatchObject({
       status: "degraded",
       detail: "Some text in this theme is hard to read",
       editTheme: true,

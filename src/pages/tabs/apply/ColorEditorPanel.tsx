@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { DiagramFamily } from "@/data/mermaid-capabilities";
 import type { Palette } from "@/lib/palettes";
 import { ColorSwatch } from "@/components/ColorSwatch";
+import { unusedNote } from "@/lib/color-coverage";
 
 interface ColorEditorPanelProps {
   selectedPalette: Palette;
@@ -133,7 +134,7 @@ export function ColorEditorPanel({
                 color={color}
                 onChange={onColorChange}
                 baseValue={baseValues.get(color.key)}
-                family={family}
+                note={unusedNote(selectedPalette, color.key, family)}
               />
             ))}
           </div>

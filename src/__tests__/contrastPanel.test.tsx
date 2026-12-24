@@ -47,7 +47,7 @@ afterEach(() => {
 describe("ContrastPanel", () => {
   it("hides passing checks until asked", () => {
     render();
-    expect(container.textContent).toContain("2 of 8 checks need attention");
+    expect(container.textContent).toContain("2 of 5 checks need attention");
     expect(container.textContent).not.toContain("Node text on node background");
     act(() => button("Show passing checks").click());
     expect(container.textContent).toContain("Node text on node background");

@@ -5,7 +5,6 @@ import {
   LIGHT_PAGE,
   adjustForContrast,
   contrastRatio,
-  isDarkColor,
   passesContrast,
 } from "@/lib/contrast";
 import type { Palette } from "@/lib/palettes";
@@ -32,18 +31,19 @@ export interface ThemeCheck {
 /** Ink key, fill key, label, minimum ratio. */
 type Pair = [string, string, string, number];
 
+/**
+ * The color pairs that a theme can still get wrong. Everywhere else, `family-theming.ts` picks
+ * an ink that can be read on its fill, so a check there would report a problem no export has.
+ */
 export function auditTheme(palette: Palette): ThemeCheck[] {
   const colors = new Map(palette.colors.map((color) => [color.key, color.value]));
-  // Mermaid inks edge labels with textColor, which follows primaryTextColor when unset.
-  const edgeInk = colors.has("textColor") ? "textColor" : "primaryTextColor";
+  // Mermaid writes node and edge text in textColor, which follows primaryTextColor when unset.
+  const textKey = colors.has("textColor") ? "textColor" : "primaryTextColor";
   const pairs: Pair[] = [
-    ["primaryTextColor", "mainBkg", "Node text on node background", AA_TEXT],
-    ["primaryTextColor", "primaryColor", "Participant and task text on primary color", AA_TEXT],
-    ["secondaryTextColor", "secondaryColor", "Secondary text on secondary color", AA_TEXT],
-    ["tertiaryTextColor", "tertiaryColor", "Tertiary text on tertiary color", AA_TEXT],
+    [textKey, "mainBkg", "Node text on node background", AA_TEXT],
+    [textKey, "edgeLabelBackground", "Edge label text on edge label background", AA_TEXT],
     ["titleColor", "background", "Title on background", AA_TEXT],
     ["titleColor", "clusterBkg", "Title on cluster background", AA_TEXT],
-    [edgeInk, "edgeLabelBackground", "Edge label text on edge label background", AA_TEXT],
     ["lineColor", "background", "Lines and arrows on background", AA_LARGE_TEXT],
   ];
 
@@ -69,14 +69,8 @@ export function auditTheme(palette: Palette): ThemeCheck[] {
       .filter((item) => !item.passes)
       .map((item) => adjustForContrast(check.ink, item.fill, item.minimum))
       .find((ink) => shared.every((item) => passesContrast(ink, item.fill, item.minimum)));
-    if (suggestion) {
-      check.suggestion = suggestion;
-    } else if (check.inkKey === "primaryTextColor") {
-      const shade = isDarkColor(check.fill) ? "lighter" : "darker";
-      check.note = `One text color cannot be read on both fills. Exports use a ${shade} text color there.`;
-    } else {
-      check.note = "One color cannot be read on both fills. Change one of the fills.";
-    }
+    if (suggestion) check.suggestion = suggestion;
+    else check.note = "One color cannot be read on both fills. Change one of the fills.";
   }
 
   const pageInks: [string, string, number][] = [

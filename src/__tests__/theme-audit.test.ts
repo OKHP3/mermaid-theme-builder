@@ -39,24 +39,40 @@ describe("auditTheme", () => {
     }
   });
 
-  it("inks edge labels with textColor when the palette has one", () => {
-    const [check] = failing(
+  it("checks textColor in place of primaryTextColor when the palette has one", () => {
+    const checks = failing(
       withColors({
         primaryTextColor: "#000000",
         textColor: "#eeeeee",
+        mainBkg: "#ffffff",
         edgeLabelBackground: "#ffffff",
       })
     );
-    expect(check.inkKey).toBe("textColor");
+    expect(checks.map((check) => check.inkKey)).toEqual(["textColor", "textColor"]);
   });
 
   it("offers no fix when one ink sits on a light and a dark fill", () => {
     const [check, ...others] = failing(
-      withColors({ primaryTextColor: "#3d3937", mainBkg: "#dbeafe", primaryColor: "#1a4f8a" })
+      withColors({ titleColor: "#1e3a5f", background: "#ffffff", clusterBkg: "#111827" })
     );
     expect(others).toEqual([]);
-    expect(check.id).toBe("primaryTextColor-on-primaryColor");
+    expect(check.id).toBe("titleColor-on-clusterBkg");
     expect(check.suggestion).toBeUndefined();
-    expect(check.note).toContain("Exports use a lighter text color there.");
+    expect(check.note).toBe("One color cannot be read on both fills. Change one of the fills.");
+  });
+
+  it("does not report text that exports already draw in a readable color", () => {
+    // Dark primary fill, dark text: participants and tasks get a light ink on export.
+    expect(failing(BUILTIN_PALETTES.find(({ id }) => id === "ocean-depth")!)).toEqual([]);
+  });
+
+  it("finds nothing to fix in the built-in themes except one title color", () => {
+    const found = BUILTIN_PALETTES.flatMap((palette) =>
+      failing(palette).map((check) => `${palette.id}: ${check.id}`)
+    );
+    expect(found).toEqual([
+      "glee-fully: titleColor-on-background",
+      "glee-fully: titleColor-on-clusterBkg",
+    ]);
   });
 });

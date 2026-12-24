@@ -9,9 +9,8 @@ import { generateThemedCode, type MermaidLook } from "@/lib/theme-engine";
 
 // Which keys a palette leaves out changes what Mermaid derives from the others,
 // so measure one palette that sets every color and one that sets only the core ones.
-const BASE_PALETTES = ["overkill-hill", "ocean-depth"].map((id) =>
-  BUILTIN_PALETTES.find((palette) => palette.id === id)!
-);
+const builtin = (id: string) => BUILTIN_PALETTES.find((palette) => palette.id === id)!;
+const SHAPES = { all: builtin("overkill-hill"), core: builtin("ocean-depth") };
 // Looks draw with different variables. A color counts as used if any of these changes.
 const LOOKS = ["classic", "neo"] as const;
 // Two probes, because a color derived from one probe can land on the same result as before.
@@ -57,32 +56,32 @@ describe("Measured color coverage", () => {
 
     const baselines = new Map<string, string>();
     let version = "";
-    async function changes(family: string, key: string): Promise<boolean> {
+    async function changes(family: string, key: string, palette: Palette): Promise<boolean> {
       for (const look of LOOKS) {
         for (const [index, content] of examples.get(family)!.entries()) {
-          for (const palette of BASE_PALETTES) {
-            const id = `${look} ${family} ${index} ${palette.id}`;
-            let baseline = baselines.get(id);
-            if (baseline === undefined) {
-              baseline = await render(palette, look, content);
-              baselines.set(id, baseline);
-              version ||= /data-mermaid-version="([^"]+)"/.exec(baseline)?.[1] ?? "";
-            }
-            for (const probe of PROBES) {
-              const probed = await render(withColor(palette, key, probe), look, content);
-              if (probed !== baseline) return true;
-            }
+          const id = `${look} ${family} ${index} ${palette.id}`;
+          let baseline = baselines.get(id);
+          if (baseline === undefined) {
+            baseline = await render(palette, look, content);
+            baselines.set(id, baseline);
+            version ||= /data-mermaid-version="([^"]+)"/.exec(baseline)?.[1] ?? "";
+          }
+          for (const probe of PROBES) {
+            const probed = await render(withColor(palette, key, probe), look, content);
+            if (probed !== baseline) return true;
           }
         }
       }
       return false;
     }
 
-    const families: Record<string, string[]> = {};
+    const families: Record<string, Record<keyof typeof SHAPES, string[]>> = {};
     for (const family of [...examples.keys()].sort()) {
-      families[family] = [];
-      for (const key of [...COLOR_KEYS].sort()) {
-        if (await changes(family, key)) families[family].push(key);
+      families[family] = { all: [], core: [] };
+      for (const shape of ["all", "core"] as const) {
+        for (const key of [...COLOR_KEYS].sort()) {
+          if (await changes(family, key, SHAPES[shape])) families[family][shape].push(key);
+        }
       }
     }
 

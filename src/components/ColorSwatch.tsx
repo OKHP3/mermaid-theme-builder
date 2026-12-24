@@ -1,7 +1,5 @@
 import { useState, useCallback, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { getCapabilityById, type DiagramFamily } from "@/data/mermaid-capabilities";
-import { familyUses } from "@/lib/color-coverage";
 import { COLOR_LABELS, type ThemeColor } from "@/lib/palettes";
 import { hasFontFamilyInjectionChars } from "@/lib/typography";
 
@@ -10,11 +8,11 @@ interface ColorSwatchProps {
   onChange: (key: string, value: string) => void;
   /** The value this theme started from. An edited color gets a button that restores it. */
   baseValue?: string;
-  /** Diagram type on screen. A color it does not use gets a note. */
-  family?: DiagramFamily;
+  /** A remark under the color, such as which diagram type does not use it. */
+  note?: string;
 }
 
-export function ColorSwatch({ color, onChange, baseValue, family }: ColorSwatchProps) {
+export function ColorSwatch({ color, onChange, baseValue, note }: ColorSwatchProps) {
   const [localValue, setLocalValue] = useState(color.value);
   const hiddenPickerRef = useRef<HTMLInputElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -28,11 +26,7 @@ export function ColorSwatch({ color, onChange, baseValue, family }: ColorSwatchP
   const isFontValue = color.key === "fontFamily";
   const label = COLOR_LABELS[color.key] ?? color.label;
   const noteId = useId();
-  const unusedBy =
-    family && familyUses(family, color.key) === false
-      ? getCapabilityById(family)?.displayName
-      : undefined;
-  const describedBy = unusedBy ? noteId : undefined;
+  const describedBy = note ? noteId : undefined;
 
   const handleColorPicker = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -139,9 +133,9 @@ export function ColorSwatch({ color, onChange, baseValue, family }: ColorSwatchP
           className="text-xs text-muted-foreground bg-transparent border-0 p-0 w-full focus:outline-none focus:text-foreground font-mono"
           placeholder="#000000"
         />
-        {unusedBy && (
+        {note && (
           <p id={noteId} className="text-[10px] text-muted-foreground italic leading-tight">
-            Not used by {unusedBy}
+            {note}
           </p>
         )}
       </div>
