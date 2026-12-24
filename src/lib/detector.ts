@@ -77,7 +77,11 @@ export function detectDiagram(code: string): DetectionResult {
     );
   }
 
-  if (settings.unreadable) {
+  if (settings.unparsedRoot) {
+    warnings.push(
+      "The inline front matter could not be read. The diagram is unchanged. Rewrite the front matter in YAML block syntax to apply a theme."
+    );
+  } else if (settings.unreadable) {
     warnings.push(
       "This diagram has settings that could not be read. They are left out of the themed code. Check the front matter or the %%{init}%% directive for a typing error."
     );

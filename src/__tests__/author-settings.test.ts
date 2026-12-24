@@ -9,6 +9,34 @@ import { DEFAULT_TYPOGRAPHY } from "@/lib/typography";
 const palette = BUILTIN_PALETTES.find(({ id }) => id === "askjamie")!;
 const other = BUILTIN_PALETTES.find(({ id }) => id === "glee-fully")!;
 
+it.each(["frontmatter", "init-directive"] as const)(
+  "keeps a flow-style front matter map in %s exports",
+  async (outputFormat) => {
+    const source =
+      "---\n{title: Orders, config: {layout: elk, flowchart: {curve: linear}}}\n---\nflowchart LR\n  A --> B";
+    const output = themed(source, { outputFormat });
+    expect(await configOf(source)).toMatchObject({ layout: "elk" });
+    expect(await configOf(output)).toMatchObject({ layout: "elk", flowchart: { curve: "linear" } });
+    expect(readDiagramSource(output).settings.frontmatter).toContain("title: Orders");
+    expect(output).toContain("themeVariables");
+  }
+);
+
+it.each(["frontmatter", "init-directive"] as const)(
+  "leaves an unreadable root map intact in %s exports",
+  (outputFormat) => {
+    const source = "---\r\n{title: Orders, config: [elk]}\r\n---\r\nflowchart LR\r\n A --> B";
+    expect(themed(source, { outputFormat })).toBe(source);
+    expect(detectDiagram(source).warnings.join(" ")).toMatch(/unchanged.*block syntax/i);
+  }
+);
+
+it("preserves an authored layout even with a base theme and classic look", () => {
+  const source =
+    '%%{init: {"theme":"base","look":"classic","layout":"dagre","themeVariables":{"primaryColor":"#afe3e1"}}}%%\nmindmap\n  root\n    leaf';
+  expect(readDiagramSource(themed(source)).settings.config.layout).toBe("dagre");
+});
+
 function themed(code: string, options: Partial<ExportOptions> = {}): string {
   return generateThemedCode(code, {
     palette,

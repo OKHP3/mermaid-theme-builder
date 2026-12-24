@@ -10,6 +10,7 @@ import {
   versionStatus,
   actionStatus,
   auditPackages,
+  createJsonFetcher,
   registryUrl,
   mapLimit,
   needsReview,
@@ -29,24 +30,17 @@ const lock = parseLockfile(read("pnpm-lock.yaml"));
 const errors = [];
 const replit = read(".replit");
 
-async function getJson(url) {
-  // Retry once, bound all requests, and send a token only to GitHub's API.
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const headers = {
-        accept: "application/json",
-        "user-agent": "mermaid-theme-builder-version-audit",
-      };
-      if (url.startsWith("https://api.github.com/") && process.env.GITHUB_TOKEN)
-        headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-      const response = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
-      if (!response.ok) throw new Error(`HTTP ${response.status} from ${url}`);
-      return await response.json();
-    } catch (error) {
-      if (attempt === 1) throw error;
-    }
-  }
-}
+const getJson = createJsonFetcher({
+  headersFor(url) {
+    const headers = {
+      accept: "application/json",
+      "user-agent": "mermaid-theme-builder-version-audit",
+    };
+    if (new URL(url).origin === "https://api.github.com" && process.env.GITHUB_TOKEN)
+      headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    return headers;
+  },
+});
 
 const declared = manifests.flatMap((manifest) =>
   ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"].flatMap((kind) =>
@@ -108,8 +102,8 @@ await runtime(
     const current = replit.match(/channel\s*=\s*"stable-(\d+_\d+)"/)?.[1]?.replace("_", ".");
     return {
       latest,
-      status: current === latest ? "current" : "update-available",
-      note: "Upstream NixOS release is not a guarantee of Replit channel availability. Review in Replit before updating.",
+      status: current === latest ? "current" : "requires-host-verification",
+      note: "Configured Replit channel. Verify channel availability and the evaluated package set in Replit.",
     };
   }
 );
@@ -121,8 +115,10 @@ await runtime("pnpm", pkg.packageManager, registryUrl("pnpm"), async () => {
     status: versionStatus(pkg.packageManager?.split("@")[1]?.split("+")[0], latest),
   };
 });
+const replitNode = "Node.js Replit selector";
+const replitPython = "Python Replit selector";
 await runtime(
-  "Node.js",
+  replitNode,
   replit.match(/nodejs-(\d+)/)?.[1],
   "https://nodejs.org/dist/index.json",
   async () => {
@@ -138,20 +134,19 @@ await runtime(
     if (!latest || !latestLts || !latestForDeclaredMajor)
       throw new Error("Incomplete Node release feed");
     return {
-      running: process.version,
       latest,
       latestLts,
       latestForDeclaredMajor,
       status:
         Number(major) < Number(stableVersion(latestLts).split(".")[0])
-          ? "update-available"
+          ? "requires-host-verification"
           : "tracking-lts-major",
-      localStatus: versionStatus(process.version, latestForDeclaredMajor),
+      note: `Configured major. Upstream latest on this major: ${latestForDeclaredMajor}. Installed Replit version requires a host check.`,
     };
   }
 );
 await runtime(
-  "Python",
+  replitPython,
   replit.match(/python-(\d+\.\d+)/)?.[1],
   "https://www.python.org/api/v2/downloads/release/?is_published=true&pre_release=false",
   async () => {
@@ -165,35 +160,36 @@ await runtime(
       .sort((a, b) => compareVersions(b, a));
     if (!versions.length) throw new Error("Empty stable Python release feed");
     const declared = replit.match(/python-(\d+\.\d+)/)?.[1];
+    const latestForDeclaredLine = versions.find((v) => v.startsWith(`${declared}.`)) ?? null;
     return {
       latest: versions[0],
-      latestForDeclaredLine: versions.find((v) => v.startsWith(`${declared}.`)) ?? null,
+      latestForDeclaredLine,
       status:
         declared === versions[0].split(".").slice(0, 2).join(".")
           ? "tracking-stable-line"
-          : "update-available",
+          : "requires-host-verification",
       sourceFiles: files.filter((f) => f.endsWith(".py")),
-      note: "Skill support scripts; no Python application backend. Exact Replit runtime is not measured by this audit.",
+      note: `Configured line for skill support. Upstream latest on this line: ${latestForDeclaredLine ?? "unknown"}. Installed Replit version requires a host check.`,
     };
   }
 );
 
 // CI pins are distinct from Replit module selectors and this process's runtime.
 for (const [name, file, sourceName] of [
-  ["Node.js CI pin", ".node-version", "Node.js"],
-  ["Python CI pin", ".python-version", "Python"],
+  ["Node.js CI pin", ".node-version", replitNode],
+  ["Python CI pin", ".python-version", replitPython],
 ]) {
   if (!files.includes(file)) continue;
   const source = runtimes.find((row) => row.name === sourceName);
   const current = read(file).trim();
-  const latest = sourceName === "Node.js" ? source?.latestLts : source?.latest;
+  const latest = sourceName === replitNode ? source?.latestLts : source?.latest;
   runtimes.push({
     name,
     declared: current,
     latest,
     source: source?.source,
     status: versionStatus(current, latest),
-    note: "Pinned CI target, not an observation of the Replit or local host.",
+    note: `Pinned CI target from ${file}.`,
   });
 }
 
@@ -232,6 +228,7 @@ const report = {
   generatedAt: new Date().toISOString(),
   sourceCommit: git("rev-parse", "HEAD"),
   sourceDirty: Boolean(git("status", "--porcelain")),
+  auditRunner: { node: process.version, platform: `${process.platform}-${process.arch}` },
   manifests: manifests.map(({ path, name, version }) => ({ path, name, version })),
   npm,
   transitive,

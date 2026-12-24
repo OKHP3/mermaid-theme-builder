@@ -138,7 +138,7 @@ test("checks multiple Mermaid families, exports edited Markdown, and downloads s
   expect(report.diagrams).toHaveLength(5);
   for (const entry of report.diagrams) {
     expect(Object.keys(entry).sort()).toEqual(
-      ["index", "line", "family", "status", "included", "before", "after"].sort()
+      ["index", "line", "family", "status", "included", "before", "after", "destination"].sort()
     );
     expect(entry.index).toEqual(expect.any(Number));
     expect(entry.line).toBeGreaterThan(0);
@@ -286,6 +286,51 @@ test("preserves CRLF on paste and export, and clears results when edited during 
   await expect(saveReport).toBeDisabled();
   await expect(copyMarkdown).toBeDisabled();
   await expect(dialog.getByRole("button", { name: "Save style brief", exact: true })).toBeHidden();
+});
+
+test("retargets a mixed chapter without losing text or approving incompatible diagrams", async ({
+  page,
+}) => {
+  const dialog = await openDocumentDialog(page);
+  const destination = dialog.getByRole("combobox", { name: "Document destination" });
+  const source = dialog.getByRole("textbox", { name: "Markdown source" });
+  const check = dialog.getByRole("button", { name: "Check diagrams" });
+  const save = dialog.getByRole("button", { name: "Save Markdown" });
+  const report = dialog.getByRole("button", { name: "Save report" });
+  const secret = '~~~mermaid\njson\n{"privateDetail":"unpublished"}\n~~~';
+  const text = "# Overview\n~~~mermaid\nflowchart LR\n  A --> B\n~~~\n## Appendix\n" + secret;
+  await source.fill(text);
+  await destination.selectOption("github");
+  await check.click();
+  await expect(save).toBeEnabled({ timeout: 25000 });
+  await expect(dialog.getByRole("checkbox", { name: "Include diagram 1" })).toBeChecked();
+  await expect(dialog.getByRole("checkbox", { name: "Include diagram 2" })).toHaveCount(0);
+  await expect(dialog.getByText(/GitHub.*12\.4\.1/).first()).toBeVisible();
+  const summary = await downloadText(page, report, /\.json$/);
+  expect(summary).not.toMatch(/privateDetail|unpublished|Appendix/);
+  expect(JSON.parse(summary).diagrams[1].destination.status).toBe("unsupported");
+  const output = await downloadText(page, save, /\.md$/);
+  expect(output).toContain(secret);
+  expect(output.match(/%% MTB document theme /g)).toHaveLength(1);
+  await dialog.getByRole("button", { name: /Needs attention/ }).click();
+  await expect(dialog.getByRole("listitem")).toHaveCount(1);
+  await dialog.getByRole("button", { name: "Line 7" }).click();
+  await expect(source).toBeFocused();
+  await destination.selectOption("notion");
+  await expect(source).toHaveValue(text);
+  await expect(save).toBeDisabled();
+  await expect(report).toBeDisabled();
+  await check.click();
+  await expect(report).toBeEnabled({ timeout: 25000 });
+  await expect(save).toBeDisabled();
+  await dialog.getByRole("checkbox", { name: "Include diagram 1" }).check();
+  await expect(save).toBeEnabled();
+  await destination.selectOption("mermaid-13");
+  await expect(save).toBeDisabled();
+  await check.click();
+  await expect(report).toBeEnabled({ timeout: 25000 });
+  await expect(dialog.getByRole("checkbox", { name: "Include diagram 2" })).toBeChecked();
+  await expect(source).toHaveValue(text);
 });
 
 test("the document dialog fits a 390px screen and can load an example into an empty input", async ({

@@ -426,6 +426,31 @@ function frontmatterEnd(code) {
 var CONFIG_KEY = /^(["']?)config\1\s*:(?=\s|$)/;
 function readFrontmatter(block) {
 	const lines = block.filter((line) => !line.startsWith(FRONTMATTER_NOTE));
+	const start = lines.findIndex((line) => !/^\s*(?:#.*)?$/.test(line));
+	if (lines[start]?.trimStart().startsWith("{")) {
+		try {
+			const root = ["root: " + lines[start].trimStart(), ...lines.slice(start + 1)];
+			const { value, end } = readYamlEntry(root, 0);
+			if (isSettingMap(value) && root.slice(end).every((line) => /^\s*(?:#.*)?$/.test(line))) {
+				const { config, ...other } = value;
+				if (config === void 0 || isSettingMap(config)) return {
+					lines: [
+						...lines.slice(0, start),
+						...settingsToYaml(other, 0),
+						...root.slice(end)
+					],
+					config: config ?? {},
+					isReadable: true
+				};
+			}
+		} catch {}
+		return {
+			lines,
+			config: {},
+			isReadable: false,
+			unparsedRoot: true
+		};
+	}
 	let config = {};
 	let isReadable = true;
 	let found = 0;
@@ -513,7 +538,31 @@ function withoutThemeSettings(config, replaced) {
 }
 var METADATA_LINE = /^%% (?:Theme|Theme ID|Theme Version|Created with|Tool URL|Tool Version|Theme Created|Theme Updated|Brand source): /;
 var METADATA_MARKER = "%% Created with: Mermaid Theme Builder";
-var WATERMARK_LINE = /^\s*(?:(?:MTB_ATTR|_mtb_attr)\s*[([]|classDef mtb_watermark\b|class MTB_ATTR\b|(?:style|click) (?:MTB_ATTR|_mtb_attr)\b)/;
+var BUILDER_BADGE_STYLE = "fill:none,stroke:#888,stroke-width:1px,color:#888,font-size:10px";
+var BADGE_LINK = "\"https://overkillhill.com/projects/mermaid-theme-builder/\" _blank";
+/** Match complete Builder badge blocks, including those from older exports. */
+function builderBadgeLength(lines, row) {
+	const label = lines[row].trim();
+	const badge = /^MTB_ATTR(_[1-9]\d*)?\(\["Styled with .* via Mermaid Theme Builder"\]\)$/.exec(label);
+	const legacyBadge = /^_mtb_attr\["Themed with Mermaid Theme Builder · .*"\]$/.test(label);
+	if (!badge && !legacyBadge) return 0;
+	const style = lines[row + 1]?.trim() ?? "";
+	const next = lines[row + 2]?.trim() ?? "";
+	if (badge) {
+		const suffix = badge[1] ?? "";
+		const node = `MTB_ATTR${suffix}`;
+		const className = `mtb_watermark${suffix}`;
+		if (style !== `classDef ${className} fill:none,stroke:#888,stroke-width:1px,color:#888,font-size:10px` || next !== `class ${node} ${className}`) return 0;
+		const click = lines[row + 3]?.trim() ?? "";
+		if (click === `click ${node} ${BADGE_LINK}`) return 4;
+		return !suffix && !/^click\b/.test(click) ? 3 : 0;
+	}
+	if (style.startsWith("style _mtb_attr fill:") && style.includes(",stroke:") && style.includes(",color:") && style.endsWith(",font-size:9px,opacity:0.7")) {
+		if (next === `click _mtb_attr href ${BADGE_LINK}`) return 3;
+		return /^click\b/.test(next) ? 0 : 2;
+	}
+	return 0;
+}
 /**
 * Remove lines that an earlier export added, so a diagram can be themed again
 * without collecting old metadata. A comment that only looks like metadata is
@@ -531,7 +580,9 @@ function withoutBuilderLines(body) {
 			i = end - 1;
 			continue;
 		}
-		if (!WATERMARK_LINE.test(lines[i])) kept.push(lines[i]);
+		const badgeLength = builderBadgeLength(lines, i);
+		if (badgeLength > 0) i += badgeLength - 1;
+		else kept.push(lines[i]);
 	}
 	return kept.join("\n");
 }
@@ -556,8 +607,10 @@ function readDiagramSource(code) {
 	return {
 		settings: {
 			frontmatter: frontmatter.lines,
+			...frontmatter.unparsedRoot && { unparsedRoot: true },
 			config: withoutThemeSettings(config, replaced),
 			replaced,
+			...body.includes(METADATA_MARKER) && /^%% Tool Version: 0\.(?:[0-9]|1[0-2])\.\d+\s*$/m.test(body) && { legacyLayout: true },
 			unreadable: !isReadable || !isClosed || hasStrayBlock
 		},
 		body: withoutBuilderLines(body).trimStart()
@@ -1330,7 +1383,8 @@ function detectDiagram(code) {
 	const label = capability?.displayName ?? "Unknown";
 	if (family === "unknown") warnings.push("Could not detect diagram type. Paste a valid Mermaid diagram to enable theming.");
 	if (family === "c4Diagram" && /^\s*c4-beta\b/im.test(body)) warnings.push("The c4-beta syntax is new in Mermaid 13 and may still change. Older versions do not draw it.");
-	if (settings.unreadable) warnings.push("This diagram has settings that could not be read. They are left out of the themed code. Check the front matter or the %%{init}%% directive for a typing error.");
+	if (settings.unparsedRoot) warnings.push("The inline front matter could not be read. The diagram is unchanged. Rewrite the front matter in YAML block syntax to apply a theme.");
+	else if (settings.unreadable) warnings.push("This diagram has settings that could not be read. They are left out of the themed code. Check the front matter or the %%{init}%% directive for a typing error.");
 	const replaced = Object.keys(settings.replaced);
 	if (replaced.length > 0) warnings.push(`This diagram sets its own theme (${replaced.join(", ")}). Your theme replaces it. The title, layout and other settings are kept.`);
 	if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(code)) warnings.push("This diagram has hidden control characters. They can stop it from rendering.");
@@ -3357,7 +3411,7 @@ var isEmpty = (value) => isSettingMap(value) && Object.keys(value).length === 0;
 * came with a theme have to go with it. They follow from its theme variables, which is how they
 * can be told from colors the author chose.
 */
-function withoutEarlierExport({ config, replaced }) {
+function withoutEarlierExport({ config, replaced, legacyLayout }) {
 	const { theme, look, themeVariables: variables } = replaced;
 	if (!isSettingMap(variables)) return config;
 	const c4 = olderC4Colors(themeOf(variables));
@@ -3376,7 +3430,7 @@ function withoutEarlierExport({ config, replaced }) {
 		}, (value, key) => isEmpty(value, key) || key === "linkColor" && value === variables.lineColor),
 		sequence: without(config.sequence, (value, key) => key === "fontSize" && value === fontSize)
 	};
-	const isEarlierLayout = theme === "base" && look !== void 0 && config.layout === "dagre";
+	const isEarlierLayout = legacyLayout === true && theme === "base" && look !== void 0 && config.layout === "dagre";
 	return without({
 		...config,
 		...sections
@@ -3502,7 +3556,7 @@ function sanitizeSourceUrl(u) {
 	}
 }
 var TOOL_URL = "https://overkillhill.com/projects/mermaid-theme-builder/";
-var TOOL_VERSION = "0.15.0";
+var TOOL_VERSION = "0.16.0";
 function resolveMermaidConfigTarget(options) {
 	const { configTarget, rendererTarget } = options;
 	if (configTarget) return configTarget;
@@ -3700,13 +3754,26 @@ function buildMetaComments(palette, themeName) {
 	return lines.join("\n");
 }
 /** One faint, unconnected node that names the theme. No other type has a place for one. */
-function badgeLines(themeName) {
+function badgeLines(themeName, diagram) {
+	const usedNames = new Set(diagram.match(/\b(?:MTB_ATTR|mtb_watermark)(?:_[1-9]\d*)?\b/g));
+	let suffix = "";
+	for (let index = 1; usedNames.has(`MTB_ATTR${suffix}`) || usedNames.has(`mtb_watermark${suffix}`); index++) suffix = `_${index}`;
+	const node = `MTB_ATTR${suffix}`;
+	const className = `mtb_watermark${suffix}`;
 	return [
-		`MTB_ATTR(["Styled with ${themeName.replace(/\s+/g, " ").replaceAll("\"", "#quot;")} via Mermaid Theme Builder"])`,
-		"classDef mtb_watermark fill:none,stroke:#888,stroke-width:1px,color:#888,font-size:10px",
-		"class MTB_ATTR mtb_watermark",
-		`click MTB_ATTR "${TOOL_URL}" _blank`
+		`${node}(["Styled with ${themeName.replace(/\s+/g, " ").replaceAll("\"", "#quot;")} via Mermaid Theme Builder"])`,
+		`classDef ${className} ${BUILDER_BADGE_STYLE}`,
+		`class ${node} ${className}`,
+		`click ${node} "${TOOL_URL}" _blank`
 	];
+}
+/** Use the actual body for family-specific colors without rewriting any document text. */
+function generateThemeHeader(source, options) {
+	const settings = exportSettings({
+		...options,
+		diagram: source.body
+	}, resolveMermaidConfigTarget(options), withSankeyColors(source, options.palette, options.diagramFamily));
+	return options.outputFormat === "frontmatter" ? toFrontmatter(settings, source.settings.frontmatter) : toInitDirective(settings);
 }
 function generateThemedCode(originalCode, options) {
 	const { palette, diagramFamily, includeMetaComments, includeBadge, customThemeName } = options;
@@ -3714,19 +3781,16 @@ function generateThemedCode(originalCode, options) {
 	const configTarget = resolveMermaidConfigTarget(options);
 	const source = readDiagramSource(originalCode);
 	const { settings: author, body: strippedCode } = source;
-	const settings = exportSettings({
-		...options,
-		diagram: strippedCode
-	}, configTarget, withSankeyColors(source, palette, diagramFamily));
+	if (author.unparsedRoot) return originalCode;
 	const isFrontmatter = options.outputFormat === "frontmatter";
-	const themeDirective = isFrontmatter ? toFrontmatter(settings, author.frontmatter) : toInitDirective(settings);
+	const themeDirective = generateThemeHeader(source, options);
 	const metaComments = includeMetaComments ? buildMetaComments(palette, themeName) : null;
 	const parts = [themeDirective];
 	if (!isFrontmatter && author.frontmatter.length > 0) parts.unshift(`---\n${author.frontmatter.join("\n")}\n---`);
 	if (metaComments) parts.push(metaComments);
 	const diagram = configTarget === "mermaid-13" ? normalizeDiagramDeclaration(strippedCode) : declareForOlderMermaid(strippedCode);
 	parts.push(diagram.trimEnd());
-	if (includeBadge && diagramFamily === "flowchart") parts.push(...badgeLines(themeName).map((line) => `    ${line}`));
+	if (includeBadge && diagramFamily === "flowchart") parts.push(...badgeLines(themeName, diagram).map((line) => `    ${line}`));
 	return parts.join("\n");
 }
 /** Serialize a single ClassDef object to a Mermaid `classDef` line.

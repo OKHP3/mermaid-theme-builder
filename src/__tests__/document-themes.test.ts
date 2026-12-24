@@ -6,6 +6,7 @@ import {
   checkDiagram,
   buildDocumentReport,
   buildStyleBrief,
+  canInclude,
   exportDocument,
 } from "../lib/document-themes";
 import type { ExportOptions } from "../lib/theme-engine";
@@ -28,7 +29,98 @@ const measure = {
 };
 const signal = new AbortController().signal;
 const run = (doc: string, opts = options) => planDocument(scanMarkdownDiagrams(doc), opts);
+const json = '~~~mermaid\njson\n{"Private label": "Private content"}\n~~~';
+
 describe("Document themes", () => {
+  it("keeps a diagram that GitHub cannot draw out of the saved changes and style brief", async () => {
+    const opts = { ...options, rendererTarget: "github" };
+    const markdown = [example, json].join("\n");
+    const [flow, blocked] = await Promise.all(
+      run(markdown, opts).map((row) =>
+        checkDiagram(row, signal, vi.fn().mockResolvedValue(measure))
+      )
+    );
+    expect(flow.destination).toMatchObject({
+      status: "version-compatible",
+      evidence: "observed",
+      checkedOn: "2026-12-23",
+    });
+    expect(blocked.destination).toMatchObject({
+      status: "unsupported",
+      reason: "host-family-unavailable",
+      targetId: "github",
+      minimumVersion: "13.0.0",
+      hostVersion: "12.4.1",
+    });
+    expect(blocked.after).toEqual(measure);
+    expect(blocked.status).toBe("incompatible");
+    expect(blocked.included).toBe(false);
+    expect(canInclude(blocked)).toBe(false);
+    const forced = { ...blocked, included: true };
+    expect(exportDocument(markdown, [flow, forced])).toBe(
+      [exportDocument(example, [flow]), json].join("\n")
+    );
+    expect(buildStyleBrief([flow, forced], opts)).not.toContain("JSON & YAML");
+    const report = buildDocumentReport([flow, forced], opts);
+    expect(report.targetId).toBe("github");
+    expect(report.diagrams[1]).toMatchObject({ included: false, destination: blocked.destination });
+    expect(JSON.stringify(report)).not.toContain("Private");
+  });
+  it("distinguishes a generic target from a selected target with unknown compatibility", async () => {
+    const render = vi.fn().mockResolvedValue(measure);
+    const [generic] = run(json);
+    expect(generic.destination).toMatchObject({ status: "no-target", minimumVersion: "13.0.0" });
+    expect((await checkDiagram(generic, signal, render)).included).toBe(true);
+
+    for (const rendererTarget of ["mermaid-live", "confluence", "Private target string"]) {
+      const opts = { ...options, rendererTarget };
+      const [row] = run(json, opts);
+      const checked = await checkDiagram(row, signal, render);
+      expect(checked.destination).toMatchObject({ status: "unverified" });
+      expect(checked.status).toBe("review");
+      expect(checked.included).toBe(false);
+      expect(canInclude(checked)).toBe(true);
+      expect(exportDocument(json, [{ ...checked, included: true }])).toContain("themeVariables");
+      expect(JSON.stringify(buildDocumentReport([checked], opts))).not.toContain("Private");
+    }
+  });
+  it("uses the C4-beta declaration's version and keeps the author's settings protected", () => {
+    const opts = { ...options, rendererTarget: "github" };
+    const [established, beta] = run(
+      ["C4Context", "---\ntitle: Private\n---\n%% author comment\nc4-beta"]
+        .map((code) => `~~~mermaid\n${code}\n~~~`)
+        .join("\n"),
+      opts
+    );
+    expect(established.destination).toMatchObject({
+      status: "version-compatible",
+      minimumVersion: "10.0.0",
+    });
+    expect(beta.status).toBe("protected");
+    expect(beta.destination).toMatchObject({
+      status: "unsupported",
+      reason: "host-version-too-old",
+      minimumVersion: "13.0.0",
+    });
+  });
+  it("does not treat GitLab's documented major or Obsidian's different renderer as an exact host version", () => {
+    const gitlab = { ...options, rendererTarget: "gitlab" };
+    expect(run(json, gitlab)[0].destination).toMatchObject({
+      status: "unsupported",
+      hostVersion: "12",
+      evidence: "documented",
+    });
+    expect(run(example, gitlab)[0].destination).toMatchObject({
+      status: "version-compatible",
+      hostVersion: "12",
+      checkedOn: null,
+    });
+    expect(run(json, { ...options, rendererTarget: "obsidian" })[0].destination).toMatchObject({
+      status: "unverified",
+      hostVersion: "12.1.0",
+      evidence: "documented",
+    });
+  });
   it("checks a local Mermaid 13 equivalent while exporting legacy settings", async () => {
     const [row] = run(example, { ...options, rendererTarget: "github", look: "handDrawn" });
     expect(row.themed).toContain('"look": "handDrawn"');
