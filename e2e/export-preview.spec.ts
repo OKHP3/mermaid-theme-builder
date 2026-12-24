@@ -3,8 +3,8 @@
  *
  * The preview is intentionally persisted in its own localStorage key because
  * Apply remains mounted while users move between tabs. These tests exercise
- * the visible pane, its clipboard copy path, the renderer-length advisory, and
- * the full factory-reset behavior.
+ * the visible pane, its clipboard copy path, and the full factory-reset
+ * behavior.
  */
 
 import { expect, test, type Page } from "@playwright/test";
@@ -80,27 +80,6 @@ test.describe("Apply export preview", () => {
       "aria-pressed",
       "true"
     );
-  });
-
-  test("shows the directive-length advisory inside the open pane", async ({ page }) => {
-    await gotoApply(page);
-    await page.getByLabel("Mermaid diagram code input").fill(FLOWCHART);
-    await page.getByLabel("Select target renderer").selectOption("github");
-    await page
-      .getByRole("group", { name: "Theme directive format" })
-      .getByRole("button", {
-        name: "%%{init}%%",
-        exact: true,
-      })
-      .click();
-    await page.locator("#apply-palette-tile-overkill-hill").click();
-    await openPreview(page);
-
-    const previewPane = page.getByTestId("export-preview-pane");
-    await expect(
-      previewPane.getByRole("alert", { name: "Directive length advisory" })
-    ).toBeVisible();
-    await expect(previewPane).toContainText(/exceeds.*500-char limit/i);
   });
 
   test("collapses and clears the pane when all settings are cleared", async ({ page }) => {

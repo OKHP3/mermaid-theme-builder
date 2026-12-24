@@ -23,7 +23,7 @@
     "lookSupport": ["classic", "neo", "handDrawn"],
     "riskLevel": "low",
     "recommendedMode": "formatB",
-    "notes": "Renders Mermaid in issues, pull requests, Markdown files and wikis. Checked on 2026-12-23 by drawing themed examples with GitHub's own renderer, which reported Mermaid 12.4.1. Init directives, frontmatter, theme variables and all three looks applied. Custom web fonts are blocked by CSP."
+    "notes": "Renders Mermaid in issues, pull requests, Markdown files and wikis. Checked on 2026-12-23 by drawing themed examples with GitHub's own renderer, which reported Mermaid 12.4.1. Init directives, frontmatter, theme variables and all three looks applied. Themes applied at every length tried, up to 50,984 characters. Custom web fonts are blocked by CSP."
   },
   {
     "id": "gitlab",

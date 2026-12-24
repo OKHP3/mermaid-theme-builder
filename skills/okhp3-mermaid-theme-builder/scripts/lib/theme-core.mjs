@@ -2960,8 +2960,7 @@ var RENDERER_PROFILES = [
 		cssInjectionSupport: "full",
 		customFontSupport: "full",
 		mermaidVersionApprox: "latest",
-		caveats: [],
-		initDirectiveSafeLength: "unlimited"
+		caveats: []
 	},
 	{
 		id: "github",
@@ -2969,7 +2968,7 @@ var RENDERER_PROFILES = [
 		shortName: "GitHub",
 		url: "https://github.com",
 		sourceUrl: "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams",
-		notes: "Renders Mermaid in issues, pull requests, Markdown files and wikis. Checked on 2026-12-23 by drawing themed examples with GitHub's own renderer, which reported Mermaid 12.4.1. Init directives, frontmatter, theme variables and all three looks applied. Custom web fonts are blocked by CSP.",
+		notes: "Renders Mermaid in issues, pull requests, Markdown files and wikis. Checked on 2026-12-23 by drawing themed examples with GitHub's own renderer, which reported Mermaid 12.4.1. Init directives, frontmatter, theme variables and all three looks applied. Themes applied at every length tried, up to 50,984 characters. Custom web fonts are blocked by CSP.",
 		looksSupported: {
 			classic: "full",
 			neo: "full",
@@ -2987,8 +2986,7 @@ var RENDERER_PROFILES = [
 			"Custom web fonts blocked by CSP, so a system font applies",
 			"The page is light or dark, whichever the reader chose",
 			"ZenUML and JSON diagrams do not draw"
-		],
-		initDirectiveSafeLength: "unlimited"
+		]
 	},
 	{
 		id: "gitlab",
@@ -3013,8 +3011,7 @@ var RENDERER_PROFILES = [
 			"CSS injection not supported",
 			"Custom web fonts blocked by CSP, so a system font applies",
 			"Self-managed instances may use an older Mermaid version"
-		],
-		initDirectiveSafeLength: "unverified"
+		]
 	},
 	{
 		id: "notion",
@@ -3041,8 +3038,7 @@ var RENDERER_PROFILES = [
 			"Custom fonts not supported",
 			"Beta and experimental diagram families may fail to render",
 			"No dark-mode theming passthrough"
-		],
-		initDirectiveSafeLength: "unverified"
+		]
 	},
 	{
 		id: "obsidian",
@@ -3067,8 +3063,7 @@ var RENDERER_PROFILES = [
 			"Only series colors come from the diagram. Node, line and text colors follow the Obsidian theme",
 			"To change the other colors, use a CSS snippet with Pele's variables",
 			"Obsidian versions before 1.15 use Mermaid itself and apply the whole theme"
-		],
-		initDirectiveSafeLength: "unlimited"
+		]
 	},
 	{
 		id: "confluence",
@@ -3097,8 +3092,7 @@ var RENDERER_PROFILES = [
 			"Custom fonts not supported",
 			"neo and handDrawn looks not supported",
 			"Cloud vs. Data Center plugin behavior may differ"
-		],
-		initDirectiveSafeLength: "unverified"
+		]
 	},
 	{
 		id: "cli",
@@ -3123,8 +3117,7 @@ var RENDERER_PROFILES = [
 			"Must install matching Mermaid npm version to access new looks/features",
 			"CSS injection via --cssFile flag — not inline",
 			"Requires Node.js + Chromium (Puppeteer) in CI environment"
-		],
-		initDirectiveSafeLength: "unlimited"
+		]
 	},
 	{
 		id: "m365-loop",
@@ -3151,8 +3144,7 @@ var RENDERER_PROFILES = [
 			"CSS injection not supported",
 			"Avoid beta and experimental diagram families",
 			"Mermaid version may lag behind current release"
-		],
-		initDirectiveSafeLength: "unverified"
+		]
 	}
 ];
 function getRendererById(id) {
@@ -3228,9 +3220,6 @@ function rendererToScaffoldSection(rendererId, look) {
 *
 * - "frontmatter": Mermaid v10.5+ YAML format — preferred where confirmed
 * - "init-directive": universal %%{init}%% format — safe fallback for all others
-*
-* NOTE: Safe-length ceilings for %%{init}%% are unverified for most renderers.
-* Use hedged language when surfacing limits to users; never hardcode measured numbers.
 */
 function getRendererDefaultOutputFormat(rendererId) {
 	return (/* @__PURE__ */ new Set([

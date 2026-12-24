@@ -206,7 +206,7 @@ async function shot1(browser) {
 }
 
 // --------------------------------------------------------------------------
-// Screenshot 2 — Apply tab, export preview open, directive-length advisory
+// Screenshot 2: Apply tab, export preview open
 // --------------------------------------------------------------------------
 async function shot2(browser) {
   const ctx = await browser.newContext({ viewport: VIEWPORT });
@@ -218,7 +218,7 @@ async function shot2(browser) {
   const input = page.getByLabel("Mermaid diagram code input");
   await input.waitFor({ state: "visible" });
 
-  // A longer flowchart to push the init directive past GitHub's byte ceiling.
+  // A longer flowchart so the preview pane is full.
   await input.fill([
     "flowchart TD",
     "  A([Start]) --> B[Parse Request]",

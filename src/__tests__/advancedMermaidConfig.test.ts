@@ -11,7 +11,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { generateThemedCode, computeInitDirectiveLength } from "@/lib/theme-engine";
+import { generateThemedCode } from "@/lib/theme-engine";
 import {
   migrateSlotToProfile,
   profileToPortableJson,
@@ -206,40 +206,6 @@ describe("AdvancedMermaidConfig — frontmatter output", () => {
     });
     expect(result).not.toMatch(/^\s+flowchart:/m);
     expect(result).not.toContain("htmlLabels");
-  });
-});
-
-// ── computeInitDirectiveLength ───────────────────────────────────────────────
-
-describe("computeInitDirectiveLength with AdvancedMermaidConfig", () => {
-  it("returns a longer length when advanced config is provided", () => {
-    const base = computeInitDirectiveLength(MINIMAL_PALETTE, "flowchart");
-    const withAdvanced = computeInitDirectiveLength(
-      MINIMAL_PALETTE,
-      "flowchart",
-      undefined,
-      undefined,
-      undefined,
-      { deterministicIds: true }
-    );
-    expect(withAdvanced).toBeGreaterThan(base);
-  });
-
-  it("length matches the actual directive length", () => {
-    const config = { deterministicIds: true, deterministicIDSeed: "seed-42" };
-    const computed = computeInitDirectiveLength(
-      MINIMAL_PALETTE,
-      "flowchart",
-      undefined,
-      undefined,
-      undefined,
-      config
-    );
-    const actual = generateThemedCode(SIMPLE_FLOWCHART, {
-      ...BASE_EXPORT_OPTIONS,
-      advancedMermaidConfig: config,
-    }).split("\n")[0].length;
-    expect(computed).toBe(actual);
   });
 });
 

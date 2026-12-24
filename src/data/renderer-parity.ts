@@ -23,21 +23,6 @@ export interface RendererProfile {
   /** Set only when the version is confirmed. A type that needs a newer one is flagged. */
   mermaidVersion?: string;
   caveats: string[];
-  /**
-   * Safe character-length ceiling for %%{init}%% directives on this renderer.
-   *
-   * - A number: field-observed or documented upper limit.  Directives longer
-   *   than this value have been seen to fail or be silently stripped.
-   * - "unlimited": local or reference renderer — no network/pipeline length
-   *   constraint.  Any directive length is safe.
-   * - "unverified": no field data.  The limit is unknown; no warning is shown
-   *   but users should validate manually when exporting long directives.
-   *
-   * Note: Mermaid's own parser imposes NO length ceiling (confirmed by
-   * measurement in scripts/measure-init-directive-lengths.mjs).  Limits are
-   * renderer-pipeline constraints only.
-   */
-  initDirectiveSafeLength: number | "unlimited" | "unverified";
 }
 
 export const RENDERER_PROFILES: RendererProfile[] = [
@@ -57,7 +42,6 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     customFontSupport: "full",
     mermaidVersionApprox: "latest",
     caveats: [],
-    initDirectiveSafeLength: "unlimited",
   },
   {
     id: "github",
@@ -67,7 +51,7 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     sourceUrl:
       "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams",
     notes:
-      "Renders Mermaid in issues, pull requests, Markdown files and wikis. Checked on 2026-12-23 by drawing themed examples with GitHub's own renderer, which reported Mermaid 12.4.1. Init directives, frontmatter, theme variables and all three looks applied. Custom web fonts are blocked by CSP.",
+      "Renders Mermaid in issues, pull requests, Markdown files and wikis. Checked on 2026-12-23 by drawing themed examples with GitHub's own renderer, which reported Mermaid 12.4.1. Init directives, frontmatter, theme variables and all three looks applied. Themes applied at every length tried, up to 50,984 characters. Custom web fonts are blocked by CSP.",
     looksSupported: { classic: "full", neo: "full", handDrawn: "full" },
     initDirectiveSupport: "full",
     themeVariableSupport: "full",
@@ -82,9 +66,6 @@ export const RENDERER_PROFILES: RendererProfile[] = [
       "The page is light or dark, whichever the reader chose",
       "ZenUML and JSON diagrams do not draw",
     ],
-    // Measured 2026-12-23: a theme applied at every length from 564 to 50,984 characters.
-    // An earlier report of a failure at 597 characters no longer holds.
-    initDirectiveSafeLength: "unlimited",
   },
   {
     id: "gitlab",
@@ -107,8 +88,6 @@ export const RENDERER_PROFILES: RendererProfile[] = [
       "Custom web fonts blocked by CSP, so a system font applies",
       "Self-managed instances may use an older Mermaid version",
     ],
-    // The former 500 was copied from GitHub, where it proved wrong. GitLab was not measured.
-    initDirectiveSafeLength: "unverified",
   },
   {
     id: "notion",
@@ -133,9 +112,6 @@ export const RENDERER_PROFILES: RendererProfile[] = [
       "Beta and experimental diagram families may fail to render",
       "No dark-mode theming passthrough",
     ],
-    // No field data for Notion length limits.  initDirectiveSupport is already
-    // "partial" which triggers its own advisory; length ceiling unknown.
-    initDirectiveSafeLength: "unverified",
   },
   {
     id: "obsidian",
@@ -158,8 +134,6 @@ export const RENDERER_PROFILES: RendererProfile[] = [
       "To change the other colors, use a CSS snippet with Pele's variables",
       "Obsidian versions before 1.15 use Mermaid itself and apply the whole theme",
     ],
-    // Local file renderer — no backend pipeline, no network length constraint.
-    initDirectiveSafeLength: "unlimited",
   },
   {
     id: "confluence",
@@ -186,8 +160,6 @@ export const RENDERER_PROFILES: RendererProfile[] = [
       "neo and handDrawn looks not supported",
       "Cloud vs. Data Center plugin behavior may differ",
     ],
-    // Plugin-dependent — no field data for any specific plugin's length limit.
-    initDirectiveSafeLength: "unverified",
   },
   {
     id: "cli",
@@ -210,8 +182,6 @@ export const RENDERER_PROFILES: RendererProfile[] = [
       "CSS injection via --cssFile flag — not inline",
       "Requires Node.js + Chromium (Puppeteer) in CI environment",
     ],
-    // Local renderer (Puppeteer) — no backend pipeline, no length constraint.
-    initDirectiveSafeLength: "unlimited",
   },
   {
     id: "m365-loop",
@@ -237,9 +207,6 @@ export const RENDERER_PROFILES: RendererProfile[] = [
       "Avoid beta and experimental diagram families",
       "Mermaid version may lag behind current release",
     ],
-    // No field data for M365/Loop length limits.  initDirectiveSupport is
-    // already "partial" which triggers its own advisory; length ceiling unknown.
-    initDirectiveSafeLength: "unverified",
   },
 ];
 
@@ -380,9 +347,6 @@ export function rendererToScaffoldSection(rendererId: string, look?: string): st
  *
  * - "frontmatter": Mermaid v10.5+ YAML format — preferred where confirmed
  * - "init-directive": universal %%{init}%% format — safe fallback for all others
- *
- * NOTE: Safe-length ceilings for %%{init}%% are unverified for most renderers.
- * Use hedged language when surfacing limits to users; never hardcode measured numbers.
  */
 export function getRendererDefaultOutputFormat(
   rendererId: string

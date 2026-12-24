@@ -10,13 +10,11 @@ import {
   generateThemedCode,
   generatePromptScaffoldWithFormat,
   CLASSDEF_CAPABLE_FAMILIES,
-  computeInitDirectiveLength,
   resolveMermaidConfigTarget,
   type ExportOptions,
   type ScaffoldFormat,
   type MermaidLook,
 } from "@/lib/theme-engine";
-import { checkInitDirectiveLength } from "@/lib/init-directive-length";
 import { writeToClipboard } from "@/lib/clipboard";
 import { PromptScaffoldModal } from "@/components/PromptScaffoldModal";
 import { isExtractedPaletteId } from "@/lib/extractor";
@@ -226,36 +224,6 @@ export function ApplyTab({
     setFamilyHintDismissed(isHintDismissed(effectiveDetection.family));
   }, [effectiveDetection.family, hintResetToken]);
 
-  const directiveLengthAdvisory = useMemo((): string | null => {
-    if (!inputCode.trim() || !rendererProfile) return null;
-
-    const dirLength = computeInitDirectiveLength(
-      selectedPalette,
-      effectiveDetection.family,
-      look,
-      fontSize || undefined,
-      typography,
-      Object.keys(advancedMermaidConfig).length > 0 ? advancedMermaidConfig : undefined,
-      rendererTarget,
-      activeDiagramCode
-    );
-    const check = checkInitDirectiveLength(dirLength, rendererProfile);
-    if (check.status !== "caution") return null;
-
-    return `%%{init}%% directive (${check.directiveLength} chars) may exceed ${rendererProfile.shortName}'s ${check.ceiling}-char rendering limit — validate before publishing`;
-  }, [
-    inputCode,
-    activeDiagramCode,
-    rendererProfile,
-    rendererTarget,
-    selectedPalette,
-    effectiveDetection.family,
-    look,
-    fontSize,
-    typography,
-    advancedMermaidConfig,
-  ]);
-
   const exportAdvisories = useMemo((): string[] => {
     if (!inputCode.trim() || !rendererTarget) return [];
     const r = getRendererById(rendererTarget);
@@ -288,27 +256,8 @@ export function ApplyTab({
       );
     }
 
-    // Init-directive length advisory — only relevant when the output format is
-    // "init-directive" (frontmatter has no length concern) and the renderer
-    // has a measured numeric ceiling.  "unlimited" renderers are always safe;
-    // "unverified" renderers get no advisory (no data to warn on).
-    if (outputFormat === "init-directive" && directiveLengthAdvisory) {
-      advisories.push(directiveLengthAdvisory);
-    }
-
     return advisories;
-  }, [
-    inputCode,
-    selectedPalette,
-    effectiveDetection.family,
-    rendererTarget,
-    outputFormat,
-    look,
-    fontSize,
-    typography,
-    advancedMermaidConfig,
-    directiveLengthAdvisory,
-  ]);
+  }, [inputCode, selectedPalette, effectiveDetection.family, rendererTarget]);
 
   const isExtracted = isExtractedPaletteId(selectedPaletteId);
 
@@ -708,7 +657,6 @@ export function ApplyTab({
         generatePreview={handleScaffoldPreview}
         rendererTarget={rendererTarget}
         onRendererTargetChange={onRendererTargetChange}
-        directiveLengthAdvisory={directiveLengthAdvisory}
       />
     </div>
   );
