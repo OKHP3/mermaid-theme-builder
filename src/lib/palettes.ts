@@ -253,7 +253,7 @@ export const BUILTIN_PALETTES: Palette[] = [
       { key: "mainBkg", label: "Main background", value: "#fffdfa" },
       { key: "nodeBorder", label: "Node border", value: "#d94f63" },
       { key: "clusterBkg", label: "Cluster background", value: "#f9f3ef" },
-      { key: "titleColor", label: "Title color", value: "#d94f63" },
+      { key: "titleColor", label: "Title color", value: "#d02d44" },
       { key: "edgeLabelBackground", label: "Edge label bg", value: "#fff7f1" },
       { key: "fontFamily", label: "Font family", value: "Open Sans, system-ui, sans-serif" },
     ],

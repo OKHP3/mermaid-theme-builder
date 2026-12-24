@@ -380,8 +380,12 @@ test("sequence preview renders with the selected palette styles", async ({ page 
   // flowchart node attributes, so assert the computed styles users see.
   const actor = sequenceSvg.locator(".actor-top rect.actor").first();
   await expect(actor).toBeVisible();
-  await expect(actor).toHaveCSS("fill", "rgb(26, 79, 138)");
+  // Ocean Depth pairs a dark primary with dark text. The legibility guard uses
+  // the node background for actors, so one label color reads on the actor box
+  // and on the page (stick-figure actors are labeled on the page).
+  await expect(actor).toHaveCSS("fill", "rgb(219, 234, 254)");
   await expect(actor).toHaveCSS("stroke", "rgb(13, 48, 96)");
+  await expect(sequenceSvg.locator(".actor-top text").first()).toHaveCSS("fill", "rgb(61, 57, 55)");
 
   const messageLine = sequenceSvg.locator("line.messageLine0").first();
   await expect(messageLine).toHaveCount(1);

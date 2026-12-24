@@ -19,6 +19,10 @@
  *   quadrantChart — quadrant fills, title, and point colors
  *   timeline   — cScale0–cScale11 palette cycling
  *
+ * Derived text and fill pairings pass through the legibility guard in
+ * src/lib/legible-colors.ts. Invariants below allow a lightness shift of the
+ * palette color and assert the paired label stays at WCAG AA.
+ *
  * Sections
  * --------
  *   1. Snapshot per palette × fixture — pins the full %%{init} block
@@ -36,6 +40,9 @@ import { describe, it, expect } from "vitest";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
 import { BRAND_PALETTES } from "@/lib/palettes";
 import { EXAMPLE_CATALOG } from "@/data/example-library";
+import { extractTheme } from "@/lib/extractor";
+import { parseColor, rgbToHsl } from "@/lib/contrast";
+import { isLegibleOn, mixColors } from "@/lib/legible-colors";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -81,6 +88,21 @@ function familyOptions(
 /** Pull the resolved value of a color key from a palette, falling back to "". */
 function paletteColor(palette: (typeof BRAND_PALETTES)[number], key: string): string {
   return palette.colors.find((c) => c.key === key)?.value ?? "";
+}
+
+/**
+ * The legibility guard may move a derived fill in lightness only. True when
+ * `actual` is the palette color itself or the same hue at another lightness.
+ */
+function isPaletteColorOrLightnessShift(actual: string, expected: string): boolean {
+  if (actual.toLowerCase() === expected.toLowerCase()) return true;
+  const a = parseColor(actual);
+  const e = parseColor(expected);
+  if (!a || !e) return false;
+  const ha = rgbToHsl(a.r, a.g, a.b);
+  const he = rgbToHsl(e.r, e.g, e.b);
+  const hueGap = Math.min(Math.abs(ha.h - he.h), 360 - Math.abs(ha.h - he.h));
+  return hueGap <= 3 || ha.s < 0.05 || he.s < 0.05;
 }
 
 // ---------------------------------------------------------------------------
@@ -216,11 +238,13 @@ describe("pie overlay invariants", () => {
       expect(output).toContain(`"pieTitleTextColor": "${paletteColor(palette, "titleColor")}"`);
     });
 
-    it(`"${palette.name}": pieSectionTextColor = primaryTextColor`, () => {
+    it(`"${palette.name}": pieSectionTextColor reaches AA on every slice`, () => {
       const output = generateThemedCode(content, familyOptions(palette, "pie"));
-      expect(output).toContain(
-        `"pieSectionTextColor": "${paletteColor(palette, "primaryTextColor")}"`
-      );
+      const vars = extractTheme(output).themeVariables;
+      const background = paletteColor(palette, "background");
+      // Mermaid draws slices at 70% opacity over the page.
+      const slices = [1, 2, 3, 4, 5].map((n) => mixColors(vars[`pie${n}`], background, 0.7));
+      expect(isLegibleOn(vars["pieSectionTextColor"], slices)).toBe(true);
     });
   }
 });
@@ -332,7 +356,12 @@ for (const overlay of REMAINING_FAMILY_OVERLAY_MAPPINGS) {
       for (const [overlayKey, paletteKey] of Object.entries(overlay.mappings)) {
         it(`"${palette.name}": ${overlayKey} = ${paletteKey}`, () => {
           const output = generateThemedCode(content, familyOptions(palette, overlay.family));
-          expect(output).toContain(`"${overlayKey}": "${paletteColor(palette, paletteKey)}"`);
+          const actual = extractTheme(output).themeVariables[overlayKey];
+          // Derived colors keep the palette hue. The legibility guard may
+          // shift lightness so the paired label reaches AA.
+          expect(isPaletteColorOrLightnessShift(actual, paletteColor(palette, paletteKey))).toBe(
+            true
+          );
         });
       }
     }
