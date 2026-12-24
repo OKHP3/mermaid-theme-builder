@@ -53,6 +53,18 @@ How it measures, in `src/lib/legibility.ts`:
 4. Compute the WCAG contrast ratio from the two resulting 8-bit colors. The
    ratio shown can be reproduced from the two hex values with any contrast tool.
 
+Two cases need care, and both are handled:
+
+- **Faded groups.** When a label and its shape share an ancestor with
+  `opacity`, SVG paints the group at full strength and fades it as one layer.
+  The label is resolved the same way, so a readable label inside a faded group
+  is not reported as failing.
+- **HTML labels.** A label inside `foreignObject` can paint its own CSS
+  background. Those backgrounds are composited over the SVG shapes before the
+  ratio is computed. Each HTML element is treated as a group, so an ancestor's
+  opacity fades the text and the background together. A CSS background image
+  or gradient counts as not measured.
+
 The check reads what the renderer drew. It needs no model of Mermaid internals,
 so it keeps working when a Mermaid release changes how a variable is used.
 
