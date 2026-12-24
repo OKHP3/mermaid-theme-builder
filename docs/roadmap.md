@@ -2,6 +2,8 @@
 
 ## Revitalization status (2026-12-23)
 
+Version 0.14.0 brings reuse to whole Markdown documents. Authors can preview a switch, protect existing configuration, measure legibility, and take the style brief to another document. See [document themes](document-themes.md) for acceptance criteria and limits. Next, verify representative outputs in destination hosts and observe whether authors need fewer correction prompts.
+
 Version 0.13.0 adds a measured legibility check, a legibility guard in the theme engine, and color vision simulation. A browser sweep of every built-in theme and gallery example found 1,135 of 8,436 labels below WCAG AA in 0.12.1. The guard brings that to 10, all in one example that hard-codes its own label colors. Saved themes and export formats are unchanged; derived family colors in exported code may differ where the old pairing was unreadable. See [legibility check and guard](legibility.md). Tag and Pages status establish release, not this note.
 
 The 0.12.1 patch keeps destination controls and syntax guidance readable in narrow source panes. It retains the 0.12.0 renderer and stored themes.

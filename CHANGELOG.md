@@ -1,5 +1,17 @@
 ## [Unreleased]
 
+---
+
+## [0.14.0] - 2026-12-23
+
+### Added
+- Apply one theme to multiple diagrams in a Markdown document. Preview the original and themed diagrams, compare measured label contrast, and choose which changes to include.
+- Copy or save the resulting Markdown with prose, existing settings, and skipped diagrams intact. Reapply another theme without stacking generated headers.
+- Save a reusable style brief with the selected families' headers and a separate JSON report with counts and contrast measurements. Both omit diagram bodies.
+
+### Compatibility
+- Checks run locally in Mermaid 13.0.0. Legacy exports use a Mermaid 13 equivalent for preview. Verify the result in the destination renderer. Existing single-diagram exports and saved themes keep their formats.
+
 ### Fixed
 - Measure labels inside a faded group the way SVG draws them. A readable label that shares an `opacity` group with its shape is no longer reported below AA.
 - Include CSS backgrounds painted by HTML labels in the contrast measurement. A label on a CSS gradient or image counts as not measured.
