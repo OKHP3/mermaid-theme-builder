@@ -340,8 +340,8 @@ export function ExportToolbar({
 
           {resolveMermaidConfigTarget(exportOptions) === "legacy" && rendererProfile && (
             <p className="px-3 py-2 text-xs text-muted-foreground border-b border-border">
-              The preview uses Mermaid 13. Code for {rendererProfile.shortName} uses older
-              configuration keys. Check the colors and layout there before publishing.
+              The preview uses Mermaid 13. {rendererProfile.shortName} may draw this a little
+              differently, so check it there before you publish.
             </p>
           )}
 

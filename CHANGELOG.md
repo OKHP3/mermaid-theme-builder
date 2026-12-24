@@ -33,6 +33,7 @@
 - The preview follows the chosen destination and can show a light page, a dark page or the theme's background.
 - **Compare samples** shows all 34 themeable diagram types at once, in the theme you are editing.
 - Every Mermaid 13 diagram type with its own color variables is themed, with text colors chosen to be readable on their fill.
+- Compose and Apply give the diagram more room. On a 1280 by 800 screen the Apply preview was 152 pixels high and is now 416.
 - "Primary (nodes)" is now **Primary** and "Main background" is now **Node fill**, because Mermaid fills flowchart, class and ER nodes from `mainBkg`.
 - Preflight warns when a destination's Mermaid is too old for the diagram type. The oldest version for each type was measured on every minor release from 10.2 to 13.0. A `c4-beta` diagram gets a note that only Mermaid 13 draws it.
 - The 500-character warning for GitHub theme directives is gone. On 2026-12-23 GitHub applied a theme at every length tested, from 564 to 50,984 characters.

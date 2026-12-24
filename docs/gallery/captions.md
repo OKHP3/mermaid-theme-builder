@@ -1,41 +1,39 @@
-# Product Hunt Gallery — Captions & Alt Text
+# Product Hunt Gallery: Captions and Alt Text
 
-Screenshots for the Product Hunt listing gallery.
-Captured at 1280×800. All images saved as PNG.
+Screenshots for the Product Hunt listing, taken from version 0.13.0 at 1280×800 with
+`node scripts/capture-gallery.mjs`. Take them again when the app changes.
 
 ---
 
-## 01 — Apply Tab, GitHub Renderer, Init Directive
+## 01: Apply tab, a themed flowchart for GitHub
 
 **Filename:** `01-apply-palette-github-init.png`
 
 **Caption:**
-> Renderer-aware export: pick GitHub, Obsidian, or mermaid.live — get profiled code
+> Renderer-aware export: pick GitHub, Obsidian, or mermaid.live and get profiled code
 
 **Alt text:**
-> Mermaid Theme Builder Apply tab with the OKHP3 brand palette selected, GitHub renderer
-> chosen from the Target dropdown, a flowchart rendered with the dark navy-and-orange
-> brand theme, and the %%{init}%% format button active in the export toolbar.
+> Apply tab with the OKHP3 theme selected and GitHub chosen as the target. The flowchart
+> source is on the left, and the same flowchart is drawn on the right with orange outlines
+> on dark navy.
 
 ---
 
-## 02 — Apply Tab, Export Preview Open, Directive-Length Advisory
+## 02: Apply tab, export preview open
 
-**Filename:** `02-apply-export-preview-advisory.png`
+**Filename:** `02-apply-export-preview.png`
 
 **Caption:**
-> Export preview with advisory: see exact output before you copy
+> Export preview: see exact output before you copy
 
 **Alt text:**
-> Apply tab export preview pane open showing the full %%{init}%% directive output with
-> an amber advisory banner reading "%%{init}%% directive exceeds GitHub's ~500-char limit
-> — validate before publishing, or switch to YAML frontmatter."
-
-This capture predates v0.13.0, which removed the GitHub length warning. Recapture it before use.
+> Apply tab scrolled to the export preview, which shows YAML front matter with the theme
+> colors for GitHub. Below it are buttons for the live editor, styled code, Markdown,
+> prompt scaffold and download.
 
 ---
 
-## 03 — Compose Tab, Live Branded Diagram
+## 03: Compose tab, live diagram
 
 **Filename:** `03-compose-branded-diagram.png`
 
@@ -43,13 +41,12 @@ This capture predates v0.13.0, which removed the GitHub length warning. Recaptur
 > Live branded preview: theme a flowchart, sequence, or ER diagram in real time
 
 **Alt text:**
-> Mermaid Theme Builder Compose tab showing a live flowchart rendered with the OKHP3
-> brand palette (dark navy nodes, orange accents), with the Colors accordion expanded
-> and palette swatches visible in the left panel alongside a real-time diagram preview.
+> Compose tab with the Colors section open on the left and a flowchart on the right, drawn
+> in the OKHP3 theme.
 
 ---
 
-## 04 — Extract Tab, Pasted Code, Extracted Palette Variables
+## 04: Extract tab, colors read from pasted code
 
 **Filename:** `04-extract-palette-variables.png`
 
@@ -57,23 +54,31 @@ This capture predates v0.13.0, which removed the GitHub length warning. Recaptur
 > Extract: reverse-engineer any Mermaid theme from code you didn't write
 
 **Alt text:**
-> Extract tab with a Mermaid flowchart containing an embedded %%{init}%% theme block
-> pasted in the input area. Below it, 15 extracted theme variables are shown as colour
-> swatches (Primary, Primary text, Primary border, Secondary, etc.) alongside a live
-> re-themed diagram preview.
+> Extract tab with a themed flowchart pasted into the input. Below it, 15 theme variables
+> are listed with color swatches, beside a preview of the diagram in the same colors.
 
 ---
 
-## 05 — Reference Tab, Renderer × Family Capability Matrix
+## 05: Reference tab, what each color controls
 
-**Filename:** `05-reference-capability-matrix.png`
+**Filename:** `05-reference-color-coverage.png`
 
 **Caption:**
-> 31 diagram families × 5 renderers: see exactly which variables have effect where
+> See which colors each diagram type reads
 
 **Alt text:**
-> Reference tab Renderer Parity Matrix section expanded to show an 8-renderer ×
-> capability table. Rows list mermaid.live, GitHub, GitLab, Notion, Obsidian,
-> Confluence, CLI/mmdc, and M365/Loop. Columns show Classic look, Neo look,
-> Hand-Drawn look, init directive, themeVars, classDef, CSS, and fonts support,
-> each cell colour-coded Full (green), Partial (amber), or None (red).
+> Reference tab with a table of diagram types and theme colors. A check mark shows that
+> changing the color changes that type of diagram.
+
+---
+
+## 06: Compose tab, every diagram type in one theme
+
+**Filename:** `06-compose-compare-samples.png`
+
+**Caption:**
+> One theme, 34 diagram types: change a color and they all follow
+
+**Alt text:**
+> Compose tab with a grid of small diagrams in the OKHP3 theme: flowchart, sequence, class,
+> state, ER, user journey, Gantt, pie, quadrant, requirement, Git graph and more.

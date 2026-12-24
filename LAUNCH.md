@@ -19,7 +19,7 @@ Complete every item before triggering any post.
 - [ ] agenticskills.io submission completed (see `DISTRIBUTION.md`)
 - [ ] agentskills.my submission completed (see `DISTRIBUTION.md`)
 - [ ] overkillhill.com project page confirmed live at v1.0.0 (bump after version cut)
-- [ ] Product Hunt gallery screenshots captured (see Gallery Plan section below)
+- [x] Product Hunt gallery screenshots captured for 0.13.0 (see Gallery Plan section below)
 - [ ] README screenshot updated to show v1.0.0 UI (Apply tab with format toggle)
 - [ ] Demo GIF or short video ready (optional but significantly improves PH conversion)
 
@@ -228,11 +228,12 @@ Capture screenshots in this order. Each should be at 1280×800 or 1440×900.
 
 | # | Tab/State | What to show | Caption |
 |---|-----------|--------------|---------|
-| 1 | Apply tab | Palette picker open, a brand palette selected, code panel showing init directive for GitHub renderer | "Renderer-aware export: pick GitHub, Obsidian, or mermaid.live — get profiled code" |
+| 1 | Apply tab | Palette picker open, a brand palette selected, code panel showing init directive for GitHub renderer | "Renderer-aware export: pick GitHub, Obsidian, or mermaid.live and get profiled code" |
 | 2 | Apply tab | Export preview pane open | "Export preview: see exact output before you copy" |
 | 3 | Compose tab | Live diagram rendering with a custom palette applied | "Live branded preview: theme a flowchart, sequence, or ER diagram in real time" |
 | 4 | Extract tab | Existing Mermaid code pasted, palette variables extracted | "Extract: reverse-engineer any Mermaid theme from code you didn't write" |
 | 5 | Reference tab | What each color controls, open | "See which colors each diagram type reads" |
+| 6 | Compose tab | Compare samples, open | "One theme, 34 diagram types: change a color and they all follow" |
 
 **Video / GIF**
 File: `docs/demo-apply-tab-loop.mp4` (1280×720, H.264, ~21 s, ~671 KB)

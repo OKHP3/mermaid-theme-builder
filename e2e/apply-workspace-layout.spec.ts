@@ -95,6 +95,18 @@ test("Promoted copy action exports the current styled code", async ({ page, cont
   await expect(page.getByRole("button", { name: "Copy code", exact: true })).toBeDisabled();
 });
 
+for (const [tab, preview] of [
+  ["apply", ".theme-workbench-preview [data-print-only]"],
+  ["compose", ".studio-preview"],
+]) {
+  test(`The ${tab} preview has room for a readable diagram on a laptop`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`./#${tab}`);
+    const height = async () => (await page.locator(preview).boundingBox())?.height ?? 0;
+    await expect.poll(height).toBeGreaterThan(320);
+  });
+}
+
 test("A saved export pane does not collapse the desktop diagram preview", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.addInitScript(() => localStorage.setItem("mtb.exportPreview.open", "true"));

@@ -8,11 +8,9 @@
  * supportsClassDef no longer drives the open/closed state of sections.
  *
  * Also covers (regression guard):
- *   - RPM inactive badge: visible when section is collapsed + supportsClassDef=false,
- *     hidden when the section is open
- *   - Class Library inactive badge: same rule as RPM
- *   - Both badges re-appear when the exclusive accordion closes a section to
- *     make room for another section opening
+ *   - Class Library inactive badge: visible when section is collapsed + supportsClassDef=false,
+ *     hidden when the section is open, and back when the exclusive accordion closes it
+ *   - The Renderer Parity Matrix compares destinations, so it never has the badge
  *
  * Strategy
  * --------
@@ -232,52 +230,13 @@ describe("Reference tab accordion — exclusive expand", () => {
 });
 
 // ---------------------------------------------------------------------------
-// 4. RPM inactive badge (regression guard)
+// 4. The Renderer Parity Matrix compares destinations, whatever the diagram
 // ---------------------------------------------------------------------------
 
-describe("Reference tab — RPM inactive badge visibility", () => {
-  it("badge is present inside RPM summary when supportsClassDef is false", () => {
-    render(createElement(ReferenceTab, { ...BASE_PROPS, supportsClassDef: false }));
-    expect(hasBadgeIn(getRpmDetails())).toBe(true);
-  });
-
-  it("badge is absent from RPM summary when supportsClassDef is true", () => {
-    render(createElement(ReferenceTab, { ...BASE_PROPS, supportsClassDef: true }));
+describe("Reference tab — RPM has no inactive badge", () => {
+  it.each([true, false])("when supportsClassDef is %s", (supportsClassDef) => {
+    render(createElement(ReferenceTab, { ...BASE_PROPS, supportsClassDef }));
     expect(hasBadgeIn(getRpmDetails())).toBe(false);
-  });
-
-  it("badge appears when supportsClassDef transitions from true to false", () => {
-    const { rerender } = render(
-      createElement(ReferenceTab, { ...BASE_PROPS, supportsClassDef: true })
-    );
-    expect(hasBadgeIn(getRpmDetails())).toBe(false);
-
-    rerender(createElement(ReferenceTab, { ...BASE_PROPS, supportsClassDef: false }));
-    expect(hasBadgeIn(getRpmDetails())).toBe(true);
-  });
-
-  it("badge disappears when supportsClassDef transitions from false to true", () => {
-    const { rerender } = render(
-      createElement(ReferenceTab, { ...BASE_PROPS, supportsClassDef: false })
-    );
-    expect(hasBadgeIn(getRpmDetails())).toBe(true);
-
-    rerender(createElement(ReferenceTab, { ...BASE_PROPS, supportsClassDef: true }));
-    expect(hasBadgeIn(getRpmDetails())).toBe(false);
-  });
-
-  it("badge hides when RPM section is manually expanded while supportsClassDef is false", () => {
-    render(createElement(ReferenceTab, { ...BASE_PROPS, supportsClassDef: false }));
-    const rpmDetails = getRpmDetails();
-
-    expect(hasBadgeIn(rpmDetails)).toBe(true);
-
-    act(() => {
-      rpmDetails.open = true;
-      fireEvent(rpmDetails, new Event("toggle"));
-    });
-
-    expect(hasBadgeIn(rpmDetails)).toBe(false);
   });
 });
 
@@ -322,42 +281,23 @@ describe("Reference tab — Class Library inactive badge visibility", () => {
 });
 
 // ---------------------------------------------------------------------------
-// 6. Combined RPM + Class Library badge behavior — exclusive accordion
+// 6. Class Library badge with the exclusive accordion
 // ---------------------------------------------------------------------------
 
-describe("Reference tab — RPM and Class Library badges with exclusive accordion", () => {
-  /**
-   * Regression guard for the exclusive accordion + badge interaction.
-   *
-   * When supportsClassDef=false, the "inactive" badge is visible on any
-   * collapsed section. Opening RPM hides the RPM badge. Then opening CL
-   * (exclusive accordion) forces RPM to auto-close — which re-shows the RPM
-   * badge (because RPM is now collapsed again) while hiding the CL badge.
-   */
-  it("RPM badge re-appears when exclusive accordion closes RPM to open CL", () => {
+describe("Reference tab — Class Library badge with exclusive accordion", () => {
+  it("re-appears when opening RPM closes the Class Library", () => {
     render(createElement(ReferenceTab, { ...BASE_PROPS, supportsClassDef: false }));
-
     const rpmDetails = getRpmDetails();
     const clDetails = getClassLibraryDetails();
+    const open = (details: HTMLDetailsElement) =>
+      act(() => {
+        details.open = true;
+        fireEvent(details, new Event("toggle"));
+      });
 
-    expect(hasBadgeIn(rpmDetails)).toBe(true);
-    expect(hasBadgeIn(clDetails)).toBe(true);
-
-    // Expand RPM → RPM badge hides, CL badge stays.
-    act(() => {
-      rpmDetails.open = true;
-      fireEvent(rpmDetails, new Event("toggle"));
-    });
-    expect(hasBadgeIn(rpmDetails)).toBe(false);
-    expect(hasBadgeIn(clDetails)).toBe(true);
-
-    // Expand CL → exclusive accordion closes RPM, so RPM badge re-appears;
-    // CL badge disappears because CL is now open.
-    act(() => {
-      clDetails.open = true;
-      fireEvent(clDetails, new Event("toggle"));
-    });
-    expect(hasBadgeIn(rpmDetails)).toBe(true);
+    open(clDetails);
     expect(hasBadgeIn(clDetails)).toBe(false);
+    open(rpmDetails);
+    expect(hasBadgeIn(clDetails)).toBe(true);
   });
 });

@@ -485,10 +485,10 @@ export function AppShell() {
     setOpenDistributionRenderer(rendererId);
   }, []);
 
-  const supportsClassDef = useMemo(
-    () => CLASSDEF_CAPABLE_FAMILIES.includes(detectDiagram(inputCode).family),
-    [inputCode]
-  );
+  const supportsClassDef = useMemo(() => {
+    const { family } = detectDiagram(inputCode);
+    return family === "unknown" || CLASSDEF_CAPABLE_FAMILIES.includes(family);
+  }, [inputCode]);
   const tabsRef = useRef<HTMLDivElement>(null);
   const { mode: themeMode, cycle: cycleThemeMode } = useThemeMode();
 
