@@ -61,7 +61,9 @@ Two cases need care, and both are handled:
   is not reported as failing.
 - **HTML labels.** A label inside `foreignObject` can paint its own CSS
   background. Those backgrounds are composited over the SVG shapes before the
-  ratio is computed. A CSS background image or gradient counts as not measured.
+  ratio is computed. Each HTML element is treated as a group, so an ancestor's
+  opacity fades the text and the background together. A CSS background image
+  or gradient counts as not measured.
 
 The check reads what the renderer drew. It needs no model of Mermaid internals,
 so it keeps working when a Mermaid release changes how a variable is used.

@@ -6,6 +6,7 @@ import {
   buildContrastGrid,
   declaredCanvas,
   describeReport,
+  resolveHtmlLabelColors,
   resolveLabelColors,
   suggestTextFix,
   summarizePairs,
@@ -238,5 +239,74 @@ describe("resolveLabelColors", () => {
       shared: 0,
     });
     expect(toHex(colors.background)).toBe("#000000");
+  });
+});
+
+describe("resolveHtmlLabelColors", () => {
+  const white = { r: 255, g: 255, b: 255, a: 1 };
+  const black = { r: 0, g: 0, b: 0, a: 1 };
+
+  it("reports no painted background when no element has one", () => {
+    const colors = resolveHtmlLabelColors({
+      text: black,
+      levels: [{ opacity: 1 }, { background: { ...white, a: 0 }, opacity: 1 }],
+      outerOpacity: 1,
+      backdrop: white,
+    });
+    expect(colors.painted).toBe(false);
+    expect(toHex(colors.background)).toBe("#ffffff");
+    expect(toHex(colors.foreground)).toBe("#000000");
+  });
+
+  it("uses a CSS background the label paints over the SVG backdrop", () => {
+    // White text on a white CSS background over a black SVG shape is 1:1.
+    const colors = resolveHtmlLabelColors({
+      text: white,
+      levels: [{ background: white, opacity: 1 }],
+      outerOpacity: 1,
+      backdrop: black,
+    });
+    expect(colors.painted).toBe(true);
+    expect(contrastRatio(colors.foreground, colors.background)).toBeCloseTo(1, 5);
+  });
+
+  it("fades the background and the text together under an ancestor's opacity", () => {
+    // White text on a black background, inside a transparent parent at 50%
+    // opacity, over a white backdrop. The browser paints white on mid gray.
+    const colors = resolveHtmlLabelColors({
+      text: white,
+      levels: [{ background: black, opacity: 1 }, { opacity: 0.5 }],
+      outerOpacity: 1,
+      backdrop: white,
+    });
+    expect(toHex(colors.background)).toBe("#808080");
+    expect(toHex(colors.foreground)).toBe("#ffffff");
+    expect(contrastRatio(colors.foreground, colors.background)).toBeCloseTo(3.95, 1);
+  });
+
+  it("applies opacity from the foreignObject and its SVG ancestors to both", () => {
+    const colors = resolveHtmlLabelColors({
+      text: white,
+      levels: [{ background: black, opacity: 1 }],
+      outerOpacity: 0.5,
+      backdrop: white,
+    });
+    expect(toHex(colors.background)).toBe("#808080");
+    expect(toHex(colors.foreground)).toBe("#ffffff");
+  });
+
+  it("composites nested translucent backgrounds from the label outward", () => {
+    const colors = resolveHtmlLabelColors({
+      text: black,
+      levels: [
+        { background: { ...white, a: 0.5 }, opacity: 1 },
+        { background: black, opacity: 1 },
+      ],
+      outerOpacity: 1,
+      backdrop: white,
+    });
+    // 50% white over opaque black is mid gray. Opaque black text stays black.
+    expect(toHex(colors.background)).toBe("#808080");
+    expect(toHex(colors.foreground)).toBe("#000000");
   });
 });

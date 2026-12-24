@@ -341,29 +341,91 @@ export function resolveLabelColors(layers: LabelLayers): { foreground: Rgba; bac
   };
 }
 
+/** Source-over for two colors that may both be translucent. */
+function layerOver(top: Rgba, bottom: Rgba): Rgba {
+  const alpha = top.a + bottom.a * (1 - top.a);
+  if (alpha <= 0) return { r: 0, g: 0, b: 0, a: 0 };
+  const mix = (t: number, u: number) => (t * top.a + u * bottom.a * (1 - top.a)) / alpha;
+  return { r: mix(top.r, bottom.r), g: mix(top.g, bottom.g), b: mix(top.b, bottom.b), a: alpha };
+}
+
+export interface HtmlLabelLevel {
+  /** CSS background color of this element. Absent or transparent when it paints none. */
+  background?: Rgba | null;
+  /** CSS opacity of this element, 0 to 1. */
+  opacity: number;
+}
+
+export interface HtmlLabelLayers {
+  /** Text color, with the alpha of the color value only. */
+  text: Rgba;
+  /** The label element first, then each ancestor up to the foreignObject. */
+  levels: HtmlLabelLevel[];
+  /** Combined opacity of the foreignObject and its SVG ancestors. */
+  outerOpacity: number;
+  /** Opaque color the SVG paints behind the label. */
+  backdrop: Rgba;
+}
+
 /**
- * CSS backgrounds painted by an HTML label and its ancestors inside a
- * foreignObject, composited over the SVG background. Returns null when a
- * background image or gradient makes the result unmeasurable.
+ * The text and background colors a viewer sees for an HTML label.
+ *
+ * Each element is a group: its background and its children are painted
+ * together, then faded by its opacity. Walking outward from the label keeps
+ * the text and the background inside the same groups, so an ancestor's opacity
+ * fades both of them instead of only the text. Returns `painted: false` when
+ * no element paints a background at the label.
  */
-function htmlLabelBackground(node: Element, base: Rgba): { color: Rgba; painted: boolean } | null {
-  const chain: Element[] = [];
-  for (let el: Element | null = node; el; el = el.parentElement) {
-    if (el.tagName.toLowerCase() === "foreignobject") break;
-    chain.push(el);
-  }
-  let color = base;
+export function resolveHtmlLabelColors(layers: HtmlLabelLayers): {
+  foreground: Rgba;
+  background: Rgba;
+  painted: boolean;
+} {
+  const clear: Rgba = { r: 0, g: 0, b: 0, a: 0 };
+  // What the current group has painted at a text pixel and at a pixel beside it.
+  let textPixel: Rgba = layers.text;
+  let besidePixel: Rgba = clear;
   let painted = false;
-  for (let i = chain.length - 1; i >= 0; i--) {
-    const style = getComputedStyle(chain[i]);
-    if (style.backgroundImage && style.backgroundImage !== "none") return null;
-    const bg = parseColor(style.backgroundColor);
-    if (!bg || bg.a <= 0.01) continue;
-    const own = Number.parseFloat(style.opacity);
-    color = compositeOver({ ...bg, a: bg.a * (Number.isFinite(own) ? own : 1) }, color);
-    painted = true;
+  for (const level of layers.levels) {
+    const own = level.background && level.background.a > 0.01 ? level.background : null;
+    if (own) {
+      painted = true;
+      textPixel = layerOver(textPixel, own);
+      besidePixel = layerOver(besidePixel, own);
+    }
+    const opacity = Math.min(1, Math.max(0, level.opacity));
+    textPixel = { ...textPixel, a: textPixel.a * opacity };
+    besidePixel = { ...besidePixel, a: besidePixel.a * opacity };
   }
-  return { color, painted };
+  const outer = Math.min(1, Math.max(0, layers.outerOpacity));
+  return {
+    foreground: compositeOver({ ...textPixel, a: textPixel.a * outer }, layers.backdrop),
+    background: compositeOver({ ...besidePixel, a: besidePixel.a * outer }, layers.backdrop),
+    painted,
+  };
+}
+
+/**
+ * Background and opacity of an HTML label and each ancestor inside its
+ * foreignObject, label first. Returns null when a background image or
+ * gradient makes the result unmeasurable.
+ */
+function htmlLabelLevels(
+  node: Element
+): { levels: HtmlLabelLevel[]; container: Element | null } | null {
+  const levels: HtmlLabelLevel[] = [];
+  let el: Element | null = node;
+  for (; el; el = el.parentElement) {
+    if (el.tagName.toLowerCase() === "foreignobject") break;
+    const style = getComputedStyle(el);
+    if (style.backgroundImage && style.backgroundImage !== "none") return null;
+    const opacity = Number.parseFloat(style.opacity);
+    levels.push({
+      background: parseColor(style.backgroundColor),
+      opacity: Number.isFinite(opacity) ? opacity : 1,
+    });
+  }
+  return { levels, container: el };
 }
 
 function pairKey(label: MeasuredLabel): string {
@@ -493,17 +555,20 @@ export function measureSvgLegibility(
 
     if (candidate.html) {
       // An HTML label can paint its own CSS background over the SVG shapes.
-      const html = htmlLabelBackground(candidate.element, colors.background);
+      const html = htmlLabelLevels(candidate.element);
       if (!html) {
         unmeasured += 1;
         continue;
       }
-      if (html.painted) {
+      const resolved = resolveHtmlLabelColors({
+        text: parsedText,
+        levels: html.levels,
+        outerOpacity: html.container ? opacityChain(html.container, svg, opacityCache) : 1,
+        backdrop: colors.background,
+      });
+      if (resolved.painted) {
         onCanvas = false;
-        colors = {
-          background: html.color,
-          foreground: compositeOver({ ...parsedText, a: Math.min(1, textAlpha) }, html.color),
-        };
+        colors = { foreground: resolved.foreground, background: resolved.background };
       }
     }
 
