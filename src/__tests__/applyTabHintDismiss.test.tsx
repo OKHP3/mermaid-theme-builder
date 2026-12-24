@@ -64,7 +64,6 @@ const BASE_PROPS = {
   customColors: {} as Record<string, import("@/lib/palettes").ThemeColor[]>,
   onColorChange: noop,
   onResetPalette: noop,
-  onResetColor: noop,
   hasCustomizations: false,
   inputCode: FLOWCHART,
   onInputChange: noop,
@@ -103,7 +102,7 @@ afterEach(() => {
 // ---------------------------------------------------------------------------
 
 function hintPanelVisible(): boolean {
-  return screen.queryByRole("note", { name: "Syntax tips for flowchart" }) !== null;
+  return screen.queryByRole("note", { name: "Syntax tips for Flowchart" }) !== null;
 }
 
 function restoreButtonVisible(): boolean {
@@ -137,7 +136,7 @@ describe("ApplyTab hint — dismiss and restore flow", () => {
     expect(hintPanelVisible()).toBe(true);
     expect(restoreButtonVisible()).toBe(false);
 
-    const dismissBtn = screen.getByRole("button", { name: "Dismiss flowchart syntax tip" });
+    const dismissBtn = screen.getByRole("button", { name: "Dismiss Flowchart syntax tip" });
     await act(async () => {
       fireEvent.click(dismissBtn);
     });
@@ -150,7 +149,7 @@ describe("ApplyTab hint — dismiss and restore flow", () => {
     const onResetSyntaxHints = vi.fn();
     render(createElement(ApplyTab, { ...BASE_PROPS, onResetSyntaxHints }));
 
-    const dismissBtn = screen.getByRole("button", { name: "Dismiss flowchart syntax tip" });
+    const dismissBtn = screen.getByRole("button", { name: "Dismiss Flowchart syntax tip" });
     await act(async () => {
       fireEvent.click(dismissBtn);
     });
@@ -175,7 +174,7 @@ describe("ApplyTab hint — dismiss and restore flow", () => {
     );
 
     // Dismiss the hint
-    const dismissBtn = screen.getByRole("button", { name: "Dismiss flowchart syntax tip" });
+    const dismissBtn = screen.getByRole("button", { name: "Dismiss Flowchart syntax tip" });
     await act(async () => {
       fireEvent.click(dismissBtn);
     });
@@ -208,7 +207,7 @@ describe("ApplyTab hint — family switching while restore button is visible", (
   it("hides the restore button when switching to a family with no hint", async () => {
     const { rerender } = render(createElement(ApplyTab, BASE_PROPS));
 
-    const dismissBtn = screen.getByRole("button", { name: "Dismiss flowchart syntax tip" });
+    const dismissBtn = screen.getByRole("button", { name: "Dismiss Flowchart syntax tip" });
     await act(async () => {
       fireEvent.click(dismissBtn);
     });
@@ -229,7 +228,7 @@ describe("ApplyTab hint — family switching while restore button is visible", (
 
     const { rerender } = render(createElement(ApplyTab, BASE_PROPS));
 
-    const dismissBtn = screen.getByRole("button", { name: "Dismiss flowchart syntax tip" });
+    const dismissBtn = screen.getByRole("button", { name: "Dismiss Flowchart syntax tip" });
     await act(async () => {
       fireEvent.click(dismissBtn);
     });
@@ -245,7 +244,7 @@ describe("ApplyTab hint — family switching while restore button is visible", (
   it("shows the hint panel and hides the restore button when switching to an undismissed family", async () => {
     const { rerender } = render(createElement(ApplyTab, BASE_PROPS));
 
-    const dismissBtn = screen.getByRole("button", { name: "Dismiss flowchart syntax tip" });
+    const dismissBtn = screen.getByRole("button", { name: "Dismiss Flowchart syntax tip" });
     await act(async () => {
       fireEvent.click(dismissBtn);
     });
@@ -258,6 +257,6 @@ describe("ApplyTab hint — family switching while restore button is visible", (
     });
 
     expect(restoreButtonVisible()).toBe(false);
-    expect(screen.queryByRole("note", { name: "Syntax tips for sequenceDiagram" })).not.toBeNull();
+    expect(screen.queryByRole("note", { name: "Syntax tips for Sequence Diagram" })).not.toBeNull();
   });
 });

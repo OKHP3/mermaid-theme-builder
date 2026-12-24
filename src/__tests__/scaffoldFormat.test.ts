@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { generatePromptScaffoldWithFormat, type ExportOptions } from "@/lib/theme-engine";
+import { generatePromptScaffoldWithFormat } from "@/lib/prompt-scaffold";
+import type { ExportOptions } from "@/lib/theme-engine";
 import { resolveScaffoldFormat } from "@/lib/scaffold-prefs";
 import { BRAND_PALETTES } from "@/lib/palettes";
 

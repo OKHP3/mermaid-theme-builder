@@ -185,7 +185,8 @@ This repo is a TypeScript / Vite / React / Tailwind v4 web application. It uses
 a flat layout: `src/` is at the repo root. The presence of `pnpm-workspace.yaml`
 and `artifacts/mermaid-theme-builder/` is Replit scaffolding and does not indicate
 a monorepo. The actual application package is the root `package.json`, named
-`@workspace/mermaid-theme-builder`.
+`@workspace/mermaid-theme-builder`. `artifacts/mermaid-theme-workbench/` is a
+separate workspace package with its own tests.
 
 `artifacts/mermaid-theme-builder/.replit-artifact/artifact.toml` is a required
 Replit platform registration file. The surrounding artifact directory also
@@ -200,6 +201,7 @@ Do not delete the artifact registration or its supporting package files.
 |   |   |-- ci.yml                    typecheck, unit tests, lint
 |   |   |-- deploy-pages.yml          GitHub Pages build and deploy (active)
 |   |   |-- e2e.yml                   Playwright end-to-end tests
+|   |   |-- foundation-updates.yml    exact-pin update proposals
 |   |   |-- link-check.yml            internal Markdown link checker
 |   |   |-- release-gate.yml          CHANGELOG entry check on tag push
 |   |   |-- skill-tests.yml           Node.js skill package tests
@@ -219,27 +221,27 @@ Do not delete the artifact registration or its supporting package files.
 |-- LICENSE
 |-- README.md
 |-- artifacts/
-|   +-- mermaid-theme-builder/
-|       +-- .replit-artifact/
-|           +-- artifact.toml         Replit platform registration only -- not source code
-|       +-- package.json              Replit workspace package shell
-|       +-- public/opengraph.jpg      Replit artifact preview asset
+|   |-- mermaid-theme-builder/
+|   |   |-- .replit-artifact/
+|   |   |   +-- artifact.toml         Replit platform registration only -- not source code
+|   |   |-- package.json              Replit workspace package shell
+|   |   +-- public/opengraph.jpg      Replit artifact preview asset
+|   +-- mermaid-theme-workbench/      separate workspace package
 |-- .canvas/                  Replit Canvas asset metadata
 |-- docs/                     human-authored design, product, and process docs
 |-- e2e/                      Playwright end-to-end test specs
 |-- examples/                 .mmd authoring reference files (not compiled;
 |                             content is inlined into src/data/example-library.ts)
 |-- index.html                Vite entry point
-|-- package.json              app package (@workspace/mermaid-theme-builder v0.5.0)
+|-- package.json              app package (@workspace/mermaid-theme-builder)
 |-- playwright.config.ts
 |-- pnpm-lock.yaml
 |-- pnpm-workspace.yaml       Replit scaffold + catalog: version pins
 |-- public/                   static assets (copied verbatim into dist/public/ by Vite)
 |-- replit.md                 Replit-specific project notes
 |-- scripts/                  build and maintenance scripts
-|-- .agents/
-|   +-- skills/
-|       +-- okhp3-mermaid-theme-builder/  headless skill package for this app
+|-- skills/                   distributable agent skills; okhp3-mermaid-theme-builder/
+|                             is the headless skill package for this app
 |-- src/                      APPLICATION SOURCE (all app code lives here)
 |   |-- __tests__/            unit and component tests (Vitest)
 |   |   +-- __snapshots__/    generated snapshots (regenerable; gitignore or accept)
@@ -287,24 +289,25 @@ Current state as surveyed 2026-12-23.
 | Directory | Current state | Notes |
 | ----------------------------- | --------------------------------------------- | --------------------------------------------------- |
 | `src/` | Full application source | All app code; see structure above |
-| `src/__tests__/` | 110 unit and component test files | Includes document theme and rendering tests |
-| `src/__tests__/__snapshots__/` | 5 snapshot files | Generated; safe to delete and regenerate |
-| `src/components/` | 22 React component files | PascalCase .tsx |
-| `src/data/` | 5 TypeScript data modules | mermaid-capabilities.ts is the capability registry |
+| `src/__tests__/` | 125 unit and component test files | Hand-authored; `src/lib/` also holds one test |
+| `src/__tests__/__snapshots__/` | Snapshot files | Generated; safe to delete and regenerate |
+| `src/components/` | 24 React components | All PascalCase .tsx |
+| `src/data/` | 7 TypeScript modules and 2 JSON files | mermaid-capabilities.ts is the capability registry; the JSON files are measured from Mermaid by tests |
 | `src/hooks/` | 3 hooks | useThemeMode.ts, useCodeEditorOverride.ts, useThemeLibrary.ts |
-| `src/lib/` | 38 modules | Includes the Markdown scanner, theme planner and document renderer |
+| `src/lib/` | 43 logic modules and 1 test | kebab-case; importErrorFormat.tsx is the camelCase exception. Includes the Markdown scanner, theme planner and document renderer |
 | `src/pages/tabs/` | 5 tab-level route components | ApplyTab, ComposeTab, ExamplesTab, ExtractTab, ReferenceTab |
 | `src/pages/tabs/apply/` | 7 Apply tab sub-components | Includes DocumentThemes and PreflightPanel |
 | `src/styles/` | 2 stylesheets | Document styles are local. Never hand-edit synced `forge-tokens.css`. |
-| `docs/` | Product and maintenance documentation | Includes `document-themes.md` and `roadmap/` |
-| `e2e/` | 48 Playwright spec files | Includes document export, privacy and keyboard checks |
-| `examples/` | 76 `.mmd` files including `emulated/` | All 35 registered families have a tested authoring reference. The gallery is separate. |
+| `docs/` | 51 top-level files plus `adr/` and `gallery/` | Human-authored product, design, process, and research documentation |
+| `e2e/` | 46 Playwright spec files | Includes document export, privacy and keyboard checks |
+| `examples/` | 75 `.mmd` files plus `emulated/` | All 35 registered families have a tested authoring reference. The gallery is separate. |
 | `public/` | Static web assets, including 3 generated PNGs | PNGs are generated by scripts/generate-icons.mjs |
-| `scripts/` | 28 top-level scripts | Includes the technology-version audit and E2E wrapper |
-| `.github/workflows/` | 9 workflows | CI, deployment, E2E, links, skill tests, token sync, release, foundation updates and version audit |
+| `scripts/` | 29 maintenance scripts plus `lib/` | Includes the technology-version audit, skill core build, and E2E wrapper |
+| `.github/workflows/` | 9 workflows | CI, deployment, E2E, links, release gate, skill tests, token sync, updates, and version audit |
 | `skills/okhp3-mermaid-theme-builder/` | SKILL.md, tests, assets, references, scripts | Full headless skill package; tested via skill-tests.yml |
 | `standards/` | 2 Markdown docs | mermaid-theme-builder-standard.md, render-safety-checklist.md |
 | `artifacts/mermaid-theme-builder/` | artifact registration, package shell, and preview asset | Replit platform metadata; not application source |
+| `artifacts/mermaid-theme-workbench/` | separate workspace package | Has its own tests (`test:workbench`) |
 | `.canvas/` | 1 tracked asset | Replit Canvas metadata; not application source |
 
 ---
@@ -526,11 +529,12 @@ release on 2026-11-03. Architecture context retains the 2026-10-26 baseline.
 - **Vision, inferred:** Serve as the visual governance layer in the OKHP3
   Visual Language Stack while remaining a small, static, privacy-respecting
   utility.
-- **Current status, confirmed:** The root package is version `0.14.0`, and the
+- **Current status, confirmed:** The root package is version `0.15.0`, and the
   application source plus CI and GitHub Pages deployment workflows are present.
   Version `0.7.0` was published from `fd03013` after PR #131 passed its required
   checks and Replit Free acceptance. Pages deployment and the live version were
-  verified. Mermaid is pinned to `13.0.0`. Preview and image exports share
+  verified. Versions `0.13.0` to `0.15.0` followed on 2026-12-23 and 24. Release
+  tags are made separately. Mermaid is pinned to `13.0.0`. Preview and image exports share
   the ELK and hand-drawn plugins. The registry covers 35 entries. The post-release repeat-install policy
   fix merged in PR #133. Version `0.8.0` packages the owner-approved theme-first
   workspace without changing saved data or export contracts. Its package
@@ -638,19 +642,23 @@ Any change that breaks this flow is a defect, regardless of other intent.
 
 #### 9.4 Mermaid dependency governance
 
+Version 0.15.0 writes one of three kinds of code: for Mermaid 13, for any version
+from 10 to 13 (the default), or for a named host. See `resolveMermaidConfigTarget`
+in `src/lib/theme-engine.ts` and `docs/mermaid-theming-reference.md`.
+
 Version 0.14.0 adds [document themes](docs/document-themes.md). Check each
 eligible block locally before offering a change. Preserve authored configuration,
 diagram bodies and surrounding text. Keep reports free of labels, document text
 and renderer messages. Verify the tag, Pages and Replit independently.
 
-Version 0.13.0 adds the legibility check and guard. Every preview measures
+Version 0.13.0 added the legibility check and guard. Every preview measures
 label contrast from the rendered SVG. `src/lib/family-theming.ts` keeps derived
-text and fill pairings at WCAG AA through `src/lib/legible-colors.ts`. Rule:
-colors a palette declares are never rewritten by the engine; derived family
-variables are the engine's to keep readable. After any Mermaid upgrade, run the
-rendered sweep in `e2e/legibility.spec.ts`. See `docs/legibility.md`. Mermaid
-and all other dependency pins are unchanged. Check release and Pages status
-separately.
+text and fill pairings at WCAG AA, with the helpers in `src/lib/contrast.ts` and
+`src/lib/chart-colors.ts`. Rule: colors a palette declares are never rewritten by
+the engine; derived family variables are the engine's to keep readable. After any
+Mermaid upgrade, run the rendered sweep in `e2e/legibility.spec.ts` and
+`pnpm check:older-mermaid`. See `docs/legibility.md`. Check release and Pages
+status separately.
 
 Version 0.12.0 was published from d9ece8f. Pages run 51126365292 and Replit
 main were verified. The 0.12.1 candidate repairs narrow guidance panes.
@@ -706,8 +714,8 @@ export const MERMAID_VERSION_VERIFIED = "13.0.0";
 
 **Capability registry:** `src/data/mermaid-capabilities.ts` is the canonical
 source of truth for all diagram family detection and capability data. Do not
-hardcode diagram family names anywhere else. All `styleStrategy` values must
-accurately reflect what `themeVariables` actually control. New diagram types
+hardcode diagram family names anywhere else. The `notes`, `classDef` and
+`supportedLooks` values must match what Mermaid draws, and `registry.test.ts` checks them. New diagram types
 added to Mermaid must be manually added to the registry with accurate support
 levels.
 
@@ -736,19 +744,18 @@ before commit (handled by `skill-tests.yml` in CI, but verify locally first).
 **UI rules:**
 
 - Flowchart diagrams: full theme support, attribution badge supported.
-- All other diagram types: show capability note if `styleStrategy !== "full"`.
+- All other diagram types: show the capability note, which takes its text from the registry's `notes` field.
 - Unknown diagram type: show warning, not a capability note.
-- Attribution badge toggle must be disabled for non-flowchart diagrams in V1.
+- The attribution badge goes into flowcharts only. Its syntax stops other types from drawing.
 
 **Badge conventions** -- the `badge` field on example library entries uses plain
 text tokens:
 
 | Token | Meaning |
 | -------------------- | ------------------------------------------------------------------- |
-| `"Beta"` | Diagram family rendered by Mermaid but not production-stable |
-| `"Experimental"` | Diagram family with known renderer gaps or breaking-change risk |
+| `"Beta"` | Mermaid itself still calls this diagram type beta |
 | `"Canonical"` | Reference-quality example; no user-facing badge chip |
-| `"Canonical - Beta"` | Reference example for a Beta family; surfaces as `- Beta` to users |
+| `"BPMN approx. only"` | Looks like BPMN, but Mermaid has no BPMN diagram type |
 
 Cross-surface consistency rule: both the Examples tab chip and the Compose tab
 picker option must convey the same signal. The `previewOptionLabel` field handles
@@ -775,7 +782,7 @@ Notable docs in `docs/`:
 | `mermaid-capability-registry.md` | Required reading before any Mermaid upgrade |
 | `release-checklist.md` | Pre-release manual test gate |
 | `design-system.md` | OKH Forge UI System reference |
-| `mermaid-theming-reference.md` | Full themeVariables table and renderer compat |
+| `mermaid-theming-reference.md` | How a theme gets into a diagram, and what the app writes |
 | `threat-model.md` | STRIDE threat model for this app |
 | `technical-debt-register.md` | Known tech debt items |
 | `roadmap.md` | Feature backlog with completion status |

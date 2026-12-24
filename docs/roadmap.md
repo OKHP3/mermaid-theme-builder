@@ -2,9 +2,11 @@
 
 ## Revitalization status (2026-12-23)
 
+Version 0.15.0 keeps diagram settings when a theme is applied, writes SVG files that work outside browsers, themes every Mermaid 13 diagram type that has colors, and adds page themes and a color reference. See the [changelog](../CHANGELOG.md).
+
 Version 0.14.0 brings reuse to whole Markdown documents. Authors can preview a switch, protect existing configuration, measure legibility, and take the style brief to another document. See [document themes](document-themes.md) for acceptance criteria and limits. Next, verify representative outputs in destination hosts and observe whether authors need fewer correction prompts.
 
-Version 0.13.0 adds a measured legibility check, a legibility guard in the theme engine, and color vision simulation. A browser sweep of every built-in theme and gallery example found 1,135 of 8,436 labels below WCAG AA in 0.12.1. The guard brings that to 10, all in one example that hard-codes its own label colors. Saved themes and export formats are unchanged; derived family colors in exported code may differ where the old pairing was unreadable. See [legibility check and guard](legibility.md). Tag and Pages status establish release, not this note.
+Version 0.13.0 added a measured legibility check, a legibility guard in the theme engine, and color vision simulation. A browser sweep of every built-in theme and gallery example found 1,135 of 8,436 labels below WCAG AA in 0.12.1. The guard brought that to 10, all in one example that hard-codes its own label colors. See [legibility check and guard](legibility.md). Tag and Pages status establish release, not this note.
 
 The 0.12.1 patch keeps destination controls and syntax guidance readable in narrow source panes. It retains the 0.12.0 renderer and stored themes.
 
@@ -128,30 +130,30 @@ Done because a related GitHub change shipped. No v1.0 readiness claim is made.
 
 ### Governance Profile
 
-- [ ] **Named governance profile export** - bundle palette + look + typography + renderer target + classDef overlay as a single named, shareable artifact (`.theme.json` already exists; formalize the bundle concept)
+- [x] **Named governance profile export** - bundle palette + look + typography + renderer target + classDef overlay as a single named, shareable artifact (`.theme.json` already exists; formalize the bundle concept) (shipped in v0.9.0 as complete saved themes; checked 2026-12-23)
 - [x] **Governance profile concept documentation** - shipped (`docs/governance-profiles.md`). File existence confirmed 2026-08-04.
 - [x] **Diagram output contract documentation** - shipped (`docs/diagram-output-contract.md`). File existence confirmed 2026-08-04.
 - [x] **OKHP3 Visual Language Stack reference** - shipped (`docs/okhp3-visual-language-stack.md`). File existence confirmed 2026-08-04.
 
 ### Palette
 
-- [ ] **User palette CRUD** - save, rename, delete, reorder user-created palettes (persist in localStorage)
-- [ ] **"Copy share link" button** - surface URL-encoded palette sharing prominently in palette editor UI (encoding already exists in persistence.ts)
+- [x] **User palette CRUD** - save, rename, delete, reorder user-created palettes (persist in localStorage) (shipped in v0.9.0 as saved themes; checked 2026-12-23)
+- [x] **"Copy share link" button** - surface URL-encoded palette sharing prominently in palette editor UI (encoding already exists in persistence.ts) (shipped as Share Via URL; checked 2026-12-23)
 - [ ] 3 to 5 additional community palettes (not brand-locked)
 
 ### Export
 
-- [ ] **Export preview pane** - read-only code pane showing all three export formats before copy/download
-- [ ] **Family-specific Prompt Scaffold templates** - per-family scaffold sections (flowchart, sequence, class, ER)
+- [x] **Export preview pane** - read-only code pane showing all three export formats before copy/download (shipped; it shows the themed code, not all three export formats; checked 2026-12-23)
+- [x] **Family-specific Prompt Scaffold templates** - per-family scaffold sections (flowchart, sequence, class, ER) (shipped; checked 2026-12-23)
 
 ### Mermaid 11.14-11.15 Coverage
 
-- [ ] **Event Modeling example** - add example `.mmd` for the new 11.15 diagram type; update capability registry `examplePending` to false
-- [ ] **Look mode per-family warnings** - show a warning in Apply tab when `look: handDrawn` or `look: neo` is unsupported for the detected diagram family
-- [ ] **Renderer compatibility warnings** - surface "CSS injection blocked on GitHub" and "classDef unsupported for sequence/Gantt" as contextual warnings in the export bar
-- [ ] **Microsoft Loop / M365 Copilot renderer profile** - registered in renderer-parity.ts; surfaced in renderer selector and Reference tab parity matrix
+- [x] **Event Modeling example** - add example `.mmd` for the new 11.15 diagram type; update capability registry `examplePending` to false (shipped; checked 2026-12-23)
+- [x] **Look mode per-family warnings** - show a warning in Apply tab when `look: handDrawn` or `look: neo` is unsupported for the detected diagram family (shipped; checked 2026-12-23)
+- [x] **Renderer compatibility warnings** - surface "CSS injection blocked on GitHub" and "classDef unsupported for sequence/Gantt" as contextual warnings in the export bar (shipped; checked 2026-12-23)
+- [x] **Microsoft Loop / M365 Copilot renderer profile** - registered in renderer-parity.ts; surfaced in renderer selector and Reference tab parity matrix (shipped; checked 2026-12-23)
 - [ ] **Timeline direction** - document `LR`/`TD` direction support in capability notes and expose in family-specific overrides
-- [ ] **Root-level `htmlLabels`** - emit at root config level in `%%{init}%%` exports (11.13+ migration: deprecated `flowchart.htmlLabels`)
+- [x] **Root-level `htmlLabels`** - emit at root config level in `%%{init}%%` exports (11.13+ migration: deprecated `flowchart.htmlLabels`) (shipped; checked 2026-12-23)
 
 ### Testing
 
@@ -233,7 +235,7 @@ non-sensitive-use limits.
 - [ ] **GitHub release cadence** — tagged releases with CHANGELOG notes for each version
 - [x] **Accessibility** — WCAG 2.1 AA automated release-blocker audit verified; see `docs/accessibility-audit.md` (2026-08-24)
 - [ ] Keyboard-navigable palette picker (already partial)
-- [ ] `robots.txt` and `sitemap.xml`
+- [x] `robots.txt` and `sitemap.xml` (shipped; checked 2026-12-23)
 
 ---
 

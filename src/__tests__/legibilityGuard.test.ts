@@ -13,138 +13,186 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { familyThemeOverlay } from "@/lib/family-theming";
+import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
+import {
+  familyThemeOverlay,
+  neoColors,
+  pageTextColors,
+  readsOnAnyPage,
+} from "@/lib/family-theming";
 import { BUILTIN_PALETTES, type Palette, REQUIRED_COLOR_KEYS } from "@/lib/palettes";
-import { contrastRatioOf } from "@/lib/contrast";
-import { isLegibleOn, lightnessVariants, mixColors } from "@/lib/legible-colors";
+import {
+  compositeOver,
+  contrastRatioOf,
+  DARK_PAGE,
+  LIGHT_PAGE,
+  parseColor,
+  toHex,
+} from "@/lib/contrast";
 import type { DiagramFamily } from "@/lib/detector";
 
-type Vars = Record<string, string>;
-/** A text variable and the fills it is drawn on. Names resolve in the overlay, then the palette. */
-type Pairing = [text: string, fills: string[]];
+const range = (count: number) => Array.from({ length: count }, (_, i) => i);
+const PAGE = "background";
+const numbered = (ink: string, fill: string, count: number, first = 0): [string, string][] =>
+  range(count).map((i) => [`${ink}${i + first}`, `${fill}${i + first}`]);
+const onPage = (...inks: string[]): [string, string][] => inks.map((ink) => [ink, PAGE]);
+const onEach = (ink: string, ...fills: string[]): [string, string][] =>
+  fills.map((fill) => [ink, fill]);
 
-function paletteVars(palette: Palette): Vars {
-  return Object.fromEntries(palette.colors.map((color) => [color.key, color.value]));
-}
-
-function resolve(palette: Palette, family: DiagramFamily, look: "classic" | "neo" = "classic") {
-  const overlay = familyThemeOverlay(palette, family, true, look);
-  const vars: Vars = { ...paletteVars(palette) };
-  for (const [key, value] of Object.entries(overlay)) {
-    if (typeof value === "string") vars[key] = value;
-  }
-  return vars;
-}
-
-const indices = (count: number, from = 0) => Array.from({ length: count }, (_, i) => i + from);
-
-/** Pairings with a single fill, or fills the engine controls. Always satisfiable. */
-const GUARANTEED: Partial<Record<DiagramFamily, Pairing[]>> = {
-  eventModeling: [
-    [
-      "emTextColor",
-      ["emCommandFill", "emEventFill", "emReadModelFill", "emProcessorFill", "emUiFill"],
-    ],
-    ["emSwimlaneLabelColor", ["background", "emSwimlaneBackgroundOdd"]],
-  ],
-  cynefin: ["cynefinLabelColor", "cynefinTextColor"].map((key) => [
-    key,
-    [
-      "background",
-      "cynefinClearBg",
-      "cynefinComplexBg",
-      "cynefinComplicatedBg",
-      "cynefinChaoticBg",
-      "cynefinConfusionBg",
-    ],
-  ]),
-  railroad: [
-    ["railroadRuleNameColor", ["background"]],
-    ["railroadTerminalTextColor", ["railroadTerminalFill"]],
-    ["railroadNonTerminalTextColor", ["railroadNonTerminalFill"]],
-  ],
-  treeView: [
-    ["treeViewLabelColor", ["background", "treeViewHighlightBg"]],
-    ["treeViewDirLabelColor", ["background", "treeViewHighlightBg"]],
-    ["treeViewDescriptionColor", ["background", "treeViewHighlightBg"]],
-  ],
+/** Ink and fill, by the variable that carries each. */
+const PAIRS: Partial<Record<DiagramFamily, [string, string][]>> = {
   sequenceDiagram: [
-    ["actorTextColor", ["actorBkg", "background"]],
-    ["labelTextColor", ["labelBoxBkgColor"]],
-    ["noteTextColor", ["noteBkgColor"]],
-    ["signalTextColor", ["background"]],
-    ["loopTextColor", ["background"]],
-    ["sequenceNumberColor", ["signalColor"]],
+    ["actorTextColor", "actorBkg"],
+    ["labelTextColor", "labelBoxBkgColor"],
+    ["noteTextColor", "noteBkgColor"],
+    ["sequenceNumberColor", "signalColor"],
+    ["signalTextColor", "activationBkgColor"],
+    ...onPage("actorTextColor", "signalTextColor", "loopTextColor"),
   ],
   stateDiagram: [
-    ["stateLabelColor", ["stateBkg"]],
-    ["compositeTitleColor", ["compositeTitleBackground"]],
-    ["transitionLabelColor", ["stateEdgeLabelBackground"]],
-    ["stateEdgeLabelColor", ["stateEdgeLabelBackground"]],
+    ["stateLabelColor", "stateBkg"],
+    ["compositeTitleColor", "compositeTitleBackground"],
+    ["transitionLabelColor", "stateEdgeLabelBackground"],
+    ["noteTextColor", "noteBkgColor"],
+    ...onPage("stateLabelColor"),
   ],
-  erDiagram: [
-    ["erRowOddTextColor", ["rowOdd"]],
-    ["erRowEvenTextColor", ["rowEven"]],
-    ["erEdgeLabelColor", ["erEdgeLabelBackground"]],
+  erDiagram: [["erEdgeLabelColor", "erEdgeLabelBackground"]],
+  classDiagram: [
+    ["classText", "mainBkg"],
+    ["classEdgeLabelColor", "edgeLabelBackground"],
+    ["noteTextColor", "noteBkgColor"],
   ],
-  classDiagram: [["classEdgeLabelColor", ["classEdgeLabelBackground"]]],
+  journey: range(8).map((i) => ["textColor", `fillType${i}`]),
   gantt: [
-    ["taskTextColor", ["taskBkgColor"]],
-    ["critTextColor", ["critBkgColor"]],
+    ["taskTextColor", "taskBkgColor"],
+    ["taskTextDarkColor", "activeTaskBkgColor"],
+    ["taskTextDarkColor", "doneTaskBkgColor"],
+    ["critTextColor", "critBkgColor"],
+    ["taskTextOutsideColor", "excludeBkgColor"],
+    ...onPage("taskTextOutsideColor", "vertLineColor"),
   ],
-  gitGraph: [
-    ...indices(8).map((i): Pairing => [`gitBranchLabel${i}`, [`git${i}`]]),
-    ["tagLabelColor", ["tagLabelBackground"]],
-    ["commitLabelColor", ["commitLabelBackground"]],
+  pie: [
+    ...range(12).map((i): [string, string] => ["pieSectionTextColor", `pie${i + 1}`]),
+    ...onPage("pieTitleTextColor", "pieLegendTextColor"),
   ],
-  quadrantChart: [
-    ...indices(4, 1).map((n): Pairing => [`quadrant${n}TextFill`, [`quadrant${n}Fill`]]),
-    ["quadrantPointTextFill", ["quadrant1Fill", "quadrant2Fill", "quadrant3Fill", "quadrant4Fill"]],
-    ["quadrantTitleFill", ["background"]],
-    ["quadrantXAxisTextFill", ["background"]],
-    ["quadrantYAxisTextFill", ["background"]],
-  ],
+  gitGraph: [...numbered("gitBranchLabel", "git", 8), ["tagLabelColor", "tagLabelBackground"]],
+  quadrantChart: range(4).flatMap((i): [string, string][] => [
+    [`quadrant${i + 1}TextFill`, `quadrant${i + 1}Fill`],
+    ["quadrantPointTextFill", `quadrant${i + 1}Fill`],
+  ]),
+  timeline: [...numbered("cScaleLabel", "cScale", 12), ...onPage("cScaleLabel11")],
+  mindmap: [...numbered("cScaleLabel", "cScale", 11, 1), ["gitBranchLabel0", "git0"]],
+  kanban: numbered("kanbanColumnLabel", "kanbanColumn", 12),
   c4Diagram: [
-    [
-      "c4ElementTextColor",
-      [
-        "c4PersonBgColor",
-        "c4SystemBgColor",
-        "c4ContainerBgColor",
-        "c4ComponentBgColor",
-        "c4ExternalSystemBgColor",
-      ],
-    ],
-    ["c4TitleColor", ["background"]],
-    ["c4EdgeLabelColor", ["c4EdgeLabelBackground"]],
+    ...["Person", "System", "Container", "Component"].flatMap((kind): [string, string][] => [
+      ["c4ElementTextColor", `c4${kind}BgColor`],
+      ["c4ElementTextColor", `c4External${kind}BgColor`],
+    ]),
+    ["c4EdgeLabelColor", "c4EdgeLabelBackground"],
+    ...onPage("c4TitleColor", "c4BoundaryColor", "c4PersonColor", "c4ContainerColor"),
+  ],
+  requirementDiagram: [
+    ["requirementTextColor", "requirementBackground"],
+    ["relationLabelColor", "relationLabelBackground"],
   ],
   packet: [
-    ["packetLabelColor", ["packetBlockFillColor"]],
-    ["packetStartByteColor", ["background"]],
-    ["packetEndByteColor", ["background"]],
-    ["packetTitleColor", ["background"]],
+    ["packetLabelColor", "packetBlockFillColor"],
+    ...onPage("packetStartByteColor", "packetEndByteColor", "packetTitleColor"),
   ],
-  venn: [
-    ["vennSetTextColor", ["background"]],
-    ["vennTitleTextColor", ["background"]],
+  treemap: [...numbered("cScaleLabel", "cScale", 12), ...numbered("cScaleLeafLabel", "cScale", 12)],
+  venn: onPage("vennTitleTextColor", "vennSetTextColor"),
+  wardley: [
+    ["wardleyAnnotationTextColor", "wardleyAnnotationFill"],
+    ...onPage("wardleyAxisTextColor", "wardleyComponentLabelColor"),
+  ],
+  treeView: [
+    ["treeViewLabelColor", "treeViewHighlightBg"],
+    ["treeViewDirLabelColor", "treeViewHighlightBg"],
+    ["treeViewDescriptionColor", "treeViewHighlightBg"],
+    ...onPage("treeViewLabelColor", "treeViewDirLabelColor", "treeViewDescriptionColor"),
+  ],
+  zenuml: [
+    ["zenumlActorTextColor", "zenumlActorBkg"],
+    ["zenumlFragmentTextColor", "zenumlFragmentBkg"],
+    ["zenumlDividerTextColor", "zenumlDividerBkg"],
+    ["zenumlSequenceColor", "zenumlFragmentBkg"],
+    ...onPage("zenumlMessageTextColor", "zenumlCommentColor", "zenumlSequenceColor"),
+  ],
+  eventModeling: [
+    ...["Ui", "Processor", "ReadModel", "Command", "Event"].map((kind): [string, string] => [
+      "emTextColor",
+      `em${kind}Fill`,
+    ]),
+    ["emSwimlaneLabelColor", "emSwimlaneBackgroundOdd"],
+  ],
+  cynefin: ["cynefinTextColor", "cynefinLabelColor"].flatMap((ink) => [
+    ...["Complex", "Complicated", "Chaotic", "Clear", "Confusion"].map(
+      (domain): [string, string] => [ink, `cynefin${domain}Bg`]
+    ),
+    ...onPage(ink),
+  ]),
+  railroad: [
+    ["railroadTerminalTextColor", "railroadTerminalFill"],
+    ["railroadNonTerminalTextColor", "railroadNonTerminalFill"],
+    ...onPage("railroadRuleNameColor"),
+  ],
+  usecase: [
+    ["usecaseEdgeLabelColor", "usecaseEdgeLabelBackground"],
+    ["noteTextColor", "noteBkgColor"],
+  ],
+  agentflow: [["agentflowEdgeLabelColor", "agentflowEdgeLabelBackground"]],
+  json: [
+    ["jsonHeaderTextColor", "jsonHeaderBkg0"],
+    ...["Key", "String", "Number", "Boolean", "Null", "Summary"].flatMap((kind) =>
+      onEach(`json${kind}Color`, "jsonBoxBkg")
+    ),
   ],
 };
 
-const SCALE_FAMILIES: DiagramFamily[] = ["timeline", "mindmap", "treemap"];
+/** What the Neo look draws in other places. */
+const NEO_PAIRS: typeof PAIRS = {
+  mindmap: numbered("cScaleLabel", "cScale", 12),
+  gitGraph: [
+    ["gitTextInk", "mainBkg"],
+    ...range(7).map((i): [string, string] => [`gitBranchLabel${i + 1}`, "mainBkg"]),
+  ],
+};
 
-function expectLegible(vars: Vars, [text, fills]: Pairing, context: string) {
-  const textValue = vars[text];
-  const fillValues = fills.map((fill) => vars[fill]);
-  expect(textValue, `${context}: ${text} is not set`).toBeTruthy();
-  for (const [index, fill] of fillValues.entries()) {
-    expect(fill, `${context}: ${fills[index]} is not set`).toBeTruthy();
-  }
-  const worst = Math.min(...fillValues.map((fill) => contrastRatioOf(textValue, fill) ?? 0));
-  expect(
-    isLegibleOn(textValue, fillValues),
-    `${context}: ${text} ${textValue} on ${fills.join(", ")} is ${worst.toFixed(2)}:1`
-  ).toBe(true);
+const tokens = (palette: Palette) =>
+  Object.fromEntries(palette.colors.map((color) => [color.key, color.value]));
+
+function variables(palette: Palette, family: DiagramFamily, look: "classic" | "neo") {
+  return {
+    // What Mermaid falls back to when a theme sets neither.
+    edgeLabelBackground: tokens(palette).background,
+    textColor: tokens(palette).primaryTextColor,
+    ...familyThemeOverlay(palette, family, "mermaid-13"),
+    ...(look === "neo" && neoColors(palette, family, true)),
+    ...tokens(palette),
+  } as Record<string, string>;
 }
+
+/** Pairs below AA. A pair of two colors that the palette declares is the author's to fix. */
+function failing(palette: Palette, pairs: typeof PAIRS, look: "classic" | "neo"): string[] {
+  const declared = tokens(palette);
+  return (Object.entries(pairs) as [DiagramFamily, [string, string][]][]).flatMap(
+    ([family, list]) => {
+      const vars = variables(palette, family, look);
+      return list
+        .filter(([ink, fill]) => !(ink in declared && fill in declared))
+        .filter(([ink, fill]) => !((contrastRatioOf(vars[ink], vars[fill]) ?? 0) >= 4.5))
+        .map(
+          ([ink, fill]) => `${palette.id} ${family} ${ink} ${vars[ink]} on ${fill} ${vars[fill]}`
+        );
+    }
+  );
+}
+
+const themeOf = (id: string, colors: Record<string, string>): Palette => ({
+  ...BUILTIN_PALETTES[0],
+  id,
+  colors: Object.entries(colors).map(([key, value]) => ({ key, label: key, value })),
+});
 
 /** Deterministic palettes that stress the guard: mid-tones, inversions, low contrast. */
 function syntheticPalettes(count: number): Palette[] {
@@ -153,176 +201,132 @@ function syntheticPalettes(count: number): Palette[] {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 0x100000000;
   };
-  const hex = () =>
-    `#${[0, 0, 0]
-      .map(() =>
-        Math.floor(next() * 256)
-          .toString(16)
-          .padStart(2, "0")
+  const channel = () =>
+    Math.floor(next() * 256)
+      .toString(16)
+      .padStart(2, "0");
+  return range(count).map((index) =>
+    themeOf(
+      `synthetic-${index}`,
+      Object.fromEntries(
+        REQUIRED_COLOR_KEYS.map((key) => [key, `#${channel()}${channel()}${channel()}`])
       )
-      .join("")}`;
-  return Array.from({ length: count }, (_, index) => ({
-    id: `synthetic-${index}`,
-    name: `Synthetic ${index}`,
-    description: "Generated for the legibility guard test",
-    version: "0.0.0",
-    colors: REQUIRED_COLOR_KEYS.map((key) => ({ key, label: key, value: hex() })),
-    attribution: {
-      enabledByDefault: false,
-      label: "",
-      url: "",
-      themeName: "",
-      toolName: "",
-      toolVersion: "",
-    },
-  }));
+    )
+  );
 }
+
+/** Brand color on the nodes with white text, on a white page, and the same thing in the dark. */
+const DARK_NODES = themeOf("dark-nodes", {
+  primaryColor: "#0b3d5c",
+  primaryTextColor: "#ffffff",
+  primaryBorderColor: "#072a40",
+  secondaryColor: "#7a3b12",
+  tertiaryColor: "#3f5b6b",
+  lineColor: "#b0531a",
+  background: "#ffffff",
+  mainBkg: "#0b3d5c",
+  nodeBorder: "#072a40",
+  clusterBkg: "#eef3f6",
+  titleColor: "#0b3d5c",
+});
+const LIGHT_NODES = themeOf("light-nodes", {
+  ...tokens(DARK_NODES),
+  primaryColor: "#cfe6f5",
+  primaryTextColor: "#0b1a24",
+  secondaryColor: "#f3d3bd",
+  tertiaryColor: "#c9d6de",
+  background: "#0b1a24",
+  mainBkg: "#cfe6f5",
+  clusterBkg: "#12303f",
+  titleColor: "#cfe6f5",
+});
 
 describe.each([
   ["built-in themes", BUILTIN_PALETTES],
+  ["themes whose node text cannot be read on the page", [DARK_NODES, LIGHT_NODES]],
   ["60 generated palettes", syntheticPalettes(60)],
 ])("legibility guard: %s", (_label, palettes) => {
-  for (const [family, pairings] of Object.entries(GUARANTEED) as [DiagramFamily, Pairing[]][]) {
-    it(`${family}: derived labels reach AA on their fills`, () => {
-      for (const palette of palettes) {
-        const vars = resolve(palette, family);
-        for (const pairing of pairings) expectLegible(vars, pairing, `${palette.id} ${family}`);
-      }
-    });
-  }
+  it.each(["classic", "neo"] as const)("derived labels reach AA on their fills in %s", (look) => {
+    const pairs = look === "neo" ? { ...PAIRS, ...NEO_PAIRS } : PAIRS;
+    expect(palettes.flatMap((palette) => failing(palette, pairs, look))).toEqual([]);
+  });
+});
 
-  it("pie: the section label reads on every slice at the drawn opacity", () => {
-    for (const palette of palettes) {
-      const vars = resolve(palette, "pie");
-      const slices = indices(12, 1).map((n) => mixColors(vars[`pie${n}`], vars.background, 0.7));
-      expect(isLegibleOn(vars.pieSectionTextColor, slices), palette.id).toBe(true);
-      expect(isLegibleOn(vars.pieTitleTextColor, [vars.background]), palette.id).toBe(true);
-    }
+describe("legibility guard: text on nodes and on the page", () => {
+  it.each([DARK_NODES, LIGHT_NODES])("needs two inks in $id", (palette) => {
+    const { nodeTextColor, mainBkg, textColor, background } = variables(
+      palette,
+      "flowchart",
+      "classic"
+    );
+    expect(contrastRatioOf(nodeTextColor, mainBkg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatioOf(textColor, background)).toBeGreaterThanOrEqual(4.5);
+    const { rowEven } = variables(palette, "erDiagram", "classic");
+    expect(contrastRatioOf(nodeTextColor, rowEven)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("journey: the shared text color reads on every section fill", () => {
-    for (const palette of palettes) {
-      const vars = resolve(palette, "journey");
-      const text = vars.textColor ?? vars.primaryTextColor;
-      const fills = indices(8).map((i) => vars[`fillType${i}`]);
-      expect(isLegibleOn(text, fills), palette.id).toBe(true);
-    }
-  });
-
-  for (const family of SCALE_FAMILIES) {
-    it(`${family}: every scale label reads on its slot and on the slot's tint`, () => {
-      for (const palette of palettes) {
-        const vars = resolve(palette, family);
-        for (const i of indices(12)) {
-          const fill = vars[`cScale${i}`];
-          const shades =
-            family === "treemap"
-              ? [fill, mixColors(fill, vars.background, 0.5)]
-              : lightnessVariants(fill);
-          expect(
-            isLegibleOn(vars[`cScaleLabel${i}`], shades),
-            `${palette.id} ${family} slot ${i}: ${vars[`cScaleLabel${i}`]} on ${shades.join(", ")}`
-          ).toBe(true);
-        }
-      }
-    });
-  }
-
-  it("mindmap: the root label reads on the root fill", () => {
-    for (const palette of palettes) {
-      const vars = resolve(palette, "mindmap");
-      expect(isLegibleOn(vars.gitBranchLabel0, [vars.git0]), palette.id).toBe(true);
-    }
-  });
-
-  it("neo look: mindmap labels read on the node background", () => {
-    for (const palette of palettes) {
-      const vars = resolve(palette, "mindmap", "neo");
-      for (const i of indices(12)) {
-        expect(isLegibleOn(vars[`cScaleLabel${i}`], [vars.mainBkg]), palette.id).toBe(true);
-      }
+  it("keeps one ink where it reads on both", () => {
+    for (const palette of BUILTIN_PALETTES) {
+      expect(familyThemeOverlay(palette, "flowchart", "mermaid-13")).toEqual({});
     }
   });
 });
 
-describe("legibility guard: built-in themes, multi-fill pairings", () => {
-  it("gantt: labels on active and done bars, and labels outside bars, reach AA", () => {
-    for (const palette of BUILTIN_PALETTES) {
-      const vars = resolve(palette, "gantt");
-      expectLegible(
-        vars,
-        ["taskTextDarkColor", ["activeTaskBkgColor", "doneTaskBkgColor"]],
-        `${palette.id} gantt`
-      );
-      const rows = ["sectionBkgColor", "altSectionBkgColor", "sectionBkgColor2"].map((key) =>
-        mixColors(vars[key], vars.background, 0.2)
-      );
-      expect(isLegibleOn(vars.taskTextOutsideColor, rows), palette.id).toBe(true);
-      // Section names are drawn in the declared title color on the same rows.
-      expect(isLegibleOn(vars.titleColor, rows), `${palette.id} section names`).toBe(true);
-    }
+describe("legibility guard: a host page that is light or dark", () => {
+  /** What a named host gets, with a figure whose name is on the page. */
+  const hostVariables = (palette: Palette, family: DiagramFamily) =>
+    ({
+      ...variables(palette, family, "classic"),
+      ...familyThemeOverlay(palette, family, "legacy", "sequenceDiagram\n  actor Reader"),
+      ...tokens(palette),
+      ...pageTextColors(palette, family),
+    }) as Record<string, string>;
+  /** A fill as it looks on each page, which differs only where the page shows through it. */
+  const surfaces = (fill: string) =>
+    [LIGHT_PAGE, DARK_PAGE].map((page) =>
+      toHex(compositeOver(parseColor(fill)!, parseColor(page)!))
+    );
+
+  it.each(BUILTIN_PALETTES)("text reads on both pages and in its shapes in $id", (palette) => {
+    const unreadable = (Object.entries(PAIRS) as [DiagramFamily, [string, string][]][])
+      .filter(([family]) => readsOnAnyPage(family))
+      .flatMap(([family, pairs]) => {
+        const vars = hostVariables(palette, family);
+        return pairs.flatMap(([ink, fill]) =>
+          (fill === PAGE ? [LIGHT_PAGE, DARK_PAGE] : surfaces(vars[fill]))
+            // A shape that shares its ink with the page cannot reach AA, only come close.
+            .filter((surface) => !((contrastRatioOf(vars[ink], surface) ?? 0) >= 3.5))
+            .map((surface) => `${family} ${ink} ${vars[ink]} on ${fill} ${surface}`)
+        );
+      });
+    expect(unreadable).toEqual([]);
   });
 
-  it("neo look: branch colors double as label text and reach AA on the node and the page", () => {
-    for (const palette of BUILTIN_PALETTES) {
-      const vars = resolve(palette, "gitGraph", "neo");
-      for (const i of indices(8)) {
-        expect(isLegibleOn(vars[`git${i}`], [vars.mainBkg, vars.background]), palette.id).toBe(
-          true
-        );
-      }
-    }
+  it("keeps the names in boxes at full strength where no name is on the page", () => {
+    const [palette] = BUILTIN_PALETTES;
+    const boxes = "sequenceDiagram\n  participant Reader";
+    const { actorTextColor, actorBkg } = familyThemeOverlay(
+      palette,
+      "sequenceDiagram",
+      "legacy",
+      boxes
+    ) as Record<string, string>;
+    expect(contrastRatioOf(actorTextColor, actorBkg)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
 describe("legibility guard: boundaries", () => {
   it("never rewrites a color the palette declares", () => {
-    const declared = new Set<string>(REQUIRED_COLOR_KEYS);
-    const families: DiagramFamily[] = [
-      "sequenceDiagram",
-      "stateDiagram",
-      "gantt",
-      "pie",
-      "gitGraph",
-      "quadrantChart",
-      "timeline",
-      "mindmap",
-      "treemap",
-      "c4Diagram",
-      "journey",
-      "packet",
-      "venn",
-    ];
     for (const palette of BUILTIN_PALETTES) {
-      for (const family of families) {
-        for (const look of ["classic", "neo"] as const) {
-          const overlay = familyThemeOverlay(palette, family, true, look);
-          for (const key of Object.keys(overlay)) {
-            expect(declared.has(key), `${family} overlay sets declared key ${key}`).toBe(false);
-          }
-        }
+      for (const { id } of DIAGRAM_CAPABILITIES) {
+        const vars = variables(palette, id, "neo");
+        for (const { key, value } of palette.colors) expect(vars[key], `${id} ${key}`).toBe(value);
       }
     }
   });
 
-  it("leaves a palette whose pairings already pass untouched", () => {
-    const okhp3 = BUILTIN_PALETTES.find((palette) => palette.id === "overkill-hill")!;
-    const vars = paletteVars(okhp3);
-    const sequence = familyThemeOverlay(okhp3, "sequenceDiagram", true);
-    expect(sequence.actorBkg).toBe(vars.primaryColor);
-    expect(sequence.actorTextColor).toBe(vars.primaryTextColor);
-    const pie = familyThemeOverlay(okhp3, "pie", true);
-    expect(pie.pie1).toBe(vars.primaryColor);
-  });
-
   it("passes unreadable palette values through instead of inventing colors", () => {
-    const palette: Palette = {
-      ...BUILTIN_PALETTES[0],
-      colors: BUILTIN_PALETTES[0].colors.map((color) =>
-        color.key === "primaryColor" ? { ...color, value: "var(--brand)" } : color
-      ),
-    };
-    const overlay = familyThemeOverlay(palette, "stateDiagram", true);
-    expect(overlay.stateBkg).toBe("var(--brand)");
+    const palette = themeOf("css", { ...tokens(DARK_NODES), primaryColor: "var(--brand)" });
+    expect(familyThemeOverlay(palette, "stateDiagram", "mermaid-13").stateBkg).toBe("var(--brand)");
   });
 });

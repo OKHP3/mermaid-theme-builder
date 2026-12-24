@@ -1,21 +1,22 @@
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
 import type { Palette, ThemeColor } from "@/lib/palettes";
-import { BRAND_PALETTES, UTILITY_PALETTES } from "@/lib/palettes";
+import { BRAND_PALETTES, UTILITY_PALETTES, paletteColor } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
 import {
   generateThemedCode,
   generateMarkdownExport,
-  generatePromptScaffoldWithFormat,
+  resolveMermaidConfigTarget,
   type ExportOptions,
-  type ScaffoldFormat,
   type MermaidLook,
 } from "@/lib/theme-engine";
+import { generatePromptScaffoldWithFormat, type ScaffoldFormat } from "@/lib/prompt-scaffold";
 import { MermaidPreview } from "@/components/MermaidPreview";
 import { declaredCanvas } from "@/lib/legibility";
 import { ContrastGridPanel, countDeclaredIssues } from "@/components/ContrastGridPanel";
-import { CrossDiagramGallery } from "@/components/CrossDiagramGallery";
-import { CROSS_DIAGRAM_SAMPLES } from "@/lib/cross-diagram-preview";
+import { PageThemePanel } from "@/components/PageThemePanel";
+import { ThemeSheet } from "@/components/ThemeSheet";
 import { ColorSwatch } from "@/components/ColorSwatch";
+import { unusedNote } from "@/lib/color-coverage";
 import { PromptScaffoldModal } from "@/components/PromptScaffoldModal";
 import { GENERIC_EXAMPLE } from "@/data/examples";
 import { EXAMPLE_CATALOG, EXAMPLE_GROUPS } from "@/data/example-library";
@@ -49,9 +50,9 @@ import {
   enforceHierarchy,
   isDefaultTypography,
   hasFontFamilyInjectionChars,
-  loadGoogleFont,
   sanitizeFontFamily,
 } from "@/lib/typography";
+import { loadWebFont } from "@/lib/web-fonts";
 import type { MyThemeSlot } from "@/lib/my-theme-slots";
 
 const FONT_FAMILY_OPTIONS = [
@@ -85,7 +86,7 @@ function FontFamilySelect({
   // Restored typography settings should load their selected font just as a
   // newly chosen preset does, without requesting unused fonts on page load.
   useEffect(() => {
-    loadGoogleFont(value);
+    void loadWebFont(value);
   }, [value]);
 
   return (
@@ -95,7 +96,7 @@ function FontFamilySelect({
         onChange={(e) => {
           const v = e.target.value;
           if (v === "__custom__") return; // keep current custom value
-          loadGoogleFont(v);
+          void loadWebFont(v);
           onChange(v);
         }}
         className="w-full text-xs bg-background border border-border rounded-md px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
@@ -141,6 +142,8 @@ interface ComposeTabProps {
   selectedPaletteId: string;
   onSelectPalette: (id: string) => void;
   customColors: Record<string, ThemeColor[]>;
+  /** The colors that Reset goes back to. */
+  baseColors?: ThemeColor[];
   onColorChange: (key: string, value: string) => void;
   onResetPalette: () => void;
   hasCustomizations: boolean;
@@ -222,18 +225,9 @@ interface ComposeTabProps {
   onAdvancedMermaidConfigChange?: (v: import("@/lib/theme-engine").AdvancedMermaidConfig) => void;
 }
 
-/**
- * Returns the option label for a preview diagram picker entry.
- * Appends "· Beta" or "· Experimental" when the entry carries that badge,
- * so users see the signal before picking rather than only after.
- * The middle-dot separator matches the badge text used in Examples tab chips
- * (e.g. "Canonical · Beta"), giving a consistent cross-surface signal.
- * "Canonical · Beta" entries surface only the "· Beta" suffix.
- */
+/** Say that a type is in beta before someone picks it. */
 function previewOptionLabel(entry: { label: string; badge?: string }): string {
-  if (entry.badge?.includes("Experimental")) return `${entry.label} · Experimental`;
-  if (entry.badge?.includes("Beta")) return `${entry.label} · Beta`;
-  return entry.label;
+  return entry.badge === "Beta" ? `${entry.label} · Beta` : entry.label;
 }
 
 export function ComposeTab({
@@ -242,6 +236,7 @@ export function ComposeTab({
   onSelectPalette,
   customColors,
   onColorChange,
+  baseColors = [],
   onResetPalette,
   hasCustomizations,
   includeMetaComments,
@@ -431,14 +426,19 @@ export function ComposeTab({
   }, []);
 
   const [galleryOpen, setGalleryOpen] = useState(false);
-  const [gallerySampleId, setGallerySampleId] = useState(
-    CROSS_DIAGRAM_SAMPLES[0]?.entry.id ?? defaultSample.id
-  );
+  const samplePickerRef = useRef<HTMLSelectElement>(null);
   const sampleEntry = useMemo(
-    () =>
-      EXAMPLE_CATALOG.find((e) => e.id === (galleryOpen ? gallerySampleId : selectedSampleId)) ??
-      defaultSample,
-    [selectedSampleId, defaultSample, galleryOpen, gallerySampleId]
+    () => EXAMPLE_CATALOG.find((entry) => entry.id === selectedSampleId) ?? defaultSample,
+    [selectedSampleId, defaultSample]
+  );
+  const openSample = useCallback(
+    (id: string) => {
+      handleSampleIdChange(id);
+      setGalleryOpen(false);
+      // The card that had focus is gone. The picker now names the open sample.
+      requestAnimationFrame(() => samplePickerRef.current?.focus());
+    },
+    [handleSampleIdChange]
   );
 
   const sampleCapability = useMemo(() => {
@@ -446,12 +446,7 @@ export function ComposeTab({
     return DIAGRAM_CAPABILITIES.find((c) => c.id === family) ?? null;
   }, [sampleEntry]);
 
-  // True when the selected preview diagram has limited theme-variable support.
-  const isBetaPreview = Boolean(
-    sampleEntry.badge &&
-    (sampleEntry.badge.includes("Beta") || sampleEntry.badge.includes("Experimental"))
-  );
-  const previewBadgeLabel = sampleEntry.badge?.includes("Experimental") ? "Experimental" : "Beta";
+  const isBetaPreview = sampleEntry.badge === "Beta";
 
   const sampleThemedCode = useMemo(
     () =>
@@ -990,10 +985,14 @@ export function ComposeTab({
                     .map((color) => (
                       <ColorSwatch
                         key={color.key}
-                        color={
-                          customColors[selectedPaletteId]?.find((c) => c.key === color.key) ?? color
-                        }
+                        color={color}
                         onChange={onColorChange}
+                        baseValue={baseColors.find(({ key }) => key === color.key)?.value}
+                        note={unusedNote(
+                          selectedPalette,
+                          color.key,
+                          galleryOpen ? undefined : sampleCapability?.id
+                        )}
                       />
                     ))}
                 </div>
@@ -1542,7 +1541,9 @@ export function ComposeTab({
                       onChange={(e) => onIncludeBadgeChange(e.target.checked)}
                       className="w-3.5 h-3.5 rounded border-border accent-primary"
                     />
-                    <span className="text-xs text-foreground">Include attribution watermark</span>
+                    <span className="text-xs text-foreground">
+                      Add an attribution badge to flowcharts
+                    </span>
                   </label>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -1792,6 +1793,16 @@ export function ComposeTab({
                     </button>
                   </div>
                 </div>
+                {myPalettesOpen && (
+                  <PageThemePanel
+                    palette={selectedPalette}
+                    themeName={effectiveThemeName}
+                    themes={allPalettes}
+                    savedThemes={myThemeSlots}
+                    customColors={customColors}
+                    onShowToast={onShowToast}
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -1806,6 +1817,7 @@ export function ComposeTab({
               {galleryOpen ? "Compare theme" : "Theme Preview"}
             </span>
             <select
+              ref={samplePickerRef}
               hidden={galleryOpen}
               value={selectedSampleId}
               onChange={(e) => {
@@ -1839,17 +1851,16 @@ export function ComposeTab({
             </span>
           </div>
           {galleryOpen && (
-            <div id="compose-cross-diagram-gallery" className="studio-gallery shrink-0">
-              <CrossDiagramGallery
-                selectedId={gallerySampleId}
-                onSelect={setGallerySampleId}
-                rendererTarget={rendererTarget}
-                look={look}
+            <div id="compose-cross-diagram-gallery" className="flex-1 min-h-0 overflow-y-auto">
+              <ThemeSheet
+                options={exportOptions}
+                background={paletteColor(selectedPalette, "background")}
+                onOpenSample={openSample}
                 onUseTheme={() => onSwitchTab("apply")}
               />
             </div>
           )}
-          {isBetaPreview && (
+          {!galleryOpen && isBetaPreview && (
             <div
               role="note"
               className="flex-none flex items-start gap-2 px-4 py-2 border-b border-amber-500/20 bg-amber-500/5 text-[11px] text-amber-700 dark:text-amber-400"
@@ -1867,9 +1878,8 @@ export function ComposeTab({
                 />
               </svg>
               <span className="flex-1">
-                <span className="font-semibold">{previewBadgeLabel} diagram type</span>
-                {" — "}theme variable support is limited for this family. The preview may not
-                reflect all palette colors.
+                <span className="font-semibold">Beta diagram type.</span> Mermaid may still change
+                its syntax. Check the result in your destination before you publish.
               </span>
               <button
                 type="button"
@@ -1880,16 +1890,17 @@ export function ComposeTab({
               </button>
             </div>
           )}
-          <div className="studio-canvas flex-1 overflow-auto p-4">
+          <div className="studio-canvas flex-1 overflow-auto p-4" hidden={galleryOpen}>
             <MermaidPreview
-              key={galleryOpen ? "gallery" : "single"}
               code={sampleThemedCode}
+              source={sampleEntry.content}
               className="w-full h-full"
               typography={typography}
-              canvasColor={declaredCanvas(selectedPalette.colors)}
+              target={resolveMermaidConfigTarget(exportOptions)}
+              background={declaredCanvas(selectedPalette.colors)}
             />
           </div>
-          {sampleCapability && (
+          {!galleryOpen && sampleCapability && (
             <div className="studio-caption flex-none border-t border-border px-4 py-2 bg-amber-50/60 dark:bg-amber-950/20">
               <p className="text-[11px] text-amber-700 dark:text-amber-400 leading-relaxed">
                 <span className="font-semibold">{sampleCapability.displayName}:</span>{" "}

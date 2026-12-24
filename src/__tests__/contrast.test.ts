@@ -1,14 +1,22 @@
 import { describe, it, expect } from "vitest";
 import {
+  CONTRAST_AA_NORMAL,
+  DARK_PAGE,
+  LIGHT_PAGE,
+  adjustForContrast,
   compositeOver,
   contrastLevel,
   contrastRatio,
   contrastRatioOf,
   formatRatio,
   hslToRgb,
+  inkForAnyPage,
+  isDarkColor,
   isLargeText,
   nearestAccessibleColor,
   parseColor,
+  passesContrast,
+  readableInk,
   relativeLuminance,
   rgbToHsl,
   toHex,
@@ -31,7 +39,9 @@ describe("parseColor", () => {
   it("reads hsl, color(srgb), named colors, and transparent", () => {
     expect(parseColor("hsl(0, 100%, 50%)")).toEqual({ r: 255, g: 0, b: 0, a: 1 });
     expect(parseColor("color(srgb 1 0 0 / 0.25)")).toEqual({ r: 255, g: 0, b: 0, a: 0.25 });
+    expect(parseColor("hsla(480deg 100% 25% / 0.5)")).toEqual({ r: 0, g: 128, b: 0, a: 0.5 });
     expect(parseColor("white")).toEqual({ r: 255, g: 255, b: 255, a: 1 });
+    expect(parseColor("RebeccaPurple")).toEqual({ r: 102, g: 51, b: 153, a: 1 });
     expect(parseColor("transparent")?.a).toBe(0);
   });
 
@@ -40,6 +50,13 @@ describe("parseColor", () => {
       expect(parseColor(value)).toBeNull();
     }
   });
+});
+
+describe("a value that goes into a stylesheet", () => {
+  it.each(["steel blue", "rgb(1, 2, 3); }", "rgb(1, 2, 3 } a { color: red)", "color(p3 1 0 0)"])(
+    "is not read as a color when it is %j",
+    (value) => expect(parseColor(value)).toBeNull()
+  );
 });
 
 describe("WCAG math", () => {
@@ -131,5 +148,79 @@ describe("nearestAccessibleColor", () => {
     expect(nearestAccessibleColor("nope", ["#ffffff"])).toBeNull();
     expect(nearestAccessibleColor("#000000", [])).toBeNull();
     expect(nearestAccessibleColor("#000000", ["url(#x)"])).toBeNull();
+  });
+});
+
+describe("passesContrast", () => {
+  it("does not judge a color it cannot read", () => {
+    expect(passesContrast("var(--ink)", "#ffffff")).toBe(true);
+    expect(passesContrast("#777777", "#ffffff")).toBe(false);
+  });
+});
+
+describe("readableInk", () => {
+  it("keeps the preferred ink when it passes", () => {
+    expect(readableInk("#dbeafe", ["#3d3937", "#1e3a5f"])).toBe("#3d3937");
+  });
+
+  it("falls back to another palette color before black or white", () => {
+    expect(readableInk("#1a4f8a", ["#3d3937", "#f0f9ff"])).toBe("#f0f9ff");
+  });
+
+  it("finds a passing ink on every gray", () => {
+    for (let level = 0; level < 256; level++) {
+      const fill = `#${level.toString(16).padStart(2, "0").repeat(3)}`;
+      expect(passesContrast(readableInk(fill, ["#808080"]), fill), fill).toBe(true);
+    }
+  });
+
+  it("leaves the preferred ink alone on a fill it cannot read", () => {
+    expect(readableInk("transparent", ["#808080"])).toBe("#808080");
+  });
+});
+
+describe("adjustForContrast", () => {
+  it("returns a passing color unchanged", () => {
+    expect(adjustForContrast("#1e3a5f", LIGHT_PAGE)).toBe("#1e3a5f");
+  });
+
+  it.each([
+    ["#d94f63", "#fff7f1"],
+    ["#c46a2c", LIGHT_PAGE],
+    ["#1a4f8a", DARK_PAGE],
+    ["#6d28d9", DARK_PAGE],
+  ])("moves %s just past 4.5:1 on %s and keeps its hue", (color, fill) => {
+    const adjusted = adjustForContrast(color, fill);
+    const ratio = contrastRatioOf(adjusted, fill)!;
+    expect(ratio).toBeGreaterThanOrEqual(CONTRAST_AA_NORMAL);
+    expect(ratio).toBeLessThan(CONTRAST_AA_NORMAL + 0.15);
+    const dominant = (value: string) => {
+      const { r, g, b } = parseColor(value)!;
+      return [r, g, b].indexOf(Math.max(r, g, b));
+    };
+    expect(dominant(adjusted)).toBe(dominant(color));
+  });
+});
+
+describe("inkForAnyPage", () => {
+  it.each(["#e5e7eb", "#c46a2c", "#1e3a5f", "#000000", "#ffffff", "#3d3937"])(
+    "moves %s to a lightness that reads on a light and a dark page",
+    (color) => {
+      const ink = inkForAnyPage(color);
+      const [onLight, onDark] = [LIGHT_PAGE, DARK_PAGE].map((page) => contrastRatioOf(ink, page)!);
+      expect(onLight).toBeGreaterThan(4.25);
+      expect(onDark).toBeGreaterThan(4.25);
+    }
+  );
+
+  it("leaves a value it cannot read alone", () => {
+    expect(inkForAnyPage("inherit")).toBe("inherit");
+  });
+});
+
+describe("isDarkColor", () => {
+  it("separates the two page colors", () => {
+    expect(isDarkColor(DARK_PAGE)).toBe(true);
+    expect(isDarkColor(LIGHT_PAGE)).toBe(false);
   });
 });

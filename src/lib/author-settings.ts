@@ -1,0 +1,322 @@
+/**
+ * Settings an author already wrote into a diagram.
+ *
+ * Applying a theme replaces theme settings only. A title, a layout engine, an
+ * edge curve or `sequence.mirrorActors` belongs to the author and has to
+ * survive. Mermaid reads those from YAML front matter and from
+ * `%%{init: ...}%%` directives, so both are read here and merged in Mermaid's
+ * own order: front matter first, then each directive.
+ *
+ * Nothing here throws. A block that cannot be read is reported through
+ * `unreadable` so the UI can say that its settings are lost.
+ */
+
+import {
+  readDirectiveJson,
+  readYamlEntry,
+  yamlKeyLength,
+  type SettingMap,
+  type SettingValue,
+} from "./settings-reader";
+
+export type { SettingMap, SettingValue } from "./settings-reader";
+
+export interface AuthorSettings {
+  /** Front matter outside `config`, line for line: title, displayMode and so on. */
+  frontmatter: string[];
+  /** Config that is not a theme setting. */
+  config: SettingMap;
+  /** Theme settings that the applied theme replaces, by config path. */
+  replaced: SettingMap;
+  /** A front matter or init block exists but could not be read. */
+  unreadable: boolean;
+}
+
+export interface DiagramSource {
+  settings: AuthorSettings;
+  /** The diagram without front matter, init directives and Builder-owned lines. */
+  body: string;
+}
+
+/** Root config that a theme owns. Everything else belongs to the author. */
+const THEME_KEYS = new Set([
+  "theme",
+  "themeVariables",
+  "themeCSS",
+  "look",
+  "handDrawn",
+  "darkMode",
+  "fontFamily",
+]);
+/** Mermaid 13 lets one diagram type override the global theme, so these go too. */
+const SCOPED_THEME_KEYS = new Set(["theme", "themeVariables", "look", "handDrawn"]);
+/** Only the page that hosts a diagram can set these. Mermaid ignores them in diagram text. */
+const HOST_KEYS = new Set([
+  "secure",
+  "securityLevel",
+  "startOnLoad",
+  "maxTextSize",
+  "maxEdges",
+  "suppressErrorRendering",
+  "dompurifyConfig",
+]);
+
+const FRONTMATTER_NOTE = "# Mermaid v10.5+ preferred format";
+
+export function isSettingMap(value: SettingValue | undefined): value is SettingMap {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Merge nested maps the way Mermaid does: later values win, lists add up, null is skipped. */
+export function mergeSettings(base: SettingMap, next: SettingMap): SettingMap {
+  const merged: SettingMap = { ...base };
+  for (const [key, value] of Object.entries(next)) {
+    if (value === null) continue;
+    const current = merged[key];
+    if (isSettingMap(current) && isSettingMap(value)) merged[key] = mergeSettings(current, value);
+    else if (Array.isArray(current) && Array.isArray(value)) {
+      merged[key] = [...new Set([...current, ...value])];
+    } else merged[key] = value;
+  }
+  return merged;
+}
+
+const FENCE = /^---\s*$/;
+/** A blank line, a comment, or a directive that fills its line. Front matter may follow these. */
+const BEFORE_FENCE = /^\s*(?:%%(?!\{).*|%%\{(?:(?!\}%%).)*\}%%\s*)?$/;
+
+/** The row of the fence that opens front matter, or -1. */
+function openingFence(lines: string[]): number {
+  const row = lines.findIndex((line) => !BEFORE_FENCE.test(line));
+  return row >= 0 && FENCE.test(lines[row].trimStart()) ? row : -1;
+}
+
+/** Separate front matter from the text around it, where Mermaid would find it. */
+function splitFrontmatter(text: string): { block: string[]; before: string; after: string } {
+  const lines = text.split("\n");
+  const open = openingFence(lines);
+  const indent = /^\s*/.exec(lines[open] ?? "")![0];
+  const close = lines.findIndex(
+    (line, row) => row > open && line.startsWith(indent) && FENCE.test(line.slice(indent.length))
+  );
+  if (open < 0 || close < 0) return { block: [], before: "", after: text };
+  return {
+    block: lines
+      .slice(open + 1, close)
+      .map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line)),
+    before: lines.slice(0, open).join("\n") + (open > 0 ? "\n" : ""),
+    after: lines.slice(close + 1).join("\n"),
+  };
+}
+
+/** Where the text after the front matter starts. */
+export function frontmatterEnd(code: string): number {
+  return code.length - splitFrontmatter(code).after.length;
+}
+
+const CONFIG_KEY = /^(["']?)config\1\s*:(?=\s|$)/;
+
+function readFrontmatter(block: string[]): {
+  lines: string[];
+  config: SettingMap;
+  isReadable: boolean;
+} {
+  const lines = block.filter((line) => !line.startsWith(FRONTMATTER_NOTE));
+  let config: SettingMap = {};
+  let isReadable = true;
+  let found = 0;
+  for (let row; (row = lines.findIndex((line) => CONFIG_KEY.test(line))) >= 0;) {
+    // An unreadable config ends where the next entry starts.
+    let end = lines.findIndex((line, i) => i > row && /^\S/.test(line) && yamlKeyLength(line) > 0);
+    if (end < 0) end = lines.length;
+    try {
+      const entry = readYamlEntry(lines, row);
+      if (isSettingMap(entry.value)) config = entry.value;
+      end = entry.end;
+    } catch {
+      isReadable = false;
+    }
+    lines.splice(row, end - row);
+    // Mermaid refuses a second one.
+    if (++found > 1) isReadable = false;
+  }
+  while (lines.length > 0 && !lines[lines.length - 1].trim()) lines.pop();
+  return { lines, config, isReadable };
+}
+
+const DIRECTIVE = /%%\{\s*(\w+)\s*:?\s*/y;
+const REST_OF_LINE = /[^\S\n]*(?:\n|$)/y;
+
+/** Cut out the init directives. Mermaid reads them anywhere in the text, even inside a comment. */
+function takeDirectives(text: string): { body: string; payloads: string[]; isClosed: boolean } {
+  const payloads: string[] = [];
+  let body = "";
+  let copied = 0;
+  // True while nothing on the current line was kept.
+  let isLineEmpty = true;
+  for (let at = 0, open; (open = text.indexOf("%%{", at)) >= 0;) {
+    const close = text.indexOf("}%%", open + 3);
+    if (close < 0) {
+      const isClosed = !/%%\{\s*init(?:ialize)?\b/.test(text.slice(open));
+      return { body: body + text.slice(copied), payloads, isClosed };
+    }
+    DIRECTIVE.lastIndex = open;
+    const [opening, name] = DIRECTIVE.exec(text) ?? [];
+    at = name ? close + 3 : open + 3;
+    if (opening === undefined || (name !== "init" && name !== "initialize")) continue;
+    payloads.push(text.slice(open + opening.length, close).trim());
+
+    let before = text.slice(copied, open);
+    const lineStart = before.lastIndexOf("\n") + 1;
+    const line = before.slice(lineStart);
+    isLineEmpty = (isLineEmpty || lineStart > 0) && !line.trim();
+    REST_OF_LINE.lastIndex = at;
+    const rest = REST_OF_LINE.exec(text);
+    if (isLineEmpty && rest) {
+      before = before.slice(0, lineStart);
+      at += rest[0].length;
+    }
+    body += before;
+    copied = at;
+  }
+  return { body: body + text.slice(copied), payloads, isClosed: true };
+}
+
+/** Drop theme settings, noting which ones went. */
+function withoutThemeSettings(config: SettingMap, replaced: SettingMap): SettingMap {
+  const kept: SettingMap = {};
+  for (const [key, value] of Object.entries(config)) {
+    if (HOST_KEYS.has(key)) continue;
+    if (THEME_KEYS.has(key)) {
+      replaced[key] = value;
+      continue;
+    }
+    if (!isSettingMap(value)) {
+      kept[key] = value;
+      continue;
+    }
+    const scoped: SettingMap = {};
+    for (const [scopedKey, scopedValue] of Object.entries(value)) {
+      if (SCOPED_THEME_KEYS.has(scopedKey)) replaced[`${key}.${scopedKey}`] = scopedValue;
+      else scoped[scopedKey] = scopedValue;
+    }
+    if (Object.keys(scoped).length > 0) kept[key] = scoped;
+  }
+  return kept;
+}
+
+const METADATA_LINE =
+  /^%% (?:Theme|Theme ID|Theme Version|Created with|Tool URL|Tool Version|Theme Created|Theme Updated|Brand source): /;
+const METADATA_MARKER = "%% Created with: Mermaid Theme Builder";
+const WATERMARK_LINE =
+  /^\s*(?:(?:MTB_ATTR|_mtb_attr)\s*[([]|classDef mtb_watermark\b|class MTB_ATTR\b|(?:style|click) (?:MTB_ATTR|_mtb_attr)\b)/;
+
+/**
+ * Remove lines that an earlier export added, so a diagram can be themed again
+ * without collecting old metadata. A comment that only looks like metadata is
+ * kept: the block has to carry the Builder's own marker.
+ */
+function withoutBuilderLines(body: string): string {
+  const lines = body.split("\n");
+  const kept: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (METADATA_LINE.test(lines[i])) {
+      let end = i;
+      while (end < lines.length && METADATA_LINE.test(lines[end])) end++;
+      const block = lines.slice(i, end);
+      if (!block.some((line) => line.startsWith(METADATA_MARKER))) kept.push(...block);
+      i = end - 1;
+      continue;
+    }
+    if (!WATERMARK_LINE.test(lines[i])) kept.push(lines[i]);
+  }
+  return kept.join("\n");
+}
+
+/** Separate a diagram from the settings around it. */
+export function readDiagramSource(code: string): DiagramSource {
+  const text = code.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const { block, before, after } = splitFrontmatter(text);
+  const frontmatter = readFrontmatter(block);
+  const { body, payloads, isClosed } = takeDirectives(before + after);
+
+  let { config, isReadable } = frontmatter;
+  for (const payload of payloads) {
+    if (!payload) continue;
+    try {
+      const parsed = readDirectiveJson(payload);
+      if (isSettingMap(parsed)) config = mergeSettings(config, parsed);
+      else isReadable = false;
+    } catch {
+      isReadable = false;
+    }
+  }
+  // Mermaid does not read a block that is never closed, or a second one.
+  const hasStrayBlock = openingFence(body.split("\n")) >= 0;
+
+  const replaced: SettingMap = {};
+  return {
+    settings: {
+      frontmatter: frontmatter.lines,
+      config: withoutThemeSettings(config, replaced),
+      replaced,
+      unreadable: !isReadable || !isClosed || hasStrayBlock,
+    },
+    body: withoutBuilderLines(body).trimStart(),
+  };
+}
+
+/** Settings that Mermaid 13 no longer reads, by section. `*` stands for the root. */
+const REMOVED_IN_13: Record<string, string[]> = {
+  "*": ["htmlLabels"],
+  flowchart: ["htmlLabels"],
+  class: ["htmlLabels"],
+  journey: ["sectionFills"],
+  timeline: ["sectionFills"],
+  // Mermaid 13 has no fcose layout, so there is nothing to randomize.
+  architecture: ["randomize"],
+};
+
+/** Leave out settings that would only cause a warning on a Mermaid 13 page. */
+export function withoutSettingsRemovedIn13(config: SettingMap): SettingMap {
+  const kept: SettingMap = {};
+  for (const [key, value] of Object.entries(config)) {
+    if (REMOVED_IN_13["*"].includes(key)) continue;
+    const removed = Object.hasOwn(REMOVED_IN_13, key) ? REMOVED_IN_13[key] : undefined;
+    if (!removed || !isSettingMap(value)) {
+      kept[key] = value;
+      continue;
+    }
+    const entries = Object.entries(value).filter(([name]) => !removed.includes(name));
+    if (entries.length > 0) kept[key] = Object.fromEntries(entries);
+  }
+  return kept;
+}
+
+/**
+ * JSON for an init directive. `%%` inside a value would end the directive early,
+ * and Mermaid reads a bare `'` as the end of a string.
+ */
+export function settingToJson(value: SettingValue): string {
+  return JSON.stringify(value).replaceAll("%%", "\\u0025\\u0025").replaceAll("'", "\\u0027");
+}
+
+const PLAIN_YAML = /^[A-Za-z][\w.-]*$/;
+const YAML_WORDS = /^(?:true|false|null|yes|no|on|off|y|n)$/i;
+
+function yamlScalar(value: SettingValue): string {
+  if (typeof value === "string" && PLAIN_YAML.test(value) && !YAML_WORDS.test(value)) return value;
+  return settingToJson(value);
+}
+
+/** YAML lines for a config map, nested by two spaces. */
+export function settingsToYaml(settings: SettingMap, indent: number): string[] {
+  const pad = " ".repeat(indent);
+  return Object.entries(settings).flatMap(([key, value]) => {
+    const name = yamlScalar(key);
+    if (isSettingMap(value) && Object.keys(value).length > 0) {
+      return [`${pad}${name}:`, ...settingsToYaml(value, indent + 2)];
+    }
+    return [`${pad}${name}: ${yamlScalar(value)}`];
+  });
+}

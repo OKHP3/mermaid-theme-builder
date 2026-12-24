@@ -2,22 +2,8 @@ import { APPLY_TAB_DEFAULT, COMPOSE_TAB_DEFAULT } from "@/data/examples";
 
 export type ExampleCategory = "flow" | "structural" | "data-viz" | "timeline" | "specialty";
 
-/**
- * Canonical badge token values for ExampleEntry.badge.
- * Using this union lets TypeScript catch typos (e.g. "beta" or "BETA") at
- * compile time rather than silently skipping the chip renderer or picker
- * suffix logic at runtime.
- *
- * When a new value is needed, add it here AND update BadgeChip in
- * ExamplesTab.tsx and previewOptionLabel in ComposeTab.tsx as appropriate.
- */
-export type BadgeToken =
-  | "Beta"
-  | "Experimental"
-  | "Canonical"
-  | "Canonical · Beta"
-  | "Beta — may not render in all environments"
-  | "BPMN approx. only";
+/** Beta marks a type that Mermaid itself still calls beta. A test keeps the two in step. */
+export type BadgeToken = "Beta" | "Canonical" | "BPMN approx. only";
 
 export interface ExampleEntry {
   id: string;
@@ -336,7 +322,7 @@ const STATE_THEME_LIFECYCLE = `stateDiagram-v2
 
     note right of Editing
         All edits are local.
-        No data leaves the browser.
+        No diagram data leaves the browser.
     end note`;
 
 const REQUIREMENT_SCOPE_FIREWALL = `requirementDiagram
@@ -357,7 +343,7 @@ const REQUIREMENT_SCOPE_FIREWALL = `requirementDiagram
 
     requirement local_privacy {
         id: 3
-        text: All transforms happen in browser and no data leaves it
+        text: All transforms happen in browser and no diagram data leaves it
         risk: medium
         verifymethod: inspection
     }
@@ -880,35 +866,31 @@ const VENN_GOVERNANCE_TRIANGLE = `venn-beta
   union A, C ["Metric Visualizations"]
   union A, B, C ["Visual Governance"]`;
 
-const ISHIKAWA_RENDER_FAILURE = `%%{init: {"theme": "base"} }%%
-ishikawa
-    title Why does a Mermaid diagram render incorrectly?
-    accTitle: Root cause analysis - premature or incorrect rendering
-    section Syntax
-        Missing init block : Syntax
-        Wrong diagram keyword : Syntax
-        Fences not stripped : Syntax
-        Unsupported node shape : Syntax
-    section Renderer
-        Mermaid version mismatch : Renderer
-        Beta diagram family : Renderer
-        Security level too strict : Renderer
-        ELK layout unavailable : Renderer
-    section Theme
-        Theme variables not injected : Theme
-        Wrong family transform applied : Theme
-        classDef overridden by global : Theme
-        Init block duplicated : Theme
-    section Environment
-        CDN load failure : Environment
-        Stale browser cache : Environment
-        Wrong securityLevel setting : Environment
-        Renderer not initialized : Environment
-    section User Workflow
-        Pasted with outer code fences : Workflow
-        Wrong palette for diagram type : Workflow
-        Applied generic theme to beta diagram : Workflow
-        Ignored renderer warning : Workflow`;
+const ISHIKAWA_RENDER_FAILURE = `ishikawa
+    Diagram renders wrong
+        Syntax
+            Missing init block
+            Wrong diagram keyword
+            Fences not stripped
+            Unsupported node shape
+        Renderer
+            Mermaid version mismatch
+            Beta diagram type
+            Security level too strict
+            ELK layout unavailable
+        Theme
+            Theme variables not applied
+            Theme made for another type
+            classDef overridden
+            Init block repeated
+        Environment
+            CDN load failure
+            Stale browser cache
+            Renderer not initialized
+        Workflow
+            Pasted with code fences
+            Wrong palette for the type
+            Renderer warning ignored`;
 
 const BPMN_LITE_PROCESS = `flowchart LR
 %% BPMN-like approximation — not BPMN 2.0 compliant
@@ -1105,23 +1087,19 @@ const ZENUML_COUNCIL_FLOW = `zenuml
   AI -> Jamie: return finalDiagram`;
 
 const KANBAN_OKH_ALPHA_BOARD = `kanban
-  title Mermaid Theme Builder — Public Alpha Board
-
-  column Backlog
-    task Registry truth pass
-    task Renderer parity matrix
-    task Typography 5-tier model
-
-  column In Progress
-    task Prompt scaffold hardening
-    task Test coverage
-
-  column Done
-    task Family detection
-    task Palette editor
-    task Extract mode
-    task Share URL
-    task Example library`;
+  backlog["Backlog"]
+    b1["Registry truth pass"]
+    b2["Renderer parity matrix"]
+    b3["Typography 5-tier model"]
+  doing["In Progress"]
+    d1["Prompt scaffold hardening"]
+    d2["Test coverage"]
+  done["Done"]
+    f1["Family detection"]
+    f2["Palette editor"]
+    f3["Extract mode"]
+    f4["Share URL"]
+    f5["Example library"]`;
 
 // ── Batch #2 ─────────────────────────────────────────────────────────────────
 
@@ -1389,6 +1367,86 @@ flowchart RL
     classDef rose stroke:#fb7185,fill:#fff1f2
     classDef yellow stroke:#facc15,fill:#fefce8`;
 
+const CYNEFIN_DIAGRAM_DECISIONS = `cynefin
+    title Choosing how to diagram
+
+    clear
+        "Reuse the team template"
+        "Fix a label"
+
+    complicated
+        "Compare layout engines"
+        "Ask a modeling expert"
+
+    complex
+        "Prototype three views"
+        "Watch readers use them"
+
+    chaotic
+        "Restore the last good version"
+
+    confusion
+        "Agree on the question first"`;
+
+const RAILROAD_HEX_COLOR = `railroad-ebnf
+title "Hex color"
+
+color = "#", ( short | long ) ;
+long = short, short ;
+short = digit, digit, digit ;
+digit = "0-9" | "a-f" ;`;
+
+const SWIMLANE_THEME_REVIEW = `swimlane LR
+    subgraph Author
+        draft[Draft the diagram]
+        publish[Publish]
+    end
+
+    subgraph Builder[Theme Builder]
+        theme[Apply the theme]
+        check[Check contrast]
+    end
+
+    subgraph Reviewer
+        review{Approved?}
+    end
+
+    draft --> theme --> check --> review
+    review -->|Yes| publish
+    review -->|No| draft`;
+
+const USECASE_THEME_BUILDER = `usecase
+direction LR
+actor Author
+actor Reviewer
+systemBoundary "Theme Builder"
+    Compose("Compose a theme")
+    Apply("Apply it to a diagram")
+    Check("Check contrast")
+end
+Author --> Compose
+Author --> Apply
+Reviewer --> Check`;
+
+const TREEVIEW_DOCS_FOLDER = `treeView
+├── docs/
+│   ├── architecture.md ## themed for GitHub
+│   ├── order-flow.md :::highlight ## needs review
+│   └── images/
+│       └── order-flow.svg
+├── team.theme.json ## the shared theme
+└── README.md`;
+
+const EVENTMODELING_ORDER_FLOW = `eventmodeling
+
+tf 01 ui Cart
+tf 02 cmd PlaceOrder
+tf 03 evt OrderPlaced
+tf 04 rmo OpenOrders
+tf 05 pcr Warehouse
+tf 06 cmd ShipOrder
+tf 07 evt OrderShipped`;
+
 export const EXAMPLE_CATALOG: ExampleEntry[] = [
   {
     id: "compose-instructions",
@@ -1495,7 +1553,6 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     family: "sankey",
     category: "data-viz",
     content: SANKEY_EFFORT_TO_OUTPUT,
-    badge: "Beta",
   },
   {
     id: "gantt-basic",
@@ -1606,7 +1663,6 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
   Rendered Diagram -> Published Doc
   evolve Styling 0.65
 `,
-    badge: "Beta",
   },
 
   // ── Batch #1: Mermaid.ai canonical basic examples ──────────────────────────
@@ -1708,7 +1764,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     family: "sankey",
     category: "data-viz",
     content: SANKEY_MERMAID_BASIC,
-    badge: "Canonical · Beta",
+    badge: "Canonical",
   },
   {
     id: "gantt-mermaid-basic",
@@ -1724,7 +1780,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     family: "radar",
     category: "data-viz",
     content: RADAR_MERMAID_BASIC,
-    badge: "Canonical · Beta",
+    badge: "Canonical",
     description:
       "Canonical radar chart from the Mermaid docs: three team members (Alice, Bob, Charlie) rated across six skill axes — backend, frontend, UX, data, DevOps, and quality. Good baseline for seeing how palette colors theme radar curves and axis labels.",
     tags: ["radar", "canonical", "capability", "team", "skills", "matrix"],
@@ -1735,7 +1791,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     family: "xychart",
     category: "data-viz",
     content: XYCHART_MERMAID_BASIC,
-    badge: "Canonical · Beta",
+    badge: "Canonical",
     description:
       "Canonical XY chart from the Mermaid docs: monthly revenue bars plotted against a target line over six months. Shows how palette colors theme bar fills and line strokes in a mixed bar-and-line chart.",
     tags: ["xychart", "canonical", "revenue", "target", "bar chart", "data visualization"],
@@ -1775,7 +1831,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     family: "architectureBeta",
     category: "specialty",
     content: ARCHITECTURE_MERMAID_BASIC,
-    badge: "Canonical · Beta",
+    badge: "Canonical",
     description:
       "Canonical architecture diagram from the Mermaid docs: a client zone (browser and mobile app) connecting through an API gateway to backend services (auth, cache, primary DB). Shows how palette colors theme service nodes, group boundaries, and connector lines.",
     tags: ["architecture", "canonical", "backend", "gateway", "client", "services"],
@@ -1786,7 +1842,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     family: "kanban",
     category: "specialty",
     content: KANBAN_MERMAID_BASIC,
-    badge: "Canonical · Beta",
+    badge: "Canonical",
     description:
       "Canonical Kanban board from the Mermaid docs: four columns (To Do, In Progress, In Review, Done) with nine task cards including priority and assignee metadata. Shows how palette colors theme column headers, card backgrounds, and status indicators.",
     tags: ["kanban", "canonical", "board", "tasks", "workflow", "agile"],
@@ -1797,7 +1853,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     family: "packet",
     category: "specialty",
     content: PACKET_MERMAID_BASIC,
-    badge: "Canonical · Beta",
+    badge: "Canonical",
     description:
       "Canonical packet diagram from the Mermaid docs: a TCP segment header laid out field by field — source and destination port, sequence number, control flags, window size, checksum, and options. Shows how palette colors theme field blocks and segment labels.",
     tags: ["packet", "canonical", "TCP", "segment", "networking", "protocol"],
@@ -1823,7 +1879,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     family: "treemap",
     category: "data-viz",
     content: TREEMAP_MERMAID_BASIC,
-    badge: "Canonical · Beta",
+    badge: "Canonical",
   },
   // flow — showcase & contextual examples
   {
@@ -1932,10 +1988,9 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     family: "architectureBeta",
     category: "specialty",
     content: ARCHITECTURE_STATIC_APP,
-    badge: "Beta",
     description:
       "Architecture diagram showing the Mermaid Theme Builder's static deployment topology: Vite dev server, React app, GitHub Pages CDN, and Mermaid.js as an external service.",
-    tags: ["architecture", "deployment", "static", "GitHub Pages", "Vite", "beta"],
+    tags: ["architecture", "deployment", "static", "GitHub Pages", "Vite"],
   },
 
   // XY chart — OKH sprint velocity
@@ -1945,10 +2000,9 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     family: "xychart",
     category: "data-viz",
     content: XYCHART_CLARITY_VELOCITY,
-    badge: "Beta",
     description:
       "XY bar + line chart tracking story point velocity across six sprints. Illustrates trend analysis and sprint comparison for the OKH project.",
-    tags: ["XY chart", "velocity", "sprints", "bar", "line", "beta", "data visualization"],
+    tags: ["XY chart", "velocity", "sprints", "bar", "line", "data visualization"],
   },
 
   // Block diagram — product modules
@@ -1958,10 +2012,9 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     family: "block",
     category: "structural",
     content: BLOCK_PRODUCT_MODULES,
-    badge: "Beta",
     description:
       "Block diagram laying out the four UI tabs and three core library modules of the Mermaid Theme Builder — Apply, Compose, Examples, Reference tabs plus Theme Engine, Palette Store, and Exporters.",
-    tags: ["block", "modules", "product", "architecture", "beta"],
+    tags: ["block", "modules", "product", "architecture"],
   },
 
   // ZenUML — council to prototype flow
@@ -1983,40 +2036,36 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     family: "kanban",
     category: "specialty",
     content: KANBAN_OKH_ALPHA_BOARD,
-    badge: "Beta",
     description:
       "Kanban board showing the Mermaid Theme Builder public alpha work — Backlog, In Progress, and Done columns with real task cards from the project.",
-    tags: ["kanban", "project management", "OKH", "alpha", "beta"],
+    tags: ["kanban", "project management", "OKH", "alpha"],
   },
 
-  // Venn — governance triangle (experimental)
+  // Venn — governance triangle
   {
     id: "venn-governance-triangle",
     label: "Venn — governance triangle",
     family: "venn",
     category: "specialty",
     content: VENN_GOVERNANCE_TRIANGLE,
-    badge: "Experimental",
     description:
       "Venn diagram showing the three-way overlap of Measure, Document, and Diagram — the Visual Governance triangle at the core of the OKH methodology.",
-    tags: ["venn", "governance", "OKH", "beta", "set diagram"],
+    tags: ["venn", "governance", "OKH", "set diagram"],
   },
 
-  // Ishikawa — render failure root cause (beta)
+  // Ishikawa — render failure root cause
   {
     id: "ishikawa-render-failure",
     label: "Ishikawa (fishbone) — render failure root cause",
     family: "ishikawa",
     category: "specialty",
     content: ISHIKAWA_RENDER_FAILURE,
-    badge: "Beta — may not render in all environments",
     description:
       "Fishbone (Ishikawa) diagram using Mermaid's native fishbone syntax to analyze root causes of diagram rendering failures — covering Syntax, Renderer, Theme, Environment, and User Workflow categories.",
     tags: [
       "ishikawa",
       "fishbone",
       "root cause",
-      "beta",
       "quality",
       "rendering",
       "governance",
@@ -2029,7 +2078,6 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     family: "agentflow",
     category: "flow",
     content: AGENTFLOW_REVIEW,
-    badge: "Beta",
     description: "Two tasks grouped into a diagram review flow.",
     tags: ["agentflow", "workflow"],
   },
@@ -2052,6 +2100,61 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     badge: "Beta",
     description: "A YAML configuration with nested preview and export settings.",
     tags: ["yaml", "configuration"],
+  },
+  {
+    id: "cynefin-diagram-decisions",
+    label: "Cynefin framework",
+    family: "cynefin",
+    category: "specialty",
+    content: CYNEFIN_DIAGRAM_DECISIONS,
+    description:
+      "Sorts diagram work by how predictable it is, from reusing a template to agreeing on the question.",
+    tags: ["cynefin", "decision", "sense-making"],
+  },
+  {
+    id: "railroad-hex-color",
+    label: "Railroad: hex color",
+    family: "railroad",
+    category: "specialty",
+    content: RAILROAD_HEX_COLOR,
+    description: "The grammar of a hex color, the value behind every theme swatch.",
+    tags: ["railroad", "grammar", "ebnf"],
+  },
+  {
+    id: "swimlane-theme-review",
+    label: "Swimlane: theme review",
+    family: "swimlane",
+    category: "flow",
+    content: SWIMLANE_THEME_REVIEW,
+    description: "Who does what when a themed diagram goes through review.",
+    tags: ["swimlane", "process", "handoff"],
+  },
+  {
+    id: "usecase-theme-builder",
+    label: "Use case: Theme Builder",
+    family: "usecase",
+    category: "structural",
+    content: USECASE_THEME_BUILDER,
+    description: "Authors and reviewers, and what each one does in the Theme Builder.",
+    tags: ["usecase", "uml", "actors"],
+  },
+  {
+    id: "treeview-docs-folder",
+    label: "Tree view: docs folder",
+    family: "treeView",
+    category: "structural",
+    content: TREEVIEW_DOCS_FOLDER,
+    description: "A documentation folder with a shared theme file and one highlighted document.",
+    tags: ["treeview", "files", "documentation"],
+  },
+  {
+    id: "eventmodeling-order-flow",
+    label: "Event model: order flow",
+    family: "eventModeling",
+    category: "timeline",
+    content: EVENTMODELING_ORDER_FLOW,
+    description: "An order from cart to shipment as commands, events and read models.",
+    tags: ["event-modeling", "commands", "events"],
   },
   {
     id: "info-mermaid-version",

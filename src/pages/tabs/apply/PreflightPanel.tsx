@@ -12,11 +12,14 @@ import { useState } from "react";
 import type { DiagramCapability, DiagramFamily } from "@/data/mermaid-capabilities";
 import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
 import type { RendererProfile } from "@/data/renderer-parity";
-import { getRendererDefaultOutputFormat } from "@/data/renderer-parity";
+import { getRendererDefaultOutputFormat, runsOlderMermaid } from "@/data/renderer-parity";
 import type { MermaidLook } from "@/lib/theme-engine";
-import { CLASSDEF_CAPABLE_FAMILIES } from "@/lib/theme-engine";
+import { resolveMermaidConfigTarget } from "@/lib/theme-engine";
+import { readsOnAnyPage } from "@/lib/family-theming";
 import { FamilySyntaxHint } from "@/components/FamilySyntaxHint";
 import type { Palette } from "@/lib/palettes";
+import { isDarkColor } from "@/lib/contrast";
+import { countDeclaredIssues } from "@/components/ContrastGridPanel";
 
 // ─── Public types ─────────────────────────────────────────────────────────────
 
@@ -27,6 +30,8 @@ export interface PreflightItem {
   detail: string;
   /** When set, names the specific control to change to resolve this issue. */
   actionLabel?: string;
+  /** Offers a control that opens the theme editor. */
+  editTheme?: boolean;
 }
 
 export interface PreflightReport {
@@ -59,76 +64,60 @@ export function buildPreflightReport(opts: {
   const items: PreflightItem[] = [];
   let hasIssues = false;
 
-  // ── 1. Theme-variable coverage ──────────────────────────────────────────
+  // ── 1. Theme coverage ───────────────────────────────────────────────────
   const confidence = capability?.themeConfidence ?? "not-applicable";
-  switch (confidence) {
-    case "high":
-      items.push({
-        status: "preserved",
-        feature: "Theme colors",
-        detail: "Full themeVariable coverage — all palette colors apply as expected.",
-      });
-      break;
-    case "medium":
-      items.push({
-        status: "degraded",
-        feature: "Theme colors",
-        detail:
-          "Partial coverage — primary / secondary / tertiary colors apply; some diagram-specific elements may use Mermaid's internal defaults.",
-      });
-      hasIssues = true;
-      break;
-    case "generic-only":
-      items.push({
-        status: "degraded",
-        feature: "Theme colors",
-        detail:
-          "Background and text colors apply; diagram-specific fills (bars, slices, branches) use Mermaid's internal palette and cannot be overridden via themeVariables.",
-      });
-      hasIssues = true;
-      break;
-    case "low":
-    case "not-applicable":
-      items.push({
-        status: "unsupported",
-        feature: "Theme colors",
-        detail: "Theme variables do not apply to this diagram type.",
-      });
-      hasIssues = true;
-      break;
+  const themeNeedsNewer =
+    rendererProfile !== undefined &&
+    runsOlderMermaid(rendererProfile, capability?.themeNeedsMermaid);
+  if (capability) {
+    const isFull = confidence === "high" && !themeNeedsNewer;
+    items.push({
+      status: isFull ? "preserved" : themeNeedsNewer ? "unsupported" : "degraded",
+      feature: "Theme colors",
+      detail: capability.notes,
+    });
+    if (!isFull) hasIssues = true;
   }
 
   // ── 2. classDef support ─────────────────────────────────────────────────
-  if (CLASSDEF_CAPABLE_FAMILIES.includes(family)) {
-    const cdSupported = capability?.supportsClassDef ?? false;
+  if (capability && capability.classDef !== "none") {
+    const isFull = capability.classDef === "full";
     items.push({
-      status: cdSupported ? "preserved" : "degraded",
-      feature: "Per-node color classes (classDef)",
-      detail: cdSupported
-        ? "classDef fully supported — per-node color overrides work as expected."
-        : "classDef is not supported for this diagram type; palette-level theming only.",
+      status: isFull ? "preserved" : "degraded",
+      feature: "Style classes (classDef)",
+      detail: isFull
+        ? "Every class in the class library works here"
+        : "This type takes classes, but not every one in the class library",
     });
-    if (!cdSupported) hasIssues = true;
   }
 
   // ── 3. Look support ─────────────────────────────────────────────────────
   if (look !== "classic") {
-    const supportedLooks = capability?.supportedLooks ?? [];
-    const lookOk = supportedLooks.length === 0 || supportedLooks.includes(look);
+    const isSupported = capability?.supportedLooks.includes(look) ?? true;
     const lookLabel = look === "neo" ? "Neo" : "Hand Drawn";
+    const typeLabel = capability?.displayName ?? family;
     items.push({
-      status: lookOk ? "preserved" : "unsupported",
+      status: isSupported ? "preserved" : "degraded",
       feature: `Look: ${lookLabel}`,
-      detail: lookOk
-        ? `'${lookLabel}' look is supported for ${capability?.displayName ?? family}.`
-        : `'${lookLabel}' look is NOT supported for ${capability?.displayName ?? family}.`,
-      actionLabel: lookOk ? undefined : "Look picker → Classic",
+      detail: isSupported
+        ? `${lookLabel} changes how a ${typeLabel} is drawn`
+        : `Mermaid draws a ${typeLabel} the same way in every look`,
+      actionLabel: isSupported ? undefined : "Look picker → Classic",
     });
-    if (!lookOk) hasIssues = true;
+    if (!isSupported) hasIssues = true;
   }
 
   // ── 4. Renderer-specific checks ─────────────────────────────────────────
   if (rendererProfile) {
+    if (runsOlderMermaid(rendererProfile, capability?.minMermaidVersion)) {
+      items.push({
+        status: "unsupported",
+        feature: `${capability?.displayName ?? family} on ${rendererProfile.shortName}`,
+        detail: `This type needs Mermaid ${capability?.minMermaidVersion}. ${rendererProfile.shortName} runs ${rendererProfile.mermaidVersion}, so it will not draw there.`,
+      });
+      hasIssues = true;
+    }
+
     // init directive support
     if (rendererProfile.initDirectiveSupport !== "full" && outputFormat === "init-directive") {
       const blocked = rendererProfile.initDirectiveSupport === "none";
@@ -169,8 +158,8 @@ export function buildPreflightReport(opts: {
 
     // classDef on renderer
     if (
-      CLASSDEF_CAPABLE_FAMILIES.includes(family) &&
-      capability?.supportsClassDef &&
+      capability &&
+      capability.classDef !== "none" &&
       rendererProfile.classDefSupport !== "full"
     ) {
       items.push({
@@ -180,6 +169,36 @@ export function buildPreflightReport(opts: {
       });
       hasIssues = true;
     }
+  }
+
+  // Text colors that the theme declares
+  const unreadable = countDeclaredIssues(selectedPalette.colors) > 0;
+  items.push({
+    status: unreadable ? "degraded" : "preserved",
+    feature: "Legibility",
+    detail: unreadable
+      ? "Some text in this theme is hard to read"
+      : "All text in this theme can be read",
+    editTheme: unreadable,
+  });
+  if (unreadable) hasIssues = true;
+
+  const background = selectedPalette.colors.find((c) => c.key === "background")?.value;
+  const target = resolveMermaidConfigTarget({ rendererTarget: rendererProfile?.id });
+  if (target === "legacy" && readsOnAnyPage(family)) {
+    items.push({
+      status: "preserved",
+      feature: "Light and dark pages",
+      detail: "Text outside the shapes uses one color that can be read on both",
+    });
+  } else if (background && isDarkColor(background)) {
+    items.push({
+      status: "degraded",
+      feature: "Dark background",
+      detail:
+        "Text drawn outside shapes needs a dark page, because most hosts do not paint the background.",
+    });
+    // Listed, but not counted as an issue: it is true of every dark theme, the default one included.
   }
 
   // ── 5. Mermaid version note (always preserved) ──────────────────────────
@@ -268,6 +287,7 @@ interface PreflightPanelProps {
   outputFormat: "init-directive" | "frontmatter";
   onOutputFormatChange?: (format: "init-directive" | "frontmatter") => void;
   inputCode: string;
+  onEditTheme?: () => void;
 }
 
 export function PreflightPanel({
@@ -286,6 +306,7 @@ export function PreflightPanel({
   outputFormat,
   onOutputFormatChange,
   inputCode,
+  onEditTheme,
 }: PreflightPanelProps) {
   const [expanded, setExpanded] = useState(false);
 
@@ -330,7 +351,7 @@ export function PreflightPanel({
           <span className="flex-1 min-w-0 text-[10px] text-amber-800 dark:text-amber-200/80 leading-snug">
             {allIssues[0]}
             {allIssues.length > 1 && (
-              <span className="text-amber-600 dark:text-amber-400 ml-1">
+              <span className="text-amber-800 dark:text-amber-400 ml-1">
                 +{allIssues.length - 1} more
               </span>
             )}
@@ -342,7 +363,7 @@ export function PreflightPanel({
               aria-label={
                 expanded ? "Collapse preflight report" : "Expand preflight report details"
               }
-              className="shrink-0 text-[9px] font-medium text-amber-600 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-200 transition-colors px-1.5 py-0.5 rounded border border-amber-500/30 hover:border-amber-500/60"
+              className="shrink-0 text-[9px] font-medium text-amber-800 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-200 transition-colors px-1.5 py-0.5 rounded border border-amber-500/30 hover:border-amber-500/60"
             >
               {expanded ? "Collapse" : "Details"}
             </button>
@@ -387,6 +408,15 @@ export function PreflightPanel({
                   <span className="ml-1.5 text-[9px] font-medium text-primary/80 bg-primary/8 border border-primary/20 rounded px-1 py-px">
                     Fix: {item.actionLabel}
                   </span>
+                )}
+                {item.editTheme && onEditTheme && (
+                  <button
+                    type="button"
+                    onClick={onEditTheme}
+                    className="ml-1.5 text-[10px] font-medium text-foreground underline underline-offset-2"
+                  >
+                    Edit theme colors
+                  </button>
                 )}
               </div>
             </div>

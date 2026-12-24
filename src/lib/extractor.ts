@@ -1,5 +1,6 @@
 import type { ThemeColor, Palette } from "./palettes";
-import { PALETTE_TOOL_VERSION } from "./palettes";
+import { COLOR_LABELS, PALETTE_TOOL_VERSION } from "./palettes";
+import { frontmatterEnd, isSettingMap, readDiagramSource } from "./author-settings";
 
 export interface ExtractedClassDef {
   name: string;
@@ -18,168 +19,18 @@ export interface ExtractedTheme {
   sourceFormat: ExtractionSource;
 }
 
-const HEX_OR_NAMED = /^#?[0-9a-zA-Z][\w#,()%.\s-]*$/;
-
-function safeUnquote(value: string): string {
-  const v = value.trim();
-  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
-    return v.slice(1, -1);
-  }
-  return v;
-}
-
-function normalizeColor(value: string): string {
-  const v = safeUnquote(value).trim();
-  if (!v) return v;
-  // Accept hex, rgb(), rgba(), hsl(), hsla(), named colors, font strings.
-  return v;
-}
-
 /**
- * Extract themeVariables from a YAML frontmatter block.
- * Mermaid v10.5+ format:
- *   ---
- *   config:
- *     theme: base
- *     themeVariables:
- *       primaryColor: "#abc123"
- *   ---
+ * Quote bare words and drop trailing commas. Mermaid refuses a directive like that, but it still
+ * shows which theme was meant.
  */
-function parseFrontmatter(code: string): { theme?: string; vars: Record<string, string> } | null {
-  const match = code.match(/^---\s*\n([\s\S]*?)\n---/);
-  if (!match) return null;
-  const block = match[1];
-
-  // Find themeVariables block by indentation
-  const tvIdx = block.search(/^[ \t]*themeVariables\s*:\s*$/m);
-  if (tvIdx === -1) {
-    // Maybe it's still useful even without themeVariables
-    const themeMatch = block.match(/^[ \t]*theme\s*:\s*(["']?)([^"'\n]+)\1\s*$/m);
-    if (themeMatch) return { theme: themeMatch[2].trim(), vars: {} };
-    return null;
-  }
-
-  const themeMatch = block.match(/^[ \t]*theme\s*:\s*(["']?)([^"'\n]+)\1\s*$/m);
-  const theme = themeMatch ? themeMatch[2].trim() : undefined;
-
-  // Read indented entries after themeVariables:
-  const after = block.slice(tvIdx);
-  const lines = after.split("\n").slice(1);
-  // Determine indent from first non-empty line
-  let baseIndent = -1;
-  const vars: Record<string, string> = {};
-  for (const rawLine of lines) {
-    if (!rawLine.trim()) continue;
-    const indentMatch = rawLine.match(/^([ \t]*)\S/);
-    if (!indentMatch) continue;
-    const indent = indentMatch[1].length;
-    if (baseIndent === -1) baseIndent = indent;
-    if (indent < baseIndent) break;
-    if (indent !== baseIndent) continue;
-    const kv = rawLine.trim().match(/^([A-Za-z_][\w]*)\s*:\s*(.*)$/);
-    if (!kv) continue;
-    vars[kv[1]] = normalizeColor(kv[2]);
-  }
-  const xyChartMatch = after.match(
-    /^[ \t]*xyChart\s*:\s*\n[ \t]+plotColorPalette\s*:\s*(?:"([^"]*)"|'([^']*)'|([^\n]+))/m
-  );
-  if (xyChartMatch) {
-    vars.xyChart = (xyChartMatch[1] ?? xyChartMatch[2] ?? xyChartMatch[3] ?? "").trim();
-  }
-  return { theme, vars };
-}
-
-/**
- * Walk forward from openIdx (which must point at a `{`) and return the index
- * of the matching closing `}`, respecting nested braces and quoted strings.
- * Returns -1 if no balanced close is found.
- */
-function findBalancedClose(str: string, openIdx: number): number {
-  let depth = 0;
-  let inStr = false;
-  let strChar = "";
-  for (let i = openIdx; i < str.length; i++) {
-    const c = str[i];
-    if (inStr) {
-      if (c === "\\" && i + 1 < str.length) {
-        i++;
-        continue;
-      }
-      if (c === strChar) inStr = false;
-    } else if (c === '"' || c === "'") {
-      inStr = true;
-      strChar = c;
-    } else if (c === "{") {
-      depth++;
-    } else if (c === "}") {
-      depth--;
-      if (depth === 0) return i;
-    }
-  }
-  return -1;
-}
-
-/**
- * Extract themeVariables from `%%{init: {...}}%%` directive.
- * Tolerates JSON5-ish input (single quotes, trailing commas, unquoted keys).
- */
-function parseInitDirective(code: string): { theme?: string; vars: Record<string, string> } | null {
-  const match = code.match(/%%\s*\{[\s\S]*?init\s*:\s*([\s\S]*?)\}\s*%%/);
-  if (!match) return null;
-  let payload = match[1].trim();
-  // Strip trailing closing braces matching the outer init wrapper
-  // The captured payload starts at the value of "init:" — locate the balanced object.
-  // Simpler: find the largest top-level {...} substring within the directive block.
-  const directiveBlock = match[0];
-  const objMatch = directiveBlock.match(/init\s*:\s*(\{[\s\S]*\})\s*\}\s*%%/);
-  if (objMatch) payload = objMatch[1];
-
-  // Try to recover themeVariables by simple text search rather than full JSON parse.
-  // Keys may be unquoted (JSON5-style) or double-quoted (strict JSON). Both forms are
-  // tolerated so that the extractor handles both hand-authored code and the output of
-  // generateThemedCode, which emits fully-quoted JSON.
-  const themeMatch = payload.match(/(?:^|[\s,{])["']?theme["']?\s*:\s*["']?([A-Za-z][\w-]*)["']?/);
-  const theme = themeMatch ? themeMatch[1] : undefined;
-
-  // Locate the themeVariables block using balanced-brace parsing so that
-  // nested objects inside themeVariables (e.g. fontData: { size: 14 }) do not
-  // cause the capture to stop at the first inner `}`.
-  const tvKeyMatch = payload.match(/["']?themeVariables["']?\s*:\s*\{/);
-  if (!tvKeyMatch || tvKeyMatch.index === undefined) {
-    return theme ? { theme, vars: {} } : null;
-  }
-  const openBraceIdx = (tvKeyMatch.index ?? 0) + tvKeyMatch[0].length - 1;
-  const closeBraceIdx = findBalancedClose(payload, openBraceIdx);
-  if (closeBraceIdx === -1) {
-    return theme ? { theme, vars: {} } : null;
-  }
-
-  const inside = payload.slice(openBraceIdx + 1, closeBraceIdx);
-  const vars: Record<string, string> = {};
-  // Match key:value pairs. Keys may be quoted.
-  const kvRe =
-    /(?:["']([A-Za-z_][\w-]*)["']|([A-Za-z_][\w-]*))\s*:\s*(?:"([^"]*)"|'([^']*)'|([^,}\n]+))/g;
-  let m: RegExpExecArray | null;
-  while ((m = kvRe.exec(inside)) !== null) {
-    const key = m[1] ?? m[2];
-    const value = (m[3] ?? m[4] ?? m[5] ?? "").trim().replace(/,\s*$/, "");
-    if (key && value && HEX_OR_NAMED.test(value)) {
-      vars[key] = normalizeColor(value);
-    } else if (key && value) {
-      // Allow font strings with spaces, commas — only if quoted (m[3]/m[4])
-      if (m[3] !== undefined || m[4] !== undefined) {
-        vars[key] = normalizeColor(value);
-      }
-    }
-  }
-  const xyChartMatch = inside.match(
-    /["']xyChart["']\s*:\s*\{\s*["']plotColorPalette["']\s*:\s*["']([^"']*)["']/
-  );
-  if (xyChartMatch) {
-    vars.xyChart = xyChartMatch[1];
-    delete vars.plotColorPalette;
-  }
-  return { theme, vars };
+function repairDirectives(code: string): string {
+  return code.replace(/%%\{\s*init(?:ialize)?\s*:([\s\S]*?)\}\s*%%/g, (_directive, payload) => {
+    const json = String(payload)
+      .replace(/([{,]\s*)([A-Za-z_][\w-]*)(\s*:)/g, '$1"$2"$3')
+      .replace(/(:\s*)(?!true\b|false\b|null\b)([A-Za-z#][\w#-]*)(?=\s*[,}])/g, '$1"$2"')
+      .replace(/,(\s*[}\]])/g, "$1");
+    return `%%{init:${json}}%%`;
+  });
 }
 
 /**
@@ -187,15 +38,10 @@ function parseInitDirective(code: string): { theme?: string; vars: Record<string
  * Supports both `key:value,key:value` and `key=value` flowchart syntax.
  */
 function parseClassDefs(code: string): ExtractedClassDef[] {
-  const re = /^\s*classDef\s+([A-Za-z_][\w-]*)\s+([^\n]+)$/gm;
   const result: ExtractedClassDef[] = [];
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(code)) !== null) {
-    const name = m[1];
-    if (name === "mtb_watermark") continue;
-    const styleStr = m[2].trim();
-    const def: ExtractedClassDef = { name };
-    for (const part of styleStr.split(",")) {
+  for (const [, names, styles] of code.matchAll(/^\s*classDef\s+([A-Za-z_][\w,-]*)\s+(.+)$/gm)) {
+    const def: Omit<ExtractedClassDef, "name"> = {};
+    for (const part of styles.trim().replace(/;$/, "").split(",")) {
       const kv = part.trim().match(/^([A-Za-z-]+)\s*[:=]\s*(.+)$/);
       if (!kv) continue;
       const key = kv[1].toLowerCase();
@@ -205,50 +51,42 @@ function parseClassDefs(code: string): ExtractedClassDef[] {
       else if (key === "color") def.color = value;
       else if (key === "stroke-width" || key === "strokewidth") def.strokeWidth = value;
     }
-    result.push(def);
+    for (const name of names.split(",")) {
+      if (name && name !== "mtb_watermark") result.push({ name, ...def });
+    }
   }
   return result;
 }
 
-/**
- * Defensive: never throws. Returns an empty extraction if input is malformed.
- */
+/** The theme that Mermaid would apply. A directive wins over front matter. */
 export function extractTheme(code: string): ExtractedTheme {
-  const fallback: ExtractedTheme = {
-    themeVariables: {},
-    classDefs: [],
-    sourceFormat: "none",
-  };
-  if (!code || typeof code !== "string") return fallback;
-  try {
-    const fm = parseFrontmatter(code);
-    const init = parseInitDirective(code);
-    const classDefs = parseClassDefs(code);
-
-    let themeVariables: Record<string, string> = {};
-    let themeName: string | undefined;
-    let sourceFormat: ExtractionSource = "none";
-
-    if (fm && Object.keys(fm.vars).length > 0) {
-      themeVariables = fm.vars;
-      themeName = fm.theme;
-      sourceFormat = "frontmatter";
-    } else if (init && Object.keys(init.vars).length > 0) {
-      themeVariables = init.vars;
-      themeName = init.theme;
-      sourceFormat = "init-directive";
-    } else if (fm) {
-      themeName = fm.theme;
-      sourceFormat = "frontmatter";
-    } else if (init) {
-      themeName = init.theme;
-      sourceFormat = "init-directive";
-    }
-
-    return { themeName, themeVariables, classDefs, sourceFormat };
-  } catch {
-    return fallback;
+  let text = code;
+  let { settings } = readDiagramSource(text);
+  if (settings.unreadable) {
+    text = repairDirectives(code);
+    settings = readDiagramSource(text).settings;
   }
+  const { theme, themeVariables: found, fontFamily } = settings.replaced;
+  const themeVariables: Record<string, string> = {};
+  for (const [key, value] of Object.entries(isSettingMap(found) ? found : {})) {
+    const flat = key === "xyChart" && isSettingMap(value) ? value.plotColorPalette : value;
+    if (typeof flat === "string" || typeof flat === "number")
+      themeVariables[key] = `${flat}`.trim();
+  }
+  if (typeof fontFamily === "string") themeVariables.fontFamily = fontFamily;
+
+  const isThemed = (part: string) =>
+    Object.keys(readDiagramSource(part).settings.replaced).length > 0;
+  let sourceFormat: ExtractionSource = "none";
+  if (isThemed(text.slice(frontmatterEnd(text)))) sourceFormat = "init-directive";
+  else if (isThemed(text)) sourceFormat = "frontmatter";
+
+  return {
+    themeName: typeof theme === "string" ? theme : undefined,
+    themeVariables,
+    classDefs: parseClassDefs(code),
+    sourceFormat,
+  };
 }
 
 /**
@@ -268,22 +106,6 @@ export function isExtractedPaletteId(id: string): boolean {
 export function makeExtractedPaletteId(): string {
   return `${EXTRACTED_PALETTE_PREFIX}${Date.now().toString(36)}`;
 }
-
-const PALETTE_KEY_LABELS: Array<{ key: string; label: string }> = [
-  { key: "primaryColor", label: "Primary (nodes)" },
-  { key: "primaryTextColor", label: "Primary text" },
-  { key: "primaryBorderColor", label: "Primary border" },
-  { key: "lineColor", label: "Lines & arrows" },
-  { key: "secondaryColor", label: "Secondary nodes" },
-  { key: "tertiaryColor", label: "Tertiary nodes" },
-  { key: "background", label: "Background" },
-  { key: "mainBkg", label: "Main background" },
-  { key: "nodeBorder", label: "Node border" },
-  { key: "clusterBkg", label: "Cluster background" },
-  { key: "titleColor", label: "Title color" },
-  { key: "edgeLabelBackground", label: "Edge label bg" },
-  { key: "fontFamily", label: "Font family" },
-];
 
 const FALLBACK_COLORS: Record<string, string> = {
   primaryColor: "#1f2937",
@@ -309,10 +131,10 @@ export function paletteFromExtracted(
   extracted: ExtractedTheme,
   label = "Extracted theme"
 ): Palette {
-  const colors: ThemeColor[] = PALETTE_KEY_LABELS.map(({ key, label: lbl }) => ({
+  const colors: ThemeColor[] = Object.entries(FALLBACK_COLORS).map(([key, fallback]) => ({
     key,
-    label: lbl,
-    value: extracted.themeVariables[key] ?? FALLBACK_COLORS[key],
+    label: COLOR_LABELS[key],
+    value: extracted.themeVariables[key] ?? fallback,
   }));
 
   return {

@@ -18,28 +18,14 @@ import {
   NOTATION_COMPLIANCE_LABELS,
 } from "@/data/mermaid-capabilities";
 
-/**
- * Color-coded badge chip for Beta / Experimental examples.
- * Beta → amber palette; Experimental → violet palette.
- * Returns null for Canonical-only or unrecognised badge values.
- */
+/** A chip for examples of a type that is still in beta. */
 function BadgeChip({ badge }: { badge?: string }) {
-  if (!badge) return null;
-  if (badge.includes("Experimental")) {
-    return (
-      <span className="inline-flex items-center shrink-0 text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full border bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-400 border-violet-200 dark:border-violet-700/50">
-        Experimental
-      </span>
-    );
-  }
-  if (badge.includes("Beta")) {
-    return (
-      <span className="inline-flex items-center shrink-0 text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full border bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-700/50">
-        Beta
-      </span>
-    );
-  }
-  return null;
+  if (badge !== "Beta") return null;
+  return (
+    <span className="inline-flex items-center shrink-0 text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full border bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-700/50">
+      Beta
+    </span>
+  );
 }
 
 async function writeToClipboard(text: string) {
@@ -216,6 +202,7 @@ export function ExamplesTab({
       diagramFamily: detection.family,
       includeMetaComments: false,
       includeBadge: false,
+      configTarget: "mermaid-13",
     }),
     [selectedPalette, detection]
   );
@@ -464,8 +451,9 @@ export function ExamplesTab({
             {selectedExample ? (
               <MermaidPreview
                 code={themedPreviewCode}
+                source={selectedExample.content}
                 className="w-full h-full"
-                canvasColor={declaredCanvas(selectedPalette.colors)}
+                background={declaredCanvas(selectedPalette.colors)}
               />
             ) : (
               <div className="flex items-center justify-center h-full text-muted-foreground text-sm">

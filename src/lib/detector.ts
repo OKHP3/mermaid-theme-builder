@@ -1,3 +1,4 @@
+import { frontmatterEnd, readDiagramSource } from "./author-settings";
 import {
   DIAGRAM_CAPABILITIES,
   type DiagramFamily,
@@ -7,45 +8,48 @@ import {
 export type { DiagramFamily } from "@/data/mermaid-capabilities";
 export type { DiagramCapability } from "@/data/mermaid-capabilities";
 
-const FRONTMATTER = /^---[^\S\r\n]*\r?\n(?:[\s\S]*?\r?\n)?---[^\S\r\n]*(?:\r?\n|$)/;
 const LEADING_COMMENTS = /^(?:\s+|%%\{[\s\S]*?\}%%|%%(?!\{)[^\r\n]*)*/;
 const LEGACY_FISHBONE = /^fishbone(?=[\t ]*(?:\r?\n|$))/i;
+const FIRST_NAMED_BETA =
+  /^(agentflow|architecture|block|cynefin|packet|radar|railroad(?:-(?:ebnf|abnf|peg))?|sankey|swimlane|treeView|usecase|venn|wardley|xychart)(?=[\s;:]|$)/;
+
+function replaceDeclaration(code: string, pattern: RegExp, replacement: string): string {
+  const bodyStart = frontmatterEnd(code);
+  const start = bodyStart + LEADING_COMMENTS.exec(code.slice(bodyStart))![0].length;
+  return code.slice(0, start) + code.slice(start).replace(pattern, replacement);
+}
 
 export function normalizeDiagramDeclaration(code: string): string {
-  const trimmed = code.trimStart();
-  const frontmatterLength = FRONTMATTER.exec(trimmed)?.[0].length ?? 0;
-  const body = trimmed.slice(frontmatterLength);
-  const preambleLength = LEADING_COMMENTS.exec(body)?.[0].length ?? 0;
-  const declarationStart = code.length - trimmed.length + frontmatterLength + preambleLength;
-  const normalized = code.slice(declarationStart).replace(LEGACY_FISHBONE, "ishikawa");
-  return code.slice(0, declarationStart) + normalized;
+  return replaceDeclaration(code, LEGACY_FISHBONE, "ishikawa");
+}
+
+/**
+ * Use the `-beta` name that a type first had. Every version since draws it, while the plain name
+ * came later: with 11.9 or 11.10 for packet, sankey, xychart and block, and 12.4 or 13 for the rest.
+ */
+export function declareForOlderMermaid(code: string): string {
+  return replaceDeclaration(code, FIRST_NAMED_BETA, "$1-beta");
 }
 
 export interface DetectionResult {
   family: DiagramFamily;
   label: string;
-  hasThemeInit: boolean;
   warnings: string[];
   capability: DiagramCapability | null;
 }
 
 export function detectDiagram(code: string): DetectionResult {
   const warnings: string[] = [];
-  const trimmed = code.trim();
-
-  if (!trimmed) {
+  if (!code.trim()) {
     return {
       family: "unknown",
       label: "Unknown",
-      hasThemeInit: false,
       warnings: [],
       capability: null,
     };
   }
 
-  const hasThemeInit = /%%\s*\{.*?init.*?\}.*?%%/s.test(trimmed);
-  const frontmatter = FRONTMATTER.exec(trimmed);
-  const body = frontmatter ? trimmed.slice(frontmatter[0].length) : trimmed;
+  const { settings, body } = readDiagramSource(code);
 
   let capability: DiagramCapability | null = null;
   let declarationIndex = Infinity;
@@ -67,99 +71,65 @@ export function detectDiagram(code: string): DetectionResult {
     );
   }
 
-  if (hasThemeInit) {
+  if (family === "c4Diagram" && /^\s*c4-beta\b/im.test(body)) {
     warnings.push(
-      "Existing %%{init:...}%% directive detected — applying this theme will replace it."
+      "The c4-beta syntax is new in Mermaid 13 and may still change. Older versions do not draw it."
     );
   }
 
-  if (frontmatter) {
+  if (settings.unreadable) {
     warnings.push(
-      "YAML frontmatter detected — config directives (layout, theme) will be replaced when this palette theme is applied."
+      "This diagram has settings that could not be read. They are left out of the themed code. Check the front matter or the %%{init}%% directive for a typing error."
+    );
+  }
+  const replaced = Object.keys(settings.replaced);
+  if (replaced.length > 0) {
+    warnings.push(
+      `This diagram sets its own theme (${replaced.join(", ")}). Your theme replaces it. The title, layout and other settings are kept.`
     );
   }
 
-  const hasUnsupportedChars = /[\u0000-\u001F]/.test(trimmed.replace(/\n/g, ""));
-  if (hasUnsupportedChars) {
-    warnings.push("Non-printable characters detected — these may cause render failures.");
+  // Tabs and line breaks are fine. Other control characters are usually paste damage.
+  if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(code)) {
+    warnings.push("This diagram has hidden control characters. They can stop it from rendering.");
   }
 
-  const longLabel = trimmed.split("\n").find((line) => line.length > 200);
-  if (longLabel) {
+  const statements = body.split("\n").filter((line) => !line.trimStart().startsWith("%%"));
+  if (statements.some((line) => line.length > 200)) {
+    warnings.push("A line is longer than 200 characters. Long labels can stretch the layout.");
+  }
+  warnings.push(...syntaxWarnings(family, statements));
+
+  return { family, label, warnings, capability };
+}
+
+/** `end` used as the name of a node or a participant, by diagram type. */
+const RESERVED_END: Partial<Record<DiagramFamily, RegExp>> = {
+  flowchart:
+    /^\s*end\s*(?:-->|---|-\.->|==>|~~~)|(?:-->|---|-\.->|==>|~~~)\s*end\s*$|\bend(?:[[({]|:::)/,
+  sequenceDiagram: /^\s*end\s*(?:-->>?|->>?|--?x|--?\))|(?:-->>?|->>?|--?x|--?\))\s*end\s*:/,
+};
+/** A node shape whose text holds an opening bracket, as in `A[Order (new)]`. */
+const BRACKET_IN_LABEL = /(?:[\w-](?:\[[[(/\\]?|\({1,3}\[?|\{{1,2})|\w>)[^"()[\]{}|]+[([{]/;
+
+/** Mistakes that every Mermaid version refuses. */
+function syntaxWarnings(family: DiagramFamily, statements: string[]): string[] {
+  // Quoted text can hold anything.
+  const lines = statements
+    .join("\n")
+    .replace(/"[^"]*"/g, '""')
+    .split("\n");
+  const warnings: string[] = [];
+  const reservedEnd = RESERVED_END[family];
+  if (reservedEnd && lines.some((line) => reservedEnd.test(line))) {
     warnings.push(
-      "One or more labels exceed 200 characters — long labels may cause layout issues."
+      "'end' closes a block in Mermaid, so links and messages cannot use it as a name. Use another name, such as finish."
     );
   }
-
-  // ── Diagram Breaker #1: bare `end` keyword used as a node ID ─────────────
-  // In flowchart and sequence diagrams, `end` is a reserved keyword (it closes
-  // subgraph/alt/loop blocks). Using it as an unquoted node ID or edge endpoint
-  // causes a parse error. Safe uses: a standalone `end` line (subgraph closer),
-  // or a quoted label such as A["end"].
-  // Detection is line-aware so valid subgraph-closing `end` lines are excluded.
-  if (family === "flowchart" || family === "sequenceDiagram") {
-    const codeLines = trimmed.split("\n");
-    const bareEndAsNode = codeLines.some((line) => {
-      const stripped = line.trim();
-      // A standalone 'end' on its own line closes a subgraph/alt/loop/opt/par — valid.
-      if (stripped === "end") return false;
-      // Comment lines — skip.
-      if (stripped.startsWith("%%")) return false;
-
-      if (family === "flowchart") {
-        // 'end' used as edge source: 'end -->', 'end ---', etc.
-        if (/^\s*end\s*(?:-->|---|-.->|==>|~~~)/.test(line)) return true;
-        // 'end' used as edge target: '--> end' at line end (nothing after it).
-        if (/(?:-->|---|-.->|==>|~~~)\s*end\s*$/.test(line)) return true;
-        // 'end' with a shape-defining bracket — node definition: end[, end(, end{
-        if (/\bend\s*[\[({]/.test(line)) return true;
-        // 'end' with a class assignment: end:::className
-        if (/\bend\s*:::/.test(line)) return true;
-      }
-
-      if (family === "sequenceDiagram") {
-        // 'end' declared as a participant or actor name.
-        if (/^\s*(?:participant|actor)\s+end\b/.test(line)) return true;
-        // 'end' used as the message source (left side of sequence arrow).
-        if (/^\s*end\s*(?:->>|-->|->|-x|-\)|--x|--\))/.test(line)) return true;
-        // 'end' used as the message target (right side of sequence arrow).
-        if (/(?:->>|-->|->|-x|-\)|--x|--\))\s*end\s*:/.test(line)) return true;
-      }
-
-      return false;
-    });
-    if (bareEndAsNode) {
-      warnings.push(
-        "Diagram Breaker: 'end' used as a bare node ID. Mermaid reserves 'end' to close subgraph/alt/loop blocks — using it as a node identifier will break the parser. Rename the node or wrap it in quotes: [\"end\"]."
-      );
-    }
-  }
-
-  // ── Diagram Breaker #2: curly braces inside %% comment lines ─────────────
-  // Mermaid's parser can misinterpret { or } characters inside %% comment
-  // lines as part of an init directive, causing unexpected parse failures.
-  // This check excludes legitimate %%{init:...}%% directives.
-  const curliesInComment = /^\s*%%(?!\s*\{)[^\n]*[{}]/m.test(trimmed);
-  if (curliesInComment) {
+  if (["flowchart", "swimlane"].includes(family) && lines.some((l) => BRACKET_IN_LABEL.test(l))) {
     warnings.push(
-      "Diagram Breaker: curly brace { or } found inside a %% comment line. Mermaid may interpret {} in comments as a directive fragment, causing parse errors. Move the brace outside the comment or remove it."
+      'A label has brackets but no quotes, as in A[Order (new)]. Mermaid cannot read that. Put the label in quotes: A["Order (new)"].'
     );
   }
-
-  // ── Diagram Breaker #3: nested node definitions without quotes ────────────
-  // Mermaid node label syntax uses [ ] ( ) { } to define shapes. If a label
-  // itself contains an unquoted [ or ( character, the parser treats it as the
-  // start of a nested node definition and breaks. Fix: wrap the label in
-  // double quotes — e.g. A["label with [brackets]"].
-  // Detection: a node-like token followed by [ or ( where the interior
-  // contains another unquoted [ or ( before the closing delimiter.
-  const nestedUnquotedNode =
-    /\b\w[\w\s]*\[(?:[^"\]\n]*\[)/.test(trimmed) || /\b\w[\w\s]*\((?:[^"\)\n]*\()/.test(trimmed);
-  if (nestedUnquotedNode) {
-    warnings.push(
-      'Diagram Breaker: possible nested node definition without quotes. If a node label contains [ or ( characters, wrap the entire label in double quotes to prevent parse errors — e.g. A["label with [brackets]"].'
-    );
-  }
-
-  return { family, label, hasThemeInit, warnings, capability };
+  return warnings;
 }

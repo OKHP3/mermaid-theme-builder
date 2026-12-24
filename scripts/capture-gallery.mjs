@@ -1,11 +1,12 @@
 /**
  * Product Hunt gallery screenshot capture script.
  *
- * Captures the five gallery screenshots defined in LAUNCH.md §Gallery Plan
+ * Captures the six gallery screenshots defined in LAUNCH.md §Gallery Plan
  * at 1280×800 and saves them to docs/gallery/.
  *
  * Run with:  node scripts/capture-gallery.mjs
- * Requires:  dev server running at http://localhost:80/mermaid-theme-builder/
+ * Requires:  the app running at GALLERY_BASE_URL, which defaults to
+ *            http://localhost:80/mermaid-theme-builder/
  */
 
 import { chromium } from "@playwright/test";
@@ -17,7 +18,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
 const GALLERY_DIR = resolve(ROOT, "docs/gallery");
 const PACKAGE_JSON = resolve(ROOT, "package.json");
-const BASE = "http://localhost:80/mermaid-theme-builder/";
+const BASE = process.env.GALLERY_BASE_URL ?? "http://localhost:80/mermaid-theme-builder/";
 const VIEWPORT = { width: 1280, height: 800 };
 const releaseVersion = JSON.parse(readFileSync(PACKAGE_JSON, "utf8")).version;
 
@@ -84,29 +85,12 @@ async function wait(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-/**
- * Seed localStorage using the exact schema the app reads (mtb.state.v1).
- * Called via addInitScript so it runs before React initialises.
- */
-function seedStorage({ paletteId = "okhp3", rendererTarget = "", outputFormat = "init-directive" } = {}) {
-  const state = JSON.stringify({
-    schemaVersion: 1,
-    selectedPaletteId: paletteId,
-    customColors: {},
-    includeMetaComments: true,
-    includeBadge: true,
-    customThemeName: "",
-    inputCode: "",
-    userPalettes: [],
-    recentPaletteIds: [],
-    myThemeSlots: [],
-    activeMyThemeSlotId: null,
-    rendererTarget,
-    outputFormat,
-  });
-  localStorage.setItem("mtb.state.v1", state);
+/** Hide the first-visit tips, so the pictures show the app itself. Runs before React starts. */
+function dismissTips() {
   localStorage.setItem("mtb.firstVisit", "true");
-  localStorage.removeItem("mtb.exportPreview.open");
+  for (const tab of ["original", "themed", "diff", "code"]) {
+    localStorage.setItem(`mtb.hint-dismissed.${tab}-tab`, "1");
+  }
 }
 
 /** Go to a tab via hash and wait for it to settle. */
@@ -127,11 +111,7 @@ async function gotoTab(page, tab) {
 async function verifyReleaseVersion(browser) {
   const ctx = await browser.newContext({ viewport: VIEWPORT });
   try {
-    await ctx.addInitScript(seedStorage, {
-      paletteId: "okhp3",
-      rendererTarget: "",
-      outputFormat: "init-directive",
-    });
+    await ctx.addInitScript(dismissTips);
     const page = await ctx.newPage();
     await gotoTab(page, "apply");
 
@@ -166,7 +146,7 @@ async function verifyReleaseVersion(browser) {
 // --------------------------------------------------------------------------
 async function shot1(browser) {
   const ctx = await browser.newContext({ viewport: VIEWPORT });
-  await ctx.addInitScript(seedStorage, { paletteId: "okhp3", rendererTarget: "", outputFormat: "init-directive" });
+  await ctx.addInitScript(dismissTips);
   const page = await ctx.newPage();
 
   await gotoTab(page, "apply");
@@ -194,7 +174,7 @@ async function shot1(browser) {
   await wait(600);
 
   // Click the OKHP3 palette tile to make the selection visually clear.
-  const okhpTile = page.locator('[role="radio"][id^="apply-palette-tile-okhp3"]');
+  const okhpTile = page.locator('[role="radio"][id="apply-palette-tile-overkill-hill"]');
   if (await okhpTile.isVisible().catch(() => false)) {
     await okhpTile.click();
     await wait(400);
@@ -206,11 +186,11 @@ async function shot1(browser) {
 }
 
 // --------------------------------------------------------------------------
-// Screenshot 2 — Apply tab, export preview open, directive-length advisory
+// Screenshot 2: Apply tab, export preview open
 // --------------------------------------------------------------------------
 async function shot2(browser) {
   const ctx = await browser.newContext({ viewport: VIEWPORT });
-  await ctx.addInitScript(seedStorage, { paletteId: "okhp3", rendererTarget: "", outputFormat: "init-directive" });
+  await ctx.addInitScript(dismissTips);
   const page = await ctx.newPage();
 
   await gotoTab(page, "apply");
@@ -218,7 +198,7 @@ async function shot2(browser) {
   const input = page.getByLabel("Mermaid diagram code input");
   await input.waitFor({ state: "visible" });
 
-  // A longer flowchart to push the init directive past GitHub's byte ceiling.
+  // A longer flowchart so the preview pane is full.
   await input.fill([
     "flowchart TD",
     "  A([Start]) --> B[Parse Request]",
@@ -256,21 +236,21 @@ async function shot2(browser) {
   await previewBtn.click();
   await wait(1200);
 
-  // Wait for the export preview code panel.
-  await page.getByLabel("Export code preview").waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+  // Show the whole export preview.
+  await page.getByLabel("Export code preview").scrollIntoViewIfNeeded();
   await wait(600);
 
-  await page.screenshot({ path: `${GALLERY_DIR}/02-apply-export-preview-advisory.png` });
+  await page.screenshot({ path: `${GALLERY_DIR}/02-apply-export-preview.png` });
   await ctx.close();
   console.log("✓ Screenshot 2 saved");
 }
 
 // --------------------------------------------------------------------------
-// Screenshot 3 — Compose tab, live branded diagram with custom palette
+// Screenshot 3 — Compose tab, live diagram in the theme being edited
 // --------------------------------------------------------------------------
 async function shot3(browser) {
   const ctx = await browser.newContext({ viewport: VIEWPORT });
-  await ctx.addInitScript(seedStorage, { paletteId: "okhp3", rendererTarget: "", outputFormat: "init-directive" });
+  await ctx.addInitScript(dismissTips);
   const page = await ctx.newPage();
 
   await gotoTab(page, "compose");
@@ -296,7 +276,7 @@ async function shot3(browser) {
 // --------------------------------------------------------------------------
 async function shot4(browser) {
   const ctx = await browser.newContext({ viewport: VIEWPORT });
-  await ctx.addInitScript(seedStorage, { paletteId: "okhp3", rendererTarget: "", outputFormat: "init-directive" });
+  await ctx.addInitScript(dismissTips);
   const page = await ctx.newPage();
 
   await gotoTab(page, "extract");
@@ -344,30 +324,42 @@ async function shot4(browser) {
 }
 
 // --------------------------------------------------------------------------
-// Screenshot 5 — Reference tab, renderer × family capability matrix expanded
+// Screenshot 5: Reference tab, what each color controls
 // --------------------------------------------------------------------------
 async function shot5(browser) {
   const ctx = await browser.newContext({ viewport: VIEWPORT });
-  await ctx.addInitScript(seedStorage, { paletteId: "okhp3", rendererTarget: "", outputFormat: "init-directive" });
+  await ctx.addInitScript(dismissTips);
   const page = await ctx.newPage();
 
   await gotoTab(page, "reference");
+  const section = page.locator("summary, button").filter({ hasText: "What each color controls" }).first();
+  await section.click();
+  await section.scrollIntoViewIfNeeded();
   await wait(1000);
 
-  // Expand the "Renderer Parity Matrix" section.
-  const matrixSection = page.locator("summary, button, [role='button']").filter({ hasText: /Renderer Parity/i }).first();
-  if (await matrixSection.isVisible().catch(() => false)) {
-    await matrixSection.click();
-    await wait(1000);
-  } else {
-    // Try clicking by text content
-    await page.getByText("Renderer Parity Matrix").first().click().catch(() => {});
-    await wait(1000);
-  }
-
-  await page.screenshot({ path: `${GALLERY_DIR}/05-reference-capability-matrix.png` });
+  await page.screenshot({ path: `${GALLERY_DIR}/05-reference-color-coverage.png` });
   await ctx.close();
   console.log("✓ Screenshot 5 saved");
+}
+
+// --------------------------------------------------------------------------
+// Screenshot 6: Compose tab, every diagram type in one theme
+// --------------------------------------------------------------------------
+async function shot6(browser) {
+  const ctx = await browser.newContext({ viewport: VIEWPORT });
+  await ctx.addInitScript(dismissTips);
+  const page = await ctx.newPage();
+
+  await gotoTab(page, "compose");
+  await page.getByRole("button", { name: "Compare samples" }).click();
+  await page.locator(".theme-sheet-picture svg").nth(33).waitFor({ state: "attached", timeout: 60000 });
+  await page.locator(".theme-sheet-grid").evaluate((grid) => grid.scrollIntoView({ block: "start" }));
+  await page.mouse.move(0, 0);
+  await wait(1000);
+
+  await page.screenshot({ path: `${GALLERY_DIR}/06-compose-compare-samples.png` });
+  await ctx.close();
+  console.log("✓ Screenshot 6 saved");
 }
 
 // --------------------------------------------------------------------------
@@ -392,7 +384,8 @@ async function main() {
     await shot3(browser);
     await shot4(browser);
     await shot5(browser);
-    console.log("\nAll 5 gallery screenshots captured.");
+    await shot6(browser);
+    console.log("\nAll 6 gallery screenshots captured.");
   } finally {
     await browser.close();
   }

@@ -2,12 +2,12 @@ import { describe, it, expect } from "vitest";
 import {
   generateThemedCode,
   generateMarkdownExport,
-  generatePromptScaffoldWithFormat,
   buildClassDefString,
   getClassDefs,
   CLASSDEF_CAPABLE_FAMILIES,
   type ExportOptions,
 } from "@/lib/theme-engine";
+import { generatePromptScaffoldWithFormat } from "@/lib/prompt-scaffold";
 import { BRAND_PALETTES, BUILTIN_PALETTES } from "@/lib/palettes";
 import { DEFAULT_TYPOGRAPHY } from "@/lib/typography";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
@@ -50,9 +50,12 @@ describe("generateThemedCode", () => {
     expect(result.toLowerCase()).toContain("theme");
   });
 
-  it("selects the Neo theme when the saved look is Neo", () => {
-    const result = generateThemedCode(SIMPLE_FLOWCHART, { ...BASE_OPTIONS, look: "neo" });
-    expect(result).toContain('"theme": "neo"');
+  it("selects the Neo theme in Mermaid 13, which has no look setting", () => {
+    const neo = { ...BASE_OPTIONS, look: "neo" as const };
+    const latest = generateThemedCode(SIMPLE_FLOWCHART, { ...neo, configTarget: "mermaid-13" });
+    expect(latest).toContain('"theme": "neo"');
+    expect(latest).not.toContain('"look"');
+    expect(generateThemedCode(SIMPLE_FLOWCHART, neo)).toContain('"theme": "base", "look": "neo"');
   });
 
   it("includes look: handDrawn when handDrawn is set", () => {
@@ -112,6 +115,7 @@ describe("generateThemedCode", () => {
   it("emits handDrawn and fontSize in frontmatter when provided", () => {
     const result = generateThemedCode(SIMPLE_FLOWCHART, {
       ...BASE_OPTIONS,
+      configTarget: "mermaid-13",
       outputFormat: "frontmatter",
       look: "handDrawn",
       fontSize: "18px",
@@ -364,761 +368,6 @@ describe("generatePromptScaffoldWithFormat", () => {
     expect(result).toContain("Typography Hierarchy");
     expect(result).toContain("Target Renderer");
   });
-
-  it("includes ER-specific section when diagramFamily is erDiagram", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "erDiagram" },
-      "both"
-    );
-    expect(result).toContain("ER diagram");
-    expect(result).toContain("cardinality");
-    expect(result).toContain("erDiagram");
-  });
-
-  it("does not include classDef library section for erDiagram", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "erDiagram" },
-      "both"
-    );
-    expect(result).not.toContain("## Semantic classDef library");
-  });
-
-  it("ER scaffold rules forbid :::className and inline styles", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "erDiagram" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain("erDiagram does not support per-entity classDef styling");
-  });
-
-  it("includes class-diagram-specific section when diagramFamily is classDiagram", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "classDiagram" },
-      "both"
-    );
-    expect(result).toContain("Class diagram");
-    expect(result).toContain("Relationship arrow types");
-    expect(result).toContain("classDiagram");
-  });
-
-  it("includes classDef library for classDiagram (:::className is supported)", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "classDiagram" },
-      "both"
-    );
-    expect(result).toContain("## Semantic classDef library");
-    expect(result).toContain("classDef");
-  });
-
-  it("does not include subgraph tier patterns for classDiagram", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "classDiagram" },
-      "both"
-    );
-    expect(result).not.toContain("Subgraph tier patterns");
-  });
-
-  it("includes state-diagram-specific section when diagramFamily is stateDiagram", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "stateDiagram" },
-      "both"
-    );
-    expect(result).toContain("State diagram");
-    expect(result).toContain("stateDiagram-v2");
-    expect(result).toContain("[*]");
-  });
-
-  it("includes limited classDef support note for stateDiagram", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "stateDiagram" },
-      "both"
-    );
-    expect(result).toContain("limited renderer support");
-  });
-
-  it("does not include subgraph tier patterns for stateDiagram", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "stateDiagram" },
-      "both"
-    );
-    expect(result).not.toContain("Subgraph tier patterns");
-  });
-
-  it("includes gantt-specific section when diagramFamily is gantt", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "gantt" },
-      "both"
-    );
-    expect(result).toContain("Gantt diagram");
-    expect(result).toContain("dateFormat");
-    expect(result).toContain("section");
-    expect(result).toContain("gantt");
-  });
-
-  it("does not include classDef library section for gantt", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "gantt" },
-      "both"
-    );
-    expect(result).not.toContain("## Semantic classDef library");
-  });
-
-  it("gantt scaffold rules forbid :::className and inline styles", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "gantt" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain("gantt does not support per-task classDef styling");
-  });
-
-  it("gantt scaffold includes milestone and dateFormat syntax", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "gantt" },
-      "both"
-    );
-    expect(result).toContain("milestone");
-    expect(result).toContain("YYYY-MM-DD");
-  });
-
-  it("includes pie-specific section when diagramFamily is pie", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "pie" },
-      "both"
-    );
-    expect(result).toContain("Pie chart");
-    expect(result).toContain("pie title");
-    expect(result).toContain("pie");
-  });
-
-  it("does not include classDef library section for pie", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "pie" },
-      "both"
-    );
-    expect(result).not.toContain("## Semantic classDef library");
-  });
-
-  it("pie scaffold rules forbid :::className and inline styles", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "pie" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain("pie does not support per-slice classDef styling");
-  });
-
-  it("pie scaffold explains label:value slice syntax", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "pie" },
-      "both"
-    );
-    expect(result).toContain('"Label" : value');
-  });
-
-  it("includes mindmap-specific section when diagramFamily is mindmap", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "mindmap" },
-      "both"
-    );
-    expect(result).toContain("Mindmap");
-    expect(result).toContain("indented");
-    expect(result).toContain("mindmap");
-  });
-
-  it("does not include classDef library section for mindmap", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "mindmap" },
-      "both"
-    );
-    expect(result).not.toContain("## Semantic classDef library");
-  });
-
-  it("mindmap scaffold rules forbid :::className and inline styles", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "mindmap" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain("mindmap does not support per-node classDef styling");
-  });
-
-  it("mindmap scaffold explains shape notation", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "mindmap" },
-      "both"
-    );
-    expect(result).toContain("((text))");
-    expect(result).toContain("[text]");
-    expect(result).toContain("(text)");
-  });
-
-  it("includes gitGraph-specific section when diagramFamily is gitGraph", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "gitGraph" },
-      "both"
-    );
-    expect(result).toContain("Git graph");
-    expect(result).toContain("gitGraph");
-    expect(result).toContain("commit");
-    expect(result).toContain("branch");
-    expect(result).toContain("checkout");
-    expect(result).toContain("merge");
-  });
-
-  it("does not include classDef library section for gitGraph", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "gitGraph" },
-      "both"
-    );
-    expect(result).not.toContain("## Semantic classDef library");
-  });
-
-  it("gitGraph scaffold rules forbid :::className and inline styles", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "gitGraph" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain("gitGraph does not support per-commit or per-branch classDef styling");
-  });
-
-  it("gitGraph scaffold mentions git branch color config (git0–git7)", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "gitGraph" },
-      "both"
-    );
-    expect(result).toContain("git0");
-    expect(result).toContain("git7");
-  });
-
-  it("gitGraph scaffold example output contains commit and branch syntax", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "gitGraph" },
-      "both"
-    );
-    expect(result).toContain('id: "');
-    expect(result).toContain("tag:");
-  });
-
-  it("includes xychart-specific section when diagramFamily is xychart", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "xychart" },
-      "both"
-    );
-    expect(result).toContain("XY chart");
-    expect(result).toContain("xychart-beta");
-    expect(result).toContain("x-axis");
-    expect(result).toContain("y-axis");
-    expect(result).toContain("bar");
-    expect(result).toContain("line");
-  });
-
-  it("does not include classDef library section for xychart", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "xychart" },
-      "both"
-    );
-    expect(result).not.toContain("## Semantic classDef library");
-  });
-
-  it("xychart scaffold rules forbid :::className and inline styles", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "xychart" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain("xychart-beta does not support per-bar or per-point classDef styling");
-  });
-
-  it("xychart scaffold explains bar and line data series syntax", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "xychart" },
-      "both"
-    );
-    expect(result).toContain("bar [v1, v2");
-    expect(result).toContain("line [v1, v2");
-  });
-
-  it("xychart scaffold mentions renderer validation caveat", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "xychart" },
-      "both"
-    );
-    expect(result).toContain("target renderer");
-  });
-
-  it("includes journey-specific section when diagramFamily is journey", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "journey" },
-      "both"
-    );
-    expect(result).toContain("Journey diagram");
-    expect(result).toContain("section");
-    expect(result).toContain("journey");
-  });
-
-  it("does not include classDef library section for journey", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "journey" },
-      "both"
-    );
-    expect(result).not.toContain("## Semantic classDef library");
-  });
-
-  it("journey scaffold rules forbid :::className and inline styles", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "journey" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain("journey does not support per-task classDef styling");
-  });
-
-  it("journey scaffold explains score notation (1–5)", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "journey" },
-      "both"
-    );
-    expect(result).toContain("score");
-    expect(result).toContain("1–5");
-  });
-
-  it("journey scaffold example output contains task score syntax", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "journey" },
-      "both"
-    );
-    expect(result).toContain(": 5: ");
-    expect(result).toContain(": 3: ");
-  });
-
-  it("includes timeline-specific section when diagramFamily is timeline", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "timeline" },
-      "both"
-    );
-    expect(result).toContain("Timeline diagram");
-    expect(result).toContain("period");
-    expect(result).toContain("timeline");
-  });
-
-  it("does not include classDef library section for timeline", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "timeline" },
-      "both"
-    );
-    expect(result).not.toContain("## Semantic classDef library");
-  });
-
-  it("timeline scaffold rules forbid :::className and note styling is theme-only", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "timeline" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain("timeline does not support per-event classDef styling");
-  });
-
-  it("timeline scaffold explains period and event syntax", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "timeline" },
-      "both"
-    );
-    expect(result).toContain("section");
-    expect(result).toContain("title");
-  });
-
-  it("timeline scaffold example output contains period : event entries", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "timeline" },
-      "both"
-    );
-    expect(result).toContain("timeline\n");
-    expect(result).toContain(": UNIVAC I");
-  });
-
-  it("includes quadrant-specific section when diagramFamily is quadrant", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "quadrantChart" },
-      "both"
-    );
-    expect(result).toContain("Quadrant chart");
-    expect(result).toContain("x-axis");
-    expect(result).toContain("y-axis");
-    expect(result).toContain("quadrantChart");
-  });
-
-  it("does not include classDef library section for quadrant", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "quadrantChart" },
-      "both"
-    );
-    expect(result).not.toContain("## Semantic classDef library");
-  });
-
-  it("quadrant scaffold rules forbid :::className and inline styles", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "quadrantChart" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain("quadrantChart does not support per-point classDef styling");
-  });
-
-  it("quadrant scaffold explains point placement notation [x, y]", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "quadrantChart" },
-      "both"
-    );
-    expect(result).toContain("[x, y]");
-    expect(result).toContain("quadrant-1");
-    expect(result).toContain("quadrant-4");
-  });
-
-  it("quadrant scaffold example output contains point declarations", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "quadrantChart" },
-      "both"
-    );
-    expect(result).toContain("quadrantChart\n");
-    expect(result).toContain("Feature A: [0.3, 0.8]");
-  });
-
-  it("includes block-specific section when diagramFamily is block", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "block" },
-      "both"
-    );
-    expect(result).toContain("Block diagram");
-    expect(result).toContain("columns");
-    expect(result).toContain("space");
-    expect(result).toContain("block-beta");
-  });
-
-  it("includes classDef library section for block (:::className is supported)", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "block" },
-      "both"
-    );
-    expect(result).toContain("## Semantic classDef library");
-    expect(result).toContain("classDef");
-  });
-
-  it("block scaffold explains shape notation variants", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "block" },
-      "both"
-    );
-    expect(result).toContain('id["label"]');
-    expect(result).toContain('id(["label"])');
-    expect(result).toContain('id(("label"))');
-  });
-
-  it("block scaffold rules confirm :::className is valid for block nodes", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "block" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain("block-beta");
-    expect(result).not.toContain("block-beta does not support");
-  });
-
-  it("block scaffold example output contains block-beta syntax", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "block" },
-      "both"
-    );
-    expect(result).toContain("block-beta\n");
-    expect(result).toContain("columns 3");
-  });
-
-  it("includes c4Diagram-specific section when diagramFamily is c4Diagram", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "c4Diagram" },
-      "both"
-    );
-    expect(result).toContain("C4 diagram");
-    expect(result).toContain("Person");
-    expect(result).toContain("System");
-    expect(result).toContain("Rel");
-    expect(result).toContain("C4Context");
-  });
-
-  it("does not include classDef library section for c4Diagram", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "c4Diagram" },
-      "both"
-    );
-    expect(result).not.toContain("## Semantic classDef library");
-  });
-
-  it("c4Diagram scaffold rules forbid :::className", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "c4Diagram" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain("c4Diagram does not support per-element classDef styling");
-  });
-
-  it("c4Diagram scaffold notes partial themeVariable support", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "c4Diagram" },
-      "both"
-    );
-    expect(result).toContain("partial");
-    expect(result).toContain("themeVariable");
-  });
-
-  it("c4Diagram scaffold explains Container and Component element types", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "c4Diagram" },
-      "both"
-    );
-    expect(result).toContain("Container");
-    expect(result).toContain("Component");
-    expect(result).toContain("System_Ext");
-  });
-
-  it("c4Diagram scaffold example output contains Person/System/Rel declarations", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "c4Diagram" },
-      "both"
-    );
-    expect(result).toContain("C4Context\n");
-    expect(result).toContain("Person(user,");
-    expect(result).toContain("Rel(user, app,");
-  });
-
-  it("includes sankey-specific section when diagramFamily is sankey", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "sankey" },
-      "both"
-    );
-    expect(result).toContain("Sankey diagram");
-    expect(result).toContain("source,target,value");
-    expect(result).toContain("sankey-beta");
-  });
-
-  it("does not include classDef library section for sankey", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "sankey" },
-      "both"
-    );
-    expect(result).not.toContain("## Semantic classDef library");
-  });
-
-  it("sankey scaffold rules forbid :::className and note styling is theme-only", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "sankey" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain("sankey-beta does not support per-flow or per-node classDef styling");
-  });
-
-  it("sankey scaffold explains implicit node creation from labels", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "sankey" },
-      "both"
-    );
-    expect(result).toContain("Nodes are implicit");
-    expect(result).toContain("source");
-    expect(result).toContain("target");
-    expect(result).toContain("value");
-  });
-
-  it("sankey scaffold example output contains CSV link syntax", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "sankey" },
-      "both"
-    );
-    expect(result).toContain("sankey-beta\n");
-    expect(result).toContain("Renewable,Wind,45");
-  });
-
-  it("includes packet-specific section when diagramFamily is packet", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "packet" },
-      "both"
-    );
-    expect(result).toContain("Packet diagram");
-    expect(result).toContain("packet-beta");
-    expect(result).toContain("startBit");
-    expect(result).toContain("endBit");
-  });
-
-  it("does not include classDef library section for packet", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "packet" },
-      "both"
-    );
-    expect(result).not.toContain("## Semantic classDef library");
-  });
-
-  it("packet scaffold rules forbid :::className and note styling is theme-only", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "packet" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain("packet-beta does not support per-field classDef styling");
-  });
-
-  it("packet scaffold explains bit-range field declaration syntax", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "packet" },
-      "both"
-    );
-    expect(result).toContain("startBit-endBit");
-    expect(result).toContain("zero-based");
-  });
-
-  it("packet scaffold example output contains bit-range field entries", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "packet" },
-      "both"
-    );
-    expect(result).toContain("packet-beta\n");
-    expect(result).toContain('0-3: "Version"');
-  });
-
-  it("includes requirementDiagram-specific section when diagramFamily is requirementDiagram", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "requirementDiagram" },
-      "both"
-    );
-    expect(result).toContain("Requirement diagram");
-    expect(result).toContain("requirementDiagram");
-    expect(result).toContain("requirement");
-    expect(result).toContain("element");
-  });
-
-  it("does not include classDef library section for requirementDiagram", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "requirementDiagram" },
-      "both"
-    );
-    expect(result).not.toContain("## Semantic classDef library");
-  });
-
-  it("requirementDiagram scaffold rules forbid :::className", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "requirementDiagram" },
-      "both"
-    );
-    expect(result).toContain(":::className");
-    expect(result).toContain(
-      "requirementDiagram does not support per-requirement or per-element classDef styling"
-    );
-  });
-
-  it("requirementDiagram scaffold explains requirement type keywords", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "requirementDiagram" },
-      "both"
-    );
-    expect(result).toContain("functionalRequirement");
-    expect(result).toContain("performanceRequirement");
-    expect(result).toContain("designConstraint");
-  });
-
-  it("requirementDiagram scaffold explains relationship syntax", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "requirementDiagram" },
-      "both"
-    );
-    expect(result).toContain("satisfies");
-    expect(result).toContain("traces");
-    expect(result).toContain("verifies");
-  });
-
-  it("requirementDiagram scaffold example output contains requirement and element declarations", () => {
-    const result = generatePromptScaffoldWithFormat(
-      palette,
-      { ...BASE_OPTIONS, diagramFamily: "requirementDiagram" },
-      "both"
-    );
-    expect(result).toContain("requirementDiagram\n");
-    expect(result).toContain("requirement AuthRequirement");
-    expect(result).toContain("element AuthService");
-    expect(result).toContain("satisfies -> AuthService");
-  });
 });
 
 describe("typography → init directive mapping", () => {
@@ -1265,8 +514,8 @@ describe("typography → init directive mapping", () => {
       ...BASE_OPTIONS,
       palette: safePalette,
     });
-    const init = extractInitDirective(result);
-    expect(init).toContain('"fontFamily": "Inter, \'DM Sans\', sans-serif"');
+    // An apostrophe is written as an escape, because Mermaid reads a plain one as a quote mark.
+    expect(extractTheme(result).themeVariables.fontFamily).toBe("Inter, 'DM Sans', sans-serif");
   });
 });
 
@@ -1705,16 +954,31 @@ describe("legacy sequence.fontSize sync rule", () => {
 });
 
 // ── architectureBeta config block ─────────────────────────────────────────────
-// buildInitDirective emits `"architecture": {"randomize": false}` only for the
-// architectureBeta family. Any regression that emits it for other families would
-// silently corrupt init directives for flowcharts, class diagrams, etc.
+// Legacy exports write `"architecture": {"randomize": false}` for the
+// architectureBeta family only. Any regression that emits it for other families
+// would silently corrupt init directives for flowcharts, class diagrams, etc.
+// Mermaid 13 has no fcose layout and warns about the setting, so it is left out there.
 describe("architectureBeta config block", () => {
   const ARCH_DIAGRAM = "architecture-beta\n  service db(database)[Database]";
+
+  it.each(["init-directive", "frontmatter"] as const)(
+    "leaves the setting out of Mermaid 13 output in %s format",
+    (outputFormat) => {
+      const result = generateThemedCode(ARCH_DIAGRAM, {
+        ...BASE_OPTIONS,
+        configTarget: "mermaid-13",
+        diagramFamily: "architectureBeta",
+        outputFormat,
+      });
+      expect(result).not.toContain("randomize");
+    }
+  );
 
   it('emits "architecture": {"randomize": false} in the init directive for architectureBeta', () => {
     const result = generateThemedCode(ARCH_DIAGRAM, {
       ...BASE_OPTIONS,
       diagramFamily: "architectureBeta",
+      configTarget: "legacy",
     });
     expect(result).toContain('"architecture": {"randomize": false}');
   });
@@ -1723,6 +987,7 @@ describe("architectureBeta config block", () => {
     const result = generateThemedCode(ARCH_DIAGRAM, {
       ...BASE_OPTIONS,
       diagramFamily: "architectureBeta",
+      configTarget: "legacy",
     });
     const initLine = result.split("\n").find((l) => l.startsWith("%%{init:"));
     expect(initLine).toBeDefined();
@@ -1736,6 +1001,7 @@ describe("architectureBeta config block", () => {
     const result = generateThemedCode(ARCH_DIAGRAM, {
       ...BASE_OPTIONS,
       diagramFamily: "architectureBeta",
+      configTarget: "legacy",
     });
     const initLine = result.split("\n").find((l) => l.startsWith("%%{init:"))!;
     // Strip "%%{init: " prefix (9 chars) and "}%%" suffix (3 chars) to isolate the JSON.
@@ -1798,9 +1064,11 @@ describe("architectureBeta config block", () => {
     const archResult = generateThemedCode(ARCH_DIAGRAM, {
       ...BASE_OPTIONS,
       diagramFamily: "architectureBeta",
+      configTarget: "legacy",
     });
     const seqResult = generateThemedCode("sequenceDiagram\n  Alice->>Bob: Hello", {
       ...BASE_OPTIONS,
+      configTarget: "mermaid-13",
       diagramFamily: "sequenceDiagram",
       typography: DEFAULT_TYPOGRAPHY,
     });
@@ -1815,89 +1083,19 @@ describe("architectureBeta config block", () => {
   });
 });
 
-describe("CLASSDEF_CAPABLE_FAMILIES — 'No classDef' badge visibility", () => {
-  it("contains exactly the 4 classDef-capable families (regression sentinel)", () => {
+describe("CLASSDEF_CAPABLE_FAMILIES", () => {
+  it("lists the types that take the whole class library, which registry.test.ts measures", () => {
     expect([...CLASSDEF_CAPABLE_FAMILIES].sort()).toEqual([
+      "agentflow",
       "block",
       "classDiagram",
+      "erDiagram",
       "flowchart",
+      "json",
+      "requirementDiagram",
       "stateDiagram",
+      "swimlane",
+      "treemap",
     ]);
-  });
-
-  it("flowchart is classDef-capable — badge must NOT show", () => {
-    expect(CLASSDEF_CAPABLE_FAMILIES.includes("flowchart")).toBe(true);
-  });
-
-  it("classDiagram is classDef-capable — badge must NOT show", () => {
-    expect(CLASSDEF_CAPABLE_FAMILIES.includes("classDiagram")).toBe(true);
-  });
-
-  it("stateDiagram is classDef-capable — badge must NOT show", () => {
-    expect(CLASSDEF_CAPABLE_FAMILIES.includes("stateDiagram")).toBe(true);
-  });
-
-  it("block is classDef-capable — badge must NOT show", () => {
-    expect(CLASSDEF_CAPABLE_FAMILIES.includes("block")).toBe(true);
-  });
-
-  const NON_CLASSDEF_FAMILIES = [
-    "sequenceDiagram",
-    "erDiagram",
-    "gantt",
-    "pie",
-    "gitGraph",
-    "mindmap",
-    "timeline",
-    "quadrantChart",
-    "journey",
-    "requirementDiagram",
-    "c4Diagram",
-    "architectureBeta",
-    "sankey",
-    "xychart",
-    "packet",
-    "kanban",
-    "treemap",
-    "venn",
-    "ishikawa",
-    "wardley",
-    "treeView",
-    "eventModeling",
-    "zenuml",
-    "radar",
-  ] as const;
-
-  for (const family of NON_CLASSDEF_FAMILIES) {
-    it(`${family} is NOT classDef-capable — badge must show`, () => {
-      expect(CLASSDEF_CAPABLE_FAMILIES.includes(family)).toBe(false);
-    });
-  }
-
-  it("every family in DIAGRAM_CAPABILITIES is accounted for: either classDef-capable or badge-showing", () => {
-    const allRegistered = DIAGRAM_CAPABILITIES.map((c) => c.id);
-    for (const family of allRegistered) {
-      const isCapable = CLASSDEF_CAPABLE_FAMILIES.includes(family);
-      const isNonClassDef = !isCapable;
-      expect(
-        isCapable || isNonClassDef,
-        `${family} is neither classDef-capable nor in the non-classDef set`
-      ).toBe(true);
-    }
-  });
-
-  it("all 4 classDef-capable families exist in DIAGRAM_CAPABILITIES", () => {
-    const allRegistered = DIAGRAM_CAPABILITIES.map((c) => c.id);
-    for (const family of CLASSDEF_CAPABLE_FAMILIES) {
-      expect(allRegistered, `${family} missing from DIAGRAM_CAPABILITIES`).toContain(family);
-    }
-  });
-
-  it("no family outside CLASSDEF_CAPABLE_FAMILIES is accidentally included", () => {
-    const allRegistered = DIAGRAM_CAPABILITIES.map((c) => c.id);
-    const nonCapable = allRegistered.filter((id) => !CLASSDEF_CAPABLE_FAMILIES.includes(id));
-    for (const family of nonCapable) {
-      expect(CLASSDEF_CAPABLE_FAMILIES.includes(family)).toBe(false);
-    }
   });
 });

@@ -3,6 +3,7 @@ import { DiffTabHint } from "@/components/DiffTabHint";
 import { OriginalTabHint, ThemedTabHint, CodeTabHint } from "@/components/PreviewTabHints";
 import { MermaidPreview } from "@/components/MermaidPreview";
 import { HighlightedCode, INIT_HL, COMMENT_HL, HL } from "@/components/HighlightedCode";
+import type { MermaidConfigTarget } from "@/lib/theme-engine";
 import type { TypographySettings } from "@/lib/typography";
 import { splitDiagrams } from "@/lib/diagram-split";
 
@@ -19,12 +20,13 @@ interface DiagramPreviewPanelProps {
   activeDiagramCode: string;
   themedCode: string;
   typography: TypographySettings;
+  target: MermaidConfigTarget;
+  background?: string;
+  onShowLine: (line: number) => void;
   isMultiDiagram: boolean;
   diagrams: DiagramEntry[];
   safeDiagramIdx: number;
   onActiveDiagramIdxChange: (updater: number | ((prev: number) => number)) => void;
-  /** Page color the active theme declares. Used for the themed preview only. */
-  themeCanvasColor?: string;
 }
 
 export function DiagramPreviewPanel({
@@ -36,11 +38,13 @@ export function DiagramPreviewPanel({
   activeDiagramCode,
   themedCode,
   typography,
+  target,
+  background,
+  onShowLine,
   isMultiDiagram,
   diagrams,
   safeDiagramIdx,
   onActiveDiagramIdxChange,
-  themeCanvasColor,
 }: DiagramPreviewPanelProps) {
   const previewCode = previewMode === "themed" ? themedCode : activeDiagramCode;
 
@@ -208,13 +212,20 @@ export function DiagramPreviewPanel({
       ) : (
         <div className="md:flex-1 overflow-auto p-3 md:p-4 min-h-[260px]" data-print-only>
           {previewMode === "diff" ? (
-            <DiffView oldText={activeDiagramCode} newText={themedCode} className="w-full h-full" />
+            <DiffView
+              oldText={activeDiagramCode}
+              newText={effectiveExportCode}
+              className="w-full h-full"
+            />
           ) : (
             <MermaidPreview
               code={previewCode}
+              source={activeDiagramCode}
               className="w-full h-full"
               typography={typography}
-              canvasColor={previewMode === "themed" ? themeCanvasColor : undefined}
+              target={target}
+              background={previewMode === "themed" ? background : undefined}
+              onShowLine={onShowLine}
             />
           )}
         </div>

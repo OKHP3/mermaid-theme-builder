@@ -1,8 +1,10 @@
 import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
+import { RENDERER_PROFILES } from "@/data/renderer-parity";
+import { LIGHT_PAGE } from "./contrast";
 import { detectDiagram, normalizeDiagramDeclaration } from "./detector";
 import { extractTheme } from "./extractor";
 import { measureDocumentDiagram, type DocumentMeasurement } from "./document-render";
-import { declaredCanvas, LIGHT_PAGE } from "./legibility";
+import { declaredCanvas } from "./legibility";
 import { replaceMarkdownDiagrams, type MarkdownDiagram } from "./markdown-diagrams";
 import { generateThemedCode, resolveMermaidConfigTarget, type ExportOptions } from "./theme-engine";
 
@@ -49,6 +51,14 @@ function originalBody(code: string) {
   return code.slice(header[0].length);
 }
 
+/** What the generated headers are for, in words. */
+export function headerTarget(options: ExportOptions) {
+  const target = resolveMermaidConfigTarget(options);
+  if (target === "mermaid-13") return "Mermaid 13";
+  const host = RENDERER_PROFILES.find(({ id }) => id === options.rendererTarget);
+  return target === "legacy" && host ? host.displayName : "Mermaid 10 to 13";
+}
+
 export function planDocument(diagrams: MarkdownDiagram[], options: ExportOptions): DocumentRow[] {
   const canvas = declaredCanvas(options.palette.colors) ?? LIGHT_PAGE;
   return diagrams.map((diagram) => {
@@ -90,13 +100,8 @@ export function planDocument(diagrams: MarkdownDiagram[], options: ExportOptions
     if (/^ {0,3}(?:`{3,}|~{3,})[ \t]*$/m.test(header)) return { ...row, status: "protected" };
     const markedHeader = header + "\n%% MTB document theme " + editStamp(header);
     const themed = markedHeader + "\n" + body;
-    // As in Apply, a local comparison must use the local renderer's settings.
-    const local =
-      resolveMermaidConfigTarget(options) === "legacy"
-        ? generateThemedCode("", { ...settings, configTarget: "mermaid-13" }).trimEnd() +
-          "\n" +
-          body
-        : themed;
+    // As in Apply, the local comparison has the exported colors and the local renderer's settings.
+    const local = generateThemedCode("", { ...settings, forPreview: true }).trimEnd() + "\n" + body;
     if (themed.replaceAll("\r\n", "\n") === diagram.code.replaceAll("\r\n", "\n"))
       return { ...row, local, status: "current" };
     return { ...row, themed, local, header: markedHeader };
@@ -157,10 +162,10 @@ export function buildStyleBrief(rows: DocumentRow[], options: ExportOptions) {
   for (const row of rows) {
     if (row.included && canInclude(row) && row.header) headers.set(row.label, row.header);
   }
-  const target =
-    resolveMermaidConfigTarget(options) === "legacy" ? "legacy Mermaid settings" : "Mermaid 13";
   return [
-    "Use these " + target + " headers for new diagrams in this document.",
+    "Use these headers for new diagrams in this document. They are written for " +
+      headerTarget(options) +
+      ".",
     "Choose the matching family. Copy the entire header at the start of the Mermaid block, before the diagram declaration.",
     "Keep IDs, relationships, labels and existing styles intact. Leave existing configuration in place and flag conflicts.",
     "Return the Markdown with its surrounding text and fences intact. Check label contrast and layout in the destination.",
@@ -182,7 +187,7 @@ export function buildDocumentReport(rows: DocumentRow[], options: ExportOptions)
     config: resolveMermaidConfigTarget(options),
     format: options.outputFormat ?? "init-directive",
     scope:
-      "Local Mermaid 13 label contrast using the indicated canvas. Legacy output uses a local equivalent for comparison. Lines refer to input Markdown.",
+      "Local Mermaid 13 label contrast using the indicated canvas. Output for other versions is drawn with the same colors. Lines refer to input Markdown.",
     diagrams: rows.map(
       ({ index, line, family, status, included, originalCanvas, canvas, before, after }) => ({
         index: index + 1,

@@ -17,6 +17,12 @@ const SYNC_CASES: Array<{ catalogId: string; mmdFile: string }> = [
     catalogId: "timeline-overkill-theme-builder-history",
     mmdFile: "timeline-overkill-theme-builder-history.mmd",
   },
+  { catalogId: "cynefin-diagram-decisions", mmdFile: "cynefin-diagram-decisions.mmd" },
+  { catalogId: "railroad-hex-color", mmdFile: "railroad-hex-color.mmd" },
+  { catalogId: "swimlane-theme-review", mmdFile: "swimlane-theme-review.mmd" },
+  { catalogId: "usecase-theme-builder", mmdFile: "usecase-theme-builder.mmd" },
+  { catalogId: "treeview-docs-folder", mmdFile: "treeview-example-index.mmd" },
+  { catalogId: "eventmodeling-order-flow", mmdFile: "eventmodeling-basic.mmd" },
 ];
 
 describe("example-library.ts ↔ examples/*.mmd sync guard", () => {

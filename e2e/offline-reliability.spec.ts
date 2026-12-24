@@ -41,18 +41,12 @@ test("a warmed workspace reloads offline and returns online without losing theme
   // Warm the controlled production shell and the features tested below online.
   await page.reload();
   await page.getByRole("button", { name: "Compare samples", exact: true }).click();
-  for (const [family, content] of [
-    ["Flowchart", "Process A"],
-    ["Sequence Diagram", "Submit Request"],
-    ["ER Diagram", "CUSTOMER"],
-  ])
-    await test.step(`Warm ${family}`, async () => {
-      await page
-        .getByRole("group", { name: "Preview samples" })
-        .getByRole("button", { name: new RegExp(family) })
-        .click();
-      await expect(page.locator(".studio-canvas svg[aria-roledescription]")).toContainText(content);
-    });
+  const pictures = page.getByRole("group", { name: "Preview samples" }).locator("[data-state]");
+  // Drawing the sheet loads every diagram type into the offline cache.
+  await expect(page.locator('.theme-sheet [data-state="drawn"]')).toHaveCount(
+    await pictures.count(),
+    { timeout: 30_000 }
+  );
   await page.getByRole("tab", { name: "Apply", exact: true }).click();
   await expect(page.getByLabel("Mermaid diagram code input")).toHaveValue(source);
   await expect(page.locator('[id^="mermaid-preview-"] svg').first()).toBeVisible();

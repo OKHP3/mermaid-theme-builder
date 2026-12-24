@@ -7,6 +7,7 @@ import {
   canInclude,
   checkDiagram,
   exportDocument,
+  headerTarget,
   planDocument,
   type DocumentRow,
   type DocumentStatus,
@@ -14,7 +15,7 @@ import {
 import { scanMarkdownDiagrams } from "@/lib/markdown-diagrams";
 import { type DocumentMeasurement } from "@/lib/document-render";
 import { downloadTextFile } from "@/lib/exporters";
-import { type ExportOptions, resolveMermaidConfigTarget } from "@/lib/theme-engine";
+import { type ExportOptions } from "@/lib/theme-engine";
 import { splitDiagrams } from "@/lib/diagram-split";
 import "@/styles/document-themes.css";
 
@@ -109,7 +110,7 @@ export function DocumentThemes({
   const entries = rows ?? plan;
   const included = entries.filter((row) => row.included).length;
   const checks = plan.filter((row) => row.status === "pending" || row.status === "current");
-  const legacy = resolveMermaidConfigTarget(options) === "legacy";
+  const target = headerTarget(options);
 
   useEffect(() => {
     const el = dialog.current!;
@@ -217,8 +218,7 @@ export function DocumentThemes({
               </span>
               <strong>{options.customThemeName || options.palette.name}</strong>
               <span>
-                {legacy ? "Legacy settings" : "Mermaid 13"} ·{" "}
-                {options.outputFormat === "frontmatter" ? "YAML" : "Init directive"}
+                {target} · {options.outputFormat === "frontmatter" ? "YAML" : "Init directive"}
               </span>
             </div>
           </div>
@@ -331,8 +331,10 @@ export function DocumentThemes({
             <p className="doc-note">
               Label contrast uses Mermaid {MERMAID_VERSION_VERIFIED} on the declared background or
               white.
-              {legacy ? " Legacy exports use a Mermaid 13 equivalent here." : ""} Check your
-              destination. Only selected headers change.
+              {target === "Mermaid 13"
+                ? ""
+                : ` Headers for ${target} are checked with the same colors.`}{" "}
+              Check your destination. Only selected headers change.
             </p>
             {entries.length === 0 ? (
               <div className="doc-empty">
@@ -421,7 +423,7 @@ export function DocumentThemes({
                             </div>
                             <MermaidPreview
                               code={showBefore ? row.code : (row.local ?? row.themed)}
-                              canvasColor={showBefore ? row.originalCanvas : row.canvas}
+                              background={showBefore ? row.originalCanvas : row.canvas}
                               className="h-72"
                             />
                             <details>

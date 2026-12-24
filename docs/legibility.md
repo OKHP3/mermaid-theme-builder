@@ -1,7 +1,7 @@
 # Legibility check and guard
 
-Added in Mermaid Theme Builder 0.13.0, reviewed December 23, 2026 against
-Mermaid 13.0.0.
+Added in Mermaid Theme Builder 0.13.0 and extended in 0.14.0 and 0.15.0. Reviewed
+December 23, 2026 against Mermaid 13.0.0.
 
 Mermaid Theme Builder is a personal OverKill Hill P3 project by Jamie Hill.
 It is not affiliated with Builders FirstSource, BFS, Mermaid, Mermaid Chart,
@@ -44,6 +44,9 @@ one failing label. The 10 that remain belong to one gallery example,
 lines hard-code pale label colors for shapes that have no fill. A theme cannot
 override colors an author writes into the diagram, and the check reports them.
 
+Version 0.15.0 has examples for five more diagram types. The same 10 labels
+remain.
+
 Hand-drawn is not in the table. See the limits below.
 
 ## The measured check
@@ -78,9 +81,10 @@ The check reads what the renderer drew. It needs no model of Mermaid internals,
 so it keeps working when a Mermaid release changes how a variable is used.
 
 Labels with no shape behind them sit on the page. They are measured against the
-background the theme declares. The details also show the same text on a white
-page and on a dark page, because the page your diagram lands on may differ.
-Unthemed previews use the color painted behind the preview.
+page that the preview shows: the background the theme declares, a light page, or
+a dark page. The details also show the same text on a white page and on a dark
+page, because the page your diagram lands on may differ. Unthemed previews start
+on the light page.
 
 ## The guard in the theme engine
 
@@ -93,24 +97,39 @@ One rule decides what the engine may change:
   `actorTextColor`, `pie3`, or `gitBranchLabel2` are the engine's choice, so
   the engine keeps them readable.
 
-The guard lives in `src/lib/legible-colors.ts` and is applied in
-`src/lib/family-theming.ts`:
+The guard is in `src/lib/family-theming.ts`. It takes its contrast helpers from
+`src/lib/contrast.ts` and its series colors from `src/lib/chart-colors.ts`:
 
 | Situation | What the engine does |
 |---|---|
-| One label color on one fill | Keeps the palette color when it reaches AA. Otherwise moves its lightness to the nearest value that does, keeping hue and saturation. |
-| One label color shared by several fills (pie, journey, quadrant points, C4) | Picks the label color the fills can carry with the fewest changes, then shifts only the fills that cannot carry it. |
-| A scale slot Mermaid also draws in a lighter tint (timeline, mindmap, treemap) | Solves the label for the slot and its tint. A mid-tone slot that neither black nor white can serve on both shades moves slightly. |
-| Sequence actors | Uses the first of primary and node background that lets one label color read on the actor box and on the page, where stick-figure actors are labeled. |
-| Gantt section rows | Rows are drawn at 20% opacity. A row that cannot carry the title color shifts slightly. |
+| Text on one fill | Uses the palette's own text color when it reaches AA, then the title color, the page color, white, or near-black. |
+| Accent text, such as titles and edge labels | Keeps the hue and moves the lightness just far enough. |
+| One text color on several fills (quadrants, journey, Gantt states, C4) | Keeps the text color and moves only the fills that cannot carry it. |
+| Series, slices, branches, and people | Builds distinct colors that start from the theme's own hues. Each shows on the page, carries its label, and stays apart from the others for red-green color blindness. |
+| A fill that Mermaid draws in a second tint (timeline) | Solves the label for both tints. |
+| Names drawn in a box and on the page (sequence actors, states) | Uses the first fill whose text also reads on the page. |
+| Node text that cannot be read on the page | Writes node text and page text in two colors. |
+| Gantt section rows, drawn at 20% opacity | Leaves out a row color that would hide the title. |
 
-A color that has to move goes 0.1 past the threshold, so rounding in a renderer
-cannot pull it back under. A color that already passes is left exactly as it is.
-The OKHP3 theme, for example, is unchanged in sequence and pie diagrams.
+A color that already passes stays as it is.
 
-Mermaid 13 mindmaps and treemaps previously rotated the primary hue. They now
-take the palette colors through `cScale0` to `cScale11`, the same way timelines
-do. Packet and Venn diagrams gained overlays so their labels follow dark themes.
+Before 0.13.0, Mermaid 13 mindmaps and treemaps rotated the primary hue. They now
+take their colors from the palette. Packet and Venn diagrams have overlays so
+that their labels follow dark themes.
+
+### Pages of unknown color
+
+Code for a named host, such as GitHub, can land on a light or a dark page. No
+single color reaches 4.5:1 on both. Text outside shapes then takes a mid-tone of
+its own hue, which reaches 4.3:1 on white and on `#0d1117`.
+
+Text inside shapes still reaches AA, except where a type has one color for both
+places: journeys, use cases, active and done Gantt tasks, and sequence diagrams
+with a figure. Their shapes turn pale or dark enough to carry the mid-tone at
+about 4:1.
+
+If you know the page, keep the generic destination, and the export uses the
+theme's own colors.
 
 ### Built-in theme change
 
@@ -137,9 +156,17 @@ never stored and never applied to copied code or downloads.
   fills with hatch strokes. A label over hatching is counted as not measured,
   never as passing. In the gallery sweep that is 4,942 of 8,456 labels.
 - **Gradient, pattern, and image fills are not measured.** Same rule.
-- **Local preview only.** The app renders with Mermaid 13. Destinations on
-  older Mermaid use the legacy variable names, where the same guard is applied
-  but cannot be measured here. Check the destination.
+- **Local preview only.** The app renders with Mermaid 13. Run
+  `pnpm check:older-mermaid` to draw the examples in Mermaid 10, 11, and 12,
+  which hard-code more of their colors. A browser measurement of the default
+  export found about 4% of labels below AA there.
+- **Some types write in one color where a theme needs two.** Ishikawa and use
+  case diagrams use one color on nodes and on the page. A theme with dark nodes
+  on a light page gets the best compromise there, not AA.
+- **Some text on a host page keeps its color.** Titles of class, state, and ER
+  diagrams share the color of the text in their boxes. Mermaid 10 to 12 also
+  write C4 relations in dark gray and packet byte numbers in black, whatever the
+  theme says. Check these on a dark page.
 - **A simulation is an approximation.** It supports design review. It is not a
   diagnosis and does not replace testing with people.
 - **Declared pairings can still fail.** If a palette declares low-contrast node
@@ -150,7 +177,8 @@ never stored and never applied to copied code or downloads.
 
 | Gate | Where | What it holds |
 |---|---|---|
-| Variable-level guard | `src/__tests__/legibilityGuard.test.ts` | Derived pairings reach AA for every built-in theme and for 60 generated palettes. No overlay sets a declared key. |
+| Variable-level guard | `src/__tests__/legibilityGuard.test.ts` | Derived pairings reach AA for every built-in theme, for themes whose node text cannot be read on the page, and for 60 generated palettes. Code for a host reads on a light and a dark page. No declared color changes outside that code. |
+| Series colors | `src/__tests__/chart-colors.test.ts` | Colors for series are distinct, show on the page, and carry their labels. |
 | Declared pairings | `src/__tests__/legibility.test.ts` | Every built-in theme passes its own declared pairings. |
 | Rendered sweep | `e2e/legibility.spec.ts` | Every gallery example with every built-in theme, in the production build, has zero labels below AA. The hard-coded example must be flagged instead. |
 
@@ -159,11 +187,9 @@ variable is consumed shows up there first.
 
 ## Known follow-ups
 
-- The headless skill in `skills/okhp3-mermaid-theme-builder/` keeps its own
-  `assets/palettes.json`. It differs from the app on four values: the primary
-  text color of Ocean Depth, Forest Sage, and Violet Mist, and the Glee-fully
-  title color. The skill does not apply the guard. Reconcile both in a skill
-  release, and mirror it to the Skillz catalog.
+- The headless skill in `skills/okhp3-mermaid-theme-builder/` runs this engine
+  since 0.15.0. The copy in the Skillz catalog is older and does not apply the
+  guard. Mirror the package there.
 - Measuring hatched fills would need pixel sampling of the rendered SVG.
 - The check is not yet part of exported artifacts. A contrast summary in the
   theme JSON would let a reviewer see the result without opening the app.

@@ -19,7 +19,7 @@ Complete every item before triggering any post.
 - [ ] agenticskills.io submission completed (see `DISTRIBUTION.md`)
 - [ ] agentskills.my submission completed (see `DISTRIBUTION.md`)
 - [ ] overkillhill.com project page confirmed live at v1.0.0 (bump after version cut)
-- [ ] Product Hunt gallery screenshots captured (see Gallery Plan section below)
+- [x] Product Hunt gallery screenshots captured for 0.15.0 (see Gallery Plan section below)
 - [ ] README screenshot updated to show v1.0.0 UI (Apply tab with format toggle)
 - [ ] Demo GIF or short video ready (optional but significantly improves PH conversion)
 
@@ -38,25 +38,19 @@ Show HN: Mermaid Theme Builder – renderer-aware palette enforcement for Mermai
 ```
 I built a browser-only governance workbench for Mermaid diagram-as-code.
 
-The problem it solves: Mermaid's themeVariables object has 100+ keys. Different
-renderers (GitHub, Obsidian, GitLab, mermaid.live, browser) support wildly different
-subsets of those keys — so a theme that looks right in one place is silently broken
-in another. Every team that cares about visual consistency has to rediscover this by
-hand. There's no tooling that tells you which variables matter per renderer.
+The problem it solves: Mermaid has many theme variables, each diagram type reads a
+different set, and the sites that draw Mermaid run different versions. A theme that
+looks right in one place can look wrong in another, and you find out by hand.
 
 What the tool does:
 
-- Palette editor with renderer profiles: you choose your target renderer, the tool
-  shows which variables are relevant for it, and the export is profiled to that
-  renderer. No more copy-pasting a 40-line themeVariables block that's 70% ignored.
+- Palette editor with renderer profiles: you choose your target renderer, and the
+  export is profiled to it. A color that does nothing for the diagram on screen says so.
 
-- 31 diagram family overlays: each family (flowchart, sequence, class, ER, gitGraph,
-  etc.) needs different variable subsets. The tool applies family-specific overlays
-  on top of the base palette.
+- 35 diagram types recognized, 34 of them themed, each with the variables it reads.
 
-- 5 export formats: Mermaid init directive, JavaScript config object, YAML front
-  matter, JSON, and a ChatGPT-style prompt scaffold. Each format is profiled for its
-  target renderer.
+- Exports: init directive, YAML front matter, Markdown, SVG, PNG, theme JSON, palette
+  bundle, a CSS page theme, and a prompt scaffold for AI tools.
 
 - Extract tab: paste existing Mermaid code with an embedded theme and the tool
   reverse-engineers the palette variables. Useful for auditing diagrams you didn't
@@ -67,19 +61,17 @@ What the tool does:
   renderer profiles, so an agent can pick the right export format without opening
   the browser tool.
 
-- Shareable URL state: every palette + look + diagram selection is in the URL hash.
-  Share a link and your colleague lands in the same configuration.
+- Share links: send a theme as a URL. Your diagram text is not included.
 
-Technically: React 19, Vite 8, TypeScript 7.0, Mermaid 11.16.0. Browser-only — no
-server, no account, no telemetry. Your diagram code stays local. UI fonts load from
-Google Fonts. MIT licensed.
+Technically: React 19, Vite 8, TypeScript 7.1, Mermaid 13.0.0. Browser-only, no
+server or account, and no diagram content is sent anywhere. The hosted site records
+anonymous pageviews with Plausible. Fonts load from Google Fonts. MIT licensed.
 
 Live: https://okhp3.github.io/mermaid-theme-builder/
 Source: https://github.com/OKHP3/mermaid-theme-builder
 
 Happy to answer questions about the renderer compatibility model or the SKILL.md
-approach. The trickiest part was figuring out which GitHub-rendered diagrams silently
-ignore — it's most of the palette.
+approach.
 ```
 
 ---
@@ -102,20 +94,18 @@ it's finally at v1.0.0.
 
 **The problem it solves**
 
-Mermaid's themeVariables has 100+ keys. GitHub, Obsidian, GitLab, and mermaid.live
-each support different subsets. There's no documented cross-reference — you have to
-discover by trial and error which variables actually render on your target platform.
+Each Mermaid diagram type reads a different set of theme variables, and hosts run
+different Mermaid versions. You usually learn which variables matter by trial and
+error.
 
 **What it does**
 
-- **Renderer-aware export**: pick your target renderer (GitHub, Obsidian, GitLab,
-  mermaid.live, browser Mermaid.js), get an export that's profiled for that surface.
-  Currently 5 export formats: init directive, JS config object, YAML, JSON, and a
-  prompt scaffold for AI tools.
+- **Renderer-aware export**: pick your destination (GitHub, Obsidian, GitLab,
+  mermaid.live, and others) and get code profiled for it. Also SVG, PNG, theme JSON,
+  a CSS page theme, and a prompt scaffold for AI tools.
 
-- **31 diagram family overlays**: flowchart, sequence, class, state, ER, gitGraph,
-  Gantt, mindmap, timeline, kanban, and more. Each family gets its own overlay on
-  top of the base palette.
+- **34 themed diagram types**: flowchart, sequence, class, state, ER, gitGraph,
+  Gantt, mindmap, timeline, kanban, and more, each with the variables it reads.
 
 - **Extract tab**: paste Mermaid code that already has a theme embedded and the tool
   pulls out the palette variables. Good for auditing diagrams you inherited.
@@ -134,8 +124,7 @@ GitHub: https://github.com/OKHP3/mermaid-theme-builder
 Project page: https://overkillhill.com/projects/mermaid-theme-builder/
 
 Browser-only, MIT, no login required. Happy to hear what renderer quirks you've run
-into — the compatibility matrix in the Reference tab is built from real testing, not
-docs.
+into.
 ```
 
 ---
@@ -159,27 +148,26 @@ Brand palette enforcement for Mermaid diagram-as-code (53 chars)
 ### Description (≤260 characters for the short field)
 
 ```
-Browser-only governance workbench for Mermaid. Pick your renderer (GitHub, Obsidian, GitLab, mermaid.live), apply a brand palette, and export profiled code. 31 diagram families, 5 export formats, AI agent skill. MIT, no login.
+Browser-only governance workbench for Mermaid. Pick your renderer (GitHub, Obsidian, GitLab, mermaid.live), apply a brand palette, and export profiled code. 34 themed diagram types, AI agent skill. MIT, no login.
 ```
-*(228 characters)*
+*(212 characters)*
 
 ### Full Description (long-form listing body)
 
 ```
 Mermaid Theme Builder is a browser-only visual governance workbench for Mermaid
-diagram-as-code. It solves a specific problem: Mermaid's themeVariables object has
-100+ keys, but different renderers support wildly different subsets. A theme that
-looks polished in one place is silently broken in another.
+diagram-as-code. It solves a specific problem: each diagram type reads different
+theme variables and hosts run different Mermaid versions, so a theme that looks
+polished in one place can look wrong in another.
 
 **Core capabilities**
 
-→ Renderer-aware export — choose your target (GitHub, Obsidian, GitLab, mermaid.live,
-  or browser Mermaid.js) and get an export profiled for that surface. Five formats:
-  init directive, JS config object, YAML, JSON, prompt scaffold.
+→ Renderer-aware export: choose your destination (GitHub, Obsidian, GitLab,
+  mermaid.live, and others) and get code profiled for it, plus SVG, PNG, theme JSON,
+  a CSS page theme, and a prompt scaffold.
 
-→ 31 diagram family overlays — flowchart, sequence, class, state, ER, gitGraph,
-  Gantt, pie, mindmap, timeline, kanban, C4, and more. Each family gets its own
-  variable overlay.
+→ 34 themed diagram types: flowchart, sequence, class, state, ER, gitGraph,
+  Gantt, pie, mindmap, timeline, kanban, C4, and more, each with the variables it reads.
 
 → Extract tab — paste existing Mermaid code and pull out the embedded palette
   variables. Useful for auditing diagrams you inherited or themes from other tools.
@@ -189,12 +177,13 @@ looks polished in one place is silently broken in another.
   without opening the browser tool.
 
 → 7 built-in palettes (4 utility + 3 brand), importable custom palettes, shareable
-  URL state (every palette + look is in the hash), dark/light/system mode, pan/zoom
+  theme links, dark/light/system mode, pan/zoom
   canvas, PWA installable.
 
 **Technical**
-React 19, Vite 8, TypeScript 7.0, Mermaid 11.16.0. Browser-only — no server, no
-account, no telemetry. Your diagram code and palette stay local. MIT licensed.
+React 19, Vite 8, TypeScript 7.1, Mermaid 13.0.0. Browser-only, no server or
+account, and no diagram content is sent anywhere. The hosted site records anonymous
+pageviews with Plausible. MIT licensed.
 ```
 
 ### Maker's First Comment
@@ -206,22 +195,20 @@ I'm Jamie, the builder behind Mermaid Theme Builder.
 
 The tool started as a personal frustration: I was trying to enforce a brand palette
 across Mermaid diagrams in a GitHub-hosted docs site, and I kept discovering that
-half the themeVariables I set were silently ignored by GitHub's renderer. There's no
-cross-reference that tells you which variables work where — so I built one, then
-wrapped a UI around it.
+theme variables I set did nothing for the diagram on screen. So I built a reference
+for which colors each diagram type reads, then wrapped a UI around it.
 
 A few things that might be interesting if you dig in:
 
-**The renderer compatibility matrix** — the Reference tab shows, per diagram family
-and per renderer, which variables actually have effect. It's built from testing, not
-from reading Mermaid's source.
+**What each color controls:** the Reference tab shows which colors each diagram type
+reads, measured from Mermaid. A separate matrix covers what each destination supports.
 
-**The SKILL.md export** — if you use Claude Code, Cursor, or GitHub Copilot, you can
+**The SKILL.md export:** if you use Claude Code, Cursor, or GitHub Copilot, you can
 drop the skill file into your project and your agent will know the renderer profiles.
 This means you can say "apply our brand palette to this diagram for GitHub" and get
 correct output without specifying which variables matter.
 
-**The Extract tab** — this one's underrated. Paste Mermaid code from anywhere and
+**The Extract tab:** this one's underrated. Paste Mermaid code from anywhere and
 the tool reconstructs the palette. Good for reverse-engineering someone else's theme
 or auditing diagrams before a brand refresh.
 
@@ -241,11 +228,12 @@ Capture screenshots in this order. Each should be at 1280×800 or 1440×900.
 
 | # | Tab/State | What to show | Caption |
 |---|-----------|--------------|---------|
-| 1 | Apply tab | Palette picker open, a brand palette selected, code panel showing init directive for GitHub renderer | "Renderer-aware export: pick GitHub, Obsidian, or mermaid.live — get profiled code" |
-| 2 | Apply tab | Export preview pane open with directive-length advisory visible | "Export preview with advisory: see exact output before you copy" |
+| 1 | Apply tab | Palette picker open, a brand palette selected, code panel showing init directive for GitHub renderer | "Renderer-aware export: pick GitHub, Obsidian, or mermaid.live and get profiled code" |
+| 2 | Apply tab | Export preview pane open | "Export preview: see exact output before you copy" |
 | 3 | Compose tab | Live diagram rendering with a custom palette applied | "Live branded preview: theme a flowchart, sequence, or ER diagram in real time" |
 | 4 | Extract tab | Existing Mermaid code pasted, palette variables extracted | "Extract: reverse-engineer any Mermaid theme from code you didn't write" |
-| 5 | Reference tab | Capability matrix showing renderer × family × variable support | "31 diagram families × 5 renderers: see exactly which variables have effect where" |
+| 5 | Reference tab | What each color controls, open | "See which colors each diagram type reads" |
+| 6 | Compose tab | Compare samples, open | "One theme, 34 diagram types: change a color and they all follow" |
 
 **Video / GIF**
 File: `docs/demo-apply-tab-loop.mp4` (1280×720, H.264, ~21 s, ~671 KB)

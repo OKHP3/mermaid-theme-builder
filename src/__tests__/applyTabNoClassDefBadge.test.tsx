@@ -65,7 +65,6 @@ const BASE_PROPS = {
   customColors: {} as Record<string, import("@/lib/palettes").ThemeColor[]>,
   onColorChange: noop,
   onResetPalette: noop,
-  onResetColor: noop,
   hasCustomizations: false,
   inputCode: FLOWCHART,
   onInputChange: noop,

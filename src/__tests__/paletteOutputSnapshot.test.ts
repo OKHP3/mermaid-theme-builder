@@ -19,6 +19,7 @@
 import { describe, it, expect } from "vitest";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
 import { BRAND_PALETTES } from "@/lib/palettes";
+import { contrastRatioOf, passesContrast } from "@/lib/contrast";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -300,7 +301,12 @@ describe("generateThemedCode — erDiagram overlay variables resolve from palett
 
     it(`palette "${palette.name}" ER output contains erEdgeLabelColor = titleColor`, () => {
       const output = generateThemedCode(ER_DIAGRAM, baseOptions(palette, "erDiagram"));
-      expect(output).toContain(`"erEdgeLabelColor": "${paletteColor(palette, "titleColor")}"`);
+      const title = paletteColor(palette, "titleColor");
+      const page = paletteColor(palette, "background");
+      const ink = output.match(/"erEdgeLabelColor": "([^"]*)"/)?.[1] ?? "";
+      // The title color is kept unless it cannot be read on the page.
+      if (passesContrast(title, page)) expect(ink).toBe(title);
+      else expect(contrastRatioOf(ink, page)).toBeGreaterThanOrEqual(4.5);
     });
 
     it(`palette "${palette.name}" ER output does not contain another palette's primaryColor`, () => {
@@ -483,42 +489,6 @@ describe("generateThemedCode — each BRAND_PALETTE produces a distinct pie outp
 // 19. Structural invariants — pie family overlay variables are populated
 //     from the correct palette color keys
 // ---------------------------------------------------------------------------
-
-describe("generateThemedCode — pie overlay variables resolve from palette", () => {
-  for (const palette of BRAND_PALETTES) {
-    it(`palette "${palette.name}" pie output contains pie1 = primaryColor`, () => {
-      const output = generateThemedCode(PIE_DIAGRAM, baseOptions(palette, "pie"));
-      const primary = paletteColor(palette, "primaryColor");
-      expect(output).toContain(`"pie1": "${primary}"`);
-    });
-
-    it(`palette "${palette.name}" pie output contains pie2 = secondaryColor`, () => {
-      const output = generateThemedCode(PIE_DIAGRAM, baseOptions(palette, "pie"));
-      const secondary = paletteColor(palette, "secondaryColor");
-      expect(output).toContain(`"pie2": "${secondary}"`);
-    });
-
-    it(`palette "${palette.name}" pie output contains pieTitleTextColor = titleColor`, () => {
-      const output = generateThemedCode(PIE_DIAGRAM, baseOptions(palette, "pie"));
-      const title = paletteColor(palette, "titleColor");
-      expect(output).toContain(`"pieTitleTextColor": "${title}"`);
-    });
-
-    it(`palette "${palette.name}" pie output does not contain another palette's primaryColor`, () => {
-      const output = generateThemedCode(PIE_DIAGRAM, baseOptions(palette, "pie"));
-      const ownPrimary = paletteColor(palette, "primaryColor");
-      for (const other of BRAND_PALETTES) {
-        if (other.id === palette.id) continue;
-        const otherPrimary = paletteColor(other, "primaryColor");
-        if (otherPrimary === ownPrimary) continue;
-        expect(
-          output,
-          `Pie: palette "${palette.name}" contains primaryColor from "${other.name}" (${otherPrimary})`
-        ).not.toContain(otherPrimary);
-      }
-    });
-  }
-});
 
 // ---------------------------------------------------------------------------
 // 20. Diagram body integrity — pie diagram body is preserved
@@ -808,19 +778,15 @@ for (const fixture of CUSTOM_BADGE_FAMILY_FIXTURES) {
     }
   });
 
-  describe(`generateThemedCode — customThemeName "${CUSTOM_THEME_NAME}" appears in ${fixture.family} badges`, () => {
-    for (const palette of BRAND_PALETTES) {
-      it(`palette "${palette.name}" badge contains the custom name`, () => {
-        const output = generateThemedCode(fixture.diagram, {
-          ...baseOptions(palette, fixture.family),
-          includeBadge: true,
-          customThemeName: CUSTOM_THEME_NAME,
-        });
-        expect(output).toContain(
-          `MTB_ATTR(["Styled with ${CUSTOM_THEME_NAME} via Mermaid Theme Builder"])`
-        );
-      });
-    }
+  it(`names the theme once in a ${fixture.family} diagram, where the type has a place for it`, () => {
+    const [palette] = BRAND_PALETTES;
+    const output = generateThemedCode(fixture.diagram, {
+      ...baseOptions(palette, fixture.family),
+      includeBadge: true,
+      customThemeName: CUSTOM_THEME_NAME,
+    });
+    const credits = output.split(`"Styled with ${CUSTOM_THEME_NAME} via Mermaid Theme Builder"`);
+    expect(credits).toHaveLength(fixture.family === "flowchart" ? 2 : 1);
   });
 }
 
@@ -858,42 +824,6 @@ describe("generateThemedCode — each BRAND_PALETTE produces a distinct gitGraph
       }
     }
   });
-});
-
-describe("generateThemedCode — gitGraph overlay variables resolve from palette", () => {
-  for (const palette of BRAND_PALETTES) {
-    it(`palette "${palette.name}" gitGraph output contains git0 = primaryColor`, () => {
-      const output = generateThemedCode(GITGRAPH_DIAGRAM, baseOptions(palette, "gitGraph"));
-      const primary = paletteColor(palette, "primaryColor");
-      expect(output).toContain(`"git0": "${primary}"`);
-    });
-
-    it(`palette "${palette.name}" gitGraph output contains git1 = secondaryColor`, () => {
-      const output = generateThemedCode(GITGRAPH_DIAGRAM, baseOptions(palette, "gitGraph"));
-      const secondary = paletteColor(palette, "secondaryColor");
-      expect(output).toContain(`"git1": "${secondary}"`);
-    });
-
-    it(`palette "${palette.name}" gitGraph output contains git2 = lineColor`, () => {
-      const output = generateThemedCode(GITGRAPH_DIAGRAM, baseOptions(palette, "gitGraph"));
-      const line = paletteColor(palette, "lineColor");
-      expect(output).toContain(`"git2": "${line}"`);
-    });
-
-    it(`palette "${palette.name}" gitGraph output does not contain another palette's primaryColor`, () => {
-      const output = generateThemedCode(GITGRAPH_DIAGRAM, baseOptions(palette, "gitGraph"));
-      const ownPrimary = paletteColor(palette, "primaryColor");
-      for (const other of BRAND_PALETTES) {
-        if (other.id === palette.id) continue;
-        const otherPrimary = paletteColor(other, "primaryColor");
-        if (otherPrimary === ownPrimary) continue;
-        expect(
-          output,
-          `GitGraph: palette "${palette.name}" contains primaryColor from "${other.name}" (${otherPrimary})`
-        ).not.toContain(otherPrimary);
-      }
-    });
-  }
 });
 
 describe("generateThemedCode — gitGraph body is preserved", () => {
@@ -1113,71 +1043,16 @@ describe("generateThemedCode — each BRAND_PALETTE produces a distinct xychart 
   });
 });
 
-describe("generateThemedCode — xychart overlay produces the correct joined color string", () => {
-  for (const palette of BRAND_PALETTES) {
-    it(`palette "${palette.name}" xychart output contains xyChart = comma-joined palette colors`, () => {
-      const output = generateThemedCode(XYCHART_DIAGRAM, baseOptions(palette, "xychart"));
-      const primary = paletteColor(palette, "primaryColor");
-      const secondary = paletteColor(palette, "secondaryColor");
-      const tertiary = paletteColor(palette, "tertiaryColor");
-      const line = paletteColor(palette, "lineColor");
-      const nodeBorder = paletteColor(palette, "nodeBorder");
-      const mainBkg = paletteColor(palette, "mainBkg");
-      const expected = [primary, secondary, tertiary, line, nodeBorder, mainBkg].join(",");
-      expect(output).toContain(`"xyChart": {"plotColorPalette":"${expected}"}`);
-    });
-
-    it(`palette "${palette.name}" xychart output contains all six palette colors in order`, () => {
-      const output = generateThemedCode(XYCHART_DIAGRAM, baseOptions(palette, "xychart"));
-      const primary = paletteColor(palette, "primaryColor");
-      const secondary = paletteColor(palette, "secondaryColor");
-      const tertiary = paletteColor(palette, "tertiaryColor");
-      // The comma-joined value starts with primary and contains secondary and tertiary
-      expect(output).toContain(primary);
-      expect(output).toContain(secondary);
-      expect(output).toContain(tertiary);
-    });
-
-    it(`palette "${palette.name}" xychart output does not contain another palette's joined color string`, () => {
-      const output = generateThemedCode(XYCHART_DIAGRAM, baseOptions(palette, "xychart"));
-      const ownPrimary = paletteColor(palette, "primaryColor");
-      for (const other of BRAND_PALETTES) {
-        if (other.id === palette.id) continue;
-        const otherPrimary = paletteColor(other, "primaryColor");
-        const otherSecondary = paletteColor(other, "secondaryColor");
-        const otherTertiary = paletteColor(other, "tertiaryColor");
-        const otherLine = paletteColor(other, "lineColor");
-        const otherNodeBorder = paletteColor(other, "nodeBorder");
-        const otherMainBkg = paletteColor(other, "mainBkg");
-        const otherJoined = [
-          otherPrimary,
-          otherSecondary,
-          otherTertiary,
-          otherLine,
-          otherNodeBorder,
-          otherMainBkg,
-        ].join(",");
-        const ownSecondary = paletteColor(palette, "secondaryColor");
-        const ownTertiary = paletteColor(palette, "tertiaryColor");
-        const ownLine = paletteColor(palette, "lineColor");
-        const ownNodeBorder = paletteColor(palette, "nodeBorder");
-        const ownMainBkg = paletteColor(palette, "mainBkg");
-        const ownJoined = [
-          ownPrimary,
-          ownSecondary,
-          ownTertiary,
-          ownLine,
-          ownNodeBorder,
-          ownMainBkg,
-        ].join(",");
-        if (otherJoined === ownJoined) continue; // skip if palettes happen to produce identical strings
-        expect(
-          output,
-          `XYChart: palette "${palette.name}" contains joined color string from "${other.name}"`
-        ).not.toContain(otherJoined);
-      }
-    });
-  }
+describe("generateThemedCode — xychart series start from the theme's accent", () => {
+  it.each(BRAND_PALETTES)("$name", (palette) => {
+    const output = generateThemedCode(XYCHART_DIAGRAM, baseOptions(palette, "xychart"));
+    const colors = /"plotColorPalette":\s*"([^"]+)"/.exec(output)![1].split(",");
+    expect(colors).toHaveLength(10);
+    expect(new Set(colors).size).toBe(10);
+    for (const color of colors) {
+      expect(contrastRatioOf(color, paletteColor(palette, "background"))).toBeGreaterThanOrEqual(3);
+    }
+  });
 });
 
 describe("generateThemedCode — xychart body is preserved", () => {

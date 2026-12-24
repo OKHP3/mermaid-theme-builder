@@ -123,6 +123,18 @@ describe("complete-theme workspace", () => {
     expect(observed.props.strokeWidth).toBe(4);
   });
 
+  it("resets a saved theme to its last save, not to the palette behind it", () => {
+    render(createElement(AppShell));
+    act(() => observed.props.onSelectMyThemeSlot(b.id));
+    expect(observed.props.hasCustomizations).toBe(false);
+    expect(observed.props.baseColors).toEqual(b.colors);
+    act(() => observed.props.onColorChange("primaryColor", "#123456"));
+    expect(observed.props.hasCustomizations).toBe(true);
+    act(() => observed.props.onResetPalette());
+    expect(observed.props.selectedPalette.colors).toEqual(b.colors);
+    expect(observed.props.hasCustomizations).toBe(false);
+  });
+
   it("keeps or discards a dirty draft only after the switch choice", async () => {
     render(createElement(AppShell));
     act(() => observed.props.onFontSizeChange("28px"));

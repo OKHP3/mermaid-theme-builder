@@ -1,7 +1,10 @@
 import type { Palette } from "./palettes";
-import { renderDiagram } from "./mermaid-renderer";
+import { parseColor, toHex } from "./contrast";
+import { renderDiagram, type RenderDiagramOptions } from "./mermaid-renderer";
+import { buildPageThemeCss } from "./page-theme-css";
 import { PALETTE_TOOL_VERSION, REQUIRED_COLOR_KEYS, KNOWN_COLOR_KEYS } from "./palettes";
 import { type TypographySettings, generateTypographyCss, isDefaultTypography } from "./typography";
+import { embedWebFonts } from "./web-fonts";
 
 /**
  * Trigger a browser download for a string blob. Same-origin, no backend.
@@ -30,23 +33,53 @@ function triggerDownload(filename: string, blob: Blob): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+export interface SvgExportOptions extends Pick<RenderDiagramOptions, "target"> {
+  /** Paint this color behind the diagram, as the preview does. */
+  background?: string;
+}
+
+/** Everything before the first drawn element. A title has to stay the first child. */
+const SVG_OPENING = /^<svg\b[^>]*>(?:\s*<(title|desc)\b[^>]*>[\s\S]*?<\/\1>)*/;
+
 /**
- * Render a Mermaid diagram to an SVG string off-screen.
- * Use the preview renderer so downloads keep the same geometry and plugins.
- *
- * When `typography` is supplied, the generated typography CSS is embedded in a
- * `<style>` block inside the SVG so that downloaded files visually match the
- * live preview at all 5 typography tiers.
+ * Paint the theme's background. Without it a dark theme turns into light text on
+ * whatever page or slide the file lands on. A rectangle works in every viewer,
+ * where a CSS background on the root element only works in browsers.
  */
-export async function renderToSvg(code: string, typography?: TypographySettings): Promise<string> {
+function paintBackground(svg: string, background: string): string {
+  const color = parseColor(background);
+  const viewBox = /^<svg\b[^>]*\sviewBox="([^"]+)"/
+    .exec(svg)?.[1]
+    .trim()
+    .split(/[\s,]+/);
+  if (!color?.a || viewBox?.length !== 4) return svg;
+  const [x, y, width, height] = viewBox.map(Number);
+  const rect = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${toHex(color)}"/>`;
+  return svg.replace(SVG_OPENING, (opening) => opening + rect);
+}
+
+/**
+ * Render a Mermaid diagram to a standalone SVG file.
+ *
+ * Uses the preview's renderer so a download keeps the same geometry and
+ * plugins, with plain colors so the file also works outside a browser. When
+ * `typography` is supplied, its CSS is embedded so all five tiers match. The
+ * file carries the web fonts it names.
+ */
+export async function renderToSvg(
+  code: string,
+  typography?: TypographySettings,
+  { target, background }: SvgExportOptions = {}
+): Promise<string> {
   const id = `mtb-export-${Date.now().toString(36)}`;
-  const { svg } = await renderDiagram(id, code);
-  if (!typography || isDefaultTypography(typography)) return svg;
-  const css = generateTypographyCss(typography);
-  if (!css.trim()) return svg;
+  const { svg: rendered } = await renderDiagram(id, code, { target, staticColors: true });
+  const svg = background ? paintBackground(rendered, background) : rendered;
+  const css =
+    typography && !isDefaultTypography(typography) ? generateTypographyCss(typography).trim() : "";
   // Embed a <style> block just before </svg> so the rules apply to the
   // diagram elements that Mermaid has already emitted.
-  return svg.replace(/<\/svg>\s*$/, `<style>/* MTB typography */\n${css}\n</style></svg>`);
+  const style = css && `<style>/* MTB typography */\n${css}\n</style>`;
+  return embedWebFonts(svg.replace(/<\/svg>\s*$/, () => `${style}</svg>`));
 }
 
 /**
@@ -88,8 +121,8 @@ export async function svgStringToPngBlob(svgString: string, scale = 2): Promise<
     canvas.height = Math.max(1, Math.round(height * scale));
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D context unavailable");
-    // White background — PNGs without a fill come out transparent which is
-    // usually wrong for slide decks and docs.
+    // A theme paints its own background into the SVG. White covers the rest, because
+    // a transparent PNG is usually wrong for slides and documents.
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -126,28 +159,9 @@ export function makeFilename(themeName: string, suffix: string, ext: string): st
   return `${slug}-${suffix}.${ext}`;
 }
 
-/**
- * Serialize a palette to CSS custom properties (`:root { --token: value; }`).
- *
- * Variable names are derived from each color's `key` by lower-camel → kebab-case
- * (e.g. `primaryColor` → `--mermaid-primary-color`). Hex/raw values are emitted
- * verbatim; the human-readable label is included as a comment for reference.
- *
- * Note: this is a static stylesheet for design-system handoff, not a runtime
- * Mermaid theme. Mermaid itself ignores CSS variables — use the JSON or
- * `%%{init}%%` exports for diagram theming.
- */
+/** The `.css` download: a Mermaid 13 page theme without a dark mode. */
 export function paletteToCssVariables(palette: Palette): string {
-  const toKebab = (s: string): string => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-  const lines: string[] = [];
-  lines.push(`/* ${palette.name} — ${palette.description} */`);
-  lines.push(`/* Static design tokens; not consumed by Mermaid at runtime. */`);
-  lines.push(":root {");
-  for (const c of palette.colors) {
-    lines.push(`  --mermaid-${toKebab(c.key)}: ${c.value}; /* ${c.label} */`);
-  }
-  lines.push("}");
-  return lines.join("\n") + "\n";
+  return buildPageThemeCss(palette);
 }
 
 /**

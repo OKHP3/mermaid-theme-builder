@@ -14,7 +14,7 @@ export interface ThemeColor {
 }
 
 export interface PaletteAttribution {
-  enabledByDefault: boolean;  // Whether attribution is on by default
+  enabledByDefault: boolean;  // Recorded with the theme. No setting reads it
   label: string;              // Badge/footnote display text
   url: string;                // Tool URL for clickable attribution
   themeName: string;          // Theme display name for attribution text
@@ -98,7 +98,7 @@ An array of `ThemeColor` objects mapping to Mermaid's `themeVariables` object. P
 Keys outside the known set are flagged as unknown on palette import.
 
 ### `attribution`
-Default attribution metadata for the palette. The app reads `attribution.enabledByDefault` to pre-populate the "Metadata comments" toggle. The `label`, `url`, `themeName`, `toolName`, and `toolVersion` are used when generating attribution text in exports.
+Attribution metadata for the palette. The `label`, `url`, `themeName`, `toolName`, and `toolVersion` are used in the attribution text of exports. `enabledByDefault` is recorded with the theme, but no setting reads it. Metadata comments start on and the attribution badge starts off for every theme.
 
 ---
 
@@ -112,7 +112,7 @@ When a user modifies a palette's colors via the Color Editor, the UI treats it a
 - If no custom name is set, exports use `Custom — based on [Base Palette Name]`
 - The "Reset" button in the Color Editor reverts all color overrides and clears the custom name
 
-Custom themes are held in React state only. They are not persisted between sessions.
+Custom themes are saved in this browser and stay there between visits. See [complete themes](complete-themes.md).
 
 ---
 

@@ -12,21 +12,13 @@ interface CapabilityNoteProps {
 }
 
 export function CapabilityNote({ capability }: CapabilityNoteProps) {
-  const hasContent = capability.notes || capability.warning;
-  if (!hasContent) return null;
-
   const stabilityStyle =
     capability.stability === "beta"
       ? "bg-sky-100 text-sky-700 border-sky-300 dark:bg-sky-900/30 dark:text-sky-400 dark:border-sky-700/50"
-      : capability.stability === "experimental"
-        ? "bg-purple-100 text-purple-700 border-purple-300 dark:bg-purple-900/30 dark:text-purple-400 dark:border-purple-700/50"
-        : capability.stability === "stable"
-          ? "bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-700/50"
-          : "bg-muted text-muted-foreground border-border";
+      : "bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-700/50";
 
   const supportStyle = SUPPORT_STATUS_STYLES[capability.supportStatus];
   const confidenceStyle = THEME_CONFIDENCE_STYLES[capability.themeConfidence];
-  const isLimited = capability.styleStrategy === "limited";
 
   return (
     <div className="rounded-lg border border-sky-300/60 bg-sky-50 dark:bg-sky-950/20 dark:border-sky-700/40 px-4 py-3">
@@ -45,7 +37,7 @@ export function CapabilityNote({ capability }: CapabilityNoteProps) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
             <span className="text-xs font-medium text-sky-800 dark:text-sky-300">
-              {isLimited ? "Limited theme support" : "Partial theme support"}
+              {capability.displayName}
             </span>
             <span
               className={`text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full border ${stabilityStyle}`}
@@ -66,11 +58,9 @@ export function CapabilityNote({ capability }: CapabilityNoteProps) {
               {capability.warning}
             </p>
           )}
-          {capability.notes && capability.notes !== capability.warning && (
-            <p className="text-xs text-sky-600/80 dark:text-sky-500 leading-relaxed">
-              {capability.notes}
-            </p>
-          )}
+          <p className="text-xs text-sky-700 dark:text-sky-400 leading-relaxed">
+            {capability.notes}
+          </p>
           {capability.exampleFile && !capability.examplePending && (
             <p className="text-[10px] text-sky-600/70 dark:text-sky-500/70 mt-1 font-mono">
               Example: {capability.exampleFile}

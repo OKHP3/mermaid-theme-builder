@@ -1,16 +1,13 @@
 import { useState, useCallback, useEffect, useMemo, type ReactNode } from "react";
-import type { Palette } from "@/lib/palettes";
+import { paletteColor, type Palette } from "@/lib/palettes";
 import { WarningBanner } from "@/components/WarningBanner";
 import { CapabilityNote } from "@/components/CapabilityNote";
 import {
   generateMarkdownExport,
-  generatePromptScaffoldWithFormat,
-  computeInitDirectiveLength,
   resolveMermaidConfigTarget,
   type ExportOptions,
-  type ScaffoldFormat,
 } from "@/lib/theme-engine";
-import { checkInitDirectiveLength } from "@/lib/init-directive-length";
+import { generatePromptScaffoldWithFormat, type ScaffoldFormat } from "@/lib/prompt-scaffold";
 import { loadExportPreviewOpen, saveExportPreviewOpen } from "@/lib/persistence";
 import { readScaffoldFormat } from "@/lib/scaffold-prefs";
 import {
@@ -68,7 +65,8 @@ interface ExportToolbarProps {
   selectedPalette: Palette;
   exportOptions: ExportOptions;
   effectiveThemeName: string;
-  themedCode: string;
+  /** What an SVG or PNG file shows. */
+  imageCode: string;
   typography: TypographySettings;
   allPalettes: Palette[];
   rendererProfile: RendererProfile | undefined;
@@ -104,7 +102,7 @@ export function ExportToolbar({
   selectedPalette,
   exportOptions,
   effectiveThemeName,
-  themedCode,
+  imageCode,
   typography,
   allPalettes,
   rendererProfile,
@@ -139,38 +137,6 @@ export function ExportToolbar({
     setPreviewCopied(false);
     saveExportPreviewOpen(false);
   }, [resetToken]);
-
-  // Keep the numeric check available while the preview is closed so the toggle
-  // can surface renderer risk before the user copies or downloads the output.
-  const directiveLengthCheck = useMemo(() => {
-    if (!rendererProfile) return null;
-    if (outputFormat !== "init-directive") return null;
-    const ceiling = rendererProfile.initDirectiveSafeLength;
-    if (typeof ceiling !== "number") return null;
-    const len = computeInitDirectiveLength(
-      exportOptions.palette,
-      exportOptions.diagramFamily,
-      exportOptions.look,
-      exportOptions.fontSize,
-      exportOptions.typography,
-      exportOptions.advancedMermaidConfig,
-      exportOptions.rendererTarget
-    );
-    return { ...checkInitDirectiveLength(len, rendererProfile), ceiling };
-  }, [rendererProfile, outputFormat, exportOptions]);
-
-  const directiveLengthAdvisory = useMemo((): string | null => {
-    if (!showExportPreview || directiveLengthCheck?.status !== "caution") return null;
-    return `%%{init}%% directive is ${directiveLengthCheck.directiveLength} chars — exceeds ${directiveLengthCheck.rendererName}'s ~${directiveLengthCheck.ceiling}-char limit. Validate before publishing, or switch to YAML frontmatter.`;
-  }, [showExportPreview, directiveLengthCheck]);
-
-  const directiveLengthBadgeTone =
-    directiveLengthCheck?.status === "caution"
-      ? "over"
-      : directiveLengthCheck &&
-          directiveLengthCheck.directiveLength >= directiveLengthCheck.ceiling * 0.9
-        ? "near"
-        : "safe";
 
   const handlePreviewCopy = useCallback(async () => {
     await writeToClipboard(effectiveExportCode);
@@ -224,6 +190,10 @@ export function ExportToolbar({
       if (downloadingType) return;
       setShowDownloadMenu(false);
       setDownloadingType(type);
+      const svgOptions = {
+        target: resolveMermaidConfigTarget(exportOptions),
+        background: paletteColor(selectedPalette, "background"),
+      };
       try {
         if (type === "mermaid") {
           downloadTextFile(
@@ -242,7 +212,7 @@ export function ExportToolbar({
           );
           onShowToast("Downloaded .theme.json file.");
         } else if (type === "svg") {
-          const svg = await renderToSvg(themedCode, typography);
+          const svg = await renderToSvg(imageCode, typography, svgOptions);
           downloadTextFile(
             makeFilename(effectiveThemeName, "diagram", "svg"),
             svg,
@@ -250,7 +220,7 @@ export function ExportToolbar({
           );
           onShowToast("Downloaded .svg file.");
         } else if (type === "png") {
-          const svg = await renderToSvg(themedCode, typography);
+          const svg = await renderToSvg(imageCode, typography, svgOptions);
           const blob = await svgStringToPngBlob(svg, 2);
           downloadBlob(makeFilename(effectiveThemeName, "diagram", "png"), blob);
           onShowToast("Downloaded .png file.");
@@ -272,10 +242,10 @@ export function ExportToolbar({
         } else if (type === "css") {
           downloadTextFile(
             makeFilename(effectiveThemeName, "theme", "css"),
-            paletteToCssVariables(selectedPalette),
+            paletteToCssVariables({ ...selectedPalette, name: effectiveThemeName }),
             "text/css;charset=utf-8"
           );
-          onShowToast("Downloaded .css variables file.");
+          onShowToast("Downloaded .css page theme file.");
         } else if (type === "bundle") {
           downloadTextFile(
             makeFilename("mermaid-theme-builder", "palettes", "bundle.json"),
@@ -295,7 +265,7 @@ export function ExportToolbar({
       downloadingType,
       completeTheme,
       effectiveExportCode,
-      themedCode,
+      imageCode,
       typography,
       selectedPalette,
       effectiveThemeName,
@@ -371,28 +341,9 @@ export function ExportToolbar({
 
           {resolveMermaidConfigTarget(exportOptions) === "legacy" && rendererProfile && (
             <p className="px-3 py-2 text-xs text-muted-foreground border-b border-border">
-              The preview uses Mermaid 13. Code for {rendererProfile.shortName} uses older
-              configuration keys. Check the colors and layout there before publishing.
+              The preview uses Mermaid 13. {rendererProfile.shortName} may draw this a little
+              differently, so check it there before you publish.
             </p>
-          )}
-
-          {/* Directive-length advisory — shown inline when the output would exceed the renderer ceiling */}
-          {directiveLengthAdvisory && (
-            <div
-              role="alert"
-              aria-label="Directive length advisory"
-              className="flex items-start gap-2 px-3 py-2 border-b border-amber-500/20 bg-amber-500/8 text-amber-700 dark:text-amber-400"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                fill="currentColor"
-                className="w-3.5 h-3.5 shrink-0 mt-px"
-                aria-hidden="true"
-              >
-                <path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0114.082 15H1.918a1.75 1.75 0 01-1.543-2.575zm1.763.707a.25.25 0 00-.44 0L1.698 13.132a.25.25 0 00.22.368h12.164a.25.25 0 00.22-.368L8.22 1.754zM9 11a1 1 0 11-2 0 1 1 0 012 0zM8.25 7a.75.75 0 01.75.75v2.5a.75.75 0 01-1.5 0v-2.5A.75.75 0 018.25 7z" />
-              </svg>
-              <p className="text-[10px] leading-snug">{directiveLengthAdvisory}</p>
-            </div>
           )}
 
           <pre
@@ -427,22 +378,6 @@ export function ExportToolbar({
               <path d="M1.679 7.932c.412-.621 1.242-1.75 2.366-2.717C5.175 4.242 6.527 3.5 8 3.5c1.473 0 2.824.742 3.955 1.715 1.124.967 1.954 2.096 2.366 2.717a.119.119 0 010 .136c-.412.621-1.242 1.75-2.366 2.717C10.825 11.758 9.473 12.5 8 12.5c-1.473 0-2.824-.742-3.955-1.715C2.92 9.818 2.09 8.689 1.679 8.068a.119.119 0 010-.136zM8 11a3 3 0 100-6 3 3 0 000 6z" />
             </svg>
             {showExportPreview ? "Hide" : "Preview"}
-            {directiveLengthCheck && (
-              <span
-                data-testid="directive-length-badge"
-                aria-hidden="true"
-                title={`${directiveLengthCheck.directiveLength} of ${directiveLengthCheck.ceiling} characters in the %%{init}%% directive`}
-                className={`ml-0.5 rounded border px-1 py-px font-mono text-[9px] leading-none ${
-                  directiveLengthBadgeTone === "over"
-                    ? "border-red-500/50 bg-red-500/10 text-red-600 dark:text-red-400"
-                    : directiveLengthBadgeTone === "near"
-                      ? "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                      : "border-border/70 bg-muted text-muted-foreground"
-                }`}
-              >
-                {directiveLengthCheck.directiveLength} / {directiveLengthCheck.ceiling} chars
-              </span>
-            )}
           </button>
         )}
 
@@ -704,7 +639,7 @@ export function ExportToolbar({
                       {t === "svg" && "vector"}
                       {t === "png" && "raster 2x"}
                       {t === "json" && (completeTheme ? "complete theme" : "palette")}
-                      {t === "css" && "variables"}
+                      {t === "css" && "Mermaid 13 page theme"}
                       {t === "bundle" && "all palettes"}
                     </span>
                   </button>

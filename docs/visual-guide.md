@@ -1,6 +1,6 @@
 # Visual guide
 
-**Last reviewed:** 2026-12-23 for Mermaid Theme Builder 0.14.0 and Mermaid 13.0.0.
+**Last reviewed:** 2026-12-23 for Mermaid Theme Builder 0.15.0 and Mermaid 13.0.0.
 
 This guide shows how Mermaid Theme Builder works, in pictures first. It is
 written for people using the app. If you are an AI agent, or you are setting one
@@ -26,7 +26,7 @@ paste the content. You choose a saved theme and say where the diagram will be
 shown. The engine joins them and hands back code you can paste anywhere.
 
 ```mermaid
-%%{init: {"look": "classic", "layout": "dagre", "theme": "base", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, system-ui, sans-serif"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#6e7a90", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "nodeTextColor": "#e5e7eb", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart LR
   subgraph content [Content: what the diagram says]
     src[Mermaid source<br/>nodes, edges, labels]
@@ -54,7 +54,7 @@ Nothing leaves your browser. There is no account, no upload, and no AI call.
 ## 2. Start from what you have
 
 ```mermaid
-%%{init: {"look": "classic", "layout": "dagre", "theme": "base", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, system-ui, sans-serif"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#6e7a90", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "nodeTextColor": "#e5e7eb", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart LR
   start([What do you have?])
   h1[A diagram with default styling]
@@ -95,7 +95,7 @@ flowchart LR
 ## 3. The four steps
 
 ```mermaid
-%%{init: {"look": "classic", "layout": "dagre", "theme": "base", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, system-ui, sans-serif"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#6e7a90", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "nodeTextColor": "#e5e7eb", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart TD
   subgraph compose [Step 1, Compose: decide the look once]
     c1[Pick a starting palette]
@@ -149,23 +149,27 @@ Step-by-step instructions for every control are in
 ## 4. What Apply changes, and what it leaves alone
 
 ```mermaid
-%%{init: {"look": "classic", "layout": "dagre", "theme": "base", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, system-ui, sans-serif"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#6e7a90", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "nodeTextColor": "#e5e7eb", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart LR
   in[Your pasted code]
-  s1[Remove the old theme directive<br/>or frontmatter]
+  s1[Take out the old theme]
   s2[Add the active theme<br/>in the format your destination reads]
   out[Styled code]
-  kept[Kept as written:<br/>nodes, edges, labels,<br/>classDef, class, style, linkStyle]
+  kept[Kept as written:<br/>title, layout, curve,<br/>nodes, edges, labels,<br/>classDef, class, style, linkStyle]
   warn[Hard-coded style lines<br/>still win over the theme]
   in --> s1 --> s2 --> out
   in -. passes through .-> kept
   kept -. so .-> warn
 ```
 
-Apply replaces the theme block at the top of your code and nothing else. Your
-nodes, edges and labels come back exactly as you wrote them. The one exception:
-for Mermaid 13 destinations the legacy `fishbone` keyword is renamed to
-`ishikawa`.
+Apply replaces the theme at the top of your code. Your title, layout and other
+settings stay, and your nodes, edges and labels come back exactly as you wrote
+them. Two lines can differ:
+
+- The first line may take the name that the destination's Mermaid knows, such as
+  `sankey-beta` for `sankey`, or `ishikawa` for `fishbone`.
+- The attribution badge adds one faint node to a flowchart. It is off until you
+  turn it on.
 
 One consequence is worth knowing. If the code you paste already has hard-coded
 `style`, `linkStyle` or `classDef` lines, those lines stay, and Mermaid lets
@@ -178,7 +182,7 @@ block out first.
 ## 5. The legibility check
 
 ```mermaid
-%%{init: {"look": "classic", "layout": "dagre", "theme": "base", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, system-ui, sans-serif"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#6e7a90", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "nodeTextColor": "#e5e7eb", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart LR
   render[Preview renders]
   measure[Every label is measured<br/>against what is painted behind it]
@@ -201,6 +205,8 @@ The app measures the picture, not the palette. For each label it finds what is
 actually painted behind it, computes the contrast ratio, and compares it with
 WCAG AA: 4.5 to 1 for normal text, 3 to 1 for large text.
 
+- **Page** shows the diagram on the theme's background, a light page, or a dark
+  page. The badge measures against the one you choose.
 - **Contrast details** lists each pairing with its ratio.
 - **Outline low-contrast labels** draws a box around each label that fails.
 - The **contrast grid** in Compose shows every text color you declared against
@@ -229,18 +235,20 @@ the label measurements without sharing the diagram text.
 | Put a picture in a slide or email | `.svg` or `.png` | Rendered by the same preview you saw |
 | Move a theme to another browser or person | `.theme.json` | Import it from the theme library |
 | Back up every theme | `.bundle.json` | Saved themes only, no diagram text |
-| Give colors to a designer | `.css` | Static color tokens |
+| Recolor every Mermaid 13 diagram on a site | `.css` | A page theme, with an optional dark mode |
 
 | Destination | Recommended format | Looks that render |
 |---|---|---|
 | mermaid.live | YAML frontmatter | Classic, Neo, Hand-Drawn |
-| GitHub | YAML frontmatter | Classic, partly Neo |
-| GitLab | `%%{init}%%` directive | Classic, partly Neo |
+| GitHub | YAML frontmatter | Classic, Neo, Hand-Drawn |
+| GitLab | `%%{init}%%` directive | Classic. The others are not tested |
 | Notion | `%%{init}%%` directive | Classic |
-| Obsidian | YAML frontmatter | Classic, partly Neo and Hand-Drawn |
+| Obsidian | YAML frontmatter | Classic. The others are not tested |
 | Confluence with a Mermaid plugin | `%%{init}%%` directive | Partly Classic |
 | Mermaid CLI | `%%{init}%%` directive | Classic, Neo, Hand-Drawn |
 | Microsoft Loop and M365 | `%%{init}%%` directive | Classic |
+
+How each row was checked is in [`renderer-compatibility.md`](renderer-compatibility.md).
 
 A preview in this app cannot confirm what another site has installed. Paste
 once into the real destination before you rely on it.
@@ -250,7 +258,7 @@ once into the real destination before you rely on it.
 ## 7. Where this sits in the larger stack
 
 ```mermaid
-%%{init: {"look": "classic", "layout": "dagre", "theme": "base", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, system-ui, sans-serif"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#6e7a90", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "nodeTextColor": "#e5e7eb", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart TD
   subgraph argument [Why: the argument]
     liar[The First Diagram Is Usually a Liar<br/>article, field guide, evidence]

@@ -316,7 +316,6 @@ describe("ApplyTab (real component)", () => {
     customColors: {},
     onColorChange: noop,
     onResetPalette: noop,
-    onResetColor: noop,
     hasCustomizations: false,
     inputCode: "flowchart TD\n  A[Start] --> B[End]",
     onInputChange: noop,
@@ -444,8 +443,7 @@ describe("ColorSwatch (overridden, reset button)", () => {
       createElement(ColorSwatch, {
         color: { key: "edgeLabelBackground", label: "Edge Label Background", value: "#ffffff" },
         onChange: vi.fn(),
-        isOverridden: true,
-        onReset: vi.fn(),
+        baseValue: "#000000",
       })
     );
     const { blocking, all } = await runAxe(container);
@@ -574,15 +572,14 @@ describe("ExtractTab (input area, idle state)", () => {
 // Failure message shows which element was found and why it doesn't pass.
 // ---------------------------------------------------------------------------
 
-// 8. ColorSwatch — reset button (only rendered when isOverridden=true)
+// 8. ColorSwatch — reset button (only rendered for an edited color)
 describe("Invisible button focus regression — ColorSwatch reset button", () => {
   it("reset button (opacity-0) has a keyboard-visibility escape class", () => {
     const { container } = render(
       createElement(ColorSwatch, {
         color: { key: "primaryColor", label: "Primary Color", value: "#1e3a5f" },
         onChange: vi.fn(),
-        isOverridden: true,
-        onReset: vi.fn(),
+        baseValue: "#000000",
       })
     );
     const violations = findOpacity0WithoutFocusEscape(container);

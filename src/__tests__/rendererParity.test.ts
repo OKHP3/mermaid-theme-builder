@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
 import {
   RENDERER_PROFILES,
-  getRendererById,
-  supportLabel,
-  supportColor,
   buildRendererHeaderComment,
+  getRendererById,
+  runsOlderMermaid,
+  supportColor,
+  supportLabel,
   type RendererSupport,
 } from "@/data/renderer-parity";
 
@@ -128,9 +129,17 @@ describe("RENDERER_PROFILES", () => {
     expect(notion?.looksSupported.handDrawn).toBe("none");
   });
 
-  it("github renderer does not support handDrawn look", () => {
+  it("knows that GitHub draws every look", () => {
     const github = RENDERER_PROFILES.find((r) => r.id === "github");
-    expect(github?.looksSupported.handDrawn).toBe("none");
+    expect(github?.looksSupported).toEqual({ classic: "full", neo: "full", handDrawn: "full" });
+  });
+
+  it("compares a host's version with the version a type needs, by number", () => {
+    const github = getRendererById("github")!;
+    expect(runsOlderMermaid(github, "13.0.0")).toBe(true);
+    expect(runsOlderMermaid(github, "11.16.0")).toBe(false);
+    expect(runsOlderMermaid({ ...github, mermaidVersion: "9.4.0" }, "10.0.0")).toBe(true);
+    expect(runsOlderMermaid({ ...github, mermaidVersion: undefined }, "13.0.0")).toBe(false);
   });
 
   it("cli renderer has full support for all looks", () => {
@@ -291,7 +300,7 @@ describe("buildRendererHeaderComment", () => {
 
     it("matches the expected full comment string", () => {
       expect(buildRendererHeaderComment("obsidian")).toBe(
-        "<!-- Target renderer: Obsidian — CSS injection is partial -->"
+        "<!-- Target renderer: Obsidian — themeVariable support is partial, CSS injection is partial -->"
       );
     });
   });

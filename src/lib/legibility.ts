@@ -21,6 +21,8 @@ import {
   CONTRAST_AA_LARGE,
   CONTRAST_AA_NORMAL,
   type ContrastLevel,
+  DARK_PAGE,
+  LIGHT_PAGE,
   type Rgba,
   compositeOver,
   contrastLevel,
@@ -35,10 +37,6 @@ import type { ThemeColor } from "./palettes";
 /* ------------------------------------------------------------------ */
 /* Measured legibility                                                 */
 /* ------------------------------------------------------------------ */
-
-/** Reference page colors used to describe labels drawn on the open canvas. */
-export const LIGHT_PAGE = "#ffffff";
-export const DARK_PAGE = "#0d1117";
 
 export const MAX_MEASURED_LABELS = 600;
 export const MAX_MEASURED_SHAPES = 5000;
@@ -767,7 +765,7 @@ export const DECLARED_PAIRINGS: Record<string, readonly string[]> = {
   primaryTextColor: ["mainBkg"],
   secondaryTextColor: ["secondaryColor"],
   tertiaryTextColor: ["tertiaryColor"],
-  textColor: ["background"],
+  textColor: ["background", "mainBkg", "edgeLabelBackground"],
   titleColor: ["background", "clusterBkg", "mainBkg"],
 };
 

@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
-import type { Palette, ThemeColor } from "@/lib/palettes";
+import { removeThemeSettings } from "@/lib/earlier-export";
+import { COLOR_LABELS, type Palette, type ThemeColor } from "@/lib/palettes";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { DiffView } from "@/components/DiffView";
 import { ExtractDiffHint } from "@/components/ExtractDiffHint";
@@ -31,22 +32,6 @@ const PALETTE_KEY_ORDER = [
   "fontFamily",
 ];
 
-const KEY_LABELS: Record<string, string> = {
-  primaryColor: "Primary (nodes)",
-  primaryTextColor: "Primary text",
-  primaryBorderColor: "Primary border",
-  lineColor: "Lines & arrows",
-  secondaryColor: "Secondary nodes",
-  tertiaryColor: "Tertiary nodes",
-  background: "Background",
-  mainBkg: "Main background",
-  nodeBorder: "Node border",
-  clusterBkg: "Cluster background",
-  titleColor: "Title color",
-  edgeLabelBackground: "Edge label bg",
-  fontFamily: "Font family",
-};
-
 async function writeToClipboard(text: string) {
   try {
     await navigator.clipboard.writeText(text);
@@ -61,7 +46,7 @@ async function writeToClipboard(text: string) {
 }
 
 function labelForKey(key: string): string {
-  return KEY_LABELS[key] ?? key;
+  return COLOR_LABELS[key] ?? key;
 }
 
 /**
@@ -75,16 +60,6 @@ function serializeClassDef(def: ExtractedClassDef): string {
   if (def.color) parts.push(`color:${def.color}`);
   if (def.strokeWidth) parts.push(`stroke-width:${def.strokeWidth}`);
   return parts.join(",");
-}
-
-/**
- * Strip the %%{init}%% directive and YAML frontmatter from code so the Apply
- * tab can receive clean diagram source and add its own theme directive.
- */
-function stripThemeDirective(code: string): string {
-  let result = code.replace(/^\s*%%\s*\{[\s\S]*?init\s*:[\s\S]*?\}\s*%%\s*\n?/m, "");
-  result = result.replace(/^---\s*\n[\s\S]*?\n---\s*\n?/, "");
-  return result.trimStart();
 }
 
 /**
@@ -216,16 +191,19 @@ export function ExtractTab({
     };
   }, [extracted, status, editedVars, themeName]);
 
-  const rethemedCode = useMemo(() => {
-    if (!effectivePalette || !pastedCode.trim()) return "";
+  const [rethemedCode, previewCode] = useMemo(() => {
+    if (!effectivePalette || !pastedCode.trim()) return ["", ""];
     const codeWithClassDefs = applyEditedClassDefs(pastedCode, editedClassDefs);
-    const detection = detectDiagram(codeWithClassDefs);
-    return generateThemedCode(codeWithClassDefs, {
+    const options = {
       palette: effectivePalette,
-      diagramFamily: detection.family,
+      diagramFamily: detectDiagram(codeWithClassDefs).family,
       includeMetaComments: false,
       includeBadge: false,
-    });
+    };
+    return [
+      generateThemedCode(codeWithClassDefs, options),
+      generateThemedCode(codeWithClassDefs, { ...options, forPreview: true }),
+    ];
   }, [effectivePalette, pastedCode, editedClassDefs]);
 
   const handleUseTheme = useCallback(() => {
@@ -234,7 +212,7 @@ export function ExtractTab({
     const finalPalette: Palette = { ...effectivePalette, name };
     const hasClassDefs = Object.keys(editedClassDefs).length > 0;
     const codeForApply = hasClassDefs
-      ? applyEditedClassDefs(stripThemeDirective(pastedCode), editedClassDefs)
+      ? applyEditedClassDefs(removeThemeSettings(pastedCode), editedClassDefs)
       : undefined;
     onUseExtractedTheme(finalPalette, codeForApply);
     onShowToast(
@@ -586,13 +564,12 @@ export function ExtractTab({
                   className="rounded-lg border border-border overflow-hidden"
                   style={{ minHeight: 280 }}
                 >
-                  {rethemedCode ? (
+                  {previewCode && effectivePalette ? (
                     <MermaidPreview
-                      code={rethemedCode}
+                      code={previewCode}
+                      source={pastedCode}
                       className="w-full min-h-[280px]"
-                      canvasColor={
-                        effectivePalette ? declaredCanvas(effectivePalette.colors) : undefined
-                      }
+                      background={declaredCanvas(effectivePalette.colors)}
                     />
                   ) : (
                     <div className="flex items-center justify-center h-[280px] text-muted-foreground text-xs">

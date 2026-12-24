@@ -22,7 +22,7 @@ Never include any of the following in skill output:
 
 Never use themeVariable names that are not:
 
-1. Present in `assets/palettes.json` (keys of the `themeVariables` object), OR
+1. Written by the scripts, OR
 2. Documented at https://mermaid.js.org/config/theming.html as official Mermaid themeVariables
 
 **Prohibited examples** (do not use):
@@ -72,15 +72,15 @@ Never output:
 
 Before generating any themed output, verify:
 
-1. **Palette ID exists** - The palette ID must match one of the 7 IDs in `assets/palettes.json`: `ocean-depth`, `forest-sage`, `slate-ember`, `violet-mist`, `overkill-hill`, `glee-fully`, `askjamie`
+1. **Palette ID exists** - The palette ID must match one of the IDs in `assets/palettes.json`
 
-2. **Hex values are exact** - All hex values must match `assets/palettes.json` exactly. Do not round, approximate, or adjust.
+2. **Hex values are exact** - Built-in colors must match `assets/palettes.json`. Family variables come from the scripts. Do not round, approximate, or adjust.
 
-3. **themeVariable names are canonical** - Only variable names present in `assets/theme-variable-map.json` or `assets/palettes.json` are permitted.
+3. **themeVariable names are canonical** - Only names the scripts write, or names in the official Mermaid theming reference, are permitted.
 
 4. **Renderer claims match the matrix** - All renderer support claims must match `assets/renderer-profiles.json`.
 
-5. **`"theme": "base"` is always present** - Never omit this. Never substitute another theme name.
+5. **The theme is `base`** - `neo` only for the Neo look on Mermaid 13. Never `default`, `dark`, `forest` or `neutral`.
 
 ---
 

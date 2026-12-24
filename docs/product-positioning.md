@@ -88,7 +88,7 @@ See `docs/okhp3-visual-language-stack.md` for the full stack reference.
 | Feature | Mermaid Live Editor | Mermaid Chart | Mermaid Studio | **Mermaid Theme Builder** |
 |---|---|---|---|---|
 | Visual color editing | Dropdown only | Dropdown only | CSS completions | Two-way color swatch editor |
-| Multi-family theme | No | No | Partial | 27+ family capability registry |
+| Multi-family theme | No | No | Partial | 35-type capability registry |
 | Renderer compatibility warnings | No | No | No | Per-renderer warning system |
 | LLM prompt scaffold export | No | No | No | Prompt Scaffold export |
 | Portable `%%{init}%%` export | Paste only | No | No | Styled Code + Markdown Bootstrap |

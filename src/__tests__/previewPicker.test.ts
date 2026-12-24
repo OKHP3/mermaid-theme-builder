@@ -218,27 +218,18 @@ describe("previewPicker — unknown stored id fallback", () => {
 });
 
 // ---------------------------------------------------------------------------
-// 5. Option label suffixes — Beta/Experimental badges shown before picking
+// 5. Option label suffixes — the Beta badge is shown before picking
 // ---------------------------------------------------------------------------
 
 describe("previewPicker — option label suffixes", () => {
-  it("a 'Beta' entry shows '· Beta' appended to its label in the picker", () => {
+  it("adds '· Beta' to every beta type and to nothing else", () => {
     const { container } = renderTab();
-    const opt = Array.from(getPickerSelect(container).options).find(
-      (o) => o.value === "sankey-effort-to-output"
-    );
-    expect(opt).toBeDefined();
-    expect(opt!.text).toBe("Sankey · Beta");
-  });
-
-  it("a 'Canonical · Beta' entry shows only '· Beta' suffix, not the full badge text", () => {
-    const { container } = renderTab();
-    const opt = Array.from(getPickerSelect(container).options).find(
-      (o) => o.value === "sankey-mermaid-basic"
-    );
-    expect(opt).toBeDefined();
-    expect(opt!.text).toBe("Sankey — energy flow · Beta");
-    expect(opt!.text).not.toContain("Canonical");
+    const beta = Array.from(getPickerSelect(container).options)
+      .filter(({ text }) => text.endsWith(" · Beta"))
+      .map(({ value }) => value);
+    const expected = EXAMPLE_CATALOG.filter(({ badge }) => badge === "Beta").map(({ id }) => id);
+    expect(expected.length).toBeGreaterThan(0);
+    expect(beta.sort()).toEqual(expected.sort());
   });
 
   it("a 'Canonical'-only entry has no badge suffix", () => {
@@ -249,7 +240,6 @@ describe("previewPicker — option label suffixes", () => {
     expect(opt).toBeDefined();
     expect(opt!.text).toBe("Flowchart — basic");
     expect(opt!.text).not.toContain("· Beta");
-    expect(opt!.text).not.toContain("· Experimental");
   });
 
   it("an entry with no badge field has no suffix", () => {
@@ -260,24 +250,6 @@ describe("previewPicker — option label suffixes", () => {
     expect(opt).toBeDefined();
     expect(opt!.text).toBe("Flowchart");
     expect(opt!.text).not.toContain("· Beta");
-    expect(opt!.text).not.toContain("· Experimental");
-  });
-
-  it("all options with beta/experimental badges carry the correct suffix", () => {
-    const { container } = renderTab();
-    const options = Array.from(getPickerSelect(container).options);
-    // Every option whose text ends with "· Beta" or "· Experimental" must match
-    // an EXAMPLE_CATALOG entry that carries a Beta or Experimental badge.
-    for (const opt of options) {
-      if (opt.text.endsWith("· Beta")) {
-        const entry = EXAMPLE_CATALOG.find((e) => e.id === opt.value);
-        expect(entry?.badge).toMatch(/Beta/);
-      }
-      if (opt.text.endsWith("· Experimental")) {
-        const entry = EXAMPLE_CATALOG.find((e) => e.id === opt.value);
-        expect(entry?.badge).toContain("Experimental");
-      }
-    }
   });
 });
 
@@ -291,52 +263,53 @@ describe("previewPicker — beta render-confidence hint (rendered)", () => {
     expect(container.querySelector('[role="note"]')).toBeNull();
   });
 
-  it("hint appears after switching to a beta diagram (sankey-effort-to-output)", () => {
+  it("hint appears after switching to a beta diagram (json-service-manifest)", () => {
     const { container } = renderTab();
     fireEvent.change(getPickerSelect(container), {
-      target: { value: "sankey-effort-to-output" },
+      target: { value: "json-service-manifest" },
     });
     const hint = container.querySelector('[role="note"]');
     expect(hint).not.toBeNull();
     expect(hint!.textContent).toContain("Beta");
   });
 
-  it("hint text mentions limited theme variable support", () => {
+  it("hint says that the syntax may still change", () => {
     const { container } = renderTab();
     fireEvent.change(getPickerSelect(container), {
-      target: { value: "sankey-effort-to-output" },
+      target: { value: "json-service-manifest" },
     });
-    expect(container.querySelector('[role="note"]')!.textContent).toContain("limited");
+    expect(container.querySelector('[role="note"]')!.textContent).toContain(
+      "may still change its syntax"
+    );
   });
 
   it("hint disappears when switching back to a non-beta diagram", () => {
     const { container } = renderTab();
     const select = getPickerSelect(container);
-    fireEvent.change(select, { target: { value: "sankey-effort-to-output" } });
+    fireEvent.change(select, { target: { value: "json-service-manifest" } });
     fireEvent.change(select, { target: { value: "flowchart-basic" } });
     expect(container.querySelector('[role="note"]')).toBeNull();
   });
 });
 
 // ---------------------------------------------------------------------------
-// 6. Beta hint bar details — label text, experimental variant, action button
+// 6. Beta hint bar details — label text and action button
 // ---------------------------------------------------------------------------
 
 describe("previewPicker — beta hint bar details", () => {
   it("hint shows 'Beta diagram type' for a Beta-badge entry", () => {
     const { container } = renderTab();
     fireEvent.change(getPickerSelect(container), {
-      target: { value: "sankey-effort-to-output" },
+      target: { value: "json-service-manifest" },
     });
     const hint = container.querySelector('[role="note"]');
     expect(hint!.textContent).toContain("Beta diagram type");
-    expect(hint!.textContent).not.toContain("Experimental diagram type");
   });
 
   it("'See support details' action button is present inside the hint bar", () => {
     const { container } = renderTab();
     fireEvent.change(getPickerSelect(container), {
-      target: { value: "sankey-effort-to-output" },
+      target: { value: "json-service-manifest" },
     });
     const btn = container.querySelector<HTMLButtonElement>('[role="note"] button');
     expect(btn).not.toBeNull();
@@ -359,7 +332,7 @@ describe("previewPicker — beta hint bar details", () => {
       createElement(ComposeTab, { ...BASE_PROPS, onNavigateToParityMatrix: spy })
     );
     fireEvent.change(getPickerSelect(container), {
-      target: { value: "sankey-effort-to-output" },
+      target: { value: "json-service-manifest" },
     });
     const btn = container.querySelector<HTMLButtonElement>('[role="note"] button');
     expect(btn).not.toBeNull();

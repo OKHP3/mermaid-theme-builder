@@ -11,7 +11,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { generateThemedCode, computeInitDirectiveLength } from "@/lib/theme-engine";
+import { generateThemedCode } from "@/lib/theme-engine";
 import {
   migrateSlotToProfile,
   profileToPortableJson,
@@ -65,13 +65,8 @@ describe("AdvancedMermaidConfig — init-directive output", () => {
       rendererTarget: "github",
       advancedMermaidConfig: { htmlLabels: true },
     });
-    expect(result).toContain('"htmlLabels": true');
-    // Must appear before "theme" in the init directive (root level)
-    const directiveLine = result.split("\n")[0];
-    const htmlLabelsPos = directiveLine.indexOf('"htmlLabels"');
-    const themePos = directiveLine.indexOf('"theme"');
-    expect(htmlLabelsPos).toBeGreaterThan(-1);
-    expect(htmlLabelsPos).toBeLessThan(themePos);
+    const directive = JSON.parse(/^%%\{init: (.*)\}%%$/.exec(result.split("\n")[0])![1]);
+    expect(directive.htmlLabels).toBe(true);
   });
 
   it("emits htmlLabels: false at root config level", () => {
@@ -190,7 +185,7 @@ describe("AdvancedMermaidConfig — frontmatter output", () => {
       ...FM_OPTIONS,
       advancedMermaidConfig: { deterministicIds: true, deterministicIDSeed: "fm-seed" },
     });
-    expect(withBoth).toContain('  deterministicIDSeed: "fm-seed"');
+    expect(withBoth).toContain("  deterministicIDSeed: fm-seed");
 
     const noSeed = generateThemedCode(SIMPLE_FLOWCHART, {
       ...FM_OPTIONS,
@@ -205,41 +200,14 @@ describe("AdvancedMermaidConfig — frontmatter output", () => {
       advancedMermaidConfig: { htmlLabels: true },
     });
     expect(result).not.toMatch(/^\s+flowchart:/m);
-    expect(result).not.toContain("htmlLabels");
-  });
-});
-
-// ── computeInitDirectiveLength ───────────────────────────────────────────────
-
-describe("computeInitDirectiveLength with AdvancedMermaidConfig", () => {
-  it("returns a longer length when advanced config is provided", () => {
-    const base = computeInitDirectiveLength(MINIMAL_PALETTE, "flowchart");
-    const withAdvanced = computeInitDirectiveLength(
-      MINIMAL_PALETTE,
-      "flowchart",
-      undefined,
-      undefined,
-      undefined,
-      { deterministicIds: true }
-    );
-    expect(withAdvanced).toBeGreaterThan(base);
-  });
-
-  it("length matches the actual directive length", () => {
-    const config = { deterministicIds: true, deterministicIDSeed: "seed-42" };
-    const computed = computeInitDirectiveLength(
-      MINIMAL_PALETTE,
-      "flowchart",
-      undefined,
-      undefined,
-      undefined,
-      config
-    );
-    const actual = generateThemedCode(SIMPLE_FLOWCHART, {
-      ...BASE_EXPORT_OPTIONS,
-      advancedMermaidConfig: config,
-    }).split("\n")[0].length;
-    expect(computed).toBe(actual);
+    // Older versions read it from the root. Mermaid 13 does not have it.
+    expect(result).toMatch(/^ {2}htmlLabels: true$/m);
+    const latest = generateThemedCode(SIMPLE_FLOWCHART, {
+      ...FM_OPTIONS,
+      configTarget: "mermaid-13",
+      advancedMermaidConfig: { htmlLabels: true },
+    });
+    expect(latest).not.toContain("htmlLabels");
   });
 });
 

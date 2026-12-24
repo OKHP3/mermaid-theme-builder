@@ -1,7 +1,7 @@
 # Agent quickstart
 
-**Last reviewed:** 2026-12-23 for Mermaid Theme Builder 0.14.0, skill package
-0.6.1, and Mermaid 13.0.0.
+**Last reviewed:** 2026-12-23 for Mermaid Theme Builder 0.15.0, skill package
+0.7.0, and Mermaid 13.0.0.
 
 This page tells an AI agent how to use Mermaid Theme Builder without a long
 prompt from the person it is helping. People should read
@@ -15,13 +15,14 @@ prompt from the person it is helping. People should read
 ## What this product does
 
 It applies a named visual theme to Mermaid diagram code and returns styled
-Mermaid code. It changes the theme block only. It never rewrites nodes, edges
-or labels, never calls a network service, and never needs credentials.
+Mermaid code. It changes the theme settings only. It keeps the title, layout and
+other settings, never rewrites nodes, edges or labels, never calls a network
+service, and never needs credentials.
 
 ## Choose a route
 
 ```mermaid
-%%{init: {"look": "classic", "layout": "dagre", "theme": "base", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#e5e7eb", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "fontFamily": "DM Sans, system-ui, sans-serif"}}}%%
+%%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#6e7a90", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "nodeTextColor": "#e5e7eb", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart TD
   ask([A request that mentions Mermaid styling])
   q1{Editing this repository?}
@@ -66,12 +67,12 @@ flowchart TD
 
 If the person names no palette, use `overkill-hill` only when they are working
 on an OverKill Hill project. Otherwise ask which palette, once. If they name no
-destination, produce the universal `%%{init}%%` format and say so.
+destination, leave the renderer out. That code works on Mermaid 10 to 13.
 
 ## Skill scripts
 
-Node only, no dependencies, no network. Each file exports one function. Import
-them; running a file directly prints a self-demonstration.
+Node only, no dependencies, no network. Import the functions, or run a file with
+a theme and a diagram. Run a file with no arguments to see its usage.
 
 ```js
 import { normalizeMermaid } from "./scripts/normalize-mermaid.mjs";
@@ -82,7 +83,7 @@ import { generatePromptScaffold } from "./scripts/generate-prompt-scaffold.mjs";
 
 const code = normalizeMermaid(rawInput); // strips Markdown fences and prose
 const { family, confidence, warnings } = detectDiagramFamily(code);
-const styled = applyTheme(code, "overkill-hill"); // palette id or palette object
+const styled = applyTheme(code, "overkill-hill", { renderer: "github" });
 const { valid, errors } = validateTheme(styled);
 const scaffold = generatePromptScaffold("overkill-hill", { targetRenderer: "github" });
 ```
@@ -91,7 +92,7 @@ const scaffold = generatePromptScaffold("overkill-hill", { targetRenderer: "gith
 |---|---|---|---|
 | `normalizeMermaid(input)` | Raw text | Clean Mermaid code | Never throws on text |
 | `detectDiagramFamily(code)` | Mermaid code | `{ family, keyword, confidence, warnings }` | Returns `family: "unknown"` when nothing matches |
-| `applyTheme(code, palette)` | Code and a palette id or object | Code with a `%%{init}%%` line prepended | Throws on empty code, an unknown id, or a palette missing a required variable |
+| `applyTheme(code, palette, options)` | Code, a palette id or object, optional `renderer` | Styled code, as a directive or as frontmatter where the renderer prefers it | Throws on empty code, an unknown id, a palette missing a required variable, or settings it cannot read |
 | `validateTheme(code)` | Styled code | `{ valid, errors, warnings }` | Returns `valid: false` with reasons |
 | `generatePromptScaffold(palette, options)` | Palette id or object, `targetRenderer`, `format` | Markdown document | Throws on an unknown palette id |
 
@@ -99,14 +100,19 @@ Palette ids: `ocean-depth`, `forest-sage`, `slate-ember`, `violet-mist`,
 `overkill-hill`, `glee-fully`, `askjamie`.
 
 Renderer ids: `mermaid-live`, `github`, `gitlab`, `notion`, `obsidian`,
-`confluence`, `cli`.
+`confluence`, `cli`, `m365-loop`.
+
+To keep a repository on one theme, run `node scripts/check-drift.mjs --theme
+<theme> <folder>`. It names each diagram that lost the theme. Add `--fix` only
+when the person asked for the files to change.
 
 Run the package tests with `node --test tests/*.test.mjs` from the skill
 directory.
 
 ## Rules that hold on every route
 
-1. Change the theme block only. Return the body exactly as received.
+1. Change the theme settings only. Return the nodes, edges and labels exactly as
+   received.
 2. Use `theme: base` with `themeVariables` for a custom palette.
 3. Use hex colors. Named colors and `rgb()` are unreliable in Mermaid themes.
 4. Never invent a palette value. Read it from the palette file or the person.
@@ -120,19 +126,9 @@ directory.
 
 ## Known differences between the skill and the app
 
-Verified 2026-12-23. Tell the person when one affects their request.
-
-| Topic | App 0.13.0 | Skill package 0.6.1 |
-|---|---|---|
-| Legibility guard on derived colors | Yes | No |
-| Rendered contrast measurement | Yes | No |
-| `primaryTextColor` for Ocean Depth, Forest Sage, Violet Mist | `#3d3937` | `#ffffff` |
-| Glee-fully `titleColor` | `#d02d44` | `#d94f63` |
-| Microsoft Loop and M365 renderer profile | Yes | No |
-| YAML frontmatter output from scripts | Yes | Directive only |
-| Mermaid 13 theme names such as `neo` | Yes | No |
-
-When the person needs the guard or a contrast measurement, use the app.
+The skill package runs the app's own engine and palettes since 0.7.0, so both
+return the same code for the same theme. Only the app draws the diagram. When the
+person needs a contrast measurement, a picture, or a page theme, use the app.
 
 ## Done means
 

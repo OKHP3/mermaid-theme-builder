@@ -1,22 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useId } from "react";
 import { type TypographySettings, generateTypographyCss } from "@/lib/typography";
-import { renderDiagram } from "@/lib/mermaid-renderer";
+import { DARK_PAGE, LIGHT_PAGE } from "@/lib/contrast";
+import { renderDiagram, type RenderDiagramOptions } from "@/lib/mermaid-renderer";
+import { describeRenderError, type RenderProblem } from "@/lib/render-error";
 import { createStyleCapture } from "@/lib/style-cleanup";
 import { queuePreviewRender } from "@/lib/preview-render-queue";
 import { type LegibilityReport, measureSvgLegibility } from "@/lib/legibility";
 import { setVisionMode, useVisionMode, visionModeInfo } from "@/lib/vision-simulation";
 import { LegibilityPanel } from "@/components/LegibilityPanel";
 
-interface MermaidPreviewProps {
+interface MermaidPreviewProps extends Pick<RenderDiagramOptions, "target"> {
   code: string;
   className?: string;
   typography?: TypographySettings;
-  /**
-   * Page color the theme declares. Labels with no shape behind them are
-   * measured against it. Omit for unthemed previews, which use the color
-   * actually painted behind the diagram.
-   */
-  canvasColor?: string;
+  /** The theme's own background. Without one the diagram is shown on a light page. */
+  background?: string;
+  /** The author's text, when `code` has generated lines in front of it. */
+  source?: string;
+  /** Lets the author jump to the line that Mermaid stopped at. */
+  onShowLine?: (line: number) => void;
 }
 
 interface OutlineBox {
@@ -29,11 +31,27 @@ interface OutlineBox {
 interface Measurement {
   /** The SVG string and page color the report was measured from. */
   svg: string;
-  canvasColor: string | undefined;
+  pageColor: string | undefined;
   report: LegibilityReport;
   /** Positions of failing labels, in unscaled preview coordinates. */
   outlines: OutlineBox[];
 }
+
+/** Mermaid puts code in backticks inside its messages. */
+function MessageText({ text }: { text: string }) {
+  return text.split(/`([^`]+)`/).map((part, index) =>
+    index % 2 === 0 ? (
+      part
+    ) : (
+      <code key={index} className="rounded bg-background px-1 font-mono text-[0.9em]">
+        {part}
+      </code>
+    )
+  );
+}
+
+/** Most hosts do not paint a theme's background, so a theme has to be checked on both pages. */
+type PreviewPage = "theme" | "light" | "dark";
 
 const MIN_SCALE = 0.1;
 const MAX_SCALE = 8;
@@ -216,7 +234,15 @@ function scopeInjectedCss(css: string, scopeId: string): string {
   return out.join("");
 }
 
-export function MermaidPreview({ code, className, typography, canvasColor }: MermaidPreviewProps) {
+export function MermaidPreview({
+  code,
+  className,
+  typography,
+  target,
+  background,
+  source = code,
+  onShowLine,
+}: MermaidPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   // The latest measurement, tagged with the render it describes. It is shown
@@ -227,7 +253,10 @@ export function MermaidPreview({ code, className, typography, canvasColor }: Mer
   const [legibilityOpen, setLegibilityOpen] = useState(false);
   const [outlineFailing, setOutlineFailing] = useState(false);
   const visionMode = useVisionMode();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<RenderProblem | null>(null);
+  const [page, setPage] = useState<PreviewPage>("theme");
+  const activePage = page === "theme" && !background ? "light" : page;
+  const pageColor = { theme: background, light: LIGHT_PAGE, dark: DARK_PAGE }[activePage];
   const [svgContent, setSvgContent] = useState<string>("");
   const [warnings, setWarnings] = useState<string[]>([]);
   const [injectedCss, setInjectedCss] = useState<string>("");
@@ -459,7 +488,7 @@ export function MermaidPreview({ code, className, typography, canvasColor }: Mer
         let result: Awaited<ReturnType<typeof renderDiagram>>;
         let renderCapturedCss = "";
         try {
-          result = await renderDiagram(diagramId, code);
+          result = await renderDiagram(diagramId, code, { target });
         } finally {
           renderCapturedCss = renderCapture.finish();
         }
@@ -482,13 +511,13 @@ export function MermaidPreview({ code, className, typography, canvasColor }: Mer
         }
       } catch (err) {
         if (!canceled) {
-          const message = err instanceof Error ? err.message : String(err);
-          const cleanMessage = message.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "");
-          setError(cleanMessage);
+          const problem = describeRenderError(err, code, source);
+          setError(problem);
           setSvgContent("");
           setInjectedCss("");
           setLoading(false);
-          setStatusAnnouncement(`Render error: ${cleanMessage.slice(0, 100)}`);
+          const position = problem.line ? ` on line ${problem.line}` : "";
+          setStatusAnnouncement(`Render error${position}: ${problem.summary.slice(0, 160)}`);
         }
       }
     });
@@ -496,7 +525,7 @@ export function MermaidPreview({ code, className, typography, canvasColor }: Mer
     return () => {
       canceled = true;
     };
-  }, [code, uniqueId]);
+  }, [code, source, target, uniqueId]);
 
   // Auto-fit whenever a new SVG is committed to the DOM.
   // If the container has zero dimensions (e.g., the tab is not yet active or the
@@ -540,7 +569,7 @@ export function MermaidPreview({ code, className, typography, canvasColor }: Mer
       const svg = stage.querySelector("svg");
       if (!svg) return;
       try {
-        const report = measureSvgLegibility(svg as SVGSVGElement, { canvasColor });
+        const report = measureSvgLegibility(svg as SVGSVGElement, { canvasColor: pageColor });
         // Text with no measurable box means layout has not settled. Try again
         // shortly instead of reporting an empty diagram.
         if (
@@ -556,7 +585,7 @@ export function MermaidPreview({ code, className, typography, canvasColor }: Mer
         const zoom = scaleRef.current || 1;
         setMeasurement({
           svg: svgContent,
-          canvasColor,
+          pageColor,
           report,
           outlines: report.labels
             .filter((label) => label.level === "fail")
@@ -600,12 +629,12 @@ export function MermaidPreview({ code, className, typography, canvasColor }: Mer
       clearTimeout(retry);
       observer?.disconnect();
     };
-  }, [svgContent, typographyCss, injectedCss, canvasColor]);
+  }, [svgContent, typographyCss, injectedCss, pageColor]);
 
   const current =
     measurement !== null &&
     measurement.svg === svgContent &&
-    measurement.canvasColor === canvasColor &&
+    measurement.pageColor === pageColor &&
     renderedCode === code
       ? measurement
       : null;
@@ -684,7 +713,24 @@ export function MermaidPreview({ code, className, typography, canvasColor }: Mer
         <div className="w-full h-full flex flex-col items-center justify-center gap-3">
           <div className="w-full max-w-lg max-h-full overflow-auto rounded-lg border border-destructive/30 bg-destructive/8 p-4">
             <p className="text-sm font-semibold text-destructive mb-1">Render Error</p>
-            <pre className="text-xs text-destructive/80 whitespace-pre-wrap font-mono">{error}</pre>
+            <p className="text-sm text-foreground whitespace-pre-wrap break-words">
+              {error.line ? `Line ${error.line}: ` : ""}
+              <MessageText text={error.summary} />
+            </p>
+            {error.frame && (
+              <pre className="mt-3 overflow-x-auto rounded border border-border bg-background p-2 text-xs text-foreground font-mono">
+                {error.frame}
+              </pre>
+            )}
+            {onShowLine && error.line && (
+              <button
+                type="button"
+                className="workspace-button mt-3"
+                onClick={() => onShowLine(error.line!)}
+              >
+                Go to line {error.line}
+              </button>
+            )}
           </div>
         </div>
       ) : (
@@ -692,8 +738,13 @@ export function MermaidPreview({ code, className, typography, canvasColor }: Mer
           {/* Pan/zoom canvas */}
           <div
             ref={containerRef}
-            className="w-full h-full overflow-hidden select-none flex items-center justify-center"
-            style={{ cursor: isPanning ? "grabbing" : "grab", touchAction: "none" }}
+            data-preview-page={activePage}
+            className="w-full h-full overflow-hidden select-none flex items-center justify-center rounded-md"
+            style={{
+              cursor: isPanning ? "grabbing" : "grab",
+              touchAction: "none",
+              backgroundColor: pageColor,
+            }}
             onMouseDown={onMouseDown}
             onDoubleClick={onDoubleClick}
             onTouchStart={onTouchStart}
@@ -746,7 +797,7 @@ export function MermaidPreview({ code, className, typography, canvasColor }: Mer
             onOutlineChange={setOutlineFailing}
             visionMode={visionMode}
             onVisionModeChange={setVisionMode}
-            canvasFromTheme={Boolean(canvasColor)}
+            canvasFromTheme={activePage === "theme"}
           />
 
           {warnings.length > 0 && (
@@ -761,6 +812,19 @@ export function MermaidPreview({ code, className, typography, canvasColor }: Mer
               </ul>
             </details>
           )}
+
+          <label className="absolute bottom-2 left-2 z-10 flex items-center gap-1 forge-preview-controls">
+            <span className="forge-preview-counter">Page</span>
+            <select
+              className="forge-preview-select"
+              value={activePage}
+              onChange={(event) => setPage(event.target.value as PreviewPage)}
+            >
+              {background && <option value="theme">Theme background</option>}
+              <option value="light">Light page</option>
+              <option value="dark">Dark page</option>
+            </select>
+          </label>
 
           {/* Controls overlay */}
           <div

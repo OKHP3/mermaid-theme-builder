@@ -31,6 +31,7 @@ import {
   KNOWN_COLOR_KEYS,
   type Palette,
   type ThemeColor,
+  baseColorsFor,
   getEffectiveThemeName,
 } from "@/lib/palettes";
 import { clearAllDismissals } from "@/lib/family-syntax-hints";
@@ -321,7 +322,7 @@ export function AppShell() {
   const [customColors, setCustomColors] = useState<Record<string, ThemeColor[]>>({});
   const [inputCode, setInputCode] = useState(APPLY_TAB_DEFAULT);
   const [includeMetaComments, setIncludeMetaComments] = useState(true);
-  const [includeBadge, setIncludeBadge] = useState(true);
+  const [includeBadge, setIncludeBadge] = useState(false);
   const [customThemeName, setCustomThemeName] = useState("");
   const [recentPaletteIds, setRecentPaletteIds] = useState<string[]>([]);
   const [look, setLook] = useState<MermaidLook>("classic");
@@ -484,10 +485,10 @@ export function AppShell() {
     setOpenDistributionRenderer(rendererId);
   }, []);
 
-  const supportsClassDef = useMemo(
-    () => CLASSDEF_CAPABLE_FAMILIES.includes(detectDiagram(inputCode).family),
-    [inputCode]
-  );
+  const supportsClassDef = useMemo(() => {
+    const { family } = detectDiagram(inputCode);
+    return family === "unknown" || CLASSDEF_CAPABLE_FAMILIES.includes(family);
+  }, [inputCode]);
   const tabsRef = useRef<HTMLDivElement>(null);
   const { mode: themeMode, cycle: cycleThemeMode } = useThemeMode();
 
@@ -658,22 +659,15 @@ export function AppShell() {
 
   const classDefCount = useMemo(() => getClassDefs(selectedPalette).length, [selectedPalette]);
 
-  const slotBaseColors = useMemo(() => {
-    const builtin = BUILTIN_PALETTES.find((p) => p.id === selectedPaletteId);
-    return (builtin ?? BRAND_PALETTES[0]).colors;
-  }, [selectedPaletteId]);
-
-  const hasSlotColorOverrides = useMemo(() => {
-    if (!activeMyThemeSlot) return false;
-    return activeMyThemeSlot.colors.some((c) => {
-      const base = slotBaseColors.find((b) => b.key === c.key);
-      return base !== undefined && base.value !== c.value;
-    });
-  }, [activeMyThemeSlot, slotBaseColors]);
-
-  const hasCustomizations = activeMyThemeSlotId
-    ? hasSlotColorOverrides
-    : Boolean(customColors[selectedPaletteId]);
+  // Reset goes back to the last save. A theme that was never saved has nothing to go back to.
+  const baseColors = useMemo(() => {
+    if (!activeMyThemeSlotId) return baseColorsFor(selectedPaletteId, allPalettes);
+    const saved = themeLibrary.state?.themes.find(({ id }) => id === activeMyThemeSlotId);
+    return (saved ?? selectedPalette).colors;
+  }, [activeMyThemeSlotId, themeLibrary.state, selectedPalette, selectedPaletteId, allPalettes]);
+  const hasCustomizations = selectedPalette.colors.some(({ key, value }) =>
+    baseColors.some((base) => base.key === key && base.value !== value)
+  );
 
   const effectiveCustomThemeName = activeMyThemeSlot ? activeMyThemeSlot.name : customThemeName;
   const effectiveLook = activeMyThemeSlot ? activeMyThemeSlot.look : look;
@@ -1229,7 +1223,7 @@ export function AppShell() {
           s.id === activeMyThemeSlotId
             ? {
                 ...s,
-                colors: slotBaseColors.map((c) => ({ ...c })),
+                colors: baseColors.map((c) => ({ ...c })),
                 updatedAt: new Date().toISOString(),
               }
             : s
@@ -1243,7 +1237,7 @@ export function AppShell() {
       return next;
     });
     setCustomThemeName("");
-  }, [activeMyThemeSlotId, selectedPaletteId, slotBaseColors]);
+  }, [activeMyThemeSlotId, selectedPaletteId, baseColors]);
 
   const resetAllPaletteCustomizations = useCallback(async () => {
     const reset = (theme: GovernanceProfile) => {
@@ -1270,36 +1264,6 @@ export function AppShell() {
     if (active) applyCompleteTheme(active, !!activeMyThemeSlotId);
     setToast("All palette customizations reset.");
   }, [libraryRef, updateLibrary, updateMyThemeSlots, applyCompleteTheme, activeMyThemeSlotId]);
-
-  /** Reset a single swatch back to its base palette value. If clearing this
-   *  override leaves the palette with no remaining customizations, the
-   *  override entry is removed entirely so `hasCustomizations` flips false. */
-  const handleResetColor = useCallback(
-    (key: string) => {
-      setCustomColors((prev) => {
-        const base = allPalettes.find((p) => p.id === selectedPaletteId);
-        const overrides = prev[selectedPaletteId];
-        if (!base || !overrides) return prev;
-        const restored = overrides.map((c) => {
-          if (c.key !== key) return c;
-          const baseColor = base.colors.find((bc) => bc.key === key);
-          return baseColor ? { ...c, value: baseColor.value } : c;
-        });
-        const stillCustomized = restored.some((c) => {
-          const baseColor = base.colors.find((bc) => bc.key === c.key);
-          return baseColor ? baseColor.value !== c.value : false;
-        });
-        const next = { ...prev };
-        if (stillCustomized) {
-          next[selectedPaletteId] = restored;
-        } else {
-          delete next[selectedPaletteId];
-        }
-        return next;
-      });
-    },
-    [allPalettes, selectedPaletteId]
-  );
 
   const handleLoadExample = useCallback((code: string) => {
     setInputCode(code);
@@ -1880,9 +1844,9 @@ export function AppShell() {
                 selectedPaletteId={selectedPaletteId}
                 onSelectPalette={handleSelectPalette}
                 customColors={customColors}
+                baseColors={baseColors}
                 onColorChange={handleColorChange}
                 onResetPalette={handleResetPalette}
-                onResetColor={handleResetColor}
                 hasCustomizations={hasCustomizations}
                 inputCode={inputCode}
                 onInputChange={setInputCode}
@@ -1945,6 +1909,7 @@ export function AppShell() {
                   selectedPaletteId={selectedPaletteId}
                   onSelectPalette={handleSelectPalette}
                   customColors={customColors}
+                  baseColors={baseColors}
                   onColorChange={handleColorChange}
                   onResetPalette={handleResetPalette}
                   hasCustomizations={hasCustomizations}

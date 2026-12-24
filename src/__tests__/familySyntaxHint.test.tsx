@@ -5,9 +5,8 @@
  * helpers (dismissHint, isHintDismissed, clearAllDismissals).
  *
  * Behaviors covered:
- *   1. The hint panel renders for every family present in the HINTS registry.
- *   2. The hint panel does NOT render for families absent from the HINTS
- *      registry: "unknown".
+ *   1. The hint panel renders for every type that has a sample.
+ *   2. The hint panel does NOT render for "unknown".
  *   3. Clicking the dismiss button hides the panel and writes the dismissal
  *      flag to localStorage under "mtb.hint-dismissed.<family>".
  *   4. A family already marked dismissed in localStorage starts hidden.
@@ -23,6 +22,7 @@ import { fireEvent } from "@testing-library/dom";
 import { createElement } from "react";
 import { FamilySyntaxHint } from "@/components/FamilySyntaxHint";
 import { clearAllDismissals, dismissHint, isHintDismissed } from "@/lib/family-syntax-hints";
+import { SYNTAX_GUIDES } from "@/data/syntax-guides";
 import type { DiagramFamily } from "@/data/mermaid-capabilities";
 
 // ---------------------------------------------------------------------------
@@ -56,53 +56,18 @@ afterEach(() => {
 // ---------------------------------------------------------------------------
 
 describe("FamilySyntaxHint — renders for supported families", () => {
-  const SUPPORTED_FAMILIES: DiagramFamily[] = [
-    "flowchart",
-    "gantt",
-    "pie",
-    "mindmap",
-    "erDiagram",
-    "classDiagram",
-    "stateDiagram",
-    "sequenceDiagram",
-    "block",
-    "timeline",
-    "xychart",
-    "quadrantChart",
-    "sankey",
-    "journey",
-    "gitGraph",
-    "requirementDiagram",
-    "c4Diagram",
-    "architectureBeta",
-    "packet",
-    "kanban",
-    "zenuml",
-    "radar",
-    "treemap",
-    "venn",
-    "ishikawa",
-    "wardley",
-    "treeView",
-    "eventModeling",
-  ];
-
-  for (const family of SUPPORTED_FAMILIES) {
-    it(`renders the hint panel for "${family}"`, () => {
+  it.each(Object.keys(SYNTAX_GUIDES) as DiagramFamily[])(
+    'renders the hint panel for "%s"',
+    (family) => {
       renderHint(family);
       expect(hintIsVisible()).toBe(true);
-    });
-  }
+    }
+  );
 
-  it('hint panel for "gantt" carries the correct aria-label', () => {
-    renderHint("gantt");
-    expect(screen.getByRole("note").getAttribute("aria-label")).toBe("Syntax tips for gantt");
-  });
-
-  it('hint panel for "sequenceDiagram" carries the correct aria-label', () => {
+  it("names the diagram type in plain words", () => {
     renderHint("sequenceDiagram");
     expect(screen.getByRole("note").getAttribute("aria-label")).toBe(
-      "Syntax tips for sequenceDiagram"
+      "Syntax tips for Sequence Diagram"
     );
   });
 });
@@ -132,7 +97,7 @@ describe("FamilySyntaxHint — dismiss behavior", () => {
     expect(hintIsVisible()).toBe(true);
 
     const dismissBtn = screen.getByRole("button", {
-      name: "Dismiss gantt syntax tip",
+      name: "Dismiss Gantt Chart syntax tip",
     });
     await act(async () => {
       fireEvent.click(dismissBtn);
@@ -144,7 +109,7 @@ describe("FamilySyntaxHint — dismiss behavior", () => {
   it("writes the dismissal flag to localStorage", async () => {
     renderHint("pie");
     const dismissBtn = screen.getByRole("button", {
-      name: "Dismiss pie syntax tip",
+      name: "Dismiss Pie Chart syntax tip",
     });
     await act(async () => {
       fireEvent.click(dismissBtn);
@@ -156,7 +121,7 @@ describe("FamilySyntaxHint — dismiss behavior", () => {
   it("dismissal for one family does not hide hints for other families", async () => {
     renderHint("gantt");
     const dismissBtn = screen.getByRole("button", {
-      name: "Dismiss gantt syntax tip",
+      name: "Dismiss Gantt Chart syntax tip",
     });
     await act(async () => {
       fireEvent.click(dismissBtn);
@@ -172,7 +137,7 @@ describe("FamilySyntaxHint — dismiss behavior", () => {
     const onDismiss = vi.fn();
     render(createElement(FamilySyntaxHint, { family: "classDiagram", onDismiss }));
     const dismissBtn = screen.getByRole("button", {
-      name: "Dismiss classDiagram syntax tip",
+      name: "Dismiss Class Diagram syntax tip",
     });
     await act(async () => {
       fireEvent.click(dismissBtn);
@@ -222,7 +187,7 @@ describe("FamilySyntaxHint — resetToken re-evaluates dismissed state", () => {
     expect(hintIsVisible()).toBe(true);
 
     const dismissBtn = screen.getByRole("button", {
-      name: "Dismiss timeline syntax tip",
+      name: "Dismiss Timeline syntax tip",
     });
     await act(async () => {
       fireEvent.click(dismissBtn);
@@ -243,7 +208,7 @@ describe("FamilySyntaxHint — resetToken re-evaluates dismissed state", () => {
     const { rerender } = renderHint("block", 0);
 
     const dismissBtn = screen.getByRole("button", {
-      name: "Dismiss block syntax tip",
+      name: "Dismiss Block Diagram syntax tip",
     });
     await act(async () => {
       fireEvent.click(dismissBtn);

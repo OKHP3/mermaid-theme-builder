@@ -23,6 +23,7 @@ Use this checklist before tagging and deploying any release.
 - [ ] `CAPABILITY_GAPS` reviewed — no gap entries have moved to native support
 - [ ] `docs/mermaid-capability-registry.md` table updated to match
 - [ ] Record the review date in the capability registry and its documentation
+- [ ] `pnpm check:older-mermaid` passes. It draws every example with a theme in the last releases of Mermaid 10, 11 and 12, which hosts still run. It needs the network and takes about half a minute
 
 ---
 
@@ -39,21 +40,19 @@ Run the following manual test scenarios:
 - [ ] Click "Markdown" — Markdown block with metadata copied
 - [ ] Click "Prompt Scaffold" — prompt with style rules copied
 - [ ] Toggle metadata comments off — metadata block absent from output
-- [ ] Toggle attribution badge on — badge node appended to diagram
-- [ ] Attribution badge toggle off — badge removed from diagram
+- [ ] Attribution badge is off at first
+- [ ] Turn it on: a gray badge node is added to the copied code. Turn it off: it is gone
 
-### Test B — Sequence diagram (partial support)
+### Test B — Sequence diagram
 - [ ] Paste a `sequenceDiagram`
 - [ ] Header chip shows "Sequence Diagram"
-- [ ] Header shows "Native" and "Medium" badges
-- [ ] Blue capability note appears with "Partial theme support", "Stable", "Native", and "Theme: Medium" badges
-- [ ] Warning text: "Supported natively, but styling surface is narrower than flowchart..."
-- [ ] Attribution badge toggle is disabled
+- [ ] Capability note shows "Stable", "Native" and "Theme: High"
+- [ ] Turn the attribution badge on: the copied code does not change, and it draws
 
-### Test C — Gantt (limited support)
-- [ ] Paste a `gantt` diagram
-- [ ] Header chip shows "Gantt Chart"
-- [ ] Blue capability note appears with "Limited theme support"
+### Test C — JSON (beta)
+- [ ] Paste `json` on one line and `{"a": 1}` below it
+- [ ] Header chip shows "JSON & YAML"
+- [ ] Capability note shows "Beta" and says that the syntax may still change
 
 ### Test D — Unknown input
 - [ ] Clear input and type random text
@@ -66,13 +65,12 @@ Run the following manual test scenarios:
 - [ ] Full-screen inventory panel opens
 - [ ] Shows "35 Mermaid families · 10 gaps tracked" in header
 - [ ] "All" tab shows both Mermaid Families and Capability Gaps sections
-- [ ] "Native" tab shows only native support entries
+- [ ] "Native" tab shows only diagram types that Mermaid draws
+- [ ] "Beta" tab shows only JSON & YAML
 - [ ] "Gaps & Unsupported" tab shows only CAPABILITY_GAPS entries
-- [ ] "Beta / Partial" tab shows beta/partial entries (Sankey, XY Chart, etc.)
-- [ ] "Experimental" tab shows experimental entries (Treemap, Venn, etc.)
 - [ ] Search for "bpmn" returns BPMN 2.0 gap entry
 - [ ] Search for "flowchart" returns flowchart entry
-- [ ] Warning triangle button expands a warning popover
+- [ ] Info button expands a note
 - [ ] Close / Back to Builder button dismisses the overlay
 - [ ] Flowchart shows "Native" status and "High" confidence
 - [ ] BPMN 2.0 shows "Gap" status and "N/A" confidence
@@ -96,7 +94,7 @@ Run the following manual test scenarios:
 - [ ] All palettes: "Rube Goldberg Showcase" option appears below a separator
 - [ ] Loading Showcase: YAML frontmatter warning appears in the input pane
 - [ ] Loading Showcase: "Advanced" badge is visible on the menu item
-- [ ] Applying a theme to the Showcase strips the YAML frontmatter and renders the flowchart with the selected palette's %%{init}%% applied
+- [ ] Applying a theme to the Showcase replaces its theme, keeps its other settings, and renders the flowchart
 - [ ] Showcase renders or fails gracefully with an actionable Mermaid error
 
 ### Test F. Original and themed previews

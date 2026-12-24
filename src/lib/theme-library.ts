@@ -81,7 +81,6 @@ export function paletteToCompleteTheme(palette: Palette, now?: string): Governan
       colors,
       description: palette.description,
       paletteMetadata,
-      includeBadge: palette.attribution.enabledByDefault,
     },
     now
   );

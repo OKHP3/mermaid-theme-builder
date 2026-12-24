@@ -1,0 +1,7 @@
+railroad-ebnf
+title "Hex color"
+
+color = "#", ( short | long ) ;
+long = short, short ;
+short = digit, digit, digit ;
+digit = "0-9" | "a-f" ;

@@ -8,14 +8,12 @@ import { getCapabilityById, type DiagramFamily } from "@/data/mermaid-capabiliti
 import { splitDiagrams } from "@/lib/diagram-split";
 import {
   generateThemedCode,
-  generatePromptScaffoldWithFormat,
   CLASSDEF_CAPABLE_FAMILIES,
-  computeInitDirectiveLength,
+  resolveMermaidConfigTarget,
   type ExportOptions,
-  type ScaffoldFormat,
   type MermaidLook,
 } from "@/lib/theme-engine";
-import { checkInitDirectiveLength } from "@/lib/init-directive-length";
+import { generatePromptScaffoldWithFormat, type ScaffoldFormat } from "@/lib/prompt-scaffold";
 import { writeToClipboard } from "@/lib/clipboard";
 import { PromptScaffoldModal } from "@/components/PromptScaffoldModal";
 import { isExtractedPaletteId } from "@/lib/extractor";
@@ -39,9 +37,10 @@ interface ApplyTabProps {
   selectedPaletteId: string;
   onSelectPalette: (id: string) => void;
   customColors: Record<string, ThemeColor[]>;
+  /** The colors that Reset goes back to. */
+  baseColors?: ThemeColor[];
   onColorChange: (key: string, value: string) => void;
   onResetPalette: () => void;
-  onResetColor: (key: string) => void;
   hasCustomizations: boolean;
   inputCode: string;
   onInputChange: (code: string) => void;
@@ -103,8 +102,8 @@ export function ApplyTab({
   onSelectPalette,
   customColors,
   onColorChange,
+  baseColors = [],
   onResetPalette,
-  onResetColor,
   hasCustomizations,
   inputCode,
   onInputChange,
@@ -230,34 +229,6 @@ export function ApplyTab({
     setFamilyHintDismissed(isHintDismissed(effectiveDetection.family));
   }, [effectiveDetection.family, hintResetToken]);
 
-  const directiveLengthAdvisory = useMemo((): string | null => {
-    if (!inputCode.trim() || !rendererProfile) return null;
-
-    const dirLength = computeInitDirectiveLength(
-      selectedPalette,
-      effectiveDetection.family,
-      look,
-      fontSize || undefined,
-      typography,
-      Object.keys(advancedMermaidConfig).length > 0 ? advancedMermaidConfig : undefined,
-      rendererTarget
-    );
-    const check = checkInitDirectiveLength(dirLength, rendererProfile);
-    if (check.status !== "caution") return null;
-
-    return `%%{init}%% directive (${check.directiveLength} chars) may exceed ${rendererProfile.shortName}'s ${check.ceiling}-char rendering limit — validate before publishing`;
-  }, [
-    inputCode,
-    rendererProfile,
-    rendererTarget,
-    selectedPalette,
-    effectiveDetection.family,
-    look,
-    fontSize,
-    typography,
-    advancedMermaidConfig,
-  ]);
-
   const exportAdvisories = useMemo((): string[] => {
     if (!inputCode.trim() || !rendererTarget) return [];
     const r = getRendererById(rendererTarget);
@@ -290,27 +261,8 @@ export function ApplyTab({
       );
     }
 
-    // Init-directive length advisory — only relevant when the output format is
-    // "init-directive" (frontmatter has no length concern) and the renderer
-    // has a measured numeric ceiling.  "unlimited" renderers are always safe;
-    // "unverified" renderers get no advisory (no data to warn on).
-    if (outputFormat === "init-directive" && directiveLengthAdvisory) {
-      advisories.push(directiveLengthAdvisory);
-    }
-
     return advisories;
-  }, [
-    inputCode,
-    selectedPalette,
-    effectiveDetection.family,
-    rendererTarget,
-    outputFormat,
-    look,
-    fontSize,
-    typography,
-    advancedMermaidConfig,
-    directiveLengthAdvisory,
-  ]);
+  }, [inputCode, selectedPalette, effectiveDetection.family, rendererTarget]);
 
   const isExtracted = isExtractedPaletteId(selectedPaletteId);
 
@@ -355,20 +307,18 @@ export function ApplyTab({
     ]
   );
 
-  const previewOptions = useMemo(
-    (): ExportOptions => ({ ...exportOptions, configTarget: "mermaid-13", includeBadge: false }),
-    [exportOptions]
-  );
-
-  const themedCode = useMemo(
-    () => (activeDiagramCode.trim() ? generateThemedCode(activeDiagramCode, previewOptions) : ""),
-    [activeDiagramCode, previewOptions]
-  );
-
-  const exportCode = useMemo(
-    () => (activeDiagramCode.trim() ? generateThemedCode(activeDiagramCode, exportOptions) : ""),
-    [activeDiagramCode, exportOptions]
-  );
+  // The export, the same export as this app can draw it, and an image on the theme's background.
+  const [exportCode, previewCode, imageCode] = useMemo(() => {
+    const themed = (changes: Partial<ExportOptions>) =>
+      activeDiagramCode.trim()
+        ? generateThemedCode(activeDiagramCode, { ...exportOptions, ...changes })
+        : "";
+    return [
+      themed({}),
+      themed({ forPreview: true, includeBadge: false }),
+      themed({ configTarget: "mermaid-13", includeBadge: false }),
+    ];
+  }, [activeDiagramCode, exportOptions]);
 
   const { codeEditorOverride, setCodeEditorOverride, effectiveExportCode } = useCodeEditorOverride(
     exportCode,
@@ -381,15 +331,7 @@ export function ApplyTab({
     // non-printable chars, long labels, and diagram breaker checks).
     w.push(...detection.warnings);
     const cap = effectiveDetection.capability;
-    if (effectiveDetection.family !== "unknown" && cap && cap.warning) {
-      const isPurelyPositive =
-        cap.supportStatus === "native" &&
-        cap.themeConfidence === "high" &&
-        cap.stability === "stable";
-      if (!isPurelyPositive) {
-        w.push(cap.warning);
-      }
-    }
+    if (effectiveDetection.family !== "unknown" && cap?.warning) w.push(cap.warning);
     if (familyOverride && detection.family !== "unknown" && detection.family !== familyOverride) {
       w.push(
         `Manual family override active — auto-detect saw "${detection.label}", you selected "${effectiveDetection.label}". Clear the override from the family chip to restore auto-detect.`
@@ -398,12 +340,11 @@ export function ApplyTab({
     return w;
   }, [effectiveDetection, detection, familyOverride]);
 
+  // Everything takes the theme unless the note says otherwise.
   const showCapabilityNote =
-    effectiveDetection.capability &&
-    (effectiveDetection.capability.notes || effectiveDetection.capability.warning) &&
-    (effectiveDetection.capability.themeConfidence === "generic-only" ||
-      effectiveDetection.capability.themeConfidence === "not-applicable" ||
-      effectiveDetection.capability.stability !== "stable");
+    effectiveDetection.capability !== null &&
+    (effectiveDetection.capability.themeConfidence !== "high" ||
+      effectiveDetection.capability.stability === "beta");
 
   const promptIsThemeOnly =
     effectiveDetection.family !== "unknown" &&
@@ -441,6 +382,19 @@ export function ApplyTab({
     : needsReview
       ? "Review compatibility guidance"
       : "External renderer not validated";
+
+  const showSourceLine = (line: number) => {
+    setWorkspaceFocus("code");
+    requestAnimationFrame(() => {
+      const input = sourceInputRef.current;
+      if (!input) return;
+      const diagramStart = Math.max(0, input.value.indexOf(activeDiagramCode));
+      const lines = activeDiagramCode.split("\n");
+      const start = diagramStart + lines.slice(0, line - 1).join("\n").length + (line > 1 ? 1 : 0);
+      input.focus();
+      input.setSelectionRange(start, start + (lines[line - 1]?.length ?? 0));
+    });
+  };
 
   const reviewGuidance = () => {
     setWorkspaceFocus("code");
@@ -615,6 +569,7 @@ export function ApplyTab({
               outputFormat={outputFormat}
               onOutputFormatChange={onOutputFormatChange}
               inputCode={inputCode}
+              onEditTheme={() => onSwitchTab("compose")}
             />
             <p className="workspace-note">
               Preview uses Mermaid locally. Check the exported result in your destination before
@@ -637,13 +592,15 @@ export function ApplyTab({
               onCodeEditorOverrideChange={setCodeEditorOverride}
               effectiveExportCode={effectiveExportCode}
               activeDiagramCode={activeDiagramCode}
-              themedCode={themedCode}
+              themedCode={previewCode}
               typography={typography}
+              target={resolveMermaidConfigTarget(exportOptions)}
+              background={declaredCanvas(selectedPalette.colors)}
+              onShowLine={showSourceLine}
               isMultiDiagram={isMultiDiagram}
               diagrams={diagrams}
               safeDiagramIdx={safeDiagramIdx}
               onActiveDiagramIdxChange={setActiveDiagramIdx}
-              themeCanvasColor={declaredCanvas(selectedPalette.colors)}
             />
           </div>
         </section>
@@ -671,7 +628,7 @@ export function ApplyTab({
           selectedPalette={selectedPalette}
           exportOptions={exportOptions}
           effectiveThemeName={effectiveThemeName}
-          themedCode={themedCode}
+          imageCode={imageCode}
           typography={typography}
           allPalettes={allPalettes}
           rendererProfile={rendererProfile}
@@ -689,12 +646,11 @@ export function ApplyTab({
       {showColorEditor && (
         <ColorEditorPanel
           selectedPalette={selectedPalette}
-          selectedPaletteId={selectedPaletteId}
-          customColors={customColors}
+          baseColors={baseColors}
           hasCustomizations={hasCustomizations}
           onColorChange={onColorChange}
           onResetPalette={onResetPalette}
-          onResetColor={onResetColor}
+          family={effectiveDetection.family}
           onClose={() => setShowColorEditor(false)}
           onSwitchToCompose={() => {
             setShowColorEditor(false);
@@ -710,7 +666,6 @@ export function ApplyTab({
         generatePreview={handleScaffoldPreview}
         rendererTarget={rendererTarget}
         onRendererTargetChange={onRendererTargetChange}
-        directiveLengthAdvisory={directiveLengthAdvisory}
       />
     </div>
   );

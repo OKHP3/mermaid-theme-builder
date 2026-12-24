@@ -340,16 +340,13 @@ test("paste sequenceDiagram → family chip shows 'Sequence Diagram'", async ({ 
 });
 
 // ---------------------------------------------------------------------------
-// Test 9b — xychart → first bar uses the palette's primary color
+// Test 9b — xychart → the first series uses the theme's accent
 // ---------------------------------------------------------------------------
 
-test("xychart preview uses the selected palette primary color for its first bar", async ({
-  page,
-}) => {
+test("xychart preview draws its first series in the theme's accent", async ({ page }) => {
   await gotoApply(page);
 
-  // Ocean Depth's primaryColor is intentionally distinctive and is emitted
-  // into Mermaid's comma-joined xyChart palette configuration.
+  // Chart colors start from the line color, which shows on the theme's own page.
   await page.locator("#apply-palette-tile-ocean-depth").click();
   await pasteDiagram(page, XYCHART);
 
@@ -362,7 +359,7 @@ test("xychart preview uses the selected palette primary color for its first bar"
   await expect(firstBar).toBeVisible({ timeout: 10000 });
 
   const firstBarFill = await firstBar.getAttribute("fill");
-  expect(firstBarFill?.toLowerCase()).toBe("#1a4f8a");
+  expect(firstBarFill?.toLowerCase()).toBe("#2563eb");
 });
 
 test("sequence preview renders with the selected palette styles", async ({ page }) => {
@@ -380,9 +377,7 @@ test("sequence preview renders with the selected palette styles", async ({ page 
   // flowchart node attributes, so assert the computed styles users see.
   const actor = sequenceSvg.locator(".actor-top rect.actor").first();
   await expect(actor).toBeVisible();
-  // Ocean Depth pairs a dark primary with dark text. The legibility guard uses
-  // the node background for actors, so one label color reads on the actor box
-  // and on the page (stick-figure actors are labeled on the page).
+  // The theme's node fill. Its dark primary color cannot carry the theme's dark text.
   await expect(actor).toHaveCSS("fill", "rgb(219, 234, 254)");
   await expect(actor).toHaveCSS("stroke", "rgb(13, 48, 96)");
   await expect(sequenceSvg.locator(".actor-top text").first()).toHaveCSS("fill", "rgb(61, 57, 55)");

@@ -1,27 +1,29 @@
 import { describe, expect, it } from "vitest";
+import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
 import { CROSS_DIAGRAM_SAMPLES, previewCompatibility } from "@/lib/cross-diagram-preview";
+import { detectDiagram } from "@/lib/detector";
 import { queuePreviewRender } from "@/lib/preview-render-queue";
 
 describe("cross-diagram previews", () => {
-  it("reuses three distinct stable catalog families with real source", () => {
-    expect(CROSS_DIAGRAM_SAMPLES).toHaveLength(3);
-    expect(new Set(CROSS_DIAGRAM_SAMPLES.map((sample) => sample.capability.id)).size).toBe(3);
-    for (const sample of CROSS_DIAGRAM_SAMPLES) {
-      expect(sample.entry.content.trim()).not.toBe("");
-      expect(sample.entry.badge ?? "").not.toMatch(/Beta|Experimental/);
+  it("has one sample for every diagram type that a theme can style", () => {
+    const sampled = CROSS_DIAGRAM_SAMPLES.map(({ capability }) => capability.id);
+    const themeable = DIAGRAM_CAPABILITIES.map(({ id }) => id).filter((id) => id !== "info");
+    expect(sampled).toEqual(themeable);
+    for (const { entry, capability } of CROSS_DIAGRAM_SAMPLES) {
+      expect(detectDiagram(entry.content).family).toBe(capability.id);
     }
   });
 
-  it("separates local coverage from destination limits and unknown destinations", () => {
-    const sample = CROSS_DIAGRAM_SAMPLES[0];
-    expect(previewCompatibility(sample.capability, "github", "handDrawn")).toMatchObject({
-      destination: "GitHub",
-      look: "None",
+  it("says what a destination does with the theme, and when none is chosen", () => {
+    expect(previewCompatibility("notion")).toMatchObject({
+      destination: "Notion",
+      fonts: "None",
       externalValidation: "External renderer not validated",
     });
-    expect(previewCompatibility(sample.capability, "missing", "classic").destination).toBe(
-      "Choose a destination in Apply"
-    );
+    expect(previewCompatibility("missing")).toMatchObject({
+      destination: "Choose a destination in Apply",
+      colors: "Not checked",
+    });
   });
 
   it("serializes rendering and recovers after failure", async () => {

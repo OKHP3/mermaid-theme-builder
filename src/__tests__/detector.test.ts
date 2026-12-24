@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { detectDiagram, normalizeDiagramDeclaration } from "@/lib/detector";
+import { declareForOlderMermaid, detectDiagram, normalizeDiagramDeclaration } from "@/lib/detector";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
 import { EXAMPLE_CATALOG } from "@/data/example-library";
 
@@ -22,15 +22,12 @@ describe("normalizeDiagramDeclaration", () => {
 });
 
 describe("detectDiagram family detection", () => {
-  it("detects Mermaid 12 use case input with conservative capability guidance", () => {
+  it("detects use case input by its Mermaid 12 name", () => {
     const result = detectDiagram(
       "usecase-beta\n  actor Reader\n  Read(Read guide)\n  Reader --> Read"
     );
     expect(result.family).toBe("usecase");
-    const capability = DIAGRAM_CAPABILITIES.find((entry) => entry.id === result.family);
-    expect(capability?.stability).toBe("beta");
-    expect(capability?.styleStrategy).toBe("limited");
-    expect(capability?.minMermaidVersion).toBe("12.0.0");
+    expect(result.capability?.minMermaidVersion).toBe("12.0.0");
   });
   it("returns unknown for empty string", () => {
     expect(detectDiagram("").family).toBe("unknown");
@@ -335,45 +332,42 @@ describe("DIAGRAM_CAPABILITIES registry", () => {
     expect(mm?.supportedLooks).toContain("neo");
   });
 
-  it("packet minMermaidVersion is 11.0.0", () => {
-    const packet = DIAGRAM_CAPABILITIES.find((c) => c.id === "packet");
-    expect(packet?.minMermaidVersion).toBe("11.0.0");
+  it("says that c4-beta needs Mermaid 13, and does not say it of the older C4 syntax", () => {
+    const about = (code: string) =>
+      detectDiagram(code).warnings.filter((w) => w.includes("c4-beta"));
+    expect(about('%% note\nc4-beta container\nperson a "A"')).toHaveLength(1);
+    expect(about('C4Context\n  Person(a, "c4-beta")')).toEqual([]);
   });
 
-  it("radar minMermaidVersion is 11.6.0", () => {
-    const radar = DIAGRAM_CAPABILITIES.find((c) => c.id === "radar");
-    expect(radar?.minMermaidVersion).toBe("11.6.0");
+  // Measured by drawing one sample in every minor release from 10.2 to 13.0.
+  it.each([
+    ["sankey", "10.3.0"],
+    ["xychart", "10.6.0"],
+    ["block", "10.8.0"],
+    ["packet", "11.0.0"],
+    ["architectureBeta", "11.1.0"],
+    ["kanban", "11.4.0"],
+    ["radar", "11.6.0"],
+    ["treemap", "11.8.0"],
+    ["ishikawa", "11.13.0"],
+    ["venn", "11.13.0"],
+    ["treeView", "11.14.0"],
+    ["wardley", "11.14.0"],
+    ["eventModeling", "11.15.0"],
+    ["cynefin", "11.16.0"],
+    ["railroad", "11.16.0"],
+    ["swimlane", "11.16.0"],
+    ["agentflow", "12.0.0"],
+    ["usecase", "12.0.0"],
+    ["json", "13.0.0"],
+    ["zenuml", "13.0.0"],
+  ])("knows that %s needs Mermaid %s", (id, version) => {
+    expect(DIAGRAM_CAPABILITIES.find((c) => c.id === id)?.minMermaidVersion).toBe(version);
   });
 
-  it("architectureBeta minMermaidVersion is 11.1.0", () => {
-    const arch = DIAGRAM_CAPABILITIES.find((c) => c.id === "architectureBeta");
-    expect(arch?.minMermaidVersion).toBe("11.1.0");
-  });
-
-  it("venn minMermaidVersion is 11.12.3", () => {
-    const venn = DIAGRAM_CAPABILITIES.find((c) => c.id === "venn");
-    expect(venn?.minMermaidVersion).toBe("11.12.3");
-  });
-
-  it("ishikawa minMermaidVersion is 11.12.3", () => {
-    const ish = DIAGRAM_CAPABILITIES.find((c) => c.id === "ishikawa");
-    expect(ish?.minMermaidVersion).toBe("11.12.3");
-  });
-
-  it("sankey themeConfidence is medium (Mermaid 11.15 improvements)", () => {
-    const sankey = DIAGRAM_CAPABILITIES.find((c) => c.id === "sankey");
-    expect(sankey?.themeConfidence).toBe("medium");
-  });
-
-  it("sankey styleStrategy is partial (Mermaid 11.15 improvements)", () => {
-    const sankey = DIAGRAM_CAPABILITIES.find((c) => c.id === "sankey");
-    expect(sankey?.styleStrategy).toBe("partial");
-  });
-
-  it("wardley stability is beta", () => {
-    const wardley = DIAGRAM_CAPABILITIES.find((c) => c.id === "wardley");
-    expect(wardley).toBeDefined();
-    expect(wardley?.stability).toBe("beta");
+  it("marks only JSON and YAML as beta, the two that Mermaid 13 still does", () => {
+    const beta = DIAGRAM_CAPABILITIES.filter(({ stability }) => stability === "beta");
+    expect(beta.map(({ id }) => id)).toEqual(["json"]);
   });
 
   it("wardley examplePending is false", () => {
@@ -403,6 +397,28 @@ describe("DIAGRAM_CAPABILITIES registry", () => {
           );
         }
       }
+    }
+  });
+});
+
+describe("declareForOlderMermaid", () => {
+  it.each([
+    ["treeView\n├── a", "treeView-beta\n├── a"],
+    ["railroad-ebnf\na = b ;", "railroad-ebnf-beta\na = b ;"],
+    ["swimlane LR\n  a", "swimlane-beta LR\n  a"],
+    ["xychart horizontal\n  bar [1]", "xychart-beta horizontal\n  bar [1]"],
+    ["block\n  a", "block-beta\n  a"],
+    [
+      "---\ntitle: T\n---\n%% note\ncynefin\n  title x",
+      "---\ntitle: T\n---\n%% note\ncynefin-beta\n  title x",
+    ],
+  ])("uses the name that the type first had", (source, expected) => {
+    expect(declareForOlderMermaid(source)).toBe(expected);
+  });
+
+  it("leaves other declarations and names that are already older alone", () => {
+    for (const source of ["treeView-beta\n  a", "flowchart LR\n  swimlane --> b", "usecases\n a"]) {
+      expect(declareForOlderMermaid(source)).toBe(source);
     }
   });
 });

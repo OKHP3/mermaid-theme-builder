@@ -76,8 +76,32 @@ describe("renderToSvg", () => {
   it("passes the diagram code to mermaid.render", async () => {
     const code = 'pie\n  title Test\n  "A" : 50\n  "B" : 50';
     await renderToSvg(code);
-    expect(mermaid.render).toHaveBeenCalledWith(expect.any(String), code);
+    expect(mermaid.render).toHaveBeenCalledWith(expect.any(String), code, expect.anything());
   });
+
+  it("paints the theme background behind the diagram and after its title", async () => {
+    vi.mocked(mermaid.render).mockResolvedValueOnce({
+      svg: '<svg viewBox="-8 -4 200 100"><title>Orders</title><desc>Flow</desc><g/></svg>',
+      bindFunctions: undefined,
+    });
+    expect(await renderToSvg("flowchart LR\n  A --> B", undefined, { background: "#111827" })).toBe(
+      '<svg viewBox="-8 -4 200 100"><title>Orders</title><desc>Flow</desc><rect x="-8" y="-4" width="200" height="100" fill="#111827"/><g/></svg>'
+    );
+  });
+
+  it.each(["transparent", 'red"/><script>alert(1)</script>', 'rgb(1,2,3)"/><script/>'])(
+    "never writes an imported background into the file as is: %s",
+    async (background) => {
+      vi.mocked(mermaid.render).mockResolvedValueOnce({
+        svg: '<svg viewBox="0 0 10 10"><g/></svg>',
+        bindFunctions: undefined,
+      });
+      const svg = await renderToSvg("flowchart LR\n  A --> B", undefined, { background });
+      expect(svg).toMatch(
+        /^<svg viewBox="0 0 10 10">(?:<rect [^<>]*fill="#010203"\/>)?<g\/><\/svg>$/
+      );
+    }
+  );
 
   it("forwards a different SVG payload correctly", async () => {
     const altSvg = '<svg width="200" height="100"><rect/></svg>';

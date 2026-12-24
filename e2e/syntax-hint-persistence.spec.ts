@@ -29,10 +29,10 @@ test.describe("FamilySyntaxHint dismissal persistence", () => {
     await input.waitFor({ state: "visible" });
     await input.fill(FLOWCHART);
 
-    const hintBar = page.getByRole("note", { name: "Syntax tips for flowchart" });
+    const hintBar = page.getByRole("note", { name: "Syntax tips for Flowchart" });
     await expect(hintBar).toBeVisible({ timeout: 5000 });
 
-    await page.getByRole("button", { name: "Dismiss flowchart syntax tip" }).click();
+    await page.getByRole("button", { name: "Dismiss Flowchart syntax tip" }).click();
     await expect(hintBar).not.toBeVisible({ timeout: 3000 });
 
     await page.reload();
@@ -51,15 +51,15 @@ test.describe("FamilySyntaxHint dismissal persistence", () => {
     await input.waitFor({ state: "visible" });
     await input.fill(FLOWCHART);
 
-    const flowchartHint = page.getByRole("note", { name: "Syntax tips for flowchart" });
+    const flowchartHint = page.getByRole("note", { name: "Syntax tips for Flowchart" });
     await expect(flowchartHint).toBeVisible({ timeout: 5000 });
 
-    await page.getByRole("button", { name: "Dismiss flowchart syntax tip" }).click();
+    await page.getByRole("button", { name: "Dismiss Flowchart syntax tip" }).click();
     await expect(flowchartHint).not.toBeVisible({ timeout: 3000 });
 
     await input.fill(SEQUENCE);
 
-    const sequenceHint = page.getByRole("note", { name: "Syntax tips for sequenceDiagram" });
+    const sequenceHint = page.getByRole("note", { name: "Syntax tips for Sequence Diagram" });
     await expect(sequenceHint).toBeVisible({ timeout: 5000 });
     await expect(flowchartHint).not.toBeVisible();
 

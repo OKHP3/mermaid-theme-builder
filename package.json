@@ -1,6 +1,6 @@
 {
   "name": "@workspace/mermaid-theme-builder",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=24.0.0"
@@ -25,6 +25,7 @@
     "test:technology-versions": "node --test scripts/check-technology-versions.test.mjs scripts/update-technology-issue.test.mjs scripts/update-foundation.test.mjs",
     "update:foundation": "node scripts/update-foundation.mjs --apply",
     "check:doc-truth": "node scripts/check-doc-truth.mjs",
+    "check:older-mermaid": "node scripts/check-older-mermaid.mjs",
     "check:skills-catalog": "node --test scripts/sync-skills-catalog.test.mjs && node scripts/sync-skills-catalog.mjs --check",
     "sync:skills-catalog": "node scripts/sync-skills-catalog.mjs",
     "format": "prettier --check \"src/**/*.{ts,tsx,css}\" \"*.ts\" \"*.json\"",

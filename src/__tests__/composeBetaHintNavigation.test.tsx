@@ -189,7 +189,7 @@ afterEach(() => {
 
 describe("ComposeTab → App.tsx → ReferenceTab navigation integration (AppWrapper)", () => {
   it("clicking 'See support details →' switches the visible tab from Compose to Reference", async () => {
-    localStorage.setItem(PREVIEW_SAMPLE_KEY, "sankey-effort-to-output");
+    localStorage.setItem(PREVIEW_SAMPLE_KEY, "json-service-manifest");
     render(createElement(AppWrapper, {}));
 
     const btn = screen.getByRole("button", { name: "See support details →" });
@@ -202,7 +202,7 @@ describe("ComposeTab → App.tsx → ReferenceTab navigation integration (AppWra
   });
 
   it("the Renderer Parity Matrix details element is open after navigation", async () => {
-    localStorage.setItem(PREVIEW_SAMPLE_KEY, "sankey-effort-to-output");
+    localStorage.setItem(PREVIEW_SAMPLE_KEY, "json-service-manifest");
     render(createElement(AppWrapper, {}));
 
     await act(async () => {
@@ -216,7 +216,7 @@ describe("ComposeTab → App.tsx → ReferenceTab navigation integration (AppWra
   });
 
   it("the navigation callback is invoked once when the button is clicked", async () => {
-    localStorage.setItem(PREVIEW_SAMPLE_KEY, "sankey-effort-to-output");
+    localStorage.setItem(PREVIEW_SAMPLE_KEY, "json-service-manifest");
     const spy = vi.fn();
     render(createElement(AppWrapper, { onNavigateToParityMatrix: spy }));
 
@@ -234,7 +234,7 @@ describe("ComposeTab → App.tsx → ReferenceTab navigation integration (AppWra
 
 describe("AppShell integration — full wiring via real App.tsx", () => {
   it("clicking 'See support details →' switches AppShell to the Reference tab", async () => {
-    localStorage.setItem(PREVIEW_SAMPLE_KEY, "sankey-effort-to-output");
+    localStorage.setItem(PREVIEW_SAMPLE_KEY, "json-service-manifest");
     render(createElement(AppShell, {}));
 
     // AppShell starts on Apply. AppShell renders two navbars (desktop + mobile),
@@ -255,7 +255,7 @@ describe("AppShell integration — full wiring via real App.tsx", () => {
   });
 
   it("Renderer Parity Matrix is visible in AppShell after navigation", async () => {
-    localStorage.setItem(PREVIEW_SAMPLE_KEY, "sankey-effort-to-output");
+    localStorage.setItem(PREVIEW_SAMPLE_KEY, "json-service-manifest");
     render(createElement(AppShell, {}));
 
     await act(async () => {

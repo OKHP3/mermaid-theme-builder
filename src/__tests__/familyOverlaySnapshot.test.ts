@@ -19,10 +19,6 @@
  *   quadrantChart — quadrant fills, title, and point colors
  *   timeline   — cScale0–cScale11 palette cycling
  *
- * Derived text and fill pairings pass through the legibility guard in
- * src/lib/legible-colors.ts. Invariants below allow a lightness shift of the
- * palette color and assert the paired label stays at WCAG AA.
- *
  * Sections
  * --------
  *   1. Snapshot per palette × fixture — pins the full %%{init} block
@@ -39,10 +35,8 @@
 import { describe, it, expect } from "vitest";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
 import { BRAND_PALETTES } from "@/lib/palettes";
+import { contrastRatioOf, parseColor, passesContrast } from "@/lib/contrast";
 import { EXAMPLE_CATALOG } from "@/data/example-library";
-import { extractTheme } from "@/lib/extractor";
-import { parseColor, rgbToHsl } from "@/lib/contrast";
-import { isLegibleOn, mixColors } from "@/lib/legible-colors";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -67,6 +61,33 @@ const FAMILY_FIXTURES = [
 // Helpers
 // ---------------------------------------------------------------------------
 
+function emitted(output: string, key: string): string {
+  return output.match(new RegExp(`"${key}": "([^"]*)"`))?.[1] ?? "";
+}
+
+/** A title color reaches the output unchanged unless it cannot be read on the page. */
+function expectTitleInk(
+  output: string,
+  key: string,
+  palette: (typeof BRAND_PALETTES)[number]
+): void {
+  const title = paletteColor(palette, "titleColor");
+  const page = paletteColor(palette, "background");
+  const surface = key === "classEdgeLabelColor" ? emitted(output, "edgeLabelBackground") : "";
+  if (passesContrast(title, surface || page) && passesContrast(title, page)) {
+    expect(emitted(output, key)).toBe(title);
+  } else {
+    expect(contrastRatioOf(emitted(output, key), surface || page)).toBeGreaterThanOrEqual(4.5);
+  }
+}
+
+/** Mermaid draws timeline events at this brightness. */
+function brighten(color: string): string {
+  const { r, g, b } = parseColor(color)!;
+  const up = (v: number) => Math.min(255, Math.round(v * 1.2));
+  return `rgb(${up(r)}, ${up(g)}, ${up(b)})`;
+}
+
 function getCatalogContent(id: string): string {
   const entry = EXAMPLE_CATALOG.find((e) => e.id === id);
   if (!entry) throw new Error(`Catalog entry not found: ${id}`);
@@ -88,21 +109,6 @@ function familyOptions(
 /** Pull the resolved value of a color key from a palette, falling back to "". */
 function paletteColor(palette: (typeof BRAND_PALETTES)[number], key: string): string {
   return palette.colors.find((c) => c.key === key)?.value ?? "";
-}
-
-/**
- * The legibility guard may move a derived fill in lightness only. True when
- * `actual` is the palette color itself or the same hue at another lightness.
- */
-function isPaletteColorOrLightnessShift(actual: string, expected: string): boolean {
-  if (actual.toLowerCase() === expected.toLowerCase()) return true;
-  const a = parseColor(actual);
-  const e = parseColor(expected);
-  if (!a || !e) return false;
-  const ha = rgbToHsl(a.r, a.g, a.b);
-  const he = rgbToHsl(e.r, e.g, e.b);
-  const hueGap = Math.min(Math.abs(ha.h - he.h), 360 - Math.abs(ha.h - he.h));
-  return hueGap <= 3 || ha.s < 0.05 || he.s < 0.05;
 }
 
 // ---------------------------------------------------------------------------
@@ -161,11 +167,8 @@ for (const fixture of FAMILY_FIXTURES) {
 //      critBkgColor          → "#dc2626"  (hardcoded)
 //
 //    pie:
-//      pie1                  → primaryColor
-//      pie2                  → secondaryColor
-//      pie3                  → tertiaryColor
+//      pie1 to pie12         → chart colors
 //      pieTitleTextColor     → titleColor
-//      pieSectionTextColor   → primaryTextColor
 //
 //    stateDiagram:
 //      stateBkg              → primaryColor
@@ -218,33 +221,17 @@ describe("pie overlay invariants", () => {
   const content = getCatalogContent("pie-effort-allocation");
 
   for (const palette of BRAND_PALETTES) {
-    it(`"${palette.name}": pie1 = primaryColor`, () => {
+    it(`"${palette.name}": twelve different slices that one ink reads on`, () => {
       const output = generateThemedCode(content, familyOptions(palette, "pie"));
-      expect(output).toContain(`"pie1": "${paletteColor(palette, "primaryColor")}"`);
-    });
-
-    it(`"${palette.name}": pie2 = secondaryColor`, () => {
-      const output = generateThemedCode(content, familyOptions(palette, "pie"));
-      expect(output).toContain(`"pie2": "${paletteColor(palette, "secondaryColor")}"`);
-    });
-
-    it(`"${palette.name}": pie3 = tertiaryColor`, () => {
-      const output = generateThemedCode(content, familyOptions(palette, "pie"));
-      expect(output).toContain(`"pie3": "${paletteColor(palette, "tertiaryColor")}"`);
+      const slices = [...output.matchAll(/"pie\d+": "(#\w+)"/g)].map((match) => match[1]);
+      const ink = /"pieSectionTextColor": "(#\w+)"/.exec(output)![1];
+      expect(new Set(slices).size).toBe(12);
+      for (const slice of slices) expect(contrastRatioOf(ink, slice)).toBeGreaterThanOrEqual(4.5);
     });
 
     it(`"${palette.name}": pieTitleTextColor = titleColor`, () => {
       const output = generateThemedCode(content, familyOptions(palette, "pie"));
-      expect(output).toContain(`"pieTitleTextColor": "${paletteColor(palette, "titleColor")}"`);
-    });
-
-    it(`"${palette.name}": pieSectionTextColor reaches AA on every slice`, () => {
-      const output = generateThemedCode(content, familyOptions(palette, "pie"));
-      const vars = extractTheme(output).themeVariables;
-      const background = paletteColor(palette, "background");
-      // Mermaid draws slices at 70% opacity over the page.
-      const slices = [1, 2, 3, 4, 5].map((n) => mixColors(vars[`pie${n}`], background, 0.7));
-      expect(isLegibleOn(vars["pieSectionTextColor"], slices)).toBe(true);
+      expectTitleInk(output, "pieTitleTextColor", palette);
     });
   }
 });
@@ -260,7 +247,7 @@ describe("stateDiagram overlay invariants", () => {
 
     it(`"${palette.name}": stateLabelColor = titleColor`, () => {
       const output = generateThemedCode(content, familyOptions(palette, "stateDiagram"));
-      expect(output).toContain(`"stateLabelColor": "${paletteColor(palette, "titleColor")}"`);
+      expectTitleInk(output, "stateLabelColor", palette);
     });
 
     it(`"${palette.name}": transitionColor = lineColor`, () => {
@@ -286,12 +273,7 @@ const REMAINING_FAMILY_OVERLAY_MAPPINGS = [
     id: "gitgraph-repo-evolution",
     family: "gitGraph" as const,
     mappings: {
-      git0: "primaryColor",
-      git1: "secondaryColor",
-      git2: "lineColor",
-      git3: "nodeBorder",
-      gitBranchLabel0: "primaryTextColor",
-      gitBranchLabel1: "primaryTextColor",
+      git0: "lineColor",
       commitLabelColor: "titleColor",
       commitLabelBackground: "background",
     },
@@ -356,12 +338,19 @@ for (const overlay of REMAINING_FAMILY_OVERLAY_MAPPINGS) {
       for (const [overlayKey, paletteKey] of Object.entries(overlay.mappings)) {
         it(`"${palette.name}": ${overlayKey} = ${paletteKey}`, () => {
           const output = generateThemedCode(content, familyOptions(palette, overlay.family));
-          const actual = extractTheme(output).themeVariables[overlayKey];
-          // Derived colors keep the palette hue. The legibility guard may
-          // shift lightness so the paired label reaches AA.
-          expect(isPaletteColorOrLightnessShift(actual, paletteColor(palette, paletteKey))).toBe(
-            true
-          );
+          if (paletteKey === "titleColor") return expectTitleInk(output, overlayKey, palette);
+          const token = paletteColor(palette, paletteKey);
+          const scale = overlayKey.match(/^cScale(\d+)$/);
+          if (scale && emitted(output, overlayKey) !== token) {
+            // A slot moves off its token only when its label cannot be read on it.
+            const ink = emitted(output, `cScaleLabel${scale[1]}`);
+            expect(
+              passesContrast(ink, token) && passesContrast(brighten(ink), brighten(token))
+            ).toBe(false);
+            expect(contrastRatioOf(ink, emitted(output, overlayKey))).toBeGreaterThanOrEqual(4.5);
+          } else {
+            expect(output).toContain(`"${overlayKey}": "${token}"`);
+          }
         });
       }
     }

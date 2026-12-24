@@ -1,29 +1,30 @@
 import { useEffect, useRef } from "react";
+import type { DiagramFamily } from "@/data/mermaid-capabilities";
 import type { Palette, ThemeColor } from "@/lib/palettes";
 import { ColorSwatch } from "@/components/ColorSwatch";
+import { unusedNote } from "@/lib/color-coverage";
 
 interface ColorEditorPanelProps {
   selectedPalette: Palette;
-  selectedPaletteId: string;
-  customColors: Record<string, ThemeColor[]>;
+  /** The colors that Reset goes back to. */
+  baseColors: ThemeColor[];
   hasCustomizations: boolean;
   onColorChange: (key: string, value: string) => void;
   onResetPalette: () => void;
-  onResetColor: (key: string) => void;
   onClose: () => void;
   onSwitchToCompose: () => void;
+  family?: DiagramFamily;
 }
 
 export function ColorEditorPanel({
   selectedPalette,
-  selectedPaletteId,
-  customColors,
+  baseColors,
   hasCustomizations,
   onColorChange,
   onResetPalette,
-  onResetColor,
   onClose,
   onSwitchToCompose,
+  family,
 }: ColorEditorPanelProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
@@ -127,19 +128,15 @@ export function ColorEditorPanel({
             {selectedPalette.description}
           </p>
           <div className="space-y-0.5">
-            {selectedPalette.colors.map((color) => {
-              const override = customColors[selectedPaletteId]?.find((c) => c.key === color.key);
-              const isOverridden = !!override && override.value !== color.value;
-              return (
-                <ColorSwatch
-                  key={color.key}
-                  color={override ?? color}
-                  onChange={onColorChange}
-                  isOverridden={isOverridden}
-                  onReset={onResetColor}
-                />
-              );
-            })}
+            {selectedPalette.colors.map((color) => (
+              <ColorSwatch
+                key={color.key}
+                color={color}
+                onChange={onColorChange}
+                baseValue={baseColors.find(({ key }) => key === color.key)?.value}
+                note={unusedNote(selectedPalette, color.key, family)}
+              />
+            ))}
           </div>
         </div>
         <div className="flex-none border-t border-border px-3 py-2">
