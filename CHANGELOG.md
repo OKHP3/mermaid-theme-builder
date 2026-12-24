@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+### Fixed
+- Measure labels inside a faded group the way SVG draws them. A readable label that shares an `opacity` group with its shape is no longer reported below AA.
+- Include CSS backgrounds painted by HTML labels in the contrast measurement. A label on a CSS gradient or image counts as not measured.
+
+### Security
+- Resolve es-toolkit to 1.54.0 and postcss-selector-parser to 6.1.6 in the Workbench package for GHSA-mc5p-3gj7-h877 and GHSA-67xj-gfww-g738.
+
 ---
 
 ## [0.13.0] - 2026-12-23

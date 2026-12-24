@@ -6,10 +6,11 @@ import {
   buildContrastGrid,
   declaredCanvas,
   describeReport,
+  resolveLabelColors,
   suggestTextFix,
   summarizePairs,
 } from "@/lib/legibility";
-import { contrastRatioOf } from "@/lib/contrast";
+import { contrastRatio, contrastRatioOf, toHex } from "@/lib/contrast";
 import { BUILTIN_PALETTES, type ThemeColor } from "@/lib/palettes";
 
 function colors(map: Record<string, string>): ThemeColor[] {
@@ -181,5 +182,61 @@ describe("describeReport and declaredCanvas", () => {
     expect(declaredCanvas(colors({ background: "#0f172a" }))).toBe("#0f172a");
     expect(declaredCanvas(colors({ background: "transparent" }))).toBeUndefined();
     expect(declaredCanvas(colors({ primaryColor: "#000000" }))).toBeUndefined();
+  });
+});
+
+describe("resolveLabelColors", () => {
+  const white = { r: 255, g: 255, b: 255, a: 1 };
+  const black = { r: 0, g: 0, b: 0, a: 1 };
+
+  it("blends a label over the page when no shape is behind it", () => {
+    const colors = resolveLabelColors({ text: black, textAlpha: 0.5, behind: white });
+    expect(toHex(colors.foreground)).toBe("#808080");
+    expect(toHex(colors.background)).toBe("#ffffff");
+  });
+
+  it("blends a faded label over its own opaque shape", () => {
+    const colors = resolveLabelColors({ text: white, textAlpha: 0.5, behind: white, top: black });
+    expect(toHex(colors.background)).toBe("#000000");
+    expect(toHex(colors.foreground)).toBe("#808080");
+  });
+
+  it("fades a shared group as one layer, keeping the contrast inside it", () => {
+    // White text on a black rectangle inside a group at 60% opacity, over a
+    // white page. The group is painted, then faded: text stays white on #666.
+    const colors = resolveLabelColors({
+      text: white,
+      textAlpha: 0.6,
+      behind: white,
+      top: { ...black, a: 0.6 },
+      shared: 0.6,
+    });
+    expect(toHex(colors.background)).toBe("#666666");
+    expect(toHex(colors.foreground)).toBe("#ffffff");
+    expect(contrastRatio(colors.foreground, colors.background)).toBeCloseTo(5.74, 1);
+  });
+
+  it("still fades text that has its own opacity inside a shared group", () => {
+    const colors = resolveLabelColors({
+      text: white,
+      textAlpha: 0.3, // 0.5 of its own, inside a group at 0.6
+      behind: white,
+      top: { ...black, a: 0.6 },
+      shared: 0.6,
+    });
+    // Inside the group: 50% white on black is #808080. Faded 60% over white.
+    expect(toHex(colors.foreground)).toBe("#b3b3b3");
+    expect(toHex(colors.background)).toBe("#666666");
+  });
+
+  it("treats a fully transparent shared group like independent layers", () => {
+    const colors = resolveLabelColors({
+      text: black,
+      textAlpha: 1,
+      behind: white,
+      top: black,
+      shared: 0,
+    });
+    expect(toHex(colors.background)).toBe("#000000");
   });
 });

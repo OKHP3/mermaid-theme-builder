@@ -273,6 +273,99 @@ function collectTextCandidates(svg: SVGSVGElement): TextCandidate[] {
   return candidates;
 }
 
+/**
+ * Opacity applied by ancestors that the label and a shape have in common.
+ * SVG fades such a group as one layer after painting its contents, so the
+ * label keeps its contrast against the shape inside the group.
+ */
+function sharedGroupOpacity(shape: Element, label: Element, root: Element): number {
+  const shapeAncestors = new Set<Element>();
+  for (let node = shape.parentElement; node; node = node.parentElement) {
+    shapeAncestors.add(node);
+    if (node === root) break;
+  }
+  let opacity = 1;
+  for (let node = label.parentElement; node; node = node.parentElement) {
+    if (shapeAncestors.has(node)) {
+      const own = Number.parseFloat(getComputedStyle(node).opacity);
+      if (Number.isFinite(own)) opacity *= own;
+    }
+    if (node === root) break;
+  }
+  return opacity;
+}
+
+export interface LabelLayers {
+  /** Text color before any opacity. */
+  text: Rgba;
+  /** Combined opacity of the text, including every ancestor. */
+  textAlpha: number;
+  /** Color already painted where the label sits, before the topmost shape. */
+  behind: Rgba;
+  /** Topmost shape behind the label, with its combined opacity. Absent on the open canvas. */
+  top?: Rgba;
+  /** Opacity of ancestors the label shares with that shape, 0 to 1. */
+  shared?: number;
+}
+
+/**
+ * The two colors a viewer sees for one label: the text and what is behind it.
+ *
+ * A label and its shape often share a faded group. That group is painted at
+ * full strength and then faded as one layer, so the text is not blended over
+ * the already faded shape. Fading both independently would understate the
+ * contrast and report readable labels as failing.
+ */
+export function resolveLabelColors(layers: LabelLayers): { foreground: Rgba; background: Rgba } {
+  const { text, textAlpha, behind, top } = layers;
+  const shared = Math.min(1, Math.max(0, layers.shared ?? 1));
+  if (!top) {
+    return {
+      foreground: compositeOver({ ...text, a: Math.min(1, textAlpha) }, behind),
+      background: behind,
+    };
+  }
+  const background = compositeOver(top, behind);
+  if (shared >= 0.99 || shared <= 0.01) {
+    return {
+      foreground: compositeOver({ ...text, a: Math.min(1, textAlpha) }, background),
+      background,
+    };
+  }
+  // Paint the group at full strength, then fade the result over what is behind.
+  const shapeInGroup = compositeOver({ ...top, a: Math.min(1, top.a / shared) }, behind);
+  const textInGroup = compositeOver({ ...text, a: Math.min(1, textAlpha / shared) }, shapeInGroup);
+  return {
+    foreground: compositeOver({ ...textInGroup, a: shared }, behind),
+    background,
+  };
+}
+
+/**
+ * CSS backgrounds painted by an HTML label and its ancestors inside a
+ * foreignObject, composited over the SVG background. Returns null when a
+ * background image or gradient makes the result unmeasurable.
+ */
+function htmlLabelBackground(node: Element, base: Rgba): { color: Rgba; painted: boolean } | null {
+  const chain: Element[] = [];
+  for (let el: Element | null = node; el; el = el.parentElement) {
+    if (el.tagName.toLowerCase() === "foreignobject") break;
+    chain.push(el);
+  }
+  let color = base;
+  let painted = false;
+  for (let i = chain.length - 1; i >= 0; i--) {
+    const style = getComputedStyle(chain[i]);
+    if (style.backgroundImage && style.backgroundImage !== "none") return null;
+    const bg = parseColor(style.backgroundColor);
+    if (!bg || bg.a <= 0.01) continue;
+    const own = Number.parseFloat(style.opacity);
+    color = compositeOver({ ...bg, a: bg.a * (Number.isFinite(own) ? own : 1) }, color);
+    painted = true;
+  }
+  return { color, painted };
+}
+
 function pairKey(label: MeasuredLabel): string {
   return [label.foreground, label.background, label.large ? "L" : "N", label.onCanvas ? "C" : "S"]
     .join("|")
@@ -366,6 +459,8 @@ export function measureSvgLegibility(
     const y = rect.top + rect.height / 2;
 
     let background: Rgba = canvas;
+    let behind: Rgba = canvas;
+    let top: ShapeInfo | undefined;
     let onCanvas = true;
     let unreadable = false;
     const labelOrder = orderOf.get(candidate.element) ?? Number.MAX_SAFE_INTEGER;
@@ -378,6 +473,8 @@ export function measureSvgLegibility(
         continue;
       }
       unreadable = shape.fill.a >= 0.99 ? false : unreadable;
+      behind = background;
+      top = shape;
       background = compositeOver(shape.fill, background);
       onCanvas = false;
     }
@@ -386,12 +483,34 @@ export function measureSvgLegibility(
       continue;
     }
 
+    let colors = resolveLabelColors({
+      text: parsedText,
+      textAlpha,
+      behind,
+      top: top?.fill ?? undefined,
+      shared: top ? sharedGroupOpacity(top.element, candidate.styleSource, svg) : 1,
+    });
+
+    if (candidate.html) {
+      // An HTML label can paint its own CSS background over the SVG shapes.
+      const html = htmlLabelBackground(candidate.element, colors.background);
+      if (!html) {
+        unmeasured += 1;
+        continue;
+      }
+      if (html.painted) {
+        onCanvas = false;
+        colors = {
+          background: html.color,
+          foreground: compositeOver({ ...parsedText, a: Math.min(1, textAlpha) }, html.color),
+        };
+      }
+    }
+
     // Measure the 8-bit colors that are reported, so the ratio can be checked
     // against the two hex values with any contrast tool.
-    const backgroundHex = toHex(background);
-    const foregroundHex = toHex(
-      compositeOver({ ...parsedText, a: Math.min(1, textAlpha) }, background)
-    );
+    const backgroundHex = toHex(colors.background);
+    const foregroundHex = toHex(colors.foreground);
     const ratio = contrastRatio(
       parseColor(foregroundHex) as Rgba,
       parseColor(backgroundHex) as Rgba
