@@ -526,7 +526,7 @@ release on 2026-11-03. Architecture context retains the 2026-10-26 baseline.
 - **Vision, inferred:** Serve as the visual governance layer in the OKHP3
   Visual Language Stack while remaining a small, static, privacy-respecting
   utility.
-- **Current status, confirmed:** The root package is version `0.12.1`, and the
+- **Current status, confirmed:** The root package is version `0.13.0`, and the
   application source plus CI and GitHub Pages deployment workflows are present.
   Version `0.7.0` was published from `fd03013` after PR #131 passed its required
   checks and Replit Free acceptance. Pages deployment and the live version were
@@ -637,6 +637,15 @@ generate themed Mermaid -> preview -> copy or export
 Any change that breaks this flow is a defect, regardless of other intent.
 
 #### 9.4 Mermaid dependency governance
+
+Version 0.13.0 adds the legibility check and guard. Every preview measures
+label contrast from the rendered SVG. `src/lib/family-theming.ts` keeps derived
+text and fill pairings at WCAG AA through `src/lib/legible-colors.ts`. Rule:
+colors a palette declares are never rewritten by the engine; derived family
+variables are the engine's to keep readable. After any Mermaid upgrade, run the
+rendered sweep in `e2e/legibility.spec.ts`. See `docs/legibility.md`. Mermaid
+and all other dependency pins are unchanged. Check release and Pages status
+separately.
 
 Version 0.12.0 was published from d9ece8f. Pages run 51126365292 and Replit
 main were verified. The 0.12.1 candidate repairs narrow guidance panes.
@@ -760,6 +769,7 @@ Notable docs in `docs/`:
 | `governance-profiles.md` | Governance Profile concept, lifecycle modes, semantic color governance |
 | `diagram-output-contract.md` | Structural contract for AI-generated Mermaid output |
 | `copilot-prompt-kit.md` | Microsoft 365 / Loop / Copilot renderer profile and prompt templates |
+| `legibility.md` | Measured contrast check, the engine's legibility guard, limits, and regression gates |
 
 #### 9.7 Deprecated files and workflows
 

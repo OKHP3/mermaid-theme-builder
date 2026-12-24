@@ -2,6 +2,26 @@
 
 ---
 
+## [0.13.0] - 2026-12-23
+
+### Added
+- Measure text contrast in every diagram preview. A badge reports how many labels reach WCAG AA. Its details list each color pairing with its ratio and can outline low-contrast labels on the diagram.
+- Check a theme's own colors in Compose. The Legibility section shows every text color on every fill and fixes a low-contrast pairing in one step.
+- Simulate protanopia, deuteranopia, tritanopia, and no color in any preview. The simulation is never stored and never applied to exports.
+
+### Changed
+- Keep derived labels readable. Family-specific colors such as actor labels, pie slices, branch labels, and scale slots now reach AA on the fill they are drawn on. Colors a palette declares are never rewritten.
+- Color Mermaid 13 mindmaps and treemaps from the palette. Packet and Venn labels now follow dark themes.
+- Darken the Glee-fully title color from `#d94f63` to `#d02d44`. The coral stays as the border and line color.
+
+### Fixed
+- Stop Ocean Depth, Forest Sage, and Violet Mist from drawing dark labels on dark fills in sequence, state, Gantt, journey, quadrant, timeline, mindmap, C4, and Git diagrams. A sweep of every built-in theme and gallery example found 1,135 of 8,436 labels below AA before this release and 10 after, all in one example that hard-codes its own label colors.
+- Remove a race in the Examples scroll-restore browser check.
+
+See [legibility check and guard](docs/legibility.md) for the method, limits, and regression gates.
+
+---
+
 ## [0.12.1] - 2026-12-22
 
 ### Fixed

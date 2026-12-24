@@ -4,6 +4,7 @@ import { ColorSwatch } from "@/components/ColorSwatch";
 import { DiffView } from "@/components/DiffView";
 import { ExtractDiffHint } from "@/components/ExtractDiffHint";
 import { MermaidPreview } from "@/components/MermaidPreview";
+import { declaredCanvas } from "@/lib/legibility";
 import {
   extractTheme,
   makeExtractedPaletteId,
@@ -586,7 +587,13 @@ export function ExtractTab({
                   style={{ minHeight: 280 }}
                 >
                   {rethemedCode ? (
-                    <MermaidPreview code={rethemedCode} className="w-full min-h-[280px]" />
+                    <MermaidPreview
+                      code={rethemedCode}
+                      className="w-full min-h-[280px]"
+                      canvasColor={
+                        effectivePalette ? declaredCanvas(effectivePalette.colors) : undefined
+                      }
+                    />
                   ) : (
                     <div className="flex items-center justify-center h-[280px] text-muted-foreground text-xs">
                       No preview available

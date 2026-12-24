@@ -107,28 +107,36 @@ async function openExamplesTab(page: Page): Promise<void> {
 }
 
 async function expectVisibleInExamplesSidebar(page: Page, exampleId: string): Promise<void> {
-  const isVisibleWithinSidebar = await page.evaluate((id: string) => {
-    const sidebar = document.querySelector<HTMLDivElement>(
-      "div.overflow-y-auto:has([data-example-id])"
-    );
-    const button = document.querySelector<HTMLElement>(`[data-example-id="${CSS.escape(id)}"]`);
-    if (!sidebar || !button) return false;
+  // The restore scrolls two animation frames after mount, so poll instead of
+  // sampling once. A single read raced the scroll and failed intermittently.
+  await expect
+    .poll(
+      () =>
+        page.evaluate((id: string) => {
+          const sidebar = document.querySelector<HTMLDivElement>(
+            "div.overflow-y-auto:has([data-example-id])"
+          );
+          const button = document.querySelector<HTMLElement>(
+            `[data-example-id="${CSS.escape(id)}"]`
+          );
+          if (!sidebar || !button) return false;
 
-    const sidebarRect = sidebar.getBoundingClientRect();
-    const buttonRect = button.getBoundingClientRect();
+          const sidebarRect = sidebar.getBoundingClientRect();
+          const buttonRect = button.getBoundingClientRect();
 
-    return (
-      buttonRect.bottom > sidebarRect.top &&
-      buttonRect.top < sidebarRect.bottom &&
-      buttonRect.right > sidebarRect.left &&
-      buttonRect.left < sidebarRect.right
-    );
-  }, exampleId);
-
-  expect(
-    isVisibleWithinSidebar,
-    `Expected ${exampleId} to be visible within the Examples sidebar.`
-  ).toBe(true);
+          return (
+            buttonRect.bottom > sidebarRect.top &&
+            buttonRect.top < sidebarRect.bottom &&
+            buttonRect.right > sidebarRect.left &&
+            buttonRect.left < sidebarRect.right
+          );
+        }, exampleId),
+      {
+        message: `Expected ${exampleId} to be visible within the Examples sidebar.`,
+        timeout: 5000,
+      }
+    )
+    .toBe(true);
 }
 
 // ---------------------------------------------------------------------------
@@ -179,7 +187,7 @@ test("user click after fresh start does not auto-scroll the sidebar", async ({ p
   // restore will be queued (pendingScrollIdRef stays null throughout).
   await page.addInitScript(() => {
     localStorage.clear();
-      localStorage.setItem("mtb.firstVisit", "true");
+    localStorage.setItem("mtb.firstVisit", "true");
     sessionStorage.clear();
   });
   await page.goto("/");

@@ -1,10 +1,39 @@
 import type { Palette } from "./palettes";
 import type { DiagramFamily } from "./detector";
+import {
+  isLegibleOn,
+  legibleFill,
+  legibleSeries,
+  legibleSlot,
+  legibleText,
+  legibleTextPair,
+  lightnessVariants,
+  mixColors,
+} from "./legible-colors";
 
 export type ThemeVariableValue = string | Record<string, string>;
 
 function pick(palette: Palette, key: string, fallback: string): string {
   return palette.colors.find((c) => c.key === key)?.value ?? fallback;
+}
+
+/**
+ * Twelve-slot color scale shared by timeline, mindmap, and treemap, with a
+ * label color tuned for each slot. `variantsOf` lists the shades Mermaid may
+ * draw for a slot, such as the lighter tint on timeline events.
+ */
+function scaleOverlay(
+  fills: string[],
+  preferredText: string,
+  variantsOf: (fill: string) => string[] = lightnessVariants
+): Record<string, string> {
+  const overlay: Record<string, string> = {};
+  for (let index = 0; index < 12; index++) {
+    const slot = legibleSlot(fills[index % fills.length], preferredText, variantsOf);
+    overlay[`cScale${index}`] = slot.fill;
+    overlay[`cScaleLabel${index}`] = slot.text;
+  }
+  return overlay;
 }
 
 /**
@@ -18,11 +47,18 @@ function pick(palette: Palette, key: string, fallback: string): string {
  *
  * All keys here are documented Mermaid theme variables. See:
  *   https://mermaid.js.org/config/theming.html
+ *
+ * Legibility guard: every text variable derived here is checked against the
+ * fill it is drawn on and moved to WCAG AA contrast when the palette pairing
+ * falls short. Where a family offers one label color for several fills, the
+ * derived fills move instead. Colors the palette declares are never changed.
+ * See `legible-colors.ts` and `docs/legibility.md`.
  */
 export function familyThemeOverlay(
   palette: Palette,
   family: DiagramFamily,
-  mermaid13 = false
+  mermaid13 = false,
+  look: "classic" | "neo" | "handDrawn" = "classic"
 ): Record<string, ThemeVariableValue> {
   const primary = pick(palette, "primaryColor", "#1f2937");
   const primaryText = pick(palette, "primaryTextColor", "#ffffff");
@@ -37,25 +73,32 @@ export function familyThemeOverlay(
   const clusterBkg = pick(palette, "clusterBkg", "#f9fafb");
 
   switch (family) {
-    case "sequenceDiagram":
+    case "sequenceDiagram": {
+      // Participant labels sit on the actor fill. Stick-figure actor labels sit
+      // on the page. Use the first fill that lets one color serve both.
+      const actorFill =
+        [primary, mainBkg].find((fill) =>
+          isLegibleOn(legibleText(primaryText, [fill, background]), [fill, background])
+        ) ?? legibleFill(primary, legibleText(primaryText, [background]));
       return {
-        actorBkg: primary,
+        actorBkg: actorFill,
         actorBorder: primaryBorder,
-        actorTextColor: primaryText,
+        actorTextColor: legibleText(primaryText, [actorFill, background]),
         actorLineColor: lineColor,
         signalColor: lineColor,
-        signalTextColor: titleColor,
+        signalTextColor: legibleText(titleColor, [background]),
         labelBoxBkgColor: secondary,
         labelBoxBorderColor: primaryBorder,
-        labelTextColor: primaryText,
-        loopTextColor: titleColor,
+        labelTextColor: legibleText(primaryText, [secondary]),
+        loopTextColor: legibleText(titleColor, [background]),
         noteBkgColor: tertiary,
         noteBorderColor: primaryBorder,
-        noteTextColor: titleColor,
+        noteTextColor: legibleText(titleColor, [tertiary]),
         activationBkgColor: secondary,
         activationBorderColor: primaryBorder,
-        sequenceNumberColor: primaryText,
+        sequenceNumberColor: legibleText(primaryText, [lineColor]),
       };
+    }
 
     case "stateDiagram":
       if (mermaid13) {
@@ -63,15 +106,17 @@ export function familyThemeOverlay(
           altBackground: secondary,
           compositeBackground: clusterBkg,
           compositeTitleBackground: primary,
+          compositeTitleColor: legibleText(titleColor, [primary]),
           transitionColor: lineColor,
-          transitionLabelColor: titleColor,
-          stateLabelColor: titleColor,
+          transitionLabelColor: legibleText(titleColor, [background]),
+          stateLabelColor: legibleText(titleColor, [primary]),
           stateBkg: primary,
           stateEdgeLabelBackground: background,
+          stateEdgeLabelColor: legibleText(titleColor, [background]),
         };
       }
       return {
-        labelColor: titleColor,
+        labelColor: legibleText(titleColor, [primary]),
         altBackground: secondary,
         compositeBackground: clusterBkg,
         compositeBorder: primaryBorder,
@@ -79,8 +124,8 @@ export function familyThemeOverlay(
         innerEndBackground: nodeBorder,
         specialStateColor: lineColor,
         transitionColor: lineColor,
-        transitionLabelColor: titleColor,
-        stateLabelColor: titleColor,
+        transitionLabelColor: legibleText(titleColor, [background]),
+        stateLabelColor: legibleText(titleColor, [primary]),
         stateBkg: primary,
         labelBackgroundColor: background,
       };
@@ -90,8 +135,10 @@ export function familyThemeOverlay(
         return {
           rowOdd: mainBkg,
           rowEven: tertiary,
+          erRowOddTextColor: legibleText(primaryText, [mainBkg]),
+          erRowEvenTextColor: legibleText(primaryText, [tertiary]),
           erEdgeLabelBackground: background,
-          erEdgeLabelColor: titleColor,
+          erEdgeLabelColor: legibleText(titleColor, [background]),
         };
       }
       return {
@@ -99,33 +146,46 @@ export function familyThemeOverlay(
         attributeBackgroundColorEven: tertiary,
         entityFill: primary,
         entityBorder: primaryBorder,
-        entityLabelColor: primaryText,
+        entityLabelColor: legibleText(primaryText, [primary]),
         relationColor: lineColor,
         relationLabelBackground: background,
-        relationLabelColor: titleColor,
+        relationLabelColor: legibleText(titleColor, [background]),
       };
 
     case "classDiagram":
       if (mermaid13) {
-        return { classText: primaryText, classEdgeLabelColor: titleColor };
+        return {
+          classText: primaryText,
+          classEdgeLabelBackground: background,
+          classEdgeLabelColor: legibleText(titleColor, [background]),
+        };
       }
       return {
         classText: primaryText,
         classBorder: primaryBorder,
         relationColor: lineColor,
-        relationLabelColor: titleColor,
+        relationLabelColor: legibleText(titleColor, [background]),
       };
 
-    case "gantt":
+    case "gantt": {
+      // Section rows are drawn at 20% opacity over the page. Section names
+      // use the title color, so a row that cannot carry it shifts slightly.
+      const row = (fill: string) =>
+        legibleFill(fill, titleColor, { opacity: 0.2, backdrop: background });
+      const rows = [row(mainBkg), row(tertiary), row(secondary)];
+      const rowShades = rows.map((fill) => mixColors(fill, background, 0.2));
       return {
-        sectionBkgColor: mainBkg,
-        altSectionBkgColor: tertiary,
-        sectionBkgColor2: secondary,
+        sectionBkgColor: rows[0],
+        altSectionBkgColor: rows[1],
+        sectionBkgColor2: rows[2],
         taskBkgColor: primary,
-        taskTextColor: primaryText,
-        ...(mermaid13 ? { taskBorderColor: primaryBorder } : { taskTextLightColor: primaryText }),
-        taskTextOutsideColor: titleColor,
-        taskTextDarkColor: titleColor,
+        taskTextColor: legibleText(primaryText, [primary]),
+        ...(mermaid13
+          ? { taskBorderColor: primaryBorder, critTextColor: legibleText(primaryText, ["#dc2626"]) }
+          : { taskTextLightColor: legibleText(primaryText, [primary]) }),
+        // Labels that overflow a bar are drawn on the section rows.
+        taskTextOutsideColor: legibleText(titleColor, [...rowShades, background]),
+        taskTextDarkColor: legibleText(titleColor, [secondary, tertiary]),
         activeTaskBkgColor: secondary,
         activeTaskBorderColor: primaryBorder,
         doneTaskBkgColor: tertiary,
@@ -136,10 +196,16 @@ export function familyThemeOverlay(
         todayLineColor: lineColor,
         excludeBkgColor: tertiary,
       };
+    }
 
     case "journey":
       if (mermaid13) {
-        const sectionColors = [primary, secondary, tertiary, mainBkg];
+        // Journey draws every task label in the shared text color, so the
+        // section fills move to carry it.
+        const journeyText = pick(palette, "textColor", primaryText);
+        const sectionColors = [primary, secondary, tertiary, mainBkg].map((fill) =>
+          legibleFill(fill, journeyText)
+        );
         return Object.fromEntries(
           Array.from({ length: 8 }, (_, index) => [
             `fillType${index}`,
@@ -151,61 +217,163 @@ export function familyThemeOverlay(
         sectionBkgColor: mainBkg,
         altSectionBkgColor: tertiary,
         taskBkgColor: primary,
-        taskTextColor: primaryText,
-        labelColor: titleColor,
+        taskTextColor: legibleText(primaryText, [primary]),
+        labelColor: legibleText(titleColor, [background]),
       };
 
-    case "pie":
+    case "pie": {
+      // One section label color serves every slice, and Mermaid draws slices
+      // at 70% opacity. Slices that cannot carry the label shift in lightness.
+      const slices = legibleSeries(
+        primaryText,
+        [primary, secondary, tertiary, lineColor, nodeBorder],
+        { opacity: 0.7, backdrop: background }
+      );
       return {
-        pie1: primary,
-        pie2: secondary,
-        pie3: tertiary,
-        pie4: lineColor,
-        pie5: nodeBorder,
-        pieTitleTextColor: titleColor,
-        pieSectionTextColor: primaryText,
-        pieLegendTextColor: titleColor,
+        ...Object.fromEntries(
+          Array.from({ length: mermaid13 ? 12 : 5 }, (_, index) => [
+            `pie${index + 1}`,
+            slices.fills[index % slices.fills.length],
+          ])
+        ),
+        pieTitleTextColor: legibleText(titleColor, [background]),
+        pieSectionTextColor: slices.text,
+        pieLegendTextColor: legibleText(titleColor, [background]),
       };
+    }
 
-    case "gitGraph":
-      return {
-        git0: primary,
-        git1: secondary,
-        git2: lineColor,
-        git3: nodeBorder,
-        gitBranchLabel0: primaryText,
-        gitBranchLabel1: primaryText,
-        commitLabelColor: titleColor,
-        commitLabelBackground: background,
-      };
+    case "gitGraph": {
+      const branches = [primary, secondary, lineColor, nodeBorder];
+      const overlay: Record<string, ThemeVariableValue> = {};
+      branches.forEach((fill, index) => {
+        overlay[`git${index}`] = fill;
+        overlay[`gitBranchLabel${index}`] = legibleText(primaryText, [fill]);
+      });
+      if (mermaid13) {
+        // Branches past the fourth reuse the same fills, so their labels match.
+        branches.forEach((fill, index) => {
+          overlay[`git${index + 4}`] = fill;
+          overlay[`gitBranchLabel${index + 4}`] = legibleText(primaryText, [fill]);
+        });
+        overlay.tagLabelBackground = tertiary;
+        overlay.tagLabelBorder = primaryBorder;
+        overlay.tagLabelColor = legibleText(titleColor, [tertiary]);
+      }
+      overlay.commitLabelColor = legibleText(titleColor, [background]);
+      overlay.commitLabelBackground = background;
+      if (mermaid13 && look === "neo") {
+        // Neo draws branch names, commit ids, and tags in the branch color on
+        // the main background, so each branch color is held to text contrast.
+        branches.forEach((fill, index) => {
+          const ink = legibleText(fill, [mainBkg, background]);
+          for (const slot of [index, index + 4]) {
+            overlay[`git${slot}`] = ink;
+            overlay[`gitBranchLabel${slot}`] = ink;
+          }
+        });
+        overlay.gitTextInk = legibleText(lineColor, [mainBkg, background]);
+      }
+      return overlay;
+    }
 
-    case "quadrantChart":
+    case "quadrantChart": {
+      // Point labels can land on any quadrant, so the four fills are moved
+      // until one label color reads on all of them.
+      const quadrants = legibleSeries(primaryText, [primary, secondary, tertiary, mainBkg]);
+      const [q1, q2, q3, q4] = quadrants.fills;
       return {
-        quadrant1Fill: primary,
-        quadrant2Fill: secondary,
-        quadrant3Fill: tertiary,
-        quadrant4Fill: mainBkg,
-        quadrantTitleFill: titleColor,
+        quadrant1Fill: q1,
+        quadrant2Fill: q2,
+        quadrant3Fill: q3,
+        quadrant4Fill: q4,
+        quadrant1TextFill: legibleText(titleColor, [q1]),
+        quadrant2TextFill: legibleText(titleColor, [q2]),
+        quadrant3TextFill: legibleText(titleColor, [q3]),
+        quadrant4TextFill: legibleText(titleColor, [q4]),
+        quadrantTitleFill: legibleText(titleColor, [background]),
+        quadrantXAxisTextFill: legibleText(titleColor, [background]),
+        quadrantYAxisTextFill: legibleText(titleColor, [background]),
         quadrantPointFill: lineColor,
-        quadrantPointTextFill: primaryText,
+        quadrantPointTextFill: quadrants.text,
       };
+    }
 
     case "timeline":
-      // cScale0–cScale11 are the documented Mermaid themeVariables for timeline section coloring.
-      // They cycle through the palette: primary → secondary → tertiary → accent tones, repeating.
+      // cScale0 to cScale11 color the timeline sections. They cycle through the
+      // palette: primary, secondary, tertiary, then accent tones, repeating.
+      return scaleOverlay(
+        [primary, secondary, tertiary, lineColor, nodeBorder, clusterBkg, mainBkg],
+        primaryText
+      );
+
+    case "mindmap": {
+      if (!mermaid13) return {};
+      // Mermaid 13 colors branches from the shared scale. Without explicit
+      // slots it rotates the primary hue, which ignores the palette.
+      const scale = scaleOverlay(
+        [primary, secondary, tertiary, lineColor, nodeBorder, clusterBkg, mainBkg],
+        primaryText
+      );
+      if (look === "neo") {
+        // Neo outlines each node on the main background and keeps the scale
+        // color for the border, so every label is solved for that background.
+        const onNode = legibleText(primaryText, [mainBkg]);
+        for (let index = 0; index < 12; index++) scale[`cScaleLabel${index}`] = onNode;
+        return { ...scale, git0: primary, gitBranchLabel0: onNode };
+      }
+      const root = legibleSlot(primary, primaryText);
+      // The root node is drawn with the first branch color.
+      return { ...scale, git0: root.fill, gitBranchLabel0: root.text };
+    }
+
+    case "treemap": {
+      if (!mermaid13) return {};
+      // Tiles are tinted toward the page, so each slot is solved for the full
+      // fill and for its tint.
+      const tinted = (fill: string) => [fill, mixColors(fill, background, 0.5)];
+      const scale = scaleOverlay(
+        [primary, secondary, tertiary, lineColor, nodeBorder, clusterBkg, mainBkg],
+        primaryText,
+        tinted
+      );
+      const treemap: Record<string, ThemeVariableValue> = { ...scale };
+      for (let index = 0; index < 12; index++) {
+        treemap[`cScaleLeafLabel${index}`] = scale[`cScaleLabel${index}`];
+      }
+      treemap.treemapTitleColor = legibleText(titleColor, [background]);
+      return treemap;
+    }
+
+    case "packet":
+      if (!mermaid13) return {};
       return {
-        cScale0: primary,
-        cScale1: secondary,
-        cScale2: tertiary,
-        cScale3: lineColor,
-        cScale4: nodeBorder,
-        cScale5: clusterBkg,
-        cScale6: mainBkg,
-        cScale7: primary,
-        cScale8: secondary,
-        cScale9: tertiary,
-        cScale10: lineColor,
-        cScale11: nodeBorder,
+        packetBlockFillColor: mainBkg,
+        packetBlockStrokeColor: nodeBorder,
+        packetLabelColor: legibleText(primaryText, [mainBkg]),
+        packetStartByteColor: legibleText(titleColor, [background]),
+        packetEndByteColor: legibleText(titleColor, [background]),
+        packetTitleColor: legibleText(titleColor, [background]),
+      };
+
+    case "venn":
+      if (!mermaid13) return {};
+      return {
+        // Mermaid derives each set label from its circle color, so the circle
+        // colors themselves are held to text contrast against the page.
+        ...Object.fromEntries(
+          [
+            lineColor,
+            nodeBorder,
+            primaryBorder,
+            primary,
+            secondary,
+            tertiary,
+            lineColor,
+            nodeBorder,
+          ].map((color, index) => [`venn${index + 1}`, legibleText(color, [background])])
+        ),
+        vennSetTextColor: legibleText(pick(palette, "textColor", primaryText), [background]),
+        vennTitleTextColor: legibleText(titleColor, [background]),
       };
 
     case "xychart":
@@ -235,16 +403,34 @@ export function familyThemeOverlay(
 
     case "c4Diagram":
       if (mermaid13) {
+        // Every element type shares one label color, so the fills move to
+        // carry it. The alternate color serves elements with their own fill.
+        const c4 = legibleSeries(primaryText, [primary, secondary, tertiary, mainBkg, clusterBkg]);
+        const [person, system, container, component, external] = c4.fills;
         return {
-          c4PersonBgColor: primary,
+          c4PersonBgColor: person,
           c4PersonBorderColor: primaryBorder,
-          c4SystemBgColor: secondary,
+          c4SystemBgColor: system,
           c4SystemBorderColor: nodeBorder,
-          c4ContainerBgColor: tertiary,
+          c4ContainerBgColor: container,
           c4ContainerBorderColor: nodeBorder,
-          c4ElementTextColor: primaryText,
+          c4ComponentBgColor: component,
+          c4ComponentBorderColor: nodeBorder,
+          c4ExternalPersonBgColor: external,
+          c4ExternalPersonBorderColor: nodeBorder,
+          c4ExternalSystemBgColor: external,
+          c4ExternalSystemBorderColor: nodeBorder,
+          c4ExternalContainerBgColor: external,
+          c4ExternalContainerBorderColor: nodeBorder,
+          c4ExternalComponentBgColor: external,
+          c4ExternalComponentBorderColor: nodeBorder,
+          c4ElementTextColor: c4.text,
+          c4ElementAltTextColor: legibleTextPair(c4.text, [primary, secondary, tertiary]).alt,
           c4RelationColor: lineColor,
-          c4TitleColor: titleColor,
+          c4EdgeLabelBackground: background,
+          c4EdgeLabelColor: legibleText(titleColor, [background]),
+          c4BoundaryColor: legibleText(titleColor, [background]),
+          c4TitleColor: legibleText(titleColor, [background]),
         };
       }
       // C4 diagrams have partial themeVariable support. personBkg and
@@ -261,14 +447,10 @@ export function familyThemeOverlay(
       };
 
     case "flowchart":
-    case "mindmap":
     case "requirementDiagram":
     case "architectureBeta":
     case "sankey":
-    case "packet":
     case "kanban":
-    case "treemap":
-    case "venn":
     case "ishikawa":
     case "wardley":
     case "treeView":

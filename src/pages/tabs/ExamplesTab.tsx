@@ -4,6 +4,7 @@ import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
 import { detectDiagram } from "@/lib/detector";
 import { MermaidPreview } from "@/components/MermaidPreview";
+import { declaredCanvas } from "@/lib/legibility";
 import { DiagramInventory } from "@/components/DiagramInventory";
 import { SHOWCASE_META } from "@/data/examples";
 import { type ExampleItem, ALL_EXAMPLES, SECTIONS, filterExamples } from "@/lib/examples-filter";
@@ -461,7 +462,11 @@ export function ExamplesTab({
           )}
           <div className="flex-1 overflow-auto p-4">
             {selectedExample ? (
-              <MermaidPreview code={themedPreviewCode} className="w-full h-full" />
+              <MermaidPreview
+                code={themedPreviewCode}
+                className="w-full h-full"
+                canvasColor={declaredCanvas(selectedPalette.colors)}
+              />
             ) : (
               <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
                 Select an example to preview
