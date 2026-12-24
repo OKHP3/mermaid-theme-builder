@@ -229,9 +229,8 @@ visual result matches intent before exporting.
 The advisory banner surfaces warnings specific to the detected family and active renderer:
 
 - **Renderer limitations:** e.g., the destination's Mermaid is too old for this diagram type
-- **Unsupported styling:** e.g., `classDef` node styles are ignored by this renderer
-- **classDef gaps:** a **No classDef** badge appears for families that don't support
-  node-level class styling (e.g., Sequence diagrams)
+- **Classes:** a **No classDef** badge appears for types that have no classes
+  (e.g., Sequence diagrams)
 - **Readability:** theme color pairs that miss WCAG AA
 
 ### 10. Repair or Adjust if Needed
@@ -287,7 +286,7 @@ Paste or import the final styled diagram into the destination:
 
 - **GitHub:** `.md` files, GitHub Wiki, README, pull request descriptions
 - **Notion:** Mermaid code block (check renderer advisory for variable support)
-- **Obsidian:** Mermaid plugin block (plugin version determines theme support)
+- **Obsidian:** Mermaid code block. Since version 1.15 it takes only series colors from the theme
 - **Documentation sites:** GitBook, Docusaurus, MkDocs, Confluence, and others
 - **Project pages:** any platform that renders fenced Mermaid code blocks
 
@@ -310,8 +309,8 @@ The left sidebar organizes all examples into groups:
 - **Overkill & Edge Cases:** stress-test diagrams and renderer-edge examples
 
 Click **Browse all supported families** to open the full Diagram Family Inventory,
-which lists every registered Mermaid type with support status (Native / Legacy),
-Theme Confidence (High / Low / Generic), and Notation Compliance rating.
+which lists every Mermaid type that the app knows, with its stability, how much of it
+takes the theme (High or Medium), and its Notation Compliance rating.
 
 ### 2. Search by Name or Type
 
@@ -329,12 +328,10 @@ Click any example in the sidebar to render it immediately in the preview panel
 using the currently active palette. Switch palettes in the top bar to see the
 same diagram restyled in a different theme without reloading the example.
 
-Support badges on each example indicate rendering behavior:
+Two badges can appear on an example:
 
-- **Native:** full theme variable support
-- **Beta:** limited or partial theme support
-- **Experimental:** unstable; may not render consistently across versions
-- **Canonical:** standard reference example for that family
+- **Beta:** Mermaid itself still calls this diagram type beta, so its syntax may change
+- **BPMN approx. only:** it looks like BPMN, but Mermaid has no BPMN diagram type
 
 ### 4. Load into Apply Tab
 
@@ -378,13 +375,13 @@ Mermaid CLI (mmdc), and Microsoft 365 / Loop.
 The **Diagram Family Inventory** section lists every registered Mermaid diagram
 type with:
 
-- **Support status:** Native or Partial; documented gaps are listed separately
-- **Theme Confidence:** High, Medium, Generic Only, Low, or N/A
-- **Notation Compliance:** how closely the family follows standard Mermaid notation
-- **Beta / Experimental badges:** families with known instability or partial support
+- **Stability:** Stable or Beta, as Mermaid calls it
+- **Theme Confidence:** High when fills, text and lines follow the theme, Medium when a main
+  part keeps Mermaid's own colors
+- **Notation Compliance:** how closely the family follows standard notation
+- **What takes the theme**, and what does not
 
-Use this to understand which families will produce the most reliable themed output
-before committing to a diagram type for a project.
+Notations that Mermaid does not have, such as BPMN 2.0, are listed separately as gaps.
 
 ### 3. Explore the Class Library
 
@@ -413,11 +410,8 @@ content.
 
 ### 5. Understand Support Badges
 
-The badge legend at the top of the Reference tab explains every status indicator
-used across the app:
+The Diagram Family Inventory and the note in Apply use the same labels:
 
-- **Native:** full theme variable support in the active renderer
-- **Beta:** theme support is partial; some variables may be ignored
-- **Experimental:** the diagram type itself is unstable; output may vary
-- **Canonical:** this is the standard reference example for the family
-- **High / Low / Generic:** theme confidence levels from the family registry
+- **Native:** Mermaid draws this diagram type
+- **Stable / Beta:** whether Mermaid may still change the syntax
+- **High / Medium:** how much of the diagram takes the theme

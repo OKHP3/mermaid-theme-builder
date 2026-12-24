@@ -13,14 +13,8 @@ scope. Historical inventories remain historical; generate a fresh report with
 It lists direct and transitive packages, workspace declarations, Actions,
 runtime selectors, source URLs, lookup failures, and latest stable releases.
 
-The reviewed candidate uses Mermaid **12.3.0**, ZenUML **1.0.1**, React **19.3.1**,
-Vite **8.3.5**, TypeScript **7.0.2**, Tailwind **4.3.3**, Vitest **5.0.5**,
-Playwright **1.64.1**, and pnpm **12.16.1**. CI pins Node **26.13.0** LTS and
-Python **3.15.2**. These are source/test targets, not a claim of deployment.
-
-Tailwind 4.3.4, Vitest 5.1.0, and the newest Vite React plugin release were still
-inside the three-day release-age window during the November 2 review. The
-updater selects the newest eligible stable release at or below the vendor's
+The versions in use are in `package.json`, and the [technology inventory](technology-inventory.md)
+explains the choices. The updater selects the newest eligible stable release at or below the vendor's
 `latest` tag, so a new tag does not block an older security patch. It never
 selects alpha, beta, RC, nightly, or canary packages or downgrades a pin.
 Beta diagram families inside stable Mermaid remain labeled as such; they are

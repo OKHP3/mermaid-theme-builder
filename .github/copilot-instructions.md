@@ -50,7 +50,7 @@ in brand-specific palette entries:
 | AskJamie | askjamie.bot | Support flows, helpdesk, user-assistance, explainers |
 | Glee-fully | glee-fully.tools | Personal productivity, consumer-facing, approachable diagrams |
 
-Approved palette source: `artifacts/mermaid-theme-builder/src/lib/palettes.ts`
+Approved palette source: `src/lib/palettes.ts`
 
 ---
 
@@ -66,7 +66,7 @@ where relevant (README files, major docs, export footers):
 
 ## Architecture rules for Mermaid Theme Builder
 
-The app at `artifacts/mermaid-theme-builder/` is permanently static and browser-only.
+The app is permanently static and browser-only.
 Never suggest adding:
 
 - A backend server, API route, or serverless function
@@ -80,27 +80,27 @@ Never suggest adding:
 
 ## Diagram capability rules
 
-- `artifacts/mermaid-theme-builder/src/data/mermaid-capabilities.ts` is the single
-  source of truth for diagram type detection and theme support levels
+- `src/data/mermaid-capabilities.ts` is the single source of truth for diagram type
+  detection and theme support
 - Do not hardcode diagram type lists anywhere else
-- Do not claim full theme support for diagram types where `styleStrategy !== "full"`
+- Say only what the entry's `notes` say about which parts take the theme
 - New diagram types added to Mermaid must be added to the capability registry with
-  accurate `styleStrategy`, `supportsClassDef`, and `stability` values
+  accurate `notes`, `classDef`, `supportedLooks` and `stability` values
 
 ---
 
 ## Code generation style
 
-- TypeScript first — all source files in `artifacts/mermaid-theme-builder/src/` are TypeScript
+- TypeScript first — all source files in `src/` are TypeScript
 - Tailwind CSS v4 for styling — no inline styles except in generated Mermaid theme directives
 - Functional React components — no class components
-- No default exports from library files (`palettes.ts`, `themeEngine.ts`, `detector.ts`)
+- No default exports from library files (`palettes.ts`, `theme-engine.ts`, `detector.ts`)
 - Keep palette color values as 6-digit lowercase hex: `#rrggbb`
 
 ---
 
 ## What to do if unsure
 
-1. Check `AGENTS.md` in the relevant artifact directory for project-specific rules
+1. Check `AGENTS.md` for project-specific rules
 2. Check `standards/mermaid-theme-builder-standard.md` for design and architecture constraints
 3. When in doubt about brand content: **omit it and leave a TODO comment**

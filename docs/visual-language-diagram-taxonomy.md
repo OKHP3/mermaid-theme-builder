@@ -125,19 +125,19 @@ Use this table to identify the right Mermaid diagram family for a given communic
 | Intent | Recommended Mermaid family | Notes |
 |---|---|---|
 | Systems, trust zones, integrations | `architectureBeta` or flowchart TD | architectureBeta for explicit system topology; flowchart for simpler layouts |
-| Steps, approvals, handoffs (informal) | Flowchart (TD or LR) | Strong theme support; use classDef for role-based node coloring |
+| Steps, approvals, handoffs (informal) | Flowchart (TD or LR), or Swimlane | Use classDef for role-based node coloring. Swimlane needs Mermaid 11.16 |
 | Steps, approvals, handoffs (formal BPMN) | See BPMN for Mermaid | Mermaid flowchart is an approximation only — not BPMN 2.0 compliant |
 | Calls, requests, API interactions | Sequence diagram | Best for request/response and message flows between actors |
 | State transitions, lifecycle stages | State diagram (`stateDiagram-v2`) | Full theme support; supports nested states |
-| Data models, entity relationships | ER diagram | Partial theme support; no classDef |
+| Data models, entity relationships | ER diagram | Full theme support, with classDef for single entities |
 | Object model, software structure | Class diagram | Full theme support; use for UML class hierarchies |
 | Roadmap, phases, rollout schedule | Timeline or Gantt | Timeline for narrative; Gantt for time-boxed scheduling |
-| Strategic positioning, value chain | Wardley map (`wardley-beta`) | Native in Mermaid 11.14+; limited theme support |
-| Domains, concepts, idea structure | Mindmap | Generic theme support; good for hierarchical concept maps |
-| Business metrics, performance data | XY Chart beta | Beta; validate rendering in target environment |
-| Part-to-whole proportions | Pie chart | Generic theme support |
-| Code/deployment dependencies | Git graph | Generic theme support; best for branching strategy diagrams |
-| Version history or branching strategy | Git graph | Generic theme support |
+| Strategic positioning, value chain | Wardley map (`wardley`) | Mermaid 11.14 or later |
+| Domains, concepts, idea structure | Mindmap | Good for hierarchical concept maps |
+| Business metrics, performance data | XY Chart | Mermaid 10.6 or later |
+| Part-to-whole proportions | Pie chart | Up to 12 slices get distinct colors |
+| Code/deployment dependencies | Git graph | Best for branching strategy diagrams |
+| Version history or branching strategy | Git graph | Up to 8 branches get distinct colors |
 | Threat model, trust boundary DFD | Flowchart approximation | Not a formal DFD — label as approximation; use security caveats |
 | BPMN process notation | See BPMN for Mermaid | Mermaid does not natively implement BPMN 2.0 semantics |
 | Org chart | Flowchart TD approximation | No native Mermaid org chart — emulatable with flowchart hierarchy |
@@ -233,20 +233,15 @@ This is outside the Mermaid Theme Builder product lane, but it could become a se
 
 ---
 
-## BREAKING: Wardley Maps shipped in Mermaid v11.14.0 (`wardley-beta`)
+## Gaps that Mermaid has closed since April 2026
 
-As of April 2026, Wardley Maps are now a native Mermaid diagram type (`wardley-beta`). This was one of our top-5 high-priority gaps. It closed while we were building the Theme Builder.
-
-**Immediate action items:**
-- Update `detector.ts` to detect `wardley-beta` diagrams
-- Add wardley-beta to the Mermaid Capability Registry
-- Create a `wardley-basic.mmd` example for the example library
-- Update the gap analysis: Mermaid now has 22 native types (was 21)
-- Study the Wardley Map implementation as a case study for how new diagram types get created
+Mermaid added Wardley maps, Venn, Ishikawa, Tree View, Event Modeling, Cynefin, Railroad, Swimlane, Use Case, Agentflow, JSON and YAML diagrams between versions 11.13 and 13.0. The app recognizes and themes all of them. The [capability registry](mermaid-capability-registry.md) has the first version of each.
 
 ---
 
-## Gap Analysis Summary (April 2026 — 91-type catalog)
+## Gap Analysis Summary (April 2026, 91-type catalog)
+
+This is the count from April 2026. See the section above for what Mermaid has added since.
 
 - **Mermaid: Full support** — 22 types: flowchart, sequence, class, state, ER, gantt, pie, gitGraph, mindmap, timeline, quadrant, journey, block, sankey, xychart, requirement, C4 (x4), zenuml, packet, architecture, kanban, **wardley-beta**
 - **Mermaid: Partial / Emulatable** — 12 types: swimlane, decision tree, org chart, sitemap, activity diagram, component diagram, deployment diagram, dimensional model, WBS, stakeholder map, SWOT, data lineage
@@ -257,14 +252,14 @@ As of April 2026, Wardley Maps are now a native Mermaid diagram type (`wardley-b
 | Gap | Why it matters |
 |-----|----------------|
 | BPMN (ISO 19510) | Millions of practitioners. No text-diagram tool covers it. |
-| Use Case Diagram (UML) | Core UML. Extremely common in requirements engineering. |
-| Wardley Map | **Closed — shipped in v11.14.0.** |
+| Use Case Diagram (UML) | **Closed in Mermaid 12.0.** |
+| Wardley Map | **Closed in Mermaid 11.14.** |
 | Threat Model (STRIDE/DFD) | Security-first orgs. Growing with DevSecOps. |
 | Org Chart | Universal need. Every organization has one. |
 
 ### Medium-priority gaps
 
-Fishbone/Ishikawa, Value Stream Map, Venn Diagram, ArchiMate, DFD, Swimlane, Causal Loop Diagram, Service Blueprint, Data Lineage.
+Value Stream Map, ArchiMate, DFD, Causal Loop Diagram, Service Blueprint, Data Lineage. Mermaid has since added Ishikawa, Venn and Swimlane.
 
 ---
 

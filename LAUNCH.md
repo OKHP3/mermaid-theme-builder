@@ -65,7 +65,7 @@ What the tool does:
 
 Technically: React 19, Vite 8, TypeScript 7.1, Mermaid 13.0.0. Browser-only, no
 server or account, and no diagram content is sent anywhere. The hosted site records
-anonymous pageviews with Plausible. UI fonts load from Google Fonts. MIT licensed.
+anonymous pageviews with Plausible. Fonts load from Google Fonts. MIT licensed.
 
 Live: https://okhp3.github.io/mermaid-theme-builder/
 Source: https://github.com/OKHP3/mermaid-theme-builder
