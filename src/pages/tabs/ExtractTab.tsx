@@ -3,9 +3,11 @@ import { removeThemeSettings } from "@/lib/earlier-export";
 import { COLOR_LABELS, type Palette, type ThemeColor } from "@/lib/palettes";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { DiffView } from "@/components/DiffView";
+import { StyleFiles } from "@/components/StyleFiles";
 import { ExtractDiffHint } from "@/components/ExtractDiffHint";
 import { MermaidPreview } from "@/components/MermaidPreview";
 import { declaredCanvas } from "@/lib/legibility";
+import { applyEditedClassDefs, editableClassDefNames } from "@/lib/class-def-edits";
 import {
   extractTheme,
   makeExtractedPaletteId,
@@ -49,36 +51,8 @@ function labelForKey(key: string): string {
   return COLOR_LABELS[key] ?? key;
 }
 
-/**
- * Re-serialize a classDef entry back into `key:value,...` style string.
- * Only emits properties that are present (non-empty).
- */
-function serializeClassDef(def: ExtractedClassDef): string {
-  const parts: string[] = [];
-  if (def.fill) parts.push(`fill:${def.fill}`);
-  if (def.stroke) parts.push(`stroke:${def.stroke}`);
-  if (def.color) parts.push(`color:${def.color}`);
-  if (def.strokeWidth) parts.push(`stroke-width:${def.strokeWidth}`);
-  return parts.join(",");
-}
-
-/**
- * Replace every `classDef <name> <styles>` line in `code` with the edited
- * version from `edits`. Lines whose name is not in `edits` are left unchanged.
- */
-function applyEditedClassDefs(code: string, edits: Record<string, ExtractedClassDef>): string {
-  return code.replace(
-    /^(\s*classDef\s+)([A-Za-z_][\w-]*)(\s+[^\n]+)$/gm,
-    (match, prefix: string, name: string) => {
-      const edit = edits[name];
-      if (!edit) return match;
-      const serialized = serializeClassDef(edit);
-      return serialized ? `${prefix}${name} ${serialized}` : match;
-    }
-  );
-}
-
 interface ExtractTabProps {
+  workingSource?: string;
   onUseExtractedTheme: (palette: Palette, codeWithClassDefs?: string) => void;
   onSwitchTab: (tab: AppTab) => void;
   onShowToast: (msg: ReactNode) => void;
@@ -94,6 +68,7 @@ interface ExtractTabProps {
 type ExtractStatus = "idle" | "found" | "empty" | "no-vars";
 
 export function ExtractTab({
+  workingSource,
   onUseExtractedTheme,
   onSwitchTab,
   onShowToast,
@@ -108,19 +83,25 @@ export function ExtractTab({
   const [themeName, setThemeName] = useState("Extracted theme");
   const [copiedCode, setCopiedCode] = useState(false);
   const copyCodeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const editableClasses = useMemo(
+    () => (status === "idle" ? new Set<string>() : editableClassDefNames(pastedCode)),
+    [pastedCode, status]
+  );
+  const classDefs = useMemo(() => {
+    const definitions = new Map<string, ExtractedClassDef>();
+    for (const def of extracted?.classDefs ?? []) {
+      const edit = Object.hasOwn(editedClassDefs, def.name) ? editedClassDefs[def.name] : undefined;
+      definitions.set(def.name, { ...def, ...edit });
+    }
+    return [...definitions.values()];
+  }, [extracted, editedClassDefs]);
 
   const handleExtract = useCallback(() => {
-    const code = pastedCode.trim();
-    if (!code) return;
+    if (!pastedCode.trim()) return;
 
-    const result = extractTheme(code);
+    const result = extractTheme(pastedCode);
     const hasVars = Object.keys(result.themeVariables).length > 0;
     const hasDefs = result.classDefs.length > 0;
-
-    const defsMap: Record<string, ExtractedClassDef> = {};
-    result.classDefs.forEach((d) => {
-      defsMap[d.name] = { ...d };
-    });
 
     if (!hasVars && !hasDefs && result.sourceFormat === "none") {
       setExtracted(null);
@@ -133,14 +114,14 @@ export function ExtractTab({
     if (!hasVars && result.sourceFormat !== "none") {
       setExtracted(result);
       setEditedVars({});
-      setEditedClassDefs(defsMap);
+      setEditedClassDefs({});
       setStatus("no-vars");
       return;
     }
 
     setExtracted(result);
     setEditedVars({ ...result.themeVariables });
-    setEditedClassDefs(defsMap);
+    setEditedClassDefs({});
     setStatus("found");
   }, [pastedCode]);
 
@@ -152,7 +133,7 @@ export function ExtractTab({
     (name: string, prop: "fill" | "stroke" | "color", value: string) => {
       setEditedClassDefs((prev) => ({
         ...prev,
-        [name]: { ...prev[name], [prop]: value },
+        [name]: { ...prev[name], name, [prop]: value },
       }));
     },
     []
@@ -210,20 +191,21 @@ export function ExtractTab({
     if (!effectivePalette) return;
     const name = themeName.trim() || "Extracted theme";
     const finalPalette: Palette = { ...effectivePalette, name };
-    const hasClassDefs = Object.keys(editedClassDefs).length > 0;
+    const hasClassDefs = classDefs.length > 0;
     const codeForApply = hasClassDefs
-      ? applyEditedClassDefs(removeThemeSettings(pastedCode), editedClassDefs)
+      ? removeThemeSettings(applyEditedClassDefs(pastedCode, editedClassDefs))
       : undefined;
     onUseExtractedTheme(finalPalette, codeForApply);
     onShowToast(
       hasClassDefs
-        ? `Loaded "${name}" — ${Object.keys(editedClassDefs).length} classDef override${Object.keys(editedClassDefs).length !== 1 ? "s" : ""} applied to Apply tab code`
-        : `Loaded "${name}" — edit colors in the Apply or Compose tab`
+        ? `Loaded "${name}" and sent the diagram to Apply`
+        : `Loaded "${name}". Edit colors in Apply or Compose.`
     );
     onSwitchTab("apply");
   }, [
     effectivePalette,
     themeName,
+    classDefs.length,
     editedClassDefs,
     pastedCode,
     onUseExtractedTheme,
@@ -278,21 +260,28 @@ export function ExtractTab({
             Reverse-engineer a themed diagram
           </h2>
           <p className="text-xs text-muted-foreground mt-1 max-w-2xl">
-            Paste a Mermaid diagram that already has a theme applied. The tool reads the
-            <code className="mx-1 px-1 py-0.5 rounded bg-muted font-mono text-[10px]">
-              {"%%{init}%%"}
-            </code>
-            directive or YAML frontmatter, extracts every theme variable and classDef color into
-            editable swatches, then lets you load the result into Apply mode.
+            Extract a palette to reuse across diagrams, or separate this diagram into content and
+            style files. Your working diagram in Apply stays intact.
           </p>
         </div>
       )}
 
       {/* Input area */}
       <div className="space-y-3">
-        <label className="forge-eyebrow" htmlFor="extract-paste-area">
-          Paste your themed diagram
-        </label>
+        <div className="flex items-center gap-3 flex-wrap justify-between">
+          <label className="forge-eyebrow" htmlFor="extract-paste-area">
+            Paste your themed diagram
+          </label>
+          {workingSource?.trim() && !pastedCode && (
+            <button
+              type="button"
+              className="text-xs font-semibold underline underline-offset-4 py-1"
+              onClick={() => setPastedCode(workingSource)}
+            >
+              Use a copy from Apply
+            </button>
+          )}
+        </div>
         <textarea
           id="extract-paste-area"
           value={pastedCode}
@@ -330,6 +319,16 @@ export function ExtractTab({
           )}
         </div>
       </div>
+
+      {!embedded && (
+        <StyleFiles
+          source={pastedCode}
+          onExample={(text) => {
+            setPastedCode(text);
+            setStatus("idle");
+          }}
+        />
+      )}
 
       {status === "empty" && (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-5 space-y-3">
@@ -432,7 +431,11 @@ export function ExtractTab({
             </div>
           </div>
           {extracted.classDefs.length > 0 && (
-            <ClassDefList classDefs={editedClassDefs} onChange={handleClassDefChange} />
+            <ClassDefList
+              classDefs={classDefs}
+              editable={editableClasses}
+              onChange={handleClassDefChange}
+            />
           )}
         </div>
       )}
@@ -485,7 +488,11 @@ export function ExtractTab({
               </div>
 
               {extracted.classDefs.length > 0 && (
-                <ClassDefList classDefs={editedClassDefs} onChange={handleClassDefChange} />
+                <ClassDefList
+                  classDefs={classDefs}
+                  editable={editableClasses}
+                  onChange={handleClassDefChange}
+                />
               )}
 
               {/* Theme name + use action */}
@@ -604,20 +611,25 @@ export function ExtractTab({
 }
 
 interface ClassDefListProps {
-  classDefs: Record<string, ExtractedClassDef>;
+  classDefs: ExtractedClassDef[];
+  editable: Set<string>;
   onChange: (name: string, prop: "fill" | "stroke" | "color", value: string) => void;
 }
 
-function ClassDefList({ classDefs, onChange }: ClassDefListProps) {
-  const entries = Object.values(classDefs);
-  if (entries.length === 0) return null;
+function ClassDefList({ classDefs, editable, onChange }: ClassDefListProps) {
+  if (classDefs.length === 0) return null;
 
   return (
     <div>
       <p className="forge-eyebrow mb-3">Extracted class colors</p>
       <div className="rounded-lg border border-border bg-card divide-y divide-border">
-        {entries.map((def) => (
-          <ClassDefRow key={def.name} def={def} onChange={onChange} />
+        {classDefs.map((def) => (
+          <ClassDefRow
+            key={def.name}
+            def={def}
+            editable={editable.has(def.name)}
+            onChange={onChange}
+          />
         ))}
       </div>
       <p className="text-[10px] text-muted-foreground mt-1.5 leading-snug">
@@ -630,11 +642,15 @@ function ClassDefList({ classDefs, onChange }: ClassDefListProps) {
 
 interface ClassDefRowProps {
   def: ExtractedClassDef;
+  editable: boolean;
   onChange: (name: string, prop: "fill" | "stroke" | "color", value: string) => void;
 }
 
-function ClassDefRow({ def, onChange }: ClassDefRowProps) {
-  const hasColors = def.fill !== undefined || def.stroke !== undefined || def.color !== undefined;
+function ClassDefRow({ def, editable, onChange }: ClassDefRowProps) {
+  const colors = (["fill", "stroke", "color"] as const).flatMap((key) => {
+    const value = def[key];
+    return value === undefined ? [] : [{ key, value }];
+  });
 
   return (
     <div className="px-3 py-2.5 space-y-0.5">
@@ -646,25 +662,25 @@ function ClassDefRow({ def, onChange }: ClassDefRowProps) {
           </span>
         )}
       </div>
-      {hasColors ? (
+      {colors.length > 0 ? (
         <div className="space-y-0">
-          {def.fill !== undefined && (
-            <ColorSwatch
-              color={{ key: `${def.name}.fill`, label: "fill", value: def.fill }}
-              onChange={(_key, val) => onChange(def.name, "fill", val)}
-            />
+          {colors.map(({ key, value }) =>
+            editable ? (
+              <ColorSwatch
+                key={key}
+                color={{ key: `${def.name}.${key}`, label: key, value }}
+                onChange={(_key, val) => onChange(def.name, key, val)}
+              />
+            ) : (
+              <p key={key} className="text-xs font-mono text-muted-foreground">
+                {key}: {value}
+              </p>
+            )
           )}
-          {def.stroke !== undefined && (
-            <ColorSwatch
-              color={{ key: `${def.name}.stroke`, label: "stroke", value: def.stroke }}
-              onChange={(_key, val) => onChange(def.name, "stroke", val)}
-            />
-          )}
-          {def.color !== undefined && (
-            <ColorSwatch
-              color={{ key: `${def.name}.color`, label: "color", value: def.color }}
-              onChange={(_key, val) => onChange(def.name, "color", val)}
-            />
+          {!editable && (
+            <p className="text-[10px] text-muted-foreground">
+              This definition is read-only because a single color cannot be identified safely.
+            </p>
           )}
         </div>
       ) : (

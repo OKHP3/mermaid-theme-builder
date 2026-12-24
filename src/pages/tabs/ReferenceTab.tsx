@@ -316,6 +316,17 @@ export function ReferenceTab({
         onShowProfileDetails={onShowProfileDetails}
       />
       <div className="flex-1 overflow-y-auto">
+        <p className="px-4 py-3 text-xs text-foreground border-b border-border">
+          <a
+            href={`${import.meta.env.BASE_URL}guide/`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold underline underline-offset-2"
+          >
+            Visual guide (opens in a new tab)
+          </a>{" "}
+          · Try a complete example, choose an export or brief an agent.
+        </p>
         <details
           ref={classLibraryRef}
           className="group border-b border-border"

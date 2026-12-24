@@ -1,5 +1,16 @@
 ## [Unreleased]
 
+### Added
+- Open the visual guide from Reference. Practice with a revision loop, choose a file format and copy a short task for an agent.
+- Start a new theme with neutral colors and default settings, independent of the current palette.
+- Separate a diagram into content and style files in Extract. Edit hex colors visually, compare the content with the styled result and rejoin a matching pair.
+- Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
+
+### Fixed
+- Keep the guide and other secondary pages out of the offline app shell cache.
+- Check the diagram declaration when planning document themes. Flowchart nodes named `bpmn-beta` stay eligible, and BPMN timers keep their original source.
+- Edit individual class colors without rebuilding entire declarations. Preserve widths, dashes, opacity, comments and other properties. Show ambiguous definitions as read-only.
+
 ---
 
 ## [Unreleased]

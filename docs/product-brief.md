@@ -9,7 +9,11 @@
 
 ## What it is
 
-Mermaid Theme Builder is a fully static, browser-only visual governance utility for Mermaid diagrams. It helps you define a visual governance profile once, apply it to existing Mermaid code, preview the result, and export the themed diagram or a reusable prompt scaffold — so your LLM-generated diagrams stay on-brand.
+**Change the style without asking anyone to redraw the diagram.**
+
+Jamie Hill started Mermaid Theme Builder after noticing how often a request for more consistent colors changed a diagram that already explained the process correctly. He wanted diagrams from different AI assistants and different authors to look like parts of the same publication. The author should be able to approve the content once and keep it through the next visual revision.
+
+The design borrows from the separation of HTML and CSS. Keep a diagram as Mermaid text, maintain its visual choices independently, and bring them together for preview or publication. The Builder is an independent fan project made in appreciation of Knut, Andrew and the Mermaid team. Mermaid supplies the notation and renderer. The Builder helps authors choose, inspect and reuse a visual style.
 
 The app has no accounts and sends no diagram content anywhere. The hosted site records anonymous pageviews with Plausible.
 
@@ -19,13 +23,15 @@ The app has no accounts and sends no diagram content anywhere. The hosted site r
 
 ## The problem it solves
 
-AI assistants (ChatGPT, Claude, Gemini, Cursor, etc.) generate Mermaid diagrams constantly. They generate valid diagrams but almost never with correct, consistent styling. The `%%{init}%%` theme directive is underused, rarely documented, and frequently hallucinated.
+Consider a draft that returns to its author when a review fails. The return arrow, its direction, the condition on it and the person responsible all carry meaning. A request to change orange to blue should never turn that loop into a one-way approval.
+
+The [original essay](https://overkillhill.com/writings/first-diagram-is-a-liar/), [Diagram Truth workbench](https://overkillhill.com/projects/diagram-truth/) and [project archive](https://github.com/OKHP3/first-diagram-is-a-liar) explain why this matters. A polished diagram still needs an author to check what it claims. A file comparison can establish what changed in the text. Only someone who understands the process can judge whether the text describes it faithfully.
 
 Mermaid Theme Builder gives you:
 
-1. A reusable governance profile expressed as a `%%{init}%%` block
-2. A way to apply that profile to any Mermaid diagram in one click
-3. A "Prompt Scaffold" export that teaches your AI assistant to maintain the profile in future diagrams
+1. **An independent design.** Start from scratch with neutral defaults or choose a preset. Adjust colors and typography visually. Try the theme on samples and on a copy of the diagram in Apply.
+2. **Two kinds of reuse.** Save a complete theme for a collection of diagrams. Keep diagram-specific rules in a [paired style file](style-files.md) when they refer to particular classes, nodes or edges.
+3. **A publishing step.** Preview the result, review the chosen renderer, and combine the parts into ordinary Mermaid. The optional prompt scaffold can carry a style into a later request without copying the working diagram.
 
 ---
 

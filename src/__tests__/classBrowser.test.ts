@@ -248,7 +248,7 @@ describe("ClassBrowser — supportsClassDef={true} (active state)", () => {
     const html = render({ supportsClassDef: true });
     const start = html.indexOf('title="Click to copy :::primary"');
     const button = html.slice(start, html.indexOf("</button>", start));
-    expect(button).toContain('class="sr-only">Copy usage ');
+    expect(button).toContain('class="sr-only">Copy usage </span>');
     expect(button).toContain("Primary node style");
     expect(button).toContain(":::primary");
     expect(button).not.toContain("aria-hidden");

@@ -1,8 +1,20 @@
 # Tab Instructions
 
-High-level user instructions for each tab in Mermaid Theme Builder.
+Use this reference for control names and step-by-step instructions. Start with
+the [visual guide](visual-guide.md) for worked examples or the
+[agent quickstart](agent-quickstart.md) for the command-line workflow.
+The [Compose](../examples/tab-instructions-compose.mmd) and
+[Apply](../examples/tab-instructions-apply.mmd) flowcharts are also available as
+copyable Mermaid examples.
 
-Instruction diagrams: `examples/tab-instructions-compose.mmd` · `examples/tab-instructions-apply.mmd`
+| What you want to do | Where to start |
+|---|---|
+| Apply a theme to Mermaid source | **Apply** |
+| Review several Mermaid blocks in a Markdown chapter | **Apply → Theme a document** |
+| Reuse colors from an already styled diagram | **Extract → Extract theme** |
+| Keep diagram-specific styling in a separate file | **Extract → Separate style** |
+| Build a reusable theme and try it on a sample or your own diagram | **Compose** |
+| Find examples or check what a renderer supports | **Examples** or **Reference** |
 
 ---
 
@@ -15,19 +27,20 @@ Instruction diagrams: `examples/tab-instructions-compose.mmd` · `examples/tab-i
 ### 1. Start in Compose
 
 Open the Compose tab to build a new theme or refine an existing one.
-All theme-building controls live here: palette selection, look, colors, and typography.
+Choose a starting palette, set the look, and adjust colors and typography here.
 
 ### 2. Choose a Starting Palette
 
-Select a palette from the top bar — brand palettes (OKHP3, Glee-fully, AskJamie),
-utility palettes (Ocean Depth, Forest Sage, Slate Ember, Violet Mist), or a saved
-custom palette. Press **Add** to create a new theme.
+Select a built-in palette or saved theme from the theme bar. Choose
+**Start from scratch** to begin with neutral colors and default settings.
+**Add My Theme workspace** starts with a copy of the active theme.
 
 - To reuse an existing theme, use **Import Theme → Import from JSON** to load a
   `.theme.json` or `.palette-bundle.json` file.
 - To pull colors from a diagram you already have, use **Import Theme → Extract Theme**
-  and paste the styled Mermaid code — the app reads the `%%{init}%%` block and
-  populates the controls automatically.
+  and paste the styled Mermaid code, or use the dedicated **Extract** tab.
+  Keep any node or edge styling you need with the original diagram or in a
+  [paired style file](style-files.md).
 
 ### 3. Name the Theme
 
@@ -85,19 +98,21 @@ Enter any valid CSS font-family value for a custom typeface.
 
 ### 8. Review Typography Hierarchy
 
-The app enforces readable hierarchy: child tiers cannot be set larger than their
-parent tiers. A **warning badge** appears on any tier that violates its parent's size.
+The typography controls warn when a child tier is larger than its parent.
 
 - Confirm Title > Subgraph > Nested Subgraph > Node Label > Edge Label
 - Resolve any hierarchy warnings before exporting
 
-### 9. Preview the Sample Diagram
+### 9. Preview a Sample or Your Own Diagram
 
-The right panel renders a live sample diagram using the active theme. Use the
-diagram-type picker above the preview to test the theme across different families:
-Flowchart, Sequence, Class, Gantt, ER, and more.
+Use **Preview diagram** to pick a sample and watch the preview update as you
+edit the theme. For your own work, put one complete diagram in **Apply** and
+select **Current Apply diagram**. The preview picker leaves your Apply source
+in place. On a phone, switch between **Theme** and **Preview**.
 
-All color and typography changes update the preview in real time — no manual refresh needed.
+Use **Compare samples** to check several families. The Markdown and prompt
+actions in **Export Theme** still use their sample content when you preview your
+own diagram.
 
 ### 10. Check Renderer Compatibility
 
@@ -131,9 +146,10 @@ Open **Export Theme** and choose the output you need:
 
 ### 12. Copy or Export the Theme Contract
 
-Copy or download the chosen output format for use outside the app.
-The theme contract captures every color token, typography tier, and look setting
-needed to reproduce the theme in any Mermaid environment.
+Use **Save a copy** to keep a separate theme in your browser, **Export JSON**
+to take it with you, or **Use theme** to return to Apply. A complete theme
+stores reusable settings, including the palette, typography, look, renderer,
+and output format. Check those settings in the destination before publishing.
 
 ### 13. Use the Theme Elsewhere
 
@@ -152,84 +168,83 @@ Paste or import the exported theme into:
 
 **Apply a Theme to an Existing Mermaid Diagram**
 
-> **Lifecycle modes:** Apply, Repair, Export — use this tab to apply a governance profile to existing Mermaid code, diagnose and repair rendering issues, and export the styled result.
-
 ### 1. Start in Apply
 
-Open the Apply tab to style a diagram you already have.
-
-For a Markdown document, choose **[Theme a document](document-themes.md)**.
-Paste the chapter into the dialog and select **Check diagrams**. Compare
-the previews and include only the changes you want. Save the Markdown,
-report or reusable style brief before closing.
-
-The active palette from the Compose tab is applied automatically — switch palettes
-in the top bar at any time to re-theme without re-pasting your code.
+Open **Apply** to style a diagram you already have. The active theme applies
+automatically. Switch themes without pasting the diagram again. If you need
+to keep the prose and fences around several diagrams, use
+[Theme a document](#theme-a-markdown-document) instead.
 
 ### 2. Paste Mermaid Source Code
 
-Drop raw Mermaid diagram code into the editor panel on the left.
-Multi-diagram files are supported: a **Diagram** selector appears above the editor
-when more than one diagram is detected in the pasted content.
+Paste raw Mermaid code into the editor. When Apply finds more than one diagram,
+use the diagram selector to check which one you are previewing and exporting.
+**Paste next diagram** focuses and selects the current source for replacement.
 
 ### 3. Detect the Diagram Family
 
-The app automatically identifies the diagram type from the syntax:
-Flowchart, Sequence, Class, Gantt, Timeline, ER, State, Pie, Quadrant, C4, Block, and more.
+The app detects the diagram family from the source. This includes flowcharts,
+sequence diagrams, class diagrams, Gantt charts, and other registered families.
+Native `bpmn-beta` syntax needs the separate BPMN plugin. Use a host that has
+that plugin for native BPMN diagrams.
 
 The detected family controls:
 
 - which theme variables are applied
-- which export options are available
+- how the theme applies to families that support different styling controls
 - which compatibility advisories are shown
 
 ### 4. Review Detection Results
 
-The detection header shows the identified family name and confidence level.
-If auto-detection is wrong, use the **family override** selector to set it manually.
+The detection header shows the diagram family. If it is wrong, use the family
+override selector to change how the theme is applied.
 
 Check for any immediate input diagnostics:
 
-- **Existing `%%{init}%%` directive:** the app warns that its block will be replaced
+- **Existing settings** may contain theme values that Apply replaces. Review the
+  warning for unreadable settings before copying the result.
 - **Non-printable characters:** flagged as potential render failures
 - **Long labels:** warned as likely to overflow in constrained renderers
 
 ### 5. Choose an Active Theme
 
-Select which palette or custom theme to apply using the palette bar at the top.
-The themed output updates immediately when the palette changes — no need to re-paste.
+Choose a built-in palette or saved theme. The themed output updates as you switch.
 
 ### 6. Apply the Theme
 
-The app generates a themed version of your diagram by prepending a `%%{init}%%`
-directive block containing all active color tokens, typography settings, and look
-configuration. For supported diagram families, `classDef` style blocks are appended.
-Your diagram's title, layout, curve, and other settings are kept.
+Choose where you plan to publish. Apply generates an init directive or YAML
+front matter using the selected output format. The destination may recommend a
+format. You can change it in the export toolbar.
+
+Apply replaces theme settings and keeps readable author settings where the
+chosen format and renderer support them. Review **Diff** for changes to the
+header or declaration. Existing `classDef`, `class`, `style`, and `linkStyle`
+statements can still control individual elements after a theme is applied.
+The optional badge adds a node to flowcharts.
 
 ### 7. Preview the Themed Diagram
 
 The preview panel renders the fully styled diagram live. Zoom, pan, and fit-to-window
 controls are available in the bottom-right corner of the preview.
 
-Switch between view modes using the tabs above the preview:
+Use the tabs above the preview to compare the source and the styled output.
 
 | Mode | Shows |
 |---|---|
-| **Original** | Raw pasted input, unstyled |
+| **Original** | The diagram with the styling already in the input |
 | **Themed** | Rendered diagram with active theme applied |
-| **Diff** | Unified line diff — green for added init/classDef lines, red for removed |
-| **Code** | Syntax-highlighted themed source, ready to copy |
+| **Diff** | Line-by-line changes between the source and generated code |
+| **Code** | Styled source with **Edit** and **Reset** controls |
 
 ### 8. Compare Original and Themed Output
 
-Use **Diff** mode to review exactly what the theme engine added to your diagram:
+Review the added and removed lines in **Diff**. Switch between **Original** and
+**Themed** to check that the diagram still communicates what you intended.
 
-- Green lines — added `%%{init}%%` directive and `classDef` blocks
-- Red lines — any lines replaced or removed
-- Line numbers and change counts shown throughout
-
-Use **Original** and **Themed** side-by-side mental comparison to confirm the
-visual result matches intent before exporting.
+In **Code**, use **Edit** to make a one-off change to copied or downloaded
+Mermaid and Markdown. **Reset** restores the generated output. For changes
+that should also appear in previews, image downloads, or the separate
+**Live Editor** handoff, edit the input diagram or theme instead.
 
 ### 9. Review Compatibility Advisories
 
@@ -238,7 +253,11 @@ The advisory banner surfaces warnings specific to the detected family and active
 - **Renderer limitations:** e.g., the destination's Mermaid is too old for this diagram type
 - **Classes:** a **No classDef** badge appears for types that have no classes
   (e.g., Sequence diagrams)
-- **Legibility:** theme color pairs that miss WCAG AA
+- **Legibility** measures rendered text against the selected preview background.
+  Open **Contrast details** to find failing or unmeasured labels. Enable
+  **Outline low-contrast labels** to find failing labels in the preview. A passing
+  count covers measured labels only. A local preview cannot establish destination
+  compatibility or full accessibility.
 
 ### 10. Repair or Adjust if Needed
 
@@ -252,9 +271,8 @@ If advisories indicate risk, go back and fix before exporting:
 
 ### 11. Copy Styled Mermaid Code
 
-Click **Copy Styled Code** to copy the full themed Mermaid source — the original
-diagram with the `%%{init}%%` directive and any `classDef` blocks prepended.
-This is the output to paste directly into any Mermaid-rendering environment.
+Choose **Copy code** in the workspace or **Styled Code** in the export
+toolbar. Paste the result into the intended Mermaid host, then check it there.
 
 ### 12. Export Markdown Bootstrap
 
@@ -267,25 +285,23 @@ Paste this directly into GitHub README files, Notion pages, or any Markdown doc.
 
 ### 13. Export AI Prompt Scaffold
 
-Use **Copy Prompt Scaffold** or **Download → .txt** to export a structured
-instruction scaffold for AI assistants. The scaffold includes:
+Use **Prompt Scaffold** or **Download → .txt** for instructions you can give
+an assistant. The scaffold can include the following material.
 
 - Active theme directive in the format chosen (Canonical, Markdown, Minified, or JSON)
 - Diagram family and renderer context
 - `classDef` block if the family supports it
 - Renderer-specific constraint notes when a target is selected
 
-Paste into ChatGPT, Claude, Copilot, Gemini, or Perplexity to generate new diagrams
-that match the active theme out of the box.
+Give the scaffold to your assistant before asking for new diagrams. Review the
+result for both style and meaning. See the [agent quickstart](agent-quickstart.md)
+for a local script workflow.
 
 ### 14. Open in Mermaid Live Editor
 
-Click the **Live Editor** button to open `mermaid.live` with the themed code
-pre-loaded. Use this to:
-
-- Validate the themed output renders correctly
-- Make fine-grained manual edits in the Mermaid Live interface
-- Share a live-rendering permalink with teammates
+**Live Editor** opens `mermaid.live` with generated themed code in the editor
+link. Use it to test that host or make further edits there. Share the link only
+if the diagram can be shared outside the app.
 
 ### 15. Use in Target Documentation
 
@@ -296,6 +312,46 @@ Paste or import the final styled diagram into the destination:
 - **Obsidian:** Mermaid code block. Since version 1.15 it takes only series colors from the theme
 - **Documentation sites:** GitBook, Docusaurus, MkDocs, Confluence, and others
 - **Project pages:** any platform that renders fenced Mermaid code blocks
+
+---
+
+## Theme a Markdown Document
+
+Open **Apply → Theme a document**. Paste Markdown with Mermaid fences, or use
+**Try an example**. Choose **Document destination** and select **Check diagrams**.
+Use **Needs attention** and **Preview change** to review individual blocks.
+Check **Include** only after reviewing a proposed change. The dialog keeps
+incompatible blocks unchanged and requires a decision for unverified changes.
+
+- **Save Markdown** exports your chapter with the selected edits.
+- **Save report** exports decisions and local contrast measurements without the
+  diagram source or labels.
+- **Save style brief** exports reusable theme settings for the selected families.
+- **Save original text** keeps your working Markdown before applying proposed edits.
+
+Editing the source or changing the destination invalidates the previous review.
+Choose **Close** or press Escape to leave the dialog and discard its working copy.
+See [document themes](document-themes.md) for the full workflow and file limits.
+
+---
+
+## Extract Tab
+
+Paste a styled diagram or choose **Use a copy from Apply**. Choose **Extract theme**
+to recover theme colors and edit supported class colors. Review the **Re-themed**
+preview or **Diff** before copying or choosing **Use extracted theme in Apply tab**.
+
+Choose **Separate style** to keep the content and its diagram-specific style in a
+pair of files. **Try a styled example** gives you a flowchart to practice on.
+Switch between **Content only** and **With style**, then open **Inspect both files**.
+Use **Save content** and **Save style file** to keep the pair. Use
+**Save combined Mermaid** when you need one file a Mermaid host can render.
+
+To restore the pair, paste the saved diagram content, select **Rejoin files**,
+paste the matching JSON, and choose **Check and rejoin**. Save the combined output
+before changing tabs. Keep both files private when the original diagram is private.
+The style file can contain node IDs, class names, URLs, and original settings.
+See [style files](style-files.md) for the round trip and its limits.
 
 ---
 
@@ -321,7 +377,7 @@ takes the theme (High or Medium), and its Notation Compliance rating.
 
 ### 2. Search by Name or Type
 
-Type in the search box above the sidebar to filter examples by:
+Use **Search examples** above the sidebar to filter the catalog.
 
 - Diagram name (e.g., "Overkill")
 - Family name (e.g., "sequence")
@@ -422,3 +478,20 @@ The Diagram Family Inventory and the note in Apply use the same labels:
 - **Native:** Mermaid draws this diagram type
 - **Stable / Beta:** whether Mermaid may still change the syntax
 - **High / Medium:** how much of the diagram takes the theme
+
+---
+
+## Keyboard and Phone Controls
+
+- Press Tab from the page to focus **Skip to main content**, then press Enter.
+- In the preview tabs, Left and Right Arrow switch views. Home goes to **Original**
+  and End goes to **Code**. Enter code-editing mode with **Edit**.
+- With a theme choice focused, the arrow keys and Home or End select another
+  visible theme. Those keys retain their normal behavior in search and rename
+  fields. See [theme keyboard safety](theme-keyboard-safety.md) for focus recovery.
+- Ctrl+Shift+C on Windows and Linux or Cmd+Shift+C on Mac copies styled code
+  when focus is outside an editor or other text field.
+- On a phone, use **Theme**, **Preview**, and **Code** in Apply to work in one
+  pane at a time. Compose has **Theme** and **Preview** views.
+- Escape closes **Theme a document** and returns focus to its opening button.
+  Save any work you want to keep before closing.

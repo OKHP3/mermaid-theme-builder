@@ -2,19 +2,46 @@
 
 **Last reviewed:** 2026-12-24 for Mermaid Theme Builder 0.16.1 and Mermaid 13.0.0.
 
-This guide shows how Mermaid Theme Builder works, in pictures first. It is
-written for people using the app. If you are an AI agent, or you are setting one
-up, read [`agent-quickstart.md`](agent-quickstart.md) instead.
+In the development build, open **Reference → Visual guide** for the
+[interactive lessons](../public/guide/index.html). In a checkout, open that file
+in a browser. Choose **Print / PDF** for an eight-page field guide. The public
+app can be on an earlier build. Check the version in its header.
+
+For automation, see the [agent quickstart](agent-quickstart.md) and
+[short instructions](../public/llms.txt).
 
 > Mermaid Theme Builder is a personal OverKill Hill P3 project by Jamie Hill.
 > It is not affiliated with Builders FirstSource, BFS, Mermaid, Mermaid Chart,
 > Mermaid.ai, or any third-party brand represented by user-entered colors.
 
-Every diagram on this page was styled by the theme engine in this repository:
-the Overkill Hill P3 palette, the GitHub destination, and the single-line
-directive format. The fenced block under each picture is its full source.
+## Try a revision loop
 
-**Open the app:** <https://okhp3.github.io/mermaid-theme-builder/>
+Copy these four lines into **Diagram code** in [Apply](https://okhp3.github.io/mermaid-theme-builder/#apply).
+Keep your original if you are replacing another diagram.
+
+```text
+flowchart LR
+  A[Draft] --> B{Ready?}
+  B -->|Yes| C[Publish]
+  B -->|Revise| A
+```
+
+Choose **Ocean Depth**, **GitHub** and **Classic**. Follow Yes forward to
+Publish and Revise back to Draft. Switch to Forest Sage. The colors change,
+and both arrows should still leave the decision.
+
+![Ocean Depth with a Yes path to Publish and a Revise path back to Draft](../public/guide/ocean.jpg)
+
+![Forest Sage with the same three nodes and three arrows](../public/guide/forest.jpg)
+
+- **To reuse the look**, open Compose, choose **Current Apply diagram** in
+  the preview picker and **Compare samples**. Save a copy and export JSON.
+- **To preserve local styles**, try the [paired-file exercise](style-files.md).
+  Keep the matching files together. Save the combined diagram to share it.
+- **To review a chapter**, copy the raw [practice Markdown](../public/guide/review.md)
+  into **Apply → Theme a document**. Choose GitHub and **Check diagrams**.
+  The recorded destination check in this build leaves the JSON appendix alone.
+  Confirm only the flowchart gets a new header. [See the review screen](../public/guide/document.jpg).
 
 ---
 
@@ -23,7 +50,7 @@ directive format. The fenced block under each picture is its full source.
 A Mermaid diagram has two parts that usually get tangled together: what it
 says, and how it looks. Mermaid Theme Builder keeps them apart. You write or
 paste the content. You choose a saved theme and say where the diagram will be
-shown. The engine joins them and hands back code you can paste anywhere.
+shown. The engine combines those choices into code for the selected destination.
 
 ```mermaid
 %%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#6e7a90", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "nodeTextColor": "#e5e7eb", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
@@ -47,7 +74,9 @@ flowchart LR
   out --> docs
 ```
 
-Nothing leaves your browser. There is no account, no upload, and no AI call.
+Diagram processing stays in the browser. The app also loads fonts and site
+analytics. Opening **Live Editor** sends diagram code to an external service.
+Keep private diagrams local and review exported files before sharing.
 
 ---
 
@@ -68,7 +97,7 @@ flowchart LR
   compose[Compose tab]
   extract[Extract tab]
   scaffold[Prompt Scaffold export]
-  bpmn[BPMN for Mermaid first,<br/>then the Apply tab]
+  bpmn[BPMN for Mermaid or<br/>a host with its plugin]
   examples[Examples tab]
   reference[Reference tab]
   start --> h1 --> apply
@@ -85,8 +114,10 @@ flowchart LR
 | A diagram with default styling | **Apply** | The same diagram in your theme |
 | No theme of your own yet | **Compose** | A saved theme you can reuse |
 | A styled diagram whose look you want | **Extract** | That look as an editable theme |
+| A diagram to restyle without reauthoring it | **Extract → Separate style** | [Paired content and style files](style-files.md) and a combined Mermaid export |
+| Your own diagram to test while designing a theme | **Compose → Preview diagram → Current Apply diagram** | A live preview using a copy of the diagram in Apply |
 | An AI assistant that drifts off style | **Prompt Scaffold** export | A thread opener that states your rules |
-| A business process to draw | [BPMN for Mermaid](https://okhp3.github.io/mermaid-diagram-bpmn/), then **Apply** | A process diagram in your theme |
+| A native `bpmn-beta` process | [BPMN for Mermaid](https://okhp3.github.io/mermaid-diagram-bpmn/) or a host with the plugin | A process diagram rendered by the BPMN plugin. Document review keeps native BPMN source unchanged. |
 | No diagram at all | **Examples** | A working sample for any supported family |
 | A question about a destination | **Reference** | What that destination can and cannot render |
 
@@ -136,8 +167,8 @@ flowchart TD
 2. **Apply.** Paste Mermaid code. The app detects which of 35 diagram families
    it is, you choose where it will be shown, and the preview updates as you go.
    Compare it with the original before you copy anything.
-3. **Check.** Every preview carries an AA badge. Green means every measured
-   label meets WCAG AA contrast. Red means at least one does not.
+3. **Check.** Open the contrast badge. Check failures and unmeasured labels.
+   A result of **Contrast n/a** leaves readability unverified.
 4. **Export.** Copy **Styled Code**, **Markdown**, or a **Prompt Scaffold** from
    the toolbar, or use the Download menu for eight file formats.
 
@@ -163,8 +194,7 @@ flowchart LR
 ```
 
 Apply replaces the theme at the top of your code. Your title, layout and other
-settings stay, and your nodes, edges and labels come back exactly as you wrote
-them. Two lines can differ:
+supported settings stay. Review the diff for normalized settings and these changes.
 
 - The first line may take the name that the destination's Mermaid knows, such as
   `sankey-beta` for `sankey`, or `ishikawa` for `fishbone`.
@@ -174,8 +204,9 @@ them. Two lines can differ:
 One consequence is worth knowing. If the code you paste already has hard-coded
 `style`, `linkStyle` or `classDef` lines, those lines stay, and Mermaid lets
 them win over any theme. A diagram that refuses to change color usually has
-some. Remove them in the Code view, or use **Extract** to pull the old theme
-block out first.
+some. Inspect them with **Extract → Separate style**. **Code → Edit** overrides
+text exports. To change the picture, edit the source in Apply or adjust the
+active theme, then preview it again.
 
 ---
 
@@ -185,9 +216,9 @@ block out first.
 %%{init: {"theme": "base", "look": "classic", "layout": "dagre", "fontFamily": "DM Sans, system-ui, sans-serif", "themeVariables": {"primaryColor": "#111827", "primaryTextColor": "#e5e7eb", "primaryBorderColor": "#c46a2c", "lineColor": "#c46a2c", "secondaryColor": "#181f26", "secondaryTextColor": "#e5e7eb", "secondaryBorderColor": "#c46a2c", "tertiaryColor": "#1c3a34", "tertiaryTextColor": "#e5e7eb", "tertiaryBorderColor": "#c46a2c", "textColor": "#6e7a90", "background": "#111827", "mainBkg": "#111827", "nodeBorder": "#c46a2c", "clusterBkg": "#0d1117", "titleColor": "#c46a2c", "edgeLabelBackground": "#181f26", "nodeTextColor": "#e5e7eb", "fontFamily": "DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial"}}}%%
 flowchart LR
   render[Preview renders]
-  measure[Every label is measured<br/>against what is painted behind it]
+  measure[Check measurable labels<br/>against painted backgrounds]
   badge{AA badge}
-  done([Readable])
+  done([Check remaining labels and host])
   details[Contrast details:<br/>each pairing and its ratio]
   outline[Outline low-contrast labels]
   grid[Compose contrast grid]
@@ -233,12 +264,12 @@ the label measurements without sharing the diagram text.
 | Paste a styled diagram into a doc or repo | **Styled Code** | Choose the destination first. It sets the directive format. |
 | Hand someone a diagram with its palette listed | **Markdown** | Fenced code block plus palette reference |
 | Keep an AI assistant on style | **Prompt Scaffold** | Paste it as the first message of the thread |
-| Put a picture in a slide or email | `.svg` or `.png` | Rendered by the same preview you saw |
+| Put a picture in a slide or email | `.svg` or `.png` | Check the downloaded image. One-off edits in Code apply to text exports. |
 | Move a theme to another browser or person | `.theme.json` | Import it from the theme library |
-| Back up every theme | `.bundle.json` | Saved themes only, no diagram text |
-| Recolor every Mermaid 13 diagram on a site | `.css` | A page theme, with an optional dark mode |
+| Back up saved themes | **Library backup** | Excludes diagram text and drafts. A palette bundle omits full theme settings. |
+| Theme a page you control | `.css` | Check the renderer and page styles at the destination. |
 
-| Destination | Recommended format | Looks that render |
+| Destination | Recommended format | Look guidance in this build |
 |---|---|---|
 | mermaid.live | YAML frontmatter | Classic, Neo, Hand-Drawn |
 | GitHub | YAML frontmatter | Classic, Neo, Hand-Drawn |
@@ -278,7 +309,8 @@ flowchart TD
   dest([Your docs, repos and wikis])
   liar -. explains .-> bpskill
   bpskill --> pns --> bpmn
-  bpmn -- diagram source --> mtb
+  mtb -. visual settings for a plugin host .-> bpmn
+  bpmn -- rendered process --> dest
   mtb -- styled source --> dest
   skillz -. distributes .-> bpskill
   skillz -. distributes .-> mtb
@@ -291,8 +323,9 @@ flowchart TD
 | Mermaid Theme Builder | Decide how diagrams look, once, and keep them readable | [App](https://okhp3.github.io/mermaid-theme-builder/) |
 | Skillz | Give AI agents the same methods as reusable skills | [Catalog](https://okhp3.github.io/skillz/) |
 
-Each project works alone. Together they take a process from a conversation to
-a diagram that reads the same wherever it is shown. More detail is in
+Each project works alone. A plugin host can combine visual settings with its
+own BPMN source. An ordinary flowchart cannot stand in for native BPMN
+semantics without a modeling decision. More detail is in
 [`okhp3-visual-language-stack.md`](okhp3-visual-language-stack.md).
 
 ---
