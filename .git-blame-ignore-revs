@@ -1,0 +1,5 @@
+# Commits that only change formatting.
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Renormalize 48 files to LF
+e348278a8007dcc114a2e9dfac07ba5455c01c35

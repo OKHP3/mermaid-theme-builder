@@ -1,2 +1,21 @@
+# Store text with LF in the repository on every platform. Work on this
+# repository happens on Windows and macOS; without this, CRLF files reach the
+# index and the same content hashes differently between machines.
+* text=auto eol=lf
+
 *.sh text eol=lf
 /pnpm-workspace.yaml text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary
+*.zip binary
