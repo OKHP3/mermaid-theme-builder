@@ -2,6 +2,13 @@
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- Send agents that need BPMN to skills that exist. The theme builder skill named `okhp3-bpmn-for-mermaid`, which was never published. It now names `okhp3-visual-process-modeling` and `okhp3-mermaid-bpmn`. A test checks the skill names in every skill.
+
+---
+
 ## [0.16.1] - 2026-12-24
 
 ### Added

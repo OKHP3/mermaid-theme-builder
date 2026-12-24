@@ -26,6 +26,21 @@ describe("references of the agent skills", () => {
     expect(read(file)).not.toMatch(/TOC for Phase|Phase \d (authoring|deliverable)/);
   });
 
+  it.each(readdirSync("skills").filter((name) => name.startsWith("okhp3-")))(
+    "%s names only skills that exist",
+    (skill) => {
+      // Published in OKHP3/skillz, from there or from OKHP3/mermaid-diagram-bpmn.
+      const elsewhere = [
+        "okhp3-artifact-validation",
+        "okhp3-skill-foundry",
+        "okhp3-visual-process-modeling",
+      ];
+      const known = [...elsewhere, ...readdirSync("skills")];
+      const named = read(join("skills", skill, "SKILL.md")).match(/okhp3-[a-z][a-z-]*[a-z]/g) ?? [];
+      expect(named.filter((name) => !known.includes(name))).toEqual([]);
+    }
+  );
+
   it("lists every diagram type of this Mermaid version, and since when it draws", () => {
     const rows = read("skills/okhp3-mermaid-core/references/type-selection-matrix.md").matchAll(
       /^\| ([^|]+) \| `([^`]+)` \| (\S+) \|/gm

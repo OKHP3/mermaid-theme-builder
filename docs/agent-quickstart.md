@@ -1,7 +1,7 @@
 # Agent quickstart
 
 **Last reviewed:** 2026-12-24 for Mermaid Theme Builder 0.16.1, skill package
-0.7.0, and Mermaid 13.0.0.
+0.7.1, and Mermaid 13.0.0.
 
 This page tells an AI agent how to use Mermaid Theme Builder without a long
 prompt from the person it is helping. People should read
