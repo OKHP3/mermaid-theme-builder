@@ -183,16 +183,9 @@ describe("checkInitDirectiveLength — live RENDERER_PROFILES", () => {
     expect(checkInitDirectiveLength(10_000, profile).status).toBe("ok");
   });
 
-  it("github has a numeric ceiling and raises caution at 597 chars", () => {
+  it("github takes any length, as measured on 2026-12-23", () => {
     const profile = RENDERER_PROFILES.find((r) => r.id === "github")!;
-    expect(typeof profile.initDirectiveSafeLength).toBe("number");
-    expect(checkInitDirectiveLength(597, profile).status).toBe("caution");
-  });
-
-  it("gitlab has a numeric ceiling and raises caution at 597 chars", () => {
-    const profile = RENDERER_PROFILES.find((r) => r.id === "gitlab")!;
-    expect(typeof profile.initDirectiveSafeLength).toBe("number");
-    expect(checkInitDirectiveLength(597, profile).status).toBe("caution");
+    expect(checkInitDirectiveLength(50_984, profile).status).toBe("ok");
   });
 
   it("notion ceiling is unverified — never raises caution", () => {

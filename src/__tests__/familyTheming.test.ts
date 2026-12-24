@@ -1,125 +1,144 @@
-import { describe, it, expect } from "vitest";
-import { familyThemeOverlay } from "@/lib/family-theming";
-import type { Palette } from "@/lib/palettes";
+import { describe, expect, it } from "vitest";
+import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
+import { AA_TEXT, DARK_PAGE, LIGHT_PAGE, contrastRatio } from "@/lib/contrast";
 import type { DiagramFamily } from "@/lib/detector";
+import { familyThemeOverlay, olderC4Colors } from "@/lib/family-theming";
+import { BUILTIN_PALETTES, type Palette } from "@/lib/palettes";
+import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
 
-const TEST_PALETTE: Palette = {
-  id: "test",
-  label: "Test Palette",
-  colors: [
-    { key: "primaryColor", label: "Primary", value: "#1a4f8a" },
-    { key: "primaryTextColor", label: "Primary text", value: "#ffffff" },
-    { key: "primaryBorderColor", label: "Primary border", value: "#0d3060" },
-    { key: "secondaryColor", label: "Secondary", value: "#374151" },
-    { key: "tertiaryColor", label: "Tertiary", value: "#e5e7eb" },
-    { key: "background", label: "Background", value: "#ffffff" },
-    { key: "mainBkg", label: "Main bkg", value: "#dbeafe" },
-    { key: "nodeBorder", label: "Node border", value: "#1d4ed8" },
-    { key: "lineColor", label: "Line color", value: "#2563eb" },
-    { key: "titleColor", label: "Title", value: "#111827" },
-    { key: "clusterBkg", label: "Cluster bkg", value: "#e0f2fe" },
-  ],
+const [palette] = BUILTIN_PALETTES;
+const FAMILIES = DIAGRAM_CAPABILITIES.map(({ id }) => id);
+
+/** Mermaid 10.9.8, 11.17.2 and 12.4.1 read these. Mermaid 13 does not. */
+const OLDER_NAMES: Partial<Record<DiagramFamily, string[]>> = {
+  erDiagram: ["attributeBackgroundColorOdd", "attributeBackgroundColorEven"],
+  stateDiagram: ["innerEndBackground", "specialStateColor", "labelBackgroundColor"],
+  c4Diagram: ["personBkg", "personBorder"],
+  radar: ["radar"],
 };
 
-describe("familyThemeOverlay — block", () => {
-  const result = familyThemeOverlay(TEST_PALETTE, "block");
-
-  it("returns a non-empty object", () => {
-    expect(Object.keys(result).length).toBeGreaterThan(0);
+describe("familyThemeOverlay for older Mermaid versions", () => {
+  it.each(FAMILIES)("keeps every Mermaid 13 name for %s, so one export fits both", (family) => {
+    const older = Object.keys(familyThemeOverlay(palette, family));
+    expect(older).toEqual(
+      expect.arrayContaining(Object.keys(familyThemeOverlay(palette, family, true)))
+    );
   });
 
-  it("includes mainBkg from palette", () => {
-    expect(result.mainBkg).toBe("#dbeafe");
+  it("adds the names that only older versions read", () => {
+    for (const [family, names] of Object.entries(OLDER_NAMES)) {
+      const id = family as DiagramFamily;
+      expect(Object.keys(familyThemeOverlay(palette, id))).toEqual(expect.arrayContaining(names));
+      for (const name of names) {
+        expect(familyThemeOverlay(palette, id, true)).not.toHaveProperty(name);
+      }
+    }
   });
 
-  it("includes nodeBorder from palette", () => {
-    expect(result.nodeBorder).toBe("#1d4ed8");
+  it("gives event model boxes a fill that these versions' black text can be read on", () => {
+    for (const theme of BUILTIN_PALETTES) {
+      const overlay = familyThemeOverlay(theme, "eventModeling");
+      for (const kind of ["Ui", "Processor", "ReadModel", "Command", "Event"]) {
+        const fill = overlay[`em${kind}Fill`] as string;
+        expect(contrastRatio("#000000", fill), `${theme.id} ${kind}`).toBeGreaterThanOrEqual(
+          AA_TEXT
+        );
+      }
+    }
   });
 
-  it("includes lineColor from palette", () => {
-    expect(result.lineColor).toBe("#2563eb");
-  });
-
-  it("includes clusterBkg from palette", () => {
-    expect(result.clusterBkg).toBe("#e0f2fe");
-  });
-
-  it("includes titleColor from palette", () => {
-    expect(result.titleColor).toBe("#111827");
-  });
-});
-
-describe("familyThemeOverlay — c4Diagram", () => {
-  const result = familyThemeOverlay(TEST_PALETTE, "c4Diagram");
-
-  it("returns a non-empty object", () => {
-    expect(Object.keys(result).length).toBeGreaterThan(0);
-  });
-
-  it("maps primaryColor to personBkg", () => {
-    expect(result.personBkg).toBe("#1a4f8a");
-  });
-
-  it("maps primaryBorderColor to personBorder", () => {
-    expect(result.personBorder).toBe("#0d3060");
-  });
-
-  it("includes mainBkg from palette", () => {
-    expect(result.mainBkg).toBe("#dbeafe");
-  });
-
-  it("includes nodeBorder from palette", () => {
-    expect(result.nodeBorder).toBe("#1d4ed8");
-  });
-
-  it("includes lineColor from palette", () => {
-    expect(result.lineColor).toBe("#2563eb");
-  });
-
-  it("includes titleColor from palette", () => {
-    expect(result.titleColor).toBe("#111827");
+  it("falls back to its own colors when a palette is empty", () => {
+    const empty: Palette = { ...palette, colors: [] };
+    expect(familyThemeOverlay(empty, "block").mainBkg).toBeTruthy();
+    expect(familyThemeOverlay(empty, "c4Diagram").personBkg).toBeTruthy();
   });
 });
 
-const NO_OVERLAY_FAMILIES = [
-  "flowchart",
-  "mindmap",
-  "requirementDiagram",
-  "architectureBeta",
-  "sankey",
-  "packet",
-  "kanban",
-  "treemap",
-  "venn",
-  "ishikawa",
-  "wardley",
-  "treeView",
-  "zenuml",
-  "radar",
-  "eventModeling",
-  "unknown",
-] as const satisfies readonly DiagramFamily[];
-
-describe("familyThemeOverlay — default-overlay families", () => {
-  for (const family of NO_OVERLAY_FAMILIES) {
-    it(`returns no family-specific theme variables for ${family}`, () => {
-      expect(familyThemeOverlay(TEST_PALETTE, family), family).toEqual({});
-    });
-  }
-});
-
-describe("familyThemeOverlay — palette fallback defaults", () => {
-  const emptyPalette: Palette = { id: "empty", label: "Empty", colors: [] };
-
-  it("block returns values even with an empty palette (falls back to hardcoded defaults)", () => {
-    const result = familyThemeOverlay(emptyPalette, "block");
-    expect(Object.keys(result).length).toBeGreaterThan(0);
-    expect(result.mainBkg).toBeTruthy();
+describe("C4 on older Mermaid versions", () => {
+  const source = 'C4Context\n  Person(a, "A")\n  System(b, "B")\n  Rel(a, b, "uses")';
+  const options = (rendererTarget: string): ExportOptions => ({
+    palette,
+    diagramFamily: "c4Diagram",
+    includeMetaComments: false,
+    includeBadge: false,
+    rendererTarget,
   });
 
-  it("c4Diagram returns personBkg even with an empty palette", () => {
-    const result = familyThemeOverlay(emptyPalette, "c4Diagram");
-    expect(result.personBkg).toBeTruthy();
-    expect(result.personBorder).toBeTruthy();
+  it("uses fills that their white text can be read on", () => {
+    for (const theme of BUILTIN_PALETTES) {
+      for (const [name, color] of Object.entries(olderC4Colors(theme))) {
+        if (!name.endsWith("_bg_color")) continue;
+        expect(contrastRatio("#ffffff", color), `${theme.id} ${name}`).toBeGreaterThanOrEqual(
+          AA_TEXT
+        );
+      }
+    }
+  });
+
+  it("writes them to config, where these versions look, and only for these versions", () => {
+    const github = generateThemedCode(source, options("github"));
+    expect(github).toContain('"c4": {"person_bg_color"');
+    expect(generateThemedCode(source, options("mermaid-live"))).not.toContain("person_bg_color");
+    const yaml = generateThemedCode(source, { ...options("github"), outputFormat: "frontmatter" });
+    expect(yaml).toMatch(/\n {2}c4:\n {4}person_bg_color:/);
+  });
+
+  it("keeps a color that the author chose", () => {
+    const authored = `%%{init: {"c4": {"person_bg_color": "#123456"}}}%%\n${source}`;
+    const themed = generateThemedCode(authored, options("github"));
+    expect(themed).toContain('"person_bg_color": "#123456"');
+    expect(themed.match(/"person_bg_color"/g)).toHaveLength(1);
+  });
+});
+
+describe("text outside the shapes", () => {
+  // Drawn on the page by Mermaid, not on a fill of the theme.
+  const ON_PAGE: Partial<Record<DiagramFamily, string[]>> = {
+    sequenceDiagram: ["signalTextColor", "loopTextColor"],
+    pie: ["pieTitleTextColor", "pieLegendTextColor"],
+    quadrantChart: ["quadrantTitleFill", "quadrantXAxisTextFill", "quadrantYAxisTextFill"],
+    gitGraph: ["commitLabelColor"],
+    gantt: ["textColor", "titleColor", "taskTextOutsideColor"],
+    sankey: ["textColor"],
+    radar: ["textColor", "titleColor"],
+    architectureBeta: ["textColor"],
+  };
+  const colorsFor = (theme: Palette, family: DiagramFamily, rendererTarget: string) => {
+    const [, json] = /%%\{init: (.*)\}%%/.exec(
+      generateThemedCode("", {
+        palette: theme,
+        diagramFamily: family,
+        includeMetaComments: false,
+        includeBadge: false,
+        rendererTarget,
+      })
+    )!;
+    return JSON.parse(json).themeVariables as Record<string, string>;
+  };
+
+  it("reads on a light and a dark page when the host decides which one it is", () => {
+    for (const theme of BUILTIN_PALETTES) {
+      for (const [family, names] of Object.entries(ON_PAGE)) {
+        const colors = colorsFor(theme, family as DiagramFamily, "github");
+        for (const name of names) {
+          for (const page of [LIGHT_PAGE, DARK_PAGE]) {
+            const ratio = contrastRatio(colors[name], page);
+            expect(ratio, `${theme.id} ${family} ${name} on ${page}`).toBeGreaterThan(4.25);
+          }
+        }
+      }
+    }
+  });
+
+  it("keeps the theme's own colors where the theme's background shows", () => {
+    const dark = BUILTIN_PALETTES.find(({ id }) => id === "overkill-hill")!;
+    expect(colorsFor(dark, "sankey", "mermaid-live").textColor).toBe("#e5e7eb");
+    expect(colorsFor(dark, "sankey", "github").textColor).not.toBe("#e5e7eb");
+  });
+
+  it("leaves types alone that use the shared text color inside their shapes", () => {
+    const dark = BUILTIN_PALETTES.find(({ id }) => id === "overkill-hill")!;
+    expect(colorsFor(dark, "flowchart", "github").textColor).toBe("#e5e7eb");
+    expect(colorsFor(dark, "journey", "github").textColor).toBe("#e5e7eb");
   });
 });

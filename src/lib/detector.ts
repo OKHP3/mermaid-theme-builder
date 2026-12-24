@@ -11,15 +11,26 @@ export type { DiagramCapability } from "@/data/mermaid-capabilities";
 const FRONTMATTER = /^---[^\S\r\n]*\r?\n(?:[\s\S]*?\r?\n)?---[^\S\r\n]*(?:\r?\n|$)/;
 const LEADING_COMMENTS = /^(?:\s+|%%\{[\s\S]*?\}%%|%%(?!\{)[^\r\n]*)*/;
 const LEGACY_FISHBONE = /^fishbone(?=[\t ]*(?:\r?\n|$))/i;
+const BETA_UNTIL_13 =
+  /^(cynefin|railroad(?:-(?:ebnf|abnf|peg))?|swimlane|treeView|usecase)(?=[\s;]|$)/;
 
-export function normalizeDiagramDeclaration(code: string): string {
+function replaceDeclaration(code: string, pattern: RegExp, replacement: string): string {
   const trimmed = code.trimStart();
   const frontmatterLength = FRONTMATTER.exec(trimmed)?.[0].length ?? 0;
   const body = trimmed.slice(frontmatterLength);
   const preambleLength = LEADING_COMMENTS.exec(body)?.[0].length ?? 0;
   const declarationStart = code.length - trimmed.length + frontmatterLength + preambleLength;
-  const normalized = code.slice(declarationStart).replace(LEGACY_FISHBONE, "ishikawa");
-  return code.slice(0, declarationStart) + normalized;
+  const declared = code.slice(declarationStart).replace(pattern, replacement);
+  return code.slice(0, declarationStart) + declared;
+}
+
+export function normalizeDiagramDeclaration(code: string): string {
+  return replaceDeclaration(code, LEGACY_FISHBONE, "ishikawa");
+}
+
+/** Use the name that Mermaid 11 and 12 know a type by. Mermaid 13 draws it the same. */
+export function declareForOlderMermaid(code: string): string {
+  return replaceDeclaration(code, BETA_UNTIL_13, "$1-beta");
 }
 
 export interface DetectionResult {

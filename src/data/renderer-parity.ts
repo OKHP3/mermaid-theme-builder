@@ -20,6 +20,8 @@ export interface RendererProfile {
   cssInjectionSupport: RendererSupport;
   customFontSupport: RendererSupport;
   mermaidVersionApprox: string;
+  /** Set only when the version is confirmed. A type that needs a newer one is flagged. */
+  mermaidVersion?: string;
   caveats: string[];
   /**
    * Safe character-length ceiling for %%{init}%% directives on this renderer.
@@ -65,25 +67,24 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     sourceUrl:
       "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams",
     notes:
-      "Renders Mermaid in issues, PRs, markdown files, and wikis. The %%{init}%% directive is respected and themeVariables apply. Mermaid version is pinned to a stable release — neo look may work depending on pinned version; handDrawn requires Rough.js which GitHub does not bundle. Custom web fonts are blocked by CSP.",
-    looksSupported: { classic: "full", neo: "partial", handDrawn: "none" },
+      "Renders Mermaid in issues, pull requests, Markdown files and wikis. Checked on 2026-12-23 by drawing themed examples with GitHub's own renderer, which reported Mermaid 12.4.1. Init directives, frontmatter, theme variables and all three looks applied. Custom web fonts are blocked by CSP.",
+    looksSupported: { classic: "full", neo: "full", handDrawn: "full" },
     initDirectiveSupport: "full",
     themeVariableSupport: "full",
     classDefSupport: "full",
     cssInjectionSupport: "none",
     customFontSupport: "none",
-    mermaidVersionApprox: "11.x (pinned, updated periodically)",
+    mermaidVersionApprox: "12.4.1 (seen 2026-12-23)",
+    mermaidVersion: "12.4.1",
     caveats: [
-      "CSS injection not supported — external stylesheets cannot target Mermaid SVG",
-      "Custom web fonts blocked by CSP — system font fallback applies",
-      "handDrawn requires Rough.js — not available in GitHub renderer",
-      "neo look depends on GitHub's pinned Mermaid version",
-      "Some beta/experimental diagram families may not render",
+      "CSS injection not supported: external stylesheets cannot reach the diagram",
+      "Custom web fonts blocked by CSP, so a system font applies",
+      "The page is light or dark, whichever the reader chose",
+      "ZenUML and JSON diagrams do not draw",
     ],
-    // Field-observed: 597-char directives have been seen to fail on GitHub's
-    // rendering pipeline.  500 chars is a conservative safe ceiling.
-    // Source: PRD v5 / docs/renderer-frontmatter-compatibility.md, Medium confidence.
-    initDirectiveSafeLength: 500,
+    // Measured 2026-12-23: a theme applied at every length from 564 to 50,984 characters.
+    // An earlier report of a failure at 597 characters no longer holds.
+    initDirectiveSafeLength: "unlimited",
   },
   {
     id: "gitlab",
@@ -92,24 +93,22 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     url: "https://gitlab.com",
     sourceUrl: "https://docs.gitlab.com/user/markdown/#mermaid",
     notes:
-      "Similar to GitHub. Mermaid is rendered in markdown files, wikis, and descriptions. themeVariables from %%{init}%% are respected. Self-hosted GitLab instances may use older Mermaid versions where neo/handDrawn are unavailable. Custom web fonts are blocked by CSP.",
-    looksSupported: { classic: "full", neo: "partial", handDrawn: "none" },
+      "Mermaid is rendered in Markdown files, wikis and descriptions. GitLab's documentation names Mermaid 12 for GitLab.com. Self-managed instances may use an older version. Looks were not tested there. Custom web fonts are blocked by CSP.",
+    looksSupported: { classic: "full", neo: "unknown", handDrawn: "unknown" },
     initDirectiveSupport: "full",
     themeVariableSupport: "full",
     classDefSupport: "full",
     cssInjectionSupport: "none",
     customFontSupport: "none",
-    mermaidVersionApprox: "11.x (varies by GitLab version)",
+    mermaidVersionApprox: "12 on GitLab.com (documented)",
+    mermaidVersion: "12.0.0",
     caveats: [
       "CSS injection not supported",
-      "Custom web fonts blocked by CSP — system font fallback applies",
-      "handDrawn not available",
-      "Self-hosted instances may use a significantly older Mermaid version",
+      "Custom web fonts blocked by CSP, so a system font applies",
+      "Self-managed instances may use an older Mermaid version",
     ],
-    // Inferred from GitHub field observation; no independent GitLab measurement.
-    // Cloud GitLab uses a similar rendering pipeline so 500 is used as a
-    // conservative ceiling.  Self-hosted instances may differ.  Low confidence.
-    initDirectiveSafeLength: 500,
+    // The former 500 was copied from GitHub, where it proved wrong. GitLab was not measured.
+    initDirectiveSafeLength: "unverified",
   },
   {
     id: "notion",
@@ -143,21 +142,21 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     displayName: "Obsidian",
     shortName: "Obsidian",
     url: "https://obsidian.md",
-    sourceUrl: "https://help.obsidian.md/Editing+and+formatting/Advanced+formatting+syntax#Diagram",
+    sourceUrl: "https://obsidian.md/changelog/2026-11-02-desktop-v1.15.0/",
     notes:
-      "Obsidian supports Mermaid via a built-in renderer and community plugins. themeVariables are respected. The Mermaid Enhancer or similar plugins can upgrade the bundled Mermaid version. CSS injection may work via Obsidian CSS snippets when targeting .mermaid elements. System fonts work; web fonts require custom snippet.",
-    looksSupported: { classic: "full", neo: "partial", handDrawn: "partial" },
-    initDirectiveSupport: "full",
-    themeVariableSupport: "full",
+      "Since version 1.15, Obsidian draws Mermaid code with Pele, its own renderer, which follows Mermaid 12.1 syntax. Pele takes colors from CSS variables. From a diagram's theme it reads only the series colors: pie slices, Git branches, the color scale, Venn sets and XY chart series. Node, line and text colors follow the Obsidian theme.",
+    looksSupported: { classic: "full", neo: "unknown", handDrawn: "unknown" },
+    initDirectiveSupport: "partial",
+    themeVariableSupport: "partial",
     classDefSupport: "full",
     cssInjectionSupport: "partial",
     customFontSupport: "partial",
-    mermaidVersionApprox: "11.x (built-in; plugin may update)",
+    mermaidVersionApprox: "Pele, follows Mermaid 12.1 (Obsidian 1.15 and later)",
+    mermaidVersion: "12.1.0",
     caveats: [
-      "Mermaid version depends on Obsidian release or installed plugin",
-      "CSS injection requires custom Obsidian CSS snippets",
-      "Custom web fonts require CSS snippet; system fonts work",
-      "neo/handDrawn availability depends on bundled Mermaid version",
+      "Only series colors come from the diagram. Node, line and text colors follow the Obsidian theme",
+      "To change the other colors, use a CSS snippet with Pele's variables",
+      "Obsidian versions before 1.15 use Mermaid itself and apply the whole theme",
     ],
     // Local file renderer — no backend pipeline, no network length constraint.
     initDirectiveSafeLength: "unlimited",
@@ -197,14 +196,15 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     url: "https://github.com/mermaid-js/mermaid-cli",
     sourceUrl: "https://github.com/mermaid-js/mermaid-cli",
     notes:
-      "Command-line renderer using Puppeteer + Mermaid. Produces SVG/PNG/PDF. Full feature support — the installed Mermaid version determines look and feature support. CSS injection is possible via the --cssFile flag. Best for CI/CD pipelines and batch rendering.",
+      "Command-line renderer using Puppeteer and Mermaid. Produces SVG, PNG and PDF. Version 12.2.0, the latest, installs Mermaid 12, so types that need Mermaid 13 do not draw yet. CSS injection is possible via the --cssFile flag. Suited to CI pipelines and batch rendering.",
     looksSupported: { classic: "full", neo: "full", handDrawn: "full" },
     initDirectiveSupport: "full",
     themeVariableSupport: "full",
     classDefSupport: "full",
     cssInjectionSupport: "full",
     customFontSupport: "full",
-    mermaidVersionApprox: "pinned to installed npm package version",
+    mermaidVersionApprox: "12.x with CLI 12.2.0 (seen 2026-12-23)",
+    mermaidVersion: "12.4.1",
     caveats: [
       "Must install matching Mermaid npm version to access new looks/features",
       "CSS injection via --cssFile flag — not inline",
@@ -242,6 +242,12 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     initDirectiveSafeLength: "unverified",
   },
 ];
+
+/** True when a host is known to run a Mermaid version older than `needed`. */
+export function runsOlderMermaid(profile: RendererProfile, needed: string | undefined): boolean {
+  if (!profile.mermaidVersion || !needed) return false;
+  return profile.mermaidVersion.localeCompare(needed, "en", { numeric: true }) < 0;
+}
 
 export function getRendererById(id: string): RendererProfile | undefined {
   return RENDERER_PROFILES.find((r) => r.id === id);

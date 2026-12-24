@@ -12,9 +12,10 @@ import { useState } from "react";
 import type { DiagramCapability, DiagramFamily } from "@/data/mermaid-capabilities";
 import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
 import type { RendererProfile } from "@/data/renderer-parity";
-import { getRendererDefaultOutputFormat } from "@/data/renderer-parity";
+import { getRendererDefaultOutputFormat, runsOlderMermaid } from "@/data/renderer-parity";
 import type { MermaidLook } from "@/lib/theme-engine";
-import { CLASSDEF_CAPABLE_FAMILIES } from "@/lib/theme-engine";
+import { CLASSDEF_CAPABLE_FAMILIES, resolveMermaidConfigTarget } from "@/lib/theme-engine";
+import { readsOnAnyPage } from "@/lib/family-theming";
 import { FamilySyntaxHint } from "@/components/FamilySyntaxHint";
 import type { Palette } from "@/lib/palettes";
 import { isDarkColor } from "@/lib/contrast";
@@ -133,6 +134,15 @@ export function buildPreflightReport(opts: {
 
   // ── 4. Renderer-specific checks ─────────────────────────────────────────
   if (rendererProfile) {
+    if (runsOlderMermaid(rendererProfile, capability?.minMermaidVersion)) {
+      items.push({
+        status: "unsupported",
+        feature: `${capability?.displayName ?? family} on ${rendererProfile.shortName}`,
+        detail: `This type needs Mermaid ${capability?.minMermaidVersion}. ${rendererProfile.shortName} runs ${rendererProfile.mermaidVersion}, so it will not draw there.`,
+      });
+      hasIssues = true;
+    }
+
     // init directive support
     if (rendererProfile.initDirectiveSupport !== "full" && outputFormat === "init-directive") {
       const blocked = rendererProfile.initDirectiveSupport === "none";
@@ -199,7 +209,14 @@ export function buildPreflightReport(opts: {
   if (unreadable) hasIssues = true;
 
   const background = selectedPalette.colors.find((c) => c.key === "background")?.value;
-  if (background && isDarkColor(background)) {
+  const target = resolveMermaidConfigTarget({ rendererTarget: rendererProfile?.id });
+  if (target === "legacy" && readsOnAnyPage(family)) {
+    items.push({
+      status: "preserved",
+      feature: "Light and dark pages",
+      detail: "Text outside the shapes uses one color that can be read on both",
+    });
+  } else if (background && isDarkColor(background)) {
     items.push({
       status: "degraded",
       feature: "Dark background",

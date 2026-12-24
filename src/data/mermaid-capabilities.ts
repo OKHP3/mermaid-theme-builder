@@ -431,7 +431,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
     supportsLinkStyle: false,
     supportsSubgraphStyle: false,
     notes:
-      "ZenUML uses a code-like DSL for sequence-style diagrams. themeVariables apply to background and participant colors. Styling is less granular than standard sequenceDiagram.",
+      "ZenUML uses a code-like DSL for sequence-style diagrams. Built into Mermaid since version 13. Older versions need the host to install a separate plugin.",
     supportStatus: "native",
     themeConfidence: "medium",
     notationCompliance: "mermaid-native",
@@ -442,7 +442,7 @@ export const DIAGRAM_CAPABILITIES: DiagramCapability[] = [
     warning: null,
     exampleFile: "zenuml-council-prototype-flow.mmd",
     examplePending: false,
-    minMermaidVersion: "11.0.0",
+    minMermaidVersion: "13.0.0",
     supportedLooks: ["classic"],
     unsupportedLooks: ["neo", "handDrawn"],
   },

@@ -140,3 +140,23 @@ export function adjustForContrast(color: string, fill: string, minimum = AA_TEXT
   }
   return fromHsl(hue, saturation, passing);
 }
+
+/**
+ * The same hue at the lightness that reads equally well on a light and a dark page, for text that
+ * lands on a page whose color the reader chooses. No color reaches 4.5:1 on both pages. The best
+ * possible is 4.35:1, and this comes within rounding of it.
+ */
+export function inkForAnyPage(color: string): string {
+  const rgb = parseColor(color);
+  if (!rgb) return color;
+  const [hue, saturation] = toHsl(rgb);
+  let tooDark = 0;
+  let tooLight = 1;
+  for (let step = 0; step < 16; step++) {
+    const middle = (tooDark + tooLight) / 2;
+    const ink = fromHsl(hue, saturation, middle);
+    if (contrastRatio(ink, LIGHT_PAGE)! > contrastRatio(ink, DARK_PAGE)!) tooDark = middle;
+    else tooLight = middle;
+  }
+  return fromHsl(hue, saturation, tooLight);
+}

@@ -3,6 +3,7 @@ import type { DiagramFamily } from "./detector";
 import {
   adjustForContrast,
   contrastRatio,
+  inkForAnyPage,
   isDarkColor,
   parseColor,
   passesContrast,
@@ -54,7 +55,11 @@ function slots(
   );
 }
 
-function paletteRoles(palette: Palette) {
+/**
+ * `anyPage` is for a host that shows the diagram on a light or a dark page, whichever the reader
+ * chose. Text on the page then uses one ink that can be read on both.
+ */
+function paletteRoles(palette: Palette, anyPage = false) {
   const find = (key: string) => palette.colors.find((c) => c.key === key)?.value;
   const pick = (key: string, fallback: string) => find(key) ?? fallback;
 
@@ -78,6 +83,9 @@ function paletteRoles(palette: Palette) {
   const accent = (color: string, surface = background) => adjustForContrast(color, surface);
   /** Plain text on the page. */
   const body = accent(find("textColor") ?? primaryText);
+  /** The same, for text that a diagram type draws outside its shapes. */
+  const pageText = anyPage ? inkForAnyPage(body) : body;
+  const pageTitle = anyPage ? inkForAnyPage(titleColor) : accent(titleColor);
   /** A fill that `ink` can be read on. */
   const fit = (fill: string, ink = body) => adjustForContrast(fill, ink);
   /** The ink that reads on the most of several fills that have to share one. */
@@ -123,6 +131,7 @@ function paletteRoles(palette: Palette) {
   };
 
   return {
+    anyPage,
     boxAndPage,
     primary,
     primaryText,
@@ -139,6 +148,8 @@ function paletteRoles(palette: Palette) {
     on,
     accent,
     body,
+    pageText,
+    pageTitle,
     fit,
     shared,
     hue,
@@ -192,9 +203,9 @@ function sharedInk(p: Roles, fills: Record<string, string>): [string, Record<str
   ];
 }
 
-function mermaid13Overlay(p: Roles, family: DiagramFamily): Overlay | undefined {
+function overlay(p: Roles, family: DiagramFamily): Overlay {
   const { background, lineColor, nodeBorder, primaryBorder, titleColor, edgeLabelBkg, body } = p;
-  const title = p.accent(titleColor);
+  const { pageText, pageTitle: title } = p;
   const labelInk = p.accent(titleColor, edgeLabelBkg);
   const mainFill = p.fit(p.mainBkg);
   const clusterFill = p.fit(p.clusterBkg);
@@ -253,17 +264,18 @@ function mermaid13Overlay(p: Roles, family: DiagramFamily): Overlay | undefined 
 
     case "gantt": {
       // Section bands are drawn at 20% over the page. Their titles and outside labels sit on them.
-      // A band gives way only where it, and not the title color itself, causes the failure.
-      const sections = [p.mainBkg, p.tertiary, p.secondary].map((fill) =>
-        passesContrast(titleColor, background) &&
-        !passesContrast(titleColor, mix(background, fill, 0.2))
+      // A band gives way only where it, and not the title color itself, causes the failure. On an
+      // unknown page no band color suits both a light and a dark one, so there are none.
+      const sections = [p.mainBkg, p.tertiary, p.secondary].map((fill) => {
+        if (p.anyPage) return "transparent";
+        return passesContrast(titleColor, background) &&
+          !passesContrast(titleColor, mix(background, fill, 0.2))
           ? background
-          : fill
-      );
-      const outside = sections.reduce(
-        (ink, fill) => adjustForContrast(ink, mix(background, fill, 0.2)),
-        title
-      );
+          : fill;
+      });
+      const outside = p.anyPage
+        ? title
+        : sections.reduce((ink, fill) => adjustForContrast(ink, mix(background, fill, 0.2)), title);
       const [taskInk, task] = sharedInk(p, { taskBkgColor: p.primary });
       // Active and done tasks share one ink. Keep the title color where it reads on both.
       const stateFills = [p.secondary, p.tertiary];
@@ -320,7 +332,8 @@ function mermaid13Overlay(p: Roles, family: DiagramFamily): Overlay | undefined 
         ...slots("git", 8, lane),
         ...slots("gitBranchLabel", 8, (i) => p.on(lane(i))),
         commitLabelColor: title,
-        commitLabelBackground: background,
+        // Drawn half transparent, so on an unknown page it would only dull the label.
+        commitLabelBackground: p.anyPage ? "transparent" : background,
         tagLabelBackground: p.mainBkg,
         tagLabelBorder: lineColor,
         tagLabelColor: p.on(p.mainBkg),
@@ -340,14 +353,22 @@ function mermaid13Overlay(p: Roles, family: DiagramFamily): Overlay | undefined 
         quadrantTitleFill: title,
         quadrantPointFill: lineColor,
         quadrantPointTextFill: body,
-        quadrantXAxisTextFill: body,
-        quadrantYAxisTextFill: body,
+        quadrantXAxisTextFill: pageText,
+        quadrantYAxisTextFill: pageText,
       };
     }
 
     case "timeline": {
-      const order = Object.values(sharedOverlay(p, "timeline")) as string[];
-      return scaleSlots(p, (i) => order[i]);
+      const order = [
+        p.primary,
+        p.secondary,
+        p.tertiary,
+        lineColor,
+        nodeBorder,
+        p.clusterBkg,
+        p.mainBkg,
+      ];
+      return scaleSlots(p, (i) => order[i % order.length]);
     }
 
     case "mindmap": {
@@ -371,17 +392,19 @@ function mermaid13Overlay(p: Roles, family: DiagramFamily): Overlay | undefined 
     case "xychart": {
       // Mermaid draws all chart text in primaryTextColor, on the page and inside the bars.
       const { primaryText, primary } = p;
-      const shared = sharedOverlay(p, "xychart").xyChart as Record<string, string>;
+      const series = [primary, p.secondary, p.tertiary, lineColor, nodeBorder, p.mainBkg];
+      // The chart paints the theme's background behind itself, whatever the page is.
+      const chartTitle = p.accent(titleColor);
       const onPage: Record<string, string> = passesContrast(primaryText, background)
         ? {}
         : {
-            titleColor: title,
+            titleColor: chartTitle,
             legendTextColor: body,
-            xAxisTitleColor: title,
+            xAxisTitleColor: chartTitle,
             xAxisLabelColor: body,
             xAxisTickColor: lineColor,
             xAxisLineColor: lineColor,
-            yAxisTitleColor: title,
+            yAxisTitleColor: chartTitle,
             yAxisLabelColor: body,
             yAxisTickColor: lineColor,
             yAxisLineColor: lineColor,
@@ -391,7 +414,7 @@ function mermaid13Overlay(p: Roles, family: DiagramFamily): Overlay | undefined 
       const inBar: Record<string, string> = passesContrast(barInk, primary)
         ? {}
         : { dataLabelColor: p.on(primary), dataLabelOutsideColor: body };
-      return { xyChart: { ...shared, ...onPage, ...inBar } };
+      return { xyChart: { plotColorPalette: series.join(","), ...onPage, ...inBar } };
     }
 
     case "c4Diagram": {
@@ -422,7 +445,7 @@ function mermaid13Overlay(p: Roles, family: DiagramFamily): Overlay | undefined 
           "InfrastructureNode",
           "External",
         ].flatMap((kind) => [
-          [`c4${kind}Color`, kind === "External" ? body : title],
+          [`c4${kind}Color`, kind === "External" ? pageText : title],
           [`c4${kind}Border`, kind === "External" ? lineColor : nodeBorder],
         ])
       );
@@ -461,8 +484,8 @@ function mermaid13Overlay(p: Roles, family: DiagramFamily): Overlay | undefined 
         packetBlockFillColor: mainFill,
         packetBlockStrokeColor: lineColor,
         packetLabelColor: body,
-        packetStartByteColor: body,
-        packetEndByteColor: body,
+        packetStartByteColor: pageText,
+        packetEndByteColor: pageText,
         packetTitleColor: title,
       };
 
@@ -482,7 +505,7 @@ function mermaid13Overlay(p: Roles, family: DiagramFamily): Overlay | undefined 
       return {
         ...slots("venn", 8, (i) => adjustForContrast(p.hue(i - 1), background, 3), 1),
         vennTitleTextColor: title,
-        vennSetTextColor: body,
+        vennSetTextColor: pageText,
       };
     }
 
@@ -504,12 +527,14 @@ function mermaid13Overlay(p: Roles, family: DiagramFamily): Overlay | undefined 
 
     case "treeView":
       return {
-        treeViewLabelColor: body,
+        treeViewLabelColor: pageText,
         treeViewDirLabelColor: title,
         treeViewLineColor: lineColor,
         treeViewIconColor: p.accent(lineColor),
         // Descriptions also sit on highlighted rows.
-        treeViewDescriptionColor: p.accent(p.accent(mix(body, background, 0.25)), mainFill),
+        treeViewDescriptionColor: p.anyPage
+          ? pageText
+          : p.accent(p.accent(mix(body, background, 0.25)), mainFill),
         treeViewHighlightBg: mainFill,
         treeViewHighlightStroke: lineColor,
       };
@@ -641,222 +666,155 @@ function mermaid13Overlay(p: Roles, family: DiagramFamily): Overlay | undefined 
     }
 
     default:
-      return undefined;
+      return {};
   }
 }
 
 /**
- * Per-family themeVariables overlays.
- *
- * Mermaid's `themeVariables` set varies by diagram family. The base palette
- * exposes only the universal flowchart-centric tokens; this function maps
- * those tokens to the additional family-specific variables Mermaid honors,
- * so a sequence/state/ER/class/gantt diagram looks intentional rather than
- * accidentally mixed with default Mermaid colors.
- *
- * All keys here are documented Mermaid theme variables. See:
- *   https://mermaid.js.org/config/theming.html
+ * Names that Mermaid 10 to 12 read and Mermaid 13 does not. The rest of the overlay works in all
+ * four versions. Measured by changing one variable at a time in 10.9.8, 11.17.2 and 12.4.1.
  */
-export function familyThemeOverlay(palette: Palette, family: DiagramFamily, mermaid13 = false) {
-  const p = paletteRoles(palette);
-  const native = mermaid13 ? mermaid13Overlay(p, family) : undefined;
-  return native ?? sharedOverlay(p, family);
-}
-
-/** Variables for legacy hosts. */
-function sharedOverlay(p: Roles, family: DiagramFamily): Overlay {
-  const {
-    primary,
-    primaryText,
-    primaryBorder,
-    secondary,
-    tertiary,
-    background,
-    mainBkg,
-    nodeBorder,
-    lineColor,
-    titleColor,
-    clusterBkg,
-    on,
-  } = p;
-  const title = p.accent(titleColor);
-
+function olderNames(p: Roles, family: DiagramFamily): Overlay {
+  const { background, lineColor, nodeBorder, primaryBorder, body } = p;
   switch (family) {
-    case "sequenceDiagram":
-      return {
-        actorBkg: primary,
-        actorBorder: primaryBorder,
-        actorTextColor: on(primary),
-        actorLineColor: lineColor,
-        signalColor: lineColor,
-        signalTextColor: title,
-        labelBoxBkgColor: secondary,
-        labelBoxBorderColor: primaryBorder,
-        labelTextColor: on(secondary),
-        loopTextColor: title,
-        noteBkgColor: tertiary,
-        noteBorderColor: primaryBorder,
-        noteTextColor: on(tertiary, titleColor),
-        activationBkgColor: secondary,
-        activationBorderColor: primaryBorder,
-        sequenceNumberColor: on(lineColor),
-      };
-
-    case "stateDiagram":
-      return {
-        labelColor: title,
-        altBackground: secondary,
-        compositeBackground: clusterBkg,
-        compositeBorder: primaryBorder,
-        compositeTitleBackground: primary,
-        innerEndBackground: nodeBorder,
-        specialStateColor: lineColor,
-        transitionColor: lineColor,
-        transitionLabelColor: title,
-        stateLabelColor: on(primary, titleColor),
-        stateBkg: primary,
-        labelBackgroundColor: background,
-      };
-
     case "erDiagram":
       return {
-        attributeBackgroundColorOdd: mainBkg,
-        attributeBackgroundColorEven: tertiary,
-        entityFill: primary,
-        entityBorder: primaryBorder,
-        entityLabelColor: on(primary),
-        relationColor: lineColor,
-        relationLabelBackground: background,
-        relationLabelColor: title,
+        attributeBackgroundColorOdd: p.mainBkg,
+        attributeBackgroundColorEven: p.tertiary,
       };
-
-    case "classDiagram":
+    case "stateDiagram":
       return {
-        classText: on(mainBkg),
-        classBorder: primaryBorder,
-        relationColor: lineColor,
-        relationLabelColor: title,
+        innerEndBackground: nodeBorder,
+        specialStateColor: lineColor,
+        labelBackgroundColor: background,
       };
-
-    case "gantt":
+    case "kanban":
+      // Columns are drawn ten points lighter than their color, so a light label needs more room.
       return {
-        sectionBkgColor: mainBkg,
-        altSectionBkgColor: tertiary,
-        sectionBkgColor2: secondary,
-        taskBkgColor: primary,
-        taskTextColor: on(primary),
-        taskTextLightColor: on(primary),
-        taskTextOutsideColor: title,
-        taskTextDarkColor: p.shared([secondary, tertiary]),
-        activeTaskBkgColor: secondary,
-        activeTaskBorderColor: primaryBorder,
-        doneTaskBkgColor: tertiary,
-        doneTaskBorderColor: primaryBorder,
-        critBkgColor: "#dc2626",
-        critBorderColor: "#7f1d1d",
-        gridColor: lineColor,
-        todayLineColor: lineColor,
-        excludeBkgColor: tertiary,
+        ...slots("cScale", 12, (i) => adjustForContrast(p.soft(i), body, 7)),
+        ...slots("cScaleLabel", 12, () => body),
       };
-
-    case "journey":
+    case "radar":
+      return { radar: { axisColor: lineColor, graticuleColor: lineColor } };
+    case "railroad":
+      return { secondBkg: p.fit(p.clusterBkg), secondaryTextColor: body };
+    case "treeView":
+      return { treeView: { labelColor: p.pageText, lineColor } };
+    case "cynefin": {
+      // A faint tint, because labels on it have to read on a light and a dark page.
+      const tint = (index: number) => `${p.hue(index)}1f`;
       return {
-        sectionBkgColor: mainBkg,
-        altSectionBkgColor: tertiary,
-        taskBkgColor: primary,
-        taskTextColor: on(primary),
-        labelColor: title,
-      };
-
-    case "pie":
-      return {
-        pie1: primary,
-        pie2: secondary,
-        pie3: tertiary,
-        pie4: lineColor,
-        pie5: nodeBorder,
-        pieTitleTextColor: title,
-        pieSectionTextColor: p.shared([primary, secondary, tertiary, lineColor, nodeBorder]),
-        pieLegendTextColor: title,
-      };
-
-    case "gitGraph":
-      return {
-        git0: primary,
-        git1: secondary,
-        git2: lineColor,
-        git3: nodeBorder,
-        gitBranchLabel0: on(primary),
-        gitBranchLabel1: on(secondary),
-        commitLabelColor: title,
-        commitLabelBackground: background,
-      };
-
-    case "quadrantChart":
-      return {
-        quadrant1Fill: primary,
-        quadrant2Fill: secondary,
-        quadrant3Fill: tertiary,
-        quadrant4Fill: mainBkg,
-        quadrantTitleFill: title,
-        quadrantPointFill: lineColor,
-        quadrantPointTextFill: p.shared([primary, secondary, tertiary, mainBkg]),
-      };
-
-    case "timeline":
-      // cScale0–cScale11 are the documented Mermaid themeVariables for timeline section coloring.
-      // They cycle through the palette: primary → secondary → tertiary → accent tones, repeating.
-      return {
-        cScale0: primary,
-        cScale1: secondary,
-        cScale2: tertiary,
-        cScale3: lineColor,
-        cScale4: nodeBorder,
-        cScale5: clusterBkg,
-        cScale6: mainBkg,
-        cScale7: primary,
-        cScale8: secondary,
-        cScale9: tertiary,
-        cScale10: lineColor,
-        cScale11: nodeBorder,
-      };
-
-    case "xychart":
-      // Mermaid expects XY chart-specific theme variables under an object.
-      // plotColorPalette itself remains a comma-joined string, with one color
-      // per series and cycling when there are more series than colors.
-      return {
-        xyChart: {
-          plotColorPalette: [primary, secondary, tertiary, lineColor, nodeBorder, mainBkg].join(
-            ","
-          ),
+        cynefin: {
+          complexBg: tint(0),
+          complicatedBg: tint(1),
+          chaoticBg: tint(2),
+          clearBg: tint(3),
+          confusionBg: tint(4),
+          boundaryColor: lineColor,
+          arrowColor: lineColor,
+          textColor: p.pageText,
+          labelColor: p.pageText,
         },
       };
-
-    case "block":
-      // block-beta uses the same themeVariable keys as flowchart — no unique
-      // vars exist. Returning an explicit set ensures the node fill, border,
-      // and connector colors from the palette are applied even when Mermaid's
-      // default theme differs from the selected palette's base values.
-      return { mainBkg, nodeBorder, lineColor, clusterBkg, titleColor };
-
+    }
+    case "usecase":
+      return { actorTextColor: p.pageText };
+    case "eventModeling":
+      // These versions write every label in black.
+      return Object.fromEntries(
+        ["Ui", "Processor", "ReadModel", "Command", "Event"].map((kind, i) => [
+          `em${kind}Fill`,
+          adjustForContrast(p.soft(i), "#000000"),
+        ])
+      );
     case "c4Diagram":
-      // C4 diagrams have partial themeVariable support. personBkg and
-      // personBorder are the only C4-specific themeVariables (used for Person
-      // and Person_Ext shapes). System and boundary shapes fall back to the
-      // standard mainBkg/nodeBorder/lineColor keys, which are also set here.
-      return {
-        personBkg: primary,
-        personBorder: primaryBorder,
-        mainBkg,
-        nodeBorder,
-        lineColor,
-        titleColor,
-      };
-
+      return { personBkg: p.primary, personBorder: primaryBorder };
     default:
       return {};
   }
+}
+
+/** Mermaid 10 to 12 color C4 shapes from `config.c4`, and write on them in white. */
+export function olderC4Colors(palette: Palette): Record<string, string> {
+  const p = paletteRoles(palette);
+  const white = "#ffffff";
+  const kinds = ["person", "system", "container", "component"].map((kind, i) => ({
+    kind,
+    fill: adjustForContrast(p.hue(i), white),
+  }));
+  const external = adjustForContrast(mix(p.background, p.lineColor, 0.25), white);
+  return Object.fromEntries(
+    kinds.flatMap(({ kind, fill }) =>
+      ["", "_db", "_queue"]
+        // A person has no database or queue form.
+        .filter((form) => kind !== "person" || form === "")
+        .flatMap((form) => [
+          [`${kind}${form}_bg_color`, fill],
+          [`${kind}${form}_border_color`, p.primaryBorder],
+          [`external_${kind}${form}_bg_color`, external],
+          [`external_${kind}${form}_border_color`, p.lineColor],
+        ])
+    )
+  );
+}
+
+/**
+ * Theme variables for one diagram type.
+ *
+ * A palette holds only the colors that every diagram type shares. This maps them to the
+ * variables a type reads on its own, and picks an ink that can be read on every fill, so a
+ * sequence, state or chart diagram looks like part of the theme.
+ *
+ * `mermaid13` is for a page that shows the theme's own background. Without it, the result suits a
+ * host such as GitHub: it adds the names that older versions read, and text outside the shapes
+ * can be read on a light and a dark page.
+ */
+export function familyThemeOverlay(palette: Palette, family: DiagramFamily, mermaid13 = false) {
+  const p = paletteRoles(palette, !mermaid13);
+  return mermaid13 ? overlay(p, family) : { ...overlay(p, family), ...olderNames(p, family) };
+}
+
+const BOTH = ["textColor", "titleColor"] as const;
+/**
+ * Types that write on the page in a text color that every type shares. Types that use the color
+ * mostly inside shapes are left out, because a shape needs the theme's own.
+ */
+const SHARED_PAGE_TEXT: Partial<Record<DiagramFamily, readonly (typeof BOTH)[number][]>> = {
+  architectureBeta: BOTH,
+  c4Diagram: BOTH,
+  gantt: BOTH,
+  info: ["textColor"],
+  ishikawa: BOTH,
+  journey: ["titleColor"],
+  radar: BOTH,
+  railroad: ["titleColor"],
+  sankey: ["textColor"],
+  timeline: BOTH,
+  treemap: ["titleColor"],
+  venn: BOTH,
+};
+
+/** True when text that this type draws outside its shapes reads on a light and a dark page. */
+export function readsOnAnyPage(family: DiagramFamily): boolean {
+  return (
+    family in SHARED_PAGE_TEXT ||
+    [
+      "sequenceDiagram",
+      "pie",
+      "quadrantChart",
+      "gitGraph",
+      "cynefin",
+      "treeView",
+      "usecase",
+    ].includes(family)
+  );
+}
+
+/** Those colors for a host whose page can be light or dark. They replace the palette's own. */
+export function pageTextColors(palette: Palette, family: DiagramFamily): Record<string, string> {
+  const { pageText, pageTitle } = paletteRoles(palette, true);
+  const inks = { textColor: pageText, titleColor: pageTitle };
+  return Object.fromEntries((SHARED_PAGE_TEXT[family] ?? []).map((key) => [key, inks[key]]));
 }
 
 const SANKEY_ROW = /^[^\S\n]*(?!%%)("(?:[^"]|"")*"|[^,"\n]*),[^\S\n]*("(?:[^"]|"")*"|[^,"\n]*),/gm;

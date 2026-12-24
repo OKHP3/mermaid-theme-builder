@@ -5,6 +5,7 @@ import {
   LIGHT_PAGE,
   adjustForContrast,
   contrastRatio,
+  inkForAnyPage,
   isDarkColor,
   parseColor,
   passesContrast,
@@ -92,6 +93,22 @@ describe("adjustForContrast", () => {
       return [r, g, b].indexOf(Math.max(r, g, b));
     };
     expect(dominant(adjusted)).toBe(dominant(color));
+  });
+});
+
+describe("inkForAnyPage", () => {
+  it.each(["#e5e7eb", "#c46a2c", "#1e3a5f", "#000000", "#ffffff", "#3d3937"])(
+    "moves %s to a lightness that reads on a light and a dark page",
+    (color) => {
+      const ink = inkForAnyPage(color);
+      const [onLight, onDark] = [LIGHT_PAGE, DARK_PAGE].map((page) => contrastRatio(ink, page)!);
+      expect(onLight).toBeGreaterThan(4.25);
+      expect(onDark).toBeGreaterThan(4.25);
+    }
+  );
+
+  it("leaves a value it cannot read alone", () => {
+    expect(inkForAnyPage("inherit")).toBe("inherit");
   });
 });
 

@@ -20,10 +20,10 @@
     "supportsClassDef": "full",
     "supportsCSSInjection": "none",
     "supportsCustomFonts": "none",
-    "lookSupport": ["classic", "neo-partial"],
+    "lookSupport": ["classic", "neo", "handDrawn"],
     "riskLevel": "low",
     "recommendedMode": "formatB",
-    "notes": "Renders Mermaid in issues, PRs, markdown files, and wikis. The %%{init}%% directive is respected and themeVariables apply. Mermaid version is pinned to a stable release — neo look may work depending on pinned version; handDrawn requires Rough.js which GitHub does not bundle. Custom web fonts are blocked by CSP."
+    "notes": "Renders Mermaid in issues, pull requests, Markdown files and wikis. Checked on 2026-12-23 by drawing themed examples with GitHub's own renderer, which reported Mermaid 12.4.1. Init directives, frontmatter, theme variables and all three looks applied. Custom web fonts are blocked by CSP."
   },
   {
     "id": "gitlab",
@@ -33,10 +33,10 @@
     "supportsClassDef": "full",
     "supportsCSSInjection": "none",
     "supportsCustomFonts": "none",
-    "lookSupport": ["classic", "neo-partial"],
+    "lookSupport": ["classic"],
     "riskLevel": "low",
     "recommendedMode": "formatA",
-    "notes": "Similar to GitHub. Mermaid is rendered in markdown files, wikis, and descriptions. themeVariables from %%{init}%% are respected. Self-hosted GitLab instances may use older Mermaid versions where neo/handDrawn are unavailable. Custom web fonts are blocked by CSP."
+    "notes": "Mermaid is rendered in Markdown files, wikis and descriptions. GitLab's documentation names Mermaid 12 for GitLab.com. Self-managed instances may use an older version. Looks were not tested there. Custom web fonts are blocked by CSP."
   },
   {
     "id": "notion",
@@ -54,15 +54,15 @@
   {
     "id": "obsidian",
     "name": "Obsidian",
-    "supportsInitDirective": "full",
-    "supportsThemeVariables": "full",
+    "supportsInitDirective": "partial",
+    "supportsThemeVariables": "partial",
     "supportsClassDef": "full",
     "supportsCSSInjection": "partial",
     "supportsCustomFonts": "partial",
-    "lookSupport": ["classic", "neo-partial", "handDrawn-partial"],
-    "riskLevel": "low",
+    "lookSupport": ["classic"],
+    "riskLevel": "medium",
     "recommendedMode": "formatB",
-    "notes": "Obsidian supports Mermaid via a built-in renderer and community plugins. themeVariables are respected. The Mermaid Enhancer or similar plugins can upgrade the bundled Mermaid version. CSS injection may work via Obsidian CSS snippets when targeting .mermaid elements. System fonts work; web fonts require custom snippet."
+    "notes": "Since version 1.15, Obsidian draws Mermaid code with Pele, its own renderer, which follows Mermaid 12.1 syntax. Pele takes colors from CSS variables. From a diagram's theme it reads only the series colors: pie slices, Git branches, the color scale, Venn sets and XY chart series. Node, line and text colors follow the Obsidian theme."
   },
   {
     "id": "confluence",
@@ -88,7 +88,7 @@
     "lookSupport": ["classic", "neo", "handDrawn"],
     "riskLevel": "low",
     "recommendedMode": "formatA",
-    "notes": "Command-line renderer using Puppeteer + Mermaid. Produces SVG/PNG/PDF. Full feature support — the installed Mermaid version determines look and feature support. CSS injection is possible via the --cssFile flag. Best for CI/CD pipelines and batch rendering."
+    "notes": "Command-line renderer using Puppeteer and Mermaid. Produces SVG, PNG and PDF. Version 12.2.0, the latest, installs Mermaid 12, so types that need Mermaid 13 do not draw yet. CSS injection is possible via the --cssFile flag. Suited to CI pipelines and batch rendering."
   },
   {
     "id": "m365-loop",

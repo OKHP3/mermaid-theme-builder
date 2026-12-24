@@ -1,7 +1,13 @@
 import { COLOR_LABELS, type Palette } from "./palettes";
-import { normalizeDiagramDeclaration, type DiagramFamily } from "./detector";
+import {
+  declareForOlderMermaid,
+  normalizeDiagramDeclaration,
+  type DiagramFamily,
+} from "./detector";
 import {
   familyThemeOverlay,
+  olderC4Colors,
+  pageTextColors,
   sankeyColors,
   sankeyNodeNames,
   type ThemeVariableValue,
@@ -250,7 +256,8 @@ function resolveThemeVariables(
   const baseVars = buildThemeVars(palette);
   const overlay = familyThemeOverlay(palette, family, configTarget === "mermaid-13");
   // Base palette tokens win over family-derived defaults so user edits propagate.
-  const vars = { ...overlay, ...baseVars };
+  const pageColors = configTarget === "legacy" ? pageTextColors(palette, family) : {};
+  const vars = { ...overlay, ...baseVars, ...pageColors };
 
   // Typography-derived values are applied next (lower priority than explicit fontSize).
   if (typography) {
@@ -315,11 +322,15 @@ function withSankeyColors(
 
 /** Legacy sections that both the Builder and the author can write. */
 function legacySections(
+  palette: Palette,
   family: DiagramFamily,
   author: SettingMap,
   sequenceFontSize: number | undefined
 ): SettingMap {
   let sections = author;
+  if (family === "c4Diagram") {
+    sections = mergeSettings({ c4: olderC4Colors(palette) }, sections);
+  }
   if (family === "architectureBeta") {
     // A stable layout is the default. An explicit author choice still wins.
     sections = mergeSettings({ architecture: { randomize: false } }, sections);
@@ -396,7 +407,12 @@ function buildInitDirective(
   // Pin the UI selection across renderer versions with different defaults.
   const lookEntry = `"look": "${look ?? "classic"}", "layout": ${settingToJson(layout)}, `;
   const sections = initEntries(
-    legacySections(family, kept, legacySequenceFontSize(family, typography, vars["fontSize"]))
+    legacySections(
+      palette,
+      family,
+      kept,
+      legacySequenceFontSize(family, typography, vars["fontSize"])
+    )
   );
 
   const advancedEntries = buildAdvancedInitEntries(advanced);
@@ -529,7 +545,9 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
   }
   if (metaComments) parts.push(metaComments);
   const diagram =
-    configTarget === "mermaid-13" ? normalizeDiagramDeclaration(strippedCode) : strippedCode;
+    configTarget === "mermaid-13"
+      ? normalizeDiagramDeclaration(strippedCode)
+      : declareForOlderMermaid(strippedCode);
   parts.push(diagram.trimEnd());
   if (badge) parts.push(badge);
 
@@ -712,7 +730,7 @@ function buildFrontmatter(
   );
   const lookLine = `  look: ${look ?? "classic"}\n${yaml({ layout })}`;
   const advancedLines = buildAdvancedFrontmatterLines(advanced);
-  const sections = yaml(legacySections(family, kept, undefined));
+  const sections = yaml(legacySections(palette, family, kept, undefined));
 
   return `${opening}\n# Mermaid v10.5+ preferred format — use instead of %%{init}%% where supported\nconfig:\n  theme: base\n${advancedLines}${lookLine}${sections}  themeVariables:\n${themeLines}\n---`;
 }

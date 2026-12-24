@@ -16,8 +16,8 @@ describe("cross-diagram previews", () => {
 
   it("separates local coverage from destination limits and unknown destinations", () => {
     const sample = CROSS_DIAGRAM_SAMPLES[0];
-    expect(previewCompatibility(sample.capability, "github", "handDrawn")).toMatchObject({
-      destination: "GitHub",
+    expect(previewCompatibility(sample.capability, "notion", "handDrawn")).toMatchObject({
+      destination: "Notion",
       look: "None",
       externalValidation: "External renderer not validated",
     });

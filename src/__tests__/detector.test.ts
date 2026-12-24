@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { detectDiagram, normalizeDiagramDeclaration } from "@/lib/detector";
+import { declareForOlderMermaid, detectDiagram, normalizeDiagramDeclaration } from "@/lib/detector";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
 import { EXAMPLE_CATALOG } from "@/data/example-library";
 
@@ -403,6 +403,26 @@ describe("DIAGRAM_CAPABILITIES registry", () => {
           );
         }
       }
+    }
+  });
+});
+
+describe("declareForOlderMermaid", () => {
+  it.each([
+    ["treeView\n├── a", "treeView-beta\n├── a"],
+    ["railroad-ebnf\na = b ;", "railroad-ebnf-beta\na = b ;"],
+    ["swimlane LR\n  a", "swimlane-beta LR\n  a"],
+    [
+      "---\ntitle: T\n---\n%% note\ncynefin\n  title x",
+      "---\ntitle: T\n---\n%% note\ncynefin-beta\n  title x",
+    ],
+  ])("uses the name that Mermaid 11 and 12 know", (source, expected) => {
+    expect(declareForOlderMermaid(source)).toBe(expected);
+  });
+
+  it("leaves other declarations and names that are already older alone", () => {
+    for (const source of ["treeView-beta\n  a", "flowchart LR\n  swimlane --> b", "usecases\n a"]) {
+      expect(declareForOlderMermaid(source)).toBe(source);
     }
   });
 });

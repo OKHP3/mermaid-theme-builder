@@ -1420,7 +1420,7 @@ var DIAGRAM_CAPABILITIES = [
 		supportsClassDef: false,
 		supportsLinkStyle: false,
 		supportsSubgraphStyle: false,
-		notes: "ZenUML uses a code-like DSL for sequence-style diagrams. themeVariables apply to background and participant colors. Styling is less granular than standard sequenceDiagram.",
+		notes: "ZenUML uses a code-like DSL for sequence-style diagrams. Built into Mermaid since version 13. Older versions need the host to install a separate plugin.",
 		supportStatus: "native",
 		themeConfidence: "medium",
 		notationCompliance: "mermaid-native",
@@ -1429,7 +1429,7 @@ var DIAGRAM_CAPABILITIES = [
 		warning: null,
 		exampleFile: "zenuml-council-prototype-flow.mmd",
 		examplePending: false,
-		minMermaidVersion: "11.0.0",
+		minMermaidVersion: "13.0.0",
 		supportedLooks: ["classic"],
 		unsupportedLooks: ["neo", "handDrawn"]
 	},
@@ -1878,14 +1878,22 @@ var DIAGRAM_CAPABILITIES = [
 var FRONTMATTER = /^---[^\S\r\n]*\r?\n(?:[\s\S]*?\r?\n)?---[^\S\r\n]*(?:\r?\n|$)/;
 var LEADING_COMMENTS = /^(?:\s+|%%\{[\s\S]*?\}%%|%%(?!\{)[^\r\n]*)*/;
 var LEGACY_FISHBONE = /^fishbone(?=[\t ]*(?:\r?\n|$))/i;
-function normalizeDiagramDeclaration(code) {
+var BETA_UNTIL_13 = /^(cynefin|railroad(?:-(?:ebnf|abnf|peg))?|swimlane|treeView|usecase)(?=[\s;]|$)/;
+function replaceDeclaration(code, pattern, replacement) {
 	const trimmed = code.trimStart();
 	const frontmatterLength = FRONTMATTER.exec(trimmed)?.[0].length ?? 0;
 	const body = trimmed.slice(frontmatterLength);
 	const preambleLength = LEADING_COMMENTS.exec(body)?.[0].length ?? 0;
 	const declarationStart = code.length - trimmed.length + frontmatterLength + preambleLength;
-	const normalized = code.slice(declarationStart).replace(LEGACY_FISHBONE, "ishikawa");
-	return code.slice(0, declarationStart) + normalized;
+	const declared = code.slice(declarationStart).replace(pattern, replacement);
+	return code.slice(0, declarationStart) + declared;
+}
+function normalizeDiagramDeclaration(code) {
+	return replaceDeclaration(code, LEGACY_FISHBONE, "ishikawa");
+}
+/** Use the name that Mermaid 11 and 12 know a type by. Mermaid 13 draws it the same. */
+function declareForOlderMermaid(code) {
+	return replaceDeclaration(code, BETA_UNTIL_13, "$1-beta");
 }
 function detectDiagram(code) {
 	const warnings = [];
@@ -2095,6 +2103,25 @@ function adjustForContrast(color, fill, minimum = AA_TEXT) {
 	}
 	return fromHsl(hue, saturation, passing);
 }
+/**
+* The same hue at the lightness that reads equally well on a light and a dark page, for text that
+* lands on a page whose color the reader chooses. No color reaches 4.5:1 on both pages. The best
+* possible is 4.35:1, and this comes within rounding of it.
+*/
+function inkForAnyPage(color) {
+	const rgb = parseColor(color);
+	if (!rgb) return color;
+	const [hue, saturation] = toHsl(rgb);
+	let tooDark = 0;
+	let tooLight = 1;
+	for (let step = 0; step < 16; step++) {
+		const middle = (tooDark + tooLight) / 2;
+		const ink = fromHsl(hue, saturation, middle);
+		if (contrastRatio(ink, "#ffffff") > contrastRatio(ink, "#0d1117")) tooDark = middle;
+		else tooLight = middle;
+	}
+	return fromHsl(hue, saturation, tooLight);
+}
 // src/lib/family-theming.ts
 /** Mix `amount` of the second color into the first. */
 function mix(first, second, amount) {
@@ -2120,7 +2147,11 @@ function brighten(color) {
 function slots(prefix, count, value, first = 0) {
 	return Object.fromEntries(Array.from({ length: count }, (_, i) => [`${prefix}${i + first}`, value(i + first)]));
 }
-function paletteRoles(palette) {
+/**
+* `anyPage` is for a host that shows the diagram on a light or a dark page, whichever the reader
+* chose. Text on the page then uses one ink that can be read on both.
+*/
+function paletteRoles(palette, anyPage = false) {
 	const find = (key) => palette.colors.find((c) => c.key === key)?.value;
 	const pick = (key, fallback) => find(key) ?? fallback;
 	const primary = pick("primaryColor", "#1f2937");
@@ -2146,6 +2177,9 @@ function paletteRoles(palette) {
 	const accent = (color, surface = background) => adjustForContrast(color, surface);
 	/** Plain text on the page. */
 	const body = accent(find("textColor") ?? primaryText);
+	/** The same, for text that a diagram type draws outside its shapes. */
+	const pageText = anyPage ? inkForAnyPage(body) : body;
+	const pageTitle = anyPage ? inkForAnyPage(titleColor) : accent(titleColor);
 	/** A fill that `ink` can be read on. */
 	const fit = (fill, ink = body) => adjustForContrast(fill, ink);
 	/** The ink that reads on the most of several fills that have to share one. */
@@ -2196,6 +2230,7 @@ function paletteRoles(palette) {
 		};
 	};
 	return {
+		anyPage,
 		boxAndPage,
 		primary,
 		primaryText,
@@ -2212,6 +2247,8 @@ function paletteRoles(palette) {
 		on,
 		accent,
 		body,
+		pageText,
+		pageTitle,
 		fit,
 		shared,
 		hue,
@@ -2257,9 +2294,9 @@ function sharedInk(p, fills) {
 	const ink = p.on(Object.values(fills)[0]);
 	return [ink, Object.fromEntries(Object.entries(fills).map(([key, fill]) => [key, p.fit(fill, ink)]))];
 }
-function mermaid13Overlay(p, family) {
+function overlay(p, family) {
 	const { background, lineColor, nodeBorder, primaryBorder, titleColor, edgeLabelBkg, body } = p;
-	const title = p.accent(titleColor);
+	const { pageText, pageTitle: title } = p;
 	const labelInk = p.accent(titleColor, edgeLabelBkg);
 	const mainFill = p.fit(p.mainBkg);
 	const clusterFill = p.fit(p.clusterBkg);
@@ -2315,8 +2352,11 @@ function mermaid13Overlay(p, family) {
 				p.mainBkg,
 				p.tertiary,
 				p.secondary
-			].map((fill) => passesContrast(titleColor, background) && !passesContrast(titleColor, mix(background, fill, .2)) ? background : fill);
-			const outside = sections.reduce((ink, fill) => adjustForContrast(ink, mix(background, fill, .2)), title);
+			].map((fill) => {
+				if (p.anyPage) return "transparent";
+				return passesContrast(titleColor, background) && !passesContrast(titleColor, mix(background, fill, .2)) ? background : fill;
+			});
+			const outside = p.anyPage ? title : sections.reduce((ink, fill) => adjustForContrast(ink, mix(background, fill, .2)), title);
 			const [taskInk, task] = sharedInk(p, { taskBkgColor: p.primary });
 			const stateFills = [p.secondary, p.tertiary];
 			const stateInk = stateFills.every((fill) => passesContrast(outside, fill)) ? outside : p.shared(stateFills);
@@ -2382,7 +2422,7 @@ function mermaid13Overlay(p, family) {
 				...slots("git", 8, lane),
 				...slots("gitBranchLabel", 8, (i) => p.on(lane(i))),
 				commitLabelColor: title,
-				commitLabelBackground: background,
+				commitLabelBackground: p.anyPage ? "transparent" : background,
 				tagLabelBackground: p.mainBkg,
 				tagLabelBorder: lineColor,
 				tagLabelColor: p.on(p.mainBkg)
@@ -2400,13 +2440,21 @@ function mermaid13Overlay(p, family) {
 				quadrantTitleFill: title,
 				quadrantPointFill: lineColor,
 				quadrantPointTextFill: body,
-				quadrantXAxisTextFill: body,
-				quadrantYAxisTextFill: body
+				quadrantXAxisTextFill: pageText,
+				quadrantYAxisTextFill: pageText
 			};
 		}
 		case "timeline": {
-			const order = Object.values(sharedOverlay(p, "timeline"));
-			return scaleSlots(p, (i) => order[i]);
+			const order = [
+				p.primary,
+				p.secondary,
+				p.tertiary,
+				lineColor,
+				nodeBorder,
+				p.clusterBkg,
+				p.mainBkg
+			];
+			return scaleSlots(p, (i) => order[i % order.length]);
 		}
 		case "mindmap": {
 			const branches = Object.entries(scaleSlots(p, p.hue)).filter(([key]) => !/\D0$/.test(key));
@@ -2431,15 +2479,23 @@ function mermaid13Overlay(p, family) {
 		};
 		case "xychart": {
 			const { primaryText, primary } = p;
-			const shared = sharedOverlay(p, "xychart").xyChart;
+			const series = [
+				primary,
+				p.secondary,
+				p.tertiary,
+				lineColor,
+				nodeBorder,
+				p.mainBkg
+			];
+			const chartTitle = p.accent(titleColor);
 			const onPage = passesContrast(primaryText, background) ? {} : {
-				titleColor: title,
+				titleColor: chartTitle,
 				legendTextColor: body,
-				xAxisTitleColor: title,
+				xAxisTitleColor: chartTitle,
 				xAxisLabelColor: body,
 				xAxisTickColor: lineColor,
 				xAxisLineColor: lineColor,
-				yAxisTitleColor: title,
+				yAxisTitleColor: chartTitle,
 				yAxisLabelColor: body,
 				yAxisTickColor: lineColor,
 				yAxisLineColor: lineColor
@@ -2449,7 +2505,7 @@ function mermaid13Overlay(p, family) {
 				dataLabelOutsideColor: body
 			};
 			return { xyChart: {
-				...shared,
+				plotColorPalette: series.join(","),
 				...onPage,
 				...inBar
 			} };
@@ -2479,7 +2535,7 @@ function mermaid13Overlay(p, family) {
 				"Component",
 				"InfrastructureNode",
 				"External"
-			].flatMap((kind) => [[`c4${kind}Color`, kind === "External" ? body : title], [`c4${kind}Border`, kind === "External" ? lineColor : nodeBorder]]));
+			].flatMap((kind) => [[`c4${kind}Color`, kind === "External" ? pageText : title], [`c4${kind}Border`, kind === "External" ? lineColor : nodeBorder]]));
 			return {
 				...fills,
 				...borders,
@@ -2509,8 +2565,8 @@ function mermaid13Overlay(p, family) {
 			packetBlockFillColor: mainFill,
 			packetBlockStrokeColor: lineColor,
 			packetLabelColor: body,
-			packetStartByteColor: body,
-			packetEndByteColor: body,
+			packetStartByteColor: pageText,
+			packetEndByteColor: pageText,
 			packetTitleColor: title
 		};
 		case "treemap": return {
@@ -2525,7 +2581,7 @@ function mermaid13Overlay(p, family) {
 		case "venn": return {
 			...slots("venn", 8, (i) => adjustForContrast(p.hue(i - 1), background, 3), 1),
 			vennTitleTextColor: title,
-			vennSetTextColor: body
+			vennSetTextColor: pageText
 		};
 		case "wardley": return {
 			wardleyBackgroundColor: background,
@@ -2542,11 +2598,11 @@ function mermaid13Overlay(p, family) {
 			wardleyAnnotationFill: mainFill
 		};
 		case "treeView": return {
-			treeViewLabelColor: body,
+			treeViewLabelColor: pageText,
 			treeViewDirLabelColor: title,
 			treeViewLineColor: lineColor,
 			treeViewIconColor: p.accent(lineColor),
-			treeViewDescriptionColor: p.accent(mix(body, background, .25)),
+			treeViewDescriptionColor: p.anyPage ? pageText : p.accent(p.accent(mix(body, background, .25)), mainFill),
 			treeViewHighlightBg: mainFill,
 			treeViewHighlightStroke: lineColor
 		};
@@ -2654,183 +2710,140 @@ function mermaid13Overlay(p, family) {
 				jsonCollapsedColor: p.accent(lineColor, box)
 			};
 		}
-		default: return;
+		default: return {};
 	}
 }
 /**
-* Per-family themeVariables overlays.
-*
-* Mermaid's `themeVariables` set varies by diagram family. The base palette
-* exposes only the universal flowchart-centric tokens; this function maps
-* those tokens to the additional family-specific variables Mermaid honors,
-* so a sequence/state/ER/class/gantt diagram looks intentional rather than
-* accidentally mixed with default Mermaid colors.
-*
-* All keys here are documented Mermaid theme variables. See:
-*   https://mermaid.js.org/config/theming.html
+* Names that Mermaid 10 to 12 read and Mermaid 13 does not. The rest of the overlay works in all
+* four versions. Measured by changing one variable at a time in 10.9.8, 11.17.2 and 12.4.1.
 */
-function familyThemeOverlay(palette, family, mermaid13 = false) {
-	const p = paletteRoles(palette);
-	return (mermaid13 ? mermaid13Overlay(p, family) : void 0) ?? sharedOverlay(p, family);
-}
-/** Variables for legacy hosts. */
-function sharedOverlay(p, family) {
-	const { primary, primaryText, primaryBorder, secondary, tertiary, background, mainBkg, nodeBorder, lineColor, titleColor, clusterBkg, on } = p;
-	const title = p.accent(titleColor);
+function olderNames(p, family) {
+	const { background, lineColor, nodeBorder, primaryBorder, body } = p;
 	switch (family) {
-		case "sequenceDiagram": return {
-			actorBkg: primary,
-			actorBorder: primaryBorder,
-			actorTextColor: on(primary),
-			actorLineColor: lineColor,
-			signalColor: lineColor,
-			signalTextColor: title,
-			labelBoxBkgColor: secondary,
-			labelBoxBorderColor: primaryBorder,
-			labelTextColor: on(secondary),
-			loopTextColor: title,
-			noteBkgColor: tertiary,
-			noteBorderColor: primaryBorder,
-			noteTextColor: on(tertiary, titleColor),
-			activationBkgColor: secondary,
-			activationBorderColor: primaryBorder,
-			sequenceNumberColor: on(lineColor)
+		case "erDiagram": return {
+			attributeBackgroundColorOdd: p.mainBkg,
+			attributeBackgroundColorEven: p.tertiary
 		};
 		case "stateDiagram": return {
-			labelColor: title,
-			altBackground: secondary,
-			compositeBackground: clusterBkg,
-			compositeBorder: primaryBorder,
-			compositeTitleBackground: primary,
 			innerEndBackground: nodeBorder,
 			specialStateColor: lineColor,
-			transitionColor: lineColor,
-			transitionLabelColor: title,
-			stateLabelColor: on(primary, titleColor),
-			stateBkg: primary,
 			labelBackgroundColor: background
 		};
-		case "erDiagram": return {
-			attributeBackgroundColorOdd: mainBkg,
-			attributeBackgroundColorEven: tertiary,
-			entityFill: primary,
-			entityBorder: primaryBorder,
-			entityLabelColor: on(primary),
-			relationColor: lineColor,
-			relationLabelBackground: background,
-			relationLabelColor: title
+		case "kanban": return {
+			...slots("cScale", 12, (i) => adjustForContrast(p.soft(i), body, 7)),
+			...slots("cScaleLabel", 12, () => body)
 		};
-		case "classDiagram": return {
-			classText: on(mainBkg),
-			classBorder: primaryBorder,
-			relationColor: lineColor,
-			relationLabelColor: title
+		case "radar": return { radar: {
+			axisColor: lineColor,
+			graticuleColor: lineColor
+		} };
+		case "railroad": return {
+			secondBkg: p.fit(p.clusterBkg),
+			secondaryTextColor: body
 		};
-		case "gantt": return {
-			sectionBkgColor: mainBkg,
-			altSectionBkgColor: tertiary,
-			sectionBkgColor2: secondary,
-			taskBkgColor: primary,
-			taskTextColor: on(primary),
-			taskTextLightColor: on(primary),
-			taskTextOutsideColor: title,
-			taskTextDarkColor: p.shared([secondary, tertiary]),
-			activeTaskBkgColor: secondary,
-			activeTaskBorderColor: primaryBorder,
-			doneTaskBkgColor: tertiary,
-			doneTaskBorderColor: primaryBorder,
-			critBkgColor: "#dc2626",
-			critBorderColor: "#7f1d1d",
-			gridColor: lineColor,
-			todayLineColor: lineColor,
-			excludeBkgColor: tertiary
-		};
-		case "journey": return {
-			sectionBkgColor: mainBkg,
-			altSectionBkgColor: tertiary,
-			taskBkgColor: primary,
-			taskTextColor: on(primary),
-			labelColor: title
-		};
-		case "pie": return {
-			pie1: primary,
-			pie2: secondary,
-			pie3: tertiary,
-			pie4: lineColor,
-			pie5: nodeBorder,
-			pieTitleTextColor: title,
-			pieSectionTextColor: p.shared([
-				primary,
-				secondary,
-				tertiary,
-				lineColor,
-				nodeBorder
-			]),
-			pieLegendTextColor: title
-		};
-		case "gitGraph": return {
-			git0: primary,
-			git1: secondary,
-			git2: lineColor,
-			git3: nodeBorder,
-			gitBranchLabel0: on(primary),
-			gitBranchLabel1: on(secondary),
-			commitLabelColor: title,
-			commitLabelBackground: background
-		};
-		case "quadrantChart": return {
-			quadrant1Fill: primary,
-			quadrant2Fill: secondary,
-			quadrant3Fill: tertiary,
-			quadrant4Fill: mainBkg,
-			quadrantTitleFill: title,
-			quadrantPointFill: lineColor,
-			quadrantPointTextFill: p.shared([
-				primary,
-				secondary,
-				tertiary,
-				mainBkg
-			])
-		};
-		case "timeline": return {
-			cScale0: primary,
-			cScale1: secondary,
-			cScale2: tertiary,
-			cScale3: lineColor,
-			cScale4: nodeBorder,
-			cScale5: clusterBkg,
-			cScale6: mainBkg,
-			cScale7: primary,
-			cScale8: secondary,
-			cScale9: tertiary,
-			cScale10: lineColor,
-			cScale11: nodeBorder
-		};
-		case "xychart": return { xyChart: { plotColorPalette: [
-			primary,
-			secondary,
-			tertiary,
-			lineColor,
-			nodeBorder,
-			mainBkg
-		].join(",") } };
-		case "block": return {
-			mainBkg,
-			nodeBorder,
-			lineColor,
-			clusterBkg,
-			titleColor
-		};
+		case "treeView": return { treeView: {
+			labelColor: p.pageText,
+			lineColor
+		} };
+		case "cynefin": {
+			const tint = (index) => `${p.hue(index)}1f`;
+			return { cynefin: {
+				complexBg: tint(0),
+				complicatedBg: tint(1),
+				chaoticBg: tint(2),
+				clearBg: tint(3),
+				confusionBg: tint(4),
+				boundaryColor: lineColor,
+				arrowColor: lineColor,
+				textColor: p.pageText,
+				labelColor: p.pageText
+			} };
+		}
+		case "usecase": return { actorTextColor: p.pageText };
+		case "eventModeling": return Object.fromEntries([
+			"Ui",
+			"Processor",
+			"ReadModel",
+			"Command",
+			"Event"
+		].map((kind, i) => [`em${kind}Fill`, adjustForContrast(p.soft(i), "#000000")]));
 		case "c4Diagram": return {
-			personBkg: primary,
-			personBorder: primaryBorder,
-			mainBkg,
-			nodeBorder,
-			lineColor,
-			titleColor
+			personBkg: p.primary,
+			personBorder: primaryBorder
 		};
 		default: return {};
 	}
+}
+/** Mermaid 10 to 12 color C4 shapes from `config.c4`, and write on them in white. */
+function olderC4Colors(palette) {
+	const p = paletteRoles(palette);
+	const white = "#ffffff";
+	const kinds = [
+		"person",
+		"system",
+		"container",
+		"component"
+	].map((kind, i) => ({
+		kind,
+		fill: adjustForContrast(p.hue(i), white)
+	}));
+	const external = adjustForContrast(mix(p.background, p.lineColor, .25), white);
+	return Object.fromEntries(kinds.flatMap(({ kind, fill }) => [
+		"",
+		"_db",
+		"_queue"
+	].filter((form) => kind !== "person" || form === "").flatMap((form) => [
+		[`${kind}${form}_bg_color`, fill],
+		[`${kind}${form}_border_color`, p.primaryBorder],
+		[`external_${kind}${form}_bg_color`, external],
+		[`external_${kind}${form}_border_color`, p.lineColor]
+	])));
+}
+/**
+* Theme variables for one diagram type.
+*
+* A palette holds only the colors that every diagram type shares. This maps them to the
+* variables a type reads on its own, and picks an ink that can be read on every fill, so a
+* sequence, state or chart diagram looks like part of the theme.
+*
+* `mermaid13` is for a page that shows the theme's own background. Without it, the result suits a
+* host such as GitHub: it adds the names that older versions read, and text outside the shapes
+* can be read on a light and a dark page.
+*/
+function familyThemeOverlay(palette, family, mermaid13 = false) {
+	const p = paletteRoles(palette, !mermaid13);
+	return mermaid13 ? overlay(p, family) : {
+		...overlay(p, family),
+		...olderNames(p, family)
+	};
+}
+var BOTH = ["textColor", "titleColor"];
+/**
+* Types that write on the page in a text color that every type shares. Types that use the color
+* mostly inside shapes are left out, because a shape needs the theme's own.
+*/
+var SHARED_PAGE_TEXT = {
+	architectureBeta: BOTH,
+	c4Diagram: BOTH,
+	gantt: BOTH,
+	info: ["textColor"],
+	ishikawa: BOTH,
+	journey: ["titleColor"],
+	radar: BOTH,
+	railroad: ["titleColor"],
+	sankey: ["textColor"],
+	timeline: BOTH,
+	treemap: ["titleColor"],
+	venn: BOTH
+};
+/** Those colors for a host whose page can be light or dark. They replace the palette's own. */
+function pageTextColors(palette, family) {
+	const { pageText, pageTitle } = paletteRoles(palette, true);
+	const inks = {
+		textColor: pageText,
+		titleColor: pageTitle
+	};
+	return Object.fromEntries((SHARED_PAGE_TEXT[family] ?? []).map((key) => [key, inks[key]]));
 }
 var SANKEY_ROW = /^[^\S\n]*(?!%%)("(?:[^"]|"")*"|[^,"\n]*),[^\S\n]*("(?:[^"]|"")*"|[^,"\n]*),/gm;
 /** Node names from the CSV rows of a sankey body, as Mermaid reads them. */
@@ -2956,26 +2969,26 @@ var RENDERER_PROFILES = [
 		shortName: "GitHub",
 		url: "https://github.com",
 		sourceUrl: "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams",
-		notes: "Renders Mermaid in issues, PRs, markdown files, and wikis. The %%{init}%% directive is respected and themeVariables apply. Mermaid version is pinned to a stable release — neo look may work depending on pinned version; handDrawn requires Rough.js which GitHub does not bundle. Custom web fonts are blocked by CSP.",
+		notes: "Renders Mermaid in issues, pull requests, Markdown files and wikis. Checked on 2026-12-23 by drawing themed examples with GitHub's own renderer, which reported Mermaid 12.4.1. Init directives, frontmatter, theme variables and all three looks applied. Custom web fonts are blocked by CSP.",
 		looksSupported: {
 			classic: "full",
-			neo: "partial",
-			handDrawn: "none"
+			neo: "full",
+			handDrawn: "full"
 		},
 		initDirectiveSupport: "full",
 		themeVariableSupport: "full",
 		classDefSupport: "full",
 		cssInjectionSupport: "none",
 		customFontSupport: "none",
-		mermaidVersionApprox: "11.x (pinned, updated periodically)",
+		mermaidVersionApprox: "12.4.1 (seen 2026-12-23)",
+		mermaidVersion: "12.4.1",
 		caveats: [
-			"CSS injection not supported — external stylesheets cannot target Mermaid SVG",
-			"Custom web fonts blocked by CSP — system font fallback applies",
-			"handDrawn requires Rough.js — not available in GitHub renderer",
-			"neo look depends on GitHub's pinned Mermaid version",
-			"Some beta/experimental diagram families may not render"
+			"CSS injection not supported: external stylesheets cannot reach the diagram",
+			"Custom web fonts blocked by CSP, so a system font applies",
+			"The page is light or dark, whichever the reader chose",
+			"ZenUML and JSON diagrams do not draw"
 		],
-		initDirectiveSafeLength: 500
+		initDirectiveSafeLength: "unlimited"
 	},
 	{
 		id: "gitlab",
@@ -2983,25 +2996,25 @@ var RENDERER_PROFILES = [
 		shortName: "GitLab",
 		url: "https://gitlab.com",
 		sourceUrl: "https://docs.gitlab.com/user/markdown/#mermaid",
-		notes: "Similar to GitHub. Mermaid is rendered in markdown files, wikis, and descriptions. themeVariables from %%{init}%% are respected. Self-hosted GitLab instances may use older Mermaid versions where neo/handDrawn are unavailable. Custom web fonts are blocked by CSP.",
+		notes: "Mermaid is rendered in Markdown files, wikis and descriptions. GitLab's documentation names Mermaid 12 for GitLab.com. Self-managed instances may use an older version. Looks were not tested there. Custom web fonts are blocked by CSP.",
 		looksSupported: {
 			classic: "full",
-			neo: "partial",
-			handDrawn: "none"
+			neo: "unknown",
+			handDrawn: "unknown"
 		},
 		initDirectiveSupport: "full",
 		themeVariableSupport: "full",
 		classDefSupport: "full",
 		cssInjectionSupport: "none",
 		customFontSupport: "none",
-		mermaidVersionApprox: "11.x (varies by GitLab version)",
+		mermaidVersionApprox: "12 on GitLab.com (documented)",
+		mermaidVersion: "12.0.0",
 		caveats: [
 			"CSS injection not supported",
-			"Custom web fonts blocked by CSP — system font fallback applies",
-			"handDrawn not available",
-			"Self-hosted instances may use a significantly older Mermaid version"
+			"Custom web fonts blocked by CSP, so a system font applies",
+			"Self-managed instances may use an older Mermaid version"
 		],
-		initDirectiveSafeLength: 500
+		initDirectiveSafeLength: "unverified"
 	},
 	{
 		id: "notion",
@@ -3036,24 +3049,24 @@ var RENDERER_PROFILES = [
 		displayName: "Obsidian",
 		shortName: "Obsidian",
 		url: "https://obsidian.md",
-		sourceUrl: "https://help.obsidian.md/Editing+and+formatting/Advanced+formatting+syntax#Diagram",
-		notes: "Obsidian supports Mermaid via a built-in renderer and community plugins. themeVariables are respected. The Mermaid Enhancer or similar plugins can upgrade the bundled Mermaid version. CSS injection may work via Obsidian CSS snippets when targeting .mermaid elements. System fonts work; web fonts require custom snippet.",
+		sourceUrl: "https://obsidian.md/changelog/2026-11-02-desktop-v1.15.0/",
+		notes: "Since version 1.15, Obsidian draws Mermaid code with Pele, its own renderer, which follows Mermaid 12.1 syntax. Pele takes colors from CSS variables. From a diagram's theme it reads only the series colors: pie slices, Git branches, the color scale, Venn sets and XY chart series. Node, line and text colors follow the Obsidian theme.",
 		looksSupported: {
 			classic: "full",
-			neo: "partial",
-			handDrawn: "partial"
+			neo: "unknown",
+			handDrawn: "unknown"
 		},
-		initDirectiveSupport: "full",
-		themeVariableSupport: "full",
+		initDirectiveSupport: "partial",
+		themeVariableSupport: "partial",
 		classDefSupport: "full",
 		cssInjectionSupport: "partial",
 		customFontSupport: "partial",
-		mermaidVersionApprox: "11.x (built-in; plugin may update)",
+		mermaidVersionApprox: "Pele, follows Mermaid 12.1 (Obsidian 1.15 and later)",
+		mermaidVersion: "12.1.0",
 		caveats: [
-			"Mermaid version depends on Obsidian release or installed plugin",
-			"CSS injection requires custom Obsidian CSS snippets",
-			"Custom web fonts require CSS snippet; system fonts work",
-			"neo/handDrawn availability depends on bundled Mermaid version"
+			"Only series colors come from the diagram. Node, line and text colors follow the Obsidian theme",
+			"To change the other colors, use a CSS snippet with Pele's variables",
+			"Obsidian versions before 1.15 use Mermaid itself and apply the whole theme"
 		],
 		initDirectiveSafeLength: "unlimited"
 	},
@@ -3093,7 +3106,7 @@ var RENDERER_PROFILES = [
 		shortName: "CLI/mmdc",
 		url: "https://github.com/mermaid-js/mermaid-cli",
 		sourceUrl: "https://github.com/mermaid-js/mermaid-cli",
-		notes: "Command-line renderer using Puppeteer + Mermaid. Produces SVG/PNG/PDF. Full feature support — the installed Mermaid version determines look and feature support. CSS injection is possible via the --cssFile flag. Best for CI/CD pipelines and batch rendering.",
+		notes: "Command-line renderer using Puppeteer and Mermaid. Produces SVG, PNG and PDF. Version 12.2.0, the latest, installs Mermaid 12, so types that need Mermaid 13 do not draw yet. CSS injection is possible via the --cssFile flag. Suited to CI pipelines and batch rendering.",
 		looksSupported: {
 			classic: "full",
 			neo: "full",
@@ -3104,7 +3117,8 @@ var RENDERER_PROFILES = [
 		classDefSupport: "full",
 		cssInjectionSupport: "full",
 		customFontSupport: "full",
-		mermaidVersionApprox: "pinned to installed npm package version",
+		mermaidVersionApprox: "12.x with CLI 12.2.0 (seen 2026-12-23)",
+		mermaidVersion: "12.4.1",
 		caveats: [
 			"Must install matching Mermaid npm version to access new looks/features",
 			"CSS injection via --cssFile flag — not inline",
@@ -3330,9 +3344,12 @@ function buildAdvancedFrontmatterLines(advanced) {
 }
 function resolveThemeVariables(palette, family, configTarget, fontSize, typography) {
 	const baseVars = buildThemeVars(palette);
+	const overlay = familyThemeOverlay(palette, family, configTarget === "mermaid-13");
+	const pageColors = configTarget === "legacy" ? pageTextColors(palette, family) : {};
 	const vars = {
-		...familyThemeOverlay(palette, family, configTarget === "mermaid-13"),
-		...baseVars
+		...overlay,
+		...baseVars,
+		...pageColors
 	};
 	if (typography) applyTypographyToVars(vars, typography);
 	if (fontSize) vars["fontSize"] = fontSize;
@@ -3375,8 +3392,9 @@ function withSankeyColors({ settings, body }, palette, family) {
 	return mergeSettings({ sankey: sankeyColors(palette, names) }, settings.config);
 }
 /** Legacy sections that both the Builder and the author can write. */
-function legacySections(family, author, sequenceFontSize) {
+function legacySections(palette, family, author, sequenceFontSize) {
 	let sections = author;
+	if (family === "c4Diagram") sections = mergeSettings({ c4: olderC4Colors(palette) }, sections);
 	if (family === "architectureBeta") sections = mergeSettings({ architecture: { randomize: false } }, sections);
 	if (sequenceFontSize !== void 0) sections = mergeSettings(sections, { sequence: { fontSize: sequenceFontSize } });
 	return sections;
@@ -3412,7 +3430,7 @@ function buildInitDirective(palette, family, look, fontSize, typography, advance
 	}
 	const { layout = "dagre", ...kept } = authorConfigFor(author, ownedAdvancedKeys(advanced), vars["fontSize"] !== void 0);
 	const lookEntry = `"look": "${look ?? "classic"}", "layout": ${settingToJson(layout)}, `;
-	const sections = initEntries(legacySections(family, kept, legacySequenceFontSize(family, typography, vars["fontSize"])));
+	const sections = initEntries(legacySections(palette, family, kept, legacySequenceFontSize(family, typography, vars["fontSize"])));
 	return `%%{init: {${buildAdvancedInitEntries(advanced)}${lookEntry}"theme": "base", ${sections}"themeVariables": {${themeVarsStr}}}}%%`;
 }
 function buildMetaComments(palette, themeName) {
@@ -3457,7 +3475,7 @@ function generateThemedCode(originalCode, options) {
 	const parts = [themeDirective];
 	if (options.outputFormat !== "frontmatter" && author.frontmatter.length > 0) parts.unshift(`---\n${author.frontmatter.join("\n")}\n---`);
 	if (metaComments) parts.push(metaComments);
-	const diagram = configTarget === "mermaid-13" ? normalizeDiagramDeclaration(strippedCode) : strippedCode;
+	const diagram = configTarget === "mermaid-13" ? normalizeDiagramDeclaration(strippedCode) : declareForOlderMermaid(strippedCode);
 	parts.push(diagram.trimEnd());
 	if (badge) parts.push(badge);
 	return parts.join("\n");
@@ -3524,7 +3542,7 @@ function buildFrontmatter(palette, family, look, fontSize, typography, advanced,
 	}
 	const { layout = "dagre", ...kept } = authorConfigFor(author, ownedAdvancedKeys(advanced), vars["fontSize"] !== void 0);
 	const lookLine = `  look: ${look ?? "classic"}\n${yaml({ layout })}`;
-	return `${opening}\n# Mermaid v10.5+ preferred format — use instead of %%{init}%% where supported\nconfig:\n  theme: base\n${buildAdvancedFrontmatterLines(advanced)}${lookLine}${yaml(legacySections(family, kept, void 0))}  themeVariables:\n${themeLines}\n---`;
+	return `${opening}\n# Mermaid v10.5+ preferred format — use instead of %%{init}%% where supported\nconfig:\n  theme: base\n${buildAdvancedFrontmatterLines(advanced)}${lookLine}${yaml(legacySections(palette, family, kept, void 0))}  themeVariables:\n${themeLines}\n---`;
 }
 /** Serialize a single ClassDef object to a Mermaid `classDef` line.
 *
