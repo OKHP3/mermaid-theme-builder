@@ -10,6 +10,15 @@ Mermaid.ai, or any third-party brand represented by user-entered colors.
 A theme that cannot be read is not a theme. This page records what the app
 measures, what the theme engine guarantees, and where both stop.
 
+## Document checks in 0.14.0
+
+The [document review](document-themes.md) measures the original and proposed
+versions separately. In the default Classic theme, Tree View, Event Modeling,
+Cynefin and Railroad initially had 63 of 65 measured labels below AA across
+their four registry examples. With Mermaid 13 family variables for the canvas,
+labels and derived fills, all 65 cleared their thresholds. The original gallery
+study below used a different sample. Unmeasured labels still need review.
+
 ## What was wrong
 
 The built-in palettes pick `primaryTextColor` for the node background. The

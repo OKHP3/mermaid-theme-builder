@@ -1,28 +1,21 @@
 eventmodeling
-  Command PlaceOrder
-  Event OrderPlaced
-  Command ProcessPayment
-  Event PaymentProcessed
-  Event PaymentFailed
-  Command ShipOrder
-  Event OrderShipped
-  Event OrderDelivered
-  Command CancelOrder
-  Event OrderCanceled
-  View OrderStatus
-
-  PlaceOrder --> OrderPlaced
-  OrderPlaced --> ProcessPayment
-  ProcessPayment --> PaymentProcessed
-  ProcessPayment --> PaymentFailed
-  PaymentProcessed --> ShipOrder
-  ShipOrder --> OrderShipped
-  OrderShipped --> OrderDelivered
-  OrderPlaced --> CancelOrder
-  CancelOrder --> OrderCanceled
-  OrderPlaced --> OrderStatus
-  PaymentProcessed --> OrderStatus
-  PaymentFailed --> OrderStatus
-  OrderShipped --> OrderStatus
-  OrderDelivered --> OrderStatus
-  OrderCanceled --> OrderStatus
+  tf 01 cmd PlaceOrder
+  rf 02 evt OrderPlaced ->> 01
+  rf 03 rmo OrdersAwaitingPayment ->> 02
+  rf 04 pcr PaymentProcessor ->> 03
+  rf 05 cmd ProcessPayment ->> 04
+  rf 06 evt PaymentProcessed ->> 05
+  rf 07 evt PaymentFailed ->> 05
+  rf 08 rmo PaidOrders ->> 06
+  rf 09 pcr ShippingProcessor ->> 08
+  rf 10 cmd ShipOrder ->> 09
+  rf 11 evt OrderShipped ->> 10
+  rf 12 rmo ShippedOrders ->> 11
+  rf 13 pcr DeliveryProcessor ->> 12
+  rf 14 cmd ConfirmDelivery ->> 13
+  rf 15 evt OrderDelivered ->> 14
+  rf 16 rmo CancelableOrders ->> 02
+  rf 17 pcr CancellationProcessor ->> 16
+  rf 18 cmd CancelOrder ->> 17
+  rf 19 evt OrderCanceled ->> 18
+  rf 20 rmo OrderStatus ->> 02 ->> 06 ->> 07 ->> 11 ->> 15 ->> 19

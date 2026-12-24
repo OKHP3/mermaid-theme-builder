@@ -40,6 +40,34 @@ const indices = (count: number, from = 0) => Array.from({ length: count }, (_, i
 
 /** Pairings with a single fill, or fills the engine controls. Always satisfiable. */
 const GUARANTEED: Partial<Record<DiagramFamily, Pairing[]>> = {
+  eventModeling: [
+    [
+      "emTextColor",
+      ["emCommandFill", "emEventFill", "emReadModelFill", "emProcessorFill", "emUiFill"],
+    ],
+    ["emSwimlaneLabelColor", ["background", "emSwimlaneBackgroundOdd"]],
+  ],
+  cynefin: ["cynefinLabelColor", "cynefinTextColor"].map((key) => [
+    key,
+    [
+      "background",
+      "cynefinClearBg",
+      "cynefinComplexBg",
+      "cynefinComplicatedBg",
+      "cynefinChaoticBg",
+      "cynefinConfusionBg",
+    ],
+  ]),
+  railroad: [
+    ["railroadRuleNameColor", ["background"]],
+    ["railroadTerminalTextColor", ["railroadTerminalFill"]],
+    ["railroadNonTerminalTextColor", ["railroadNonTerminalFill"]],
+  ],
+  treeView: [
+    ["treeViewLabelColor", ["background", "treeViewHighlightBg"]],
+    ["treeViewDirLabelColor", ["background", "treeViewHighlightBg"]],
+    ["treeViewDescriptionColor", ["background", "treeViewHighlightBg"]],
+  ],
   sequenceDiagram: [
     ["actorTextColor", ["actorBkg", "background"]],
     ["labelTextColor", ["labelBoxBkgColor"]],

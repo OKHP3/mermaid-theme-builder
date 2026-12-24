@@ -157,6 +157,12 @@ Paste or import the exported theme into:
 ### 1. Start in Apply
 
 Open the Apply tab to style a diagram you already have.
+
+For a Markdown document, choose **[Theme a document](document-themes.md)**.
+Paste the chapter into the dialog and select **Check diagrams**. Compare
+the previews and include only the changes you want. Save the Markdown,
+report or reusable style brief before closing.
+
 The active palette from the Compose tab is applied automatically — switch palettes
 in the top bar at any time to re-theme without re-pasting your code.
 

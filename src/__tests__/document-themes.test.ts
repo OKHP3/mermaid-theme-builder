@@ -1,0 +1,149 @@
+import { describe, expect, it, vi } from "vitest";
+import { BUILTIN_PALETTES } from "../lib/palettes";
+import { scanMarkdownDiagrams } from "../lib/markdown-diagrams";
+import {
+  planDocument,
+  checkDiagram,
+  buildDocumentReport,
+  buildStyleBrief,
+  exportDocument,
+} from "../lib/document-themes";
+import type { ExportOptions } from "../lib/theme-engine";
+
+const options: ExportOptions = {
+  palette: BUILTIN_PALETTES[0],
+  diagramFamily: "pie",
+  includeBadge: true,
+  includeMetaComments: true,
+};
+const example =
+  "# Private title\r\n\r\n~~~mermaid\r\nflowchart LR\r\n a-->b\r\n classDef quiet fill:#ddd\r\n~~~\r\nEnd.";
+const measure = {
+  total: 2,
+  failed: 0,
+  unmeasured: 0,
+  truncated: false,
+  warnings: [],
+  worstRatio: 6,
+};
+const signal = new AbortController().signal;
+const run = (doc: string, opts = options) => planDocument(scanMarkdownDiagrams(doc), opts);
+describe("Document themes", () => {
+  it("checks a local Mermaid 13 equivalent while exporting legacy settings", async () => {
+    const [row] = run(example, { ...options, rendererTarget: "github", look: "handDrawn" });
+    expect(row.themed).toContain('"look": "handDrawn"');
+    const render = vi.fn().mockResolvedValue(measure);
+    await checkDiagram(row, signal, render);
+    expect(render.mock.calls[1][0]).toContain('"handDrawn": true');
+    expect(render.mock.calls[1][0]).not.toContain('"look"');
+    expect(run("~~~mermaid\nfishbone\n  Problem\n~~~")[0].status).toBe("alias");
+  });
+  it("shares one exact header per selected family without sharing document content", async () => {
+    const [flow, duplicate, sequence] = await Promise.all(
+      run(
+        [example, example, "~~~mermaid\nsequenceDiagram\nAlice->>Bob: Private text\n~~~"].join("\n")
+      ).map((row) => checkDiagram(row, signal, vi.fn().mockResolvedValue(measure)))
+    );
+    const brief = buildStyleBrief([flow, duplicate, sequence], options);
+    expect(brief.match(/themeVariables/g)).toHaveLength(2);
+    expect(brief).not.toMatch(/Private|Alice|classDef quiet|a-->b/);
+    expect(
+      buildStyleBrief([flow, { ...sequence, included: false }], options).match(/themeVariables/g)
+    ).toHaveLength(1);
+  });
+  it.each(["init-directive", "frontmatter"] as const)(
+    "keeps original bodies, uses family-specific %s headers and updates them in place",
+    async (outputFormat) => {
+      const opts = { ...options, outputFormat };
+      const [row] = run(example, opts);
+      expect(row.family).toBe("flowchart");
+      expect(row.themed).toMatch(/flowchart LR\r\n a-->b\r\n classDef quiet fill:#ddd$/);
+      expect(row.themed).not.toContain("_mtb_attr");
+      const checked = await checkDiagram(row, signal, vi.fn().mockResolvedValue(measure));
+      const result = exportDocument(example, [checked]);
+      expect(result).toContain("themeVariables");
+      expect(result.endsWith("~~~\r\nEnd.")).toBe(true);
+      expect(run(result, opts)[0].status).toBe("current");
+      const [change] = run(result, { ...opts, palette: BUILTIN_PALETTES[1] });
+      expect(change.themed?.match(/themeVariables/g)).toHaveLength(1);
+      expect(change.themed).not.toBe(row.themed);
+      expect(run(result.replace("themeVariables", "customVariables"), opts)[0].status).toBe(
+        "protected"
+      );
+    }
+  );
+  it("leaves foreign and unsupported content alone", () => {
+    const inputs = [
+      "---\ntitle: private\n---\nflowchart LR",
+      "%%{init: {}}%%\nflowchart LR",
+      "info",
+      "bpmn-beta\n  task a",
+      "nonsense",
+      "",
+      "flowchart LR\n%%{wrap}%%",
+    ];
+    const rows = run(
+      inputs.map((code) => "~~~mermaid\n" + code + "\n~~~\n").join("") + "~~~mermaid\nflowchart LR"
+    );
+    expect(rows.map((row) => row.status)).toEqual([
+      "protected",
+      "protected",
+      "unsupported",
+      "unsupported",
+      "unsupported",
+      "empty",
+      "protected",
+      "unclosed",
+    ]);
+    expect(exportDocument(example, rows)).toBe(example);
+  });
+  it("omits labels, metadata, parser messages and warnings from portable results", async () => {
+    const row = run(example)[0];
+    const checked = await checkDiagram(
+      row,
+      signal,
+      vi.fn().mockResolvedValue({ ...measure, warnings: ["Private warning"] })
+    );
+    const report = JSON.stringify(buildDocumentReport([checked], options));
+    expect(report).not.toMatch(/Private|classDef|quiet|flowchart LR/);
+    expect(report).toContain('"warnings":1');
+  });
+  it("requires opt-in for failing pairs, incomplete coverage or renderer warnings and fails closed on errors", async () => {
+    const row = run(example)[0];
+    for (const after of [
+      { failed: 1 },
+      { total: 0 },
+      { unmeasured: 1 },
+      { truncated: true },
+      { warnings: ["warning"] },
+    ]) {
+      const checked = await checkDiagram(
+        row,
+        signal,
+        vi
+          .fn()
+          .mockResolvedValueOnce(measure)
+          .mockResolvedValueOnce({ ...measure, ...after })
+      );
+      expect(checked.status).toBe("review");
+      expect(checked.included).toBe(false);
+      expect(exportDocument(example, [checked])).toBe(example);
+    }
+    const failed = await checkDiagram(
+      row,
+      signal,
+      vi.fn().mockRejectedValue(new Error("Private error"))
+    );
+    expect(failed.status).toBe("error");
+    expect(exportDocument(example, [{ ...failed, included: true }])).toBe(example);
+  });
+  it("respects cancellation between the original render and the themed one", async () => {
+    const abort = new AbortController();
+    const render = vi.fn(async () => {
+      abort.abort();
+      return measure;
+    });
+    await expect(checkDiagram(run(example)[0], abort.signal, render)).rejects.toThrow();
+    expect(render).toHaveBeenCalledTimes(1);
+  });
+});
