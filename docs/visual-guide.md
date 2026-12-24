@@ -85,6 +85,8 @@ flowchart LR
 | A diagram with default styling | **Apply** | The same diagram in your theme |
 | No theme of your own yet | **Compose** | A saved theme you can reuse |
 | A styled diagram whose look you want | **Extract** | That look as an editable theme |
+| A diagram to restyle without reauthoring it | **Extract → Separate style** | [Paired content and style files](style-files.md) and a combined Mermaid export |
+| Your own diagram to test while designing a theme | **Compose → Preview diagram → Current Apply diagram** | A live preview using a copy of the diagram in Apply |
 | An AI assistant that drifts off style | **Prompt Scaffold** export | A thread opener that states your rules |
 | A business process to draw | [BPMN for Mermaid](https://okhp3.github.io/mermaid-diagram-bpmn/), then **Apply** | A process diagram in your theme |
 | No diagram at all | **Examples** | A working sample for any supported family |

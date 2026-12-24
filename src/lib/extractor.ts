@@ -1,14 +1,9 @@
 import type { ThemeColor, Palette } from "./palettes";
 import { COLOR_LABELS, PALETTE_TOOL_VERSION } from "./palettes";
 import { frontmatterEnd, isSettingMap, readDiagramSource } from "./author-settings";
+import { parseClassDefs, type ExtractedClassDef } from "./class-def-edits";
 
-export interface ExtractedClassDef {
-  name: string;
-  fill?: string;
-  stroke?: string;
-  color?: string;
-  strokeWidth?: string;
-}
+export type { ExtractedClassDef } from "./class-def-edits";
 
 export type ExtractionSource = "frontmatter" | "init-directive" | "none";
 
@@ -31,31 +26,6 @@ function repairDirectives(code: string): string {
       .replace(/,(\s*[}\]])/g, "$1");
     return `%%{init:${json}}%%`;
   });
-}
-
-/**
- * Extract `classDef <name> <styles>` declarations.
- * Supports both `key:value,key:value` and `key=value` flowchart syntax.
- */
-function parseClassDefs(code: string): ExtractedClassDef[] {
-  const result: ExtractedClassDef[] = [];
-  for (const [, names, styles] of code.matchAll(/^\s*classDef\s+([A-Za-z_][\w,-]*)\s+(.+)$/gm)) {
-    const def: Omit<ExtractedClassDef, "name"> = {};
-    for (const part of styles.trim().replace(/;$/, "").split(",")) {
-      const kv = part.trim().match(/^([A-Za-z-]+)\s*[:=]\s*(.+)$/);
-      if (!kv) continue;
-      const key = kv[1].toLowerCase();
-      const value = kv[2].trim();
-      if (key === "fill") def.fill = value;
-      else if (key === "stroke") def.stroke = value;
-      else if (key === "color") def.color = value;
-      else if (key === "stroke-width" || key === "strokewidth") def.strokeWidth = value;
-    }
-    for (const name of names.split(",")) {
-      if (name && name !== "mtb_watermark") result.push({ name, ...def });
-    }
-  }
-  return result;
 }
 
 /** The theme that Mermaid would apply. A directive wins over front matter. */

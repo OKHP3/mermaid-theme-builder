@@ -21,7 +21,7 @@ import { PromptScaffoldModal } from "@/components/PromptScaffoldModal";
 import { GENERIC_EXAMPLE } from "@/data/examples";
 import { EXAMPLE_CATALOG, EXAMPLE_GROUPS } from "@/data/example-library";
 import { detectDiagram } from "@/lib/detector";
-import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
+import { scanMarkdownDiagrams } from "@/lib/markdown-diagrams";
 import { ExtractTab } from "@/pages/tabs/ExtractTab";
 import type { AppTab } from "@/App";
 import {
@@ -138,6 +138,8 @@ async function writeToClipboard(text: string) {
 }
 
 interface ComposeTabProps {
+  workingSource?: string;
+  onStartFresh?: () => void;
   selectedPalette: Palette;
   selectedPaletteId: string;
   onSelectPalette: (id: string) => void;
@@ -230,7 +232,21 @@ function previewOptionLabel(entry: { label: string; badge?: string }): string {
   return entry.badge === "Beta" ? `${entry.label} · Beta` : entry.label;
 }
 
+const CURRENT_APPLY_DIAGRAM = "current-apply-diagram";
+
+function getWorkingPreview(source: string) {
+  const [first, second] = scanMarkdownDiagrams(source);
+  if (second) return { code: "", unavailable: "more than one Mermaid block" };
+  if (first && !first.closed) return { code: "", unavailable: "close the Mermaid block in Apply" };
+  const code = first?.code ?? source;
+  return code.trim()
+    ? { code, unavailable: "" }
+    : { code: "", unavailable: "paste a diagram in Apply" };
+}
+
 export function ComposeTab({
+  workingSource,
+  onStartFresh,
   selectedPalette,
   selectedPaletteId,
   onSelectPalette,
@@ -415,6 +431,7 @@ export function ComposeTab({
       return defaultSample.id;
     }
   });
+  const [showWorkingSource, setShowWorkingSource] = useState(false);
 
   const handleSampleIdChange = useCallback((id: string) => {
     setSelectedSampleId(id);
@@ -433,6 +450,7 @@ export function ComposeTab({
   );
   const openSample = useCallback(
     (id: string) => {
+      setShowWorkingSource(false);
       handleSampleIdChange(id);
       setGalleryOpen(false);
       // The card that had focus is gone. The picker now names the open sample.
@@ -441,21 +459,26 @@ export function ComposeTab({
     [handleSampleIdChange]
   );
 
-  const sampleCapability = useMemo(() => {
-    const family = detectDiagram(sampleEntry.content).family;
-    return DIAGRAM_CAPABILITIES.find((c) => c.id === family) ?? null;
-  }, [sampleEntry]);
+  const workingPreview = useMemo(() => getWorkingPreview(workingSource ?? ""), [workingSource]);
+  const isWorkingPreview = showWorkingSource && Boolean(workingPreview.code);
+  const previewSource = isWorkingPreview ? workingPreview.code : sampleEntry.content;
+  const { family: previewFamily, capability: previewCapability } = useMemo(
+    () => detectDiagram(previewSource),
+    [previewSource]
+  );
 
-  const isBetaPreview = sampleEntry.badge === "Beta";
+  const isBetaPreview = isWorkingPreview
+    ? previewCapability?.stability === "beta"
+    : sampleEntry.badge === "Beta";
 
-  const sampleThemedCode = useMemo(
+  const previewThemedCode = useMemo(
     () =>
-      generateThemedCode(sampleEntry.content, {
+      generateThemedCode(previewSource, {
         ...exportOptions,
         configTarget: "mermaid-13",
-        diagramFamily: detectDiagram(sampleEntry.content).family,
+        diagramFamily: previewFamily,
       }),
-    [sampleEntry, exportOptions]
+    [previewSource, previewFamily, exportOptions]
   );
 
   const handleCopyBootstrap = useCallback(async () => {
@@ -729,7 +752,13 @@ export function ComposeTab({
             key={view}
             type="button"
             aria-pressed={workspaceFocus === view}
-            aria-label={view === "theme" ? "Edit theme settings" : "Preview sample diagram"}
+            aria-label={
+              view === "theme"
+                ? "Edit theme settings"
+                : isWorkingPreview
+                  ? "Preview current Apply diagram"
+                  : "Preview sample diagram"
+            }
             onClick={() => {
               setWorkspaceFocus(view);
               if (view === "theme") setGalleryOpen(false);
@@ -766,6 +795,18 @@ export function ComposeTab({
       <div className="studio-content flex flex-col md:flex-row flex-1 overflow-hidden min-h-0">
         <div className="studio-inspector flex flex-col w-full border-b md:border-b-0 md:border-r border-border overflow-y-auto shrink-0">
           <h3 className="workspace-section-title">Edit your theme</h3>
+          {onStartFresh && (
+            <button
+              type="button"
+              className="w-full text-left px-4 py-2.5 border-b border-border text-xs font-semibold hover:bg-muted/40"
+              onClick={onStartFresh}
+            >
+              Start from scratch
+              <span className="block text-muted-foreground font-normal mt-1">
+                Neutral colors and default settings
+              </span>
+            </button>
+          )}
           {/* ── Import Theme ── */}
           <div className="border-b border-border">
             <button
@@ -991,7 +1032,7 @@ export function ComposeTab({
                         note={unusedNote(
                           selectedPalette,
                           color.key,
-                          galleryOpen ? undefined : sampleCapability?.id
+                          galleryOpen ? undefined : previewCapability?.id
                         )}
                       />
                     ))}
@@ -1819,14 +1860,26 @@ export function ComposeTab({
             <select
               ref={samplePickerRef}
               hidden={galleryOpen}
-              value={selectedSampleId}
+              value={isWorkingPreview ? CURRENT_APPLY_DIAGRAM : selectedSampleId}
               onChange={(e) => {
                 setGalleryOpen(false);
-                handleSampleIdChange(e.target.value);
+                const id = e.target.value;
+                const selectWorkingSource = id === CURRENT_APPLY_DIAGRAM;
+                setShowWorkingSource(selectWorkingSource);
+                if (!selectWorkingSource) handleSampleIdChange(id);
               }}
               className="text-xs text-muted-foreground bg-transparent border-0 outline-none cursor-pointer min-w-0 truncate flex-1"
               aria-label="Preview diagram"
             >
+              {workingSource !== undefined && (
+                <option
+                  value={CURRENT_APPLY_DIAGRAM}
+                  disabled={Boolean(workingPreview.unavailable)}
+                >
+                  Current Apply diagram
+                  {workingPreview.unavailable && ` (${workingPreview.unavailable})`}
+                </option>
+              )}
               {EXAMPLE_GROUPS.map((group) => (
                 <optgroup key={group.category} label={group.label}>
                   {group.entries.map((entry) => (
@@ -1892,22 +1945,22 @@ export function ComposeTab({
           )}
           <div className="studio-canvas flex-1 overflow-auto p-4" hidden={galleryOpen}>
             <MermaidPreview
-              code={sampleThemedCode}
-              source={sampleEntry.content}
+              code={previewThemedCode}
+              source={previewSource}
               className="w-full h-full"
               typography={typography}
               target={resolveMermaidConfigTarget(exportOptions)}
               background={declaredCanvas(selectedPalette.colors)}
             />
           </div>
-          {!galleryOpen && sampleCapability && (
+          {!galleryOpen && previewCapability && (
             <div className="studio-caption flex-none border-t border-border px-4 py-2 bg-amber-50/60 dark:bg-amber-950/20">
               <p className="text-[11px] text-amber-700 dark:text-amber-400 leading-relaxed">
-                <span className="font-semibold">{sampleCapability.displayName}:</span>{" "}
-                {sampleCapability.description}
-                {sampleCapability.bestUsedFor && (
+                <span className="font-semibold">{previewCapability.displayName}:</span>{" "}
+                {previewCapability.description}
+                {previewCapability.bestUsedFor && (
                   <span className="block mt-0.5 text-amber-800 dark:text-amber-300">
-                    <span className="font-medium">Use for:</span> {sampleCapability.bestUsedFor}
+                    <span className="font-medium">Use for:</span> {previewCapability.bestUsedFor}
                   </span>
                 )}
               </p>
