@@ -20,13 +20,8 @@
  */
 
 import { beforeAll, afterAll, describe, it, expect, vi } from "vitest";
-import {
-  generateMarkdownExport,
-  generatePromptScaffoldWithFormat,
-  generateThemedCode,
-  type ExportOptions,
-  type ScaffoldFormat,
-} from "@/lib/theme-engine";
+import { generateMarkdownExport, generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
+import { generatePromptScaffoldWithFormat, type ScaffoldFormat } from "@/lib/prompt-scaffold";
 import { BRAND_PALETTES, BUILTIN_PALETTES } from "@/lib/palettes";
 import type { Palette } from "@/lib/palettes";
 

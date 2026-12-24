@@ -1,11 +1,6 @@
 import { useState, useEffect } from "react";
-import type { DiagramFamily } from "@/data/mermaid-capabilities";
-import {
-  getFamilySyntaxHint,
-  isHintDismissed,
-  dismissHint,
-  type ClassDefStatus,
-} from "@/lib/family-syntax-hints";
+import type { ClassDefSupport, DiagramFamily } from "@/data/mermaid-capabilities";
+import { getFamilySyntaxHint, isHintDismissed, dismissHint } from "@/lib/family-syntax-hints";
 
 interface FamilySyntaxHintProps {
   family: DiagramFamily;
@@ -13,30 +8,24 @@ interface FamilySyntaxHintProps {
   onDismiss?: () => void;
 }
 
-const CLASSDEF_LABEL: Record<ClassDefStatus, string> = {
-  yes: "Yes",
-  no: "No",
+const CLASSDEF_LABEL: Record<ClassDefSupport, string> = {
+  full: "Yes",
   limited: "Limited",
+  none: "No",
 };
 
-const CLASSDEF_CLASSES: Record<ClassDefStatus, string> = {
-  yes: "bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-500/30",
-  no: "bg-muted/60 text-muted-foreground border-border",
+const CLASSDEF_CLASSES: Record<ClassDefSupport, string> = {
+  full: "bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-500/30",
+  none: "bg-muted/60 text-muted-foreground border-border",
   limited: "bg-amber-500/12 text-amber-700 dark:text-amber-400 border-amber-500/30",
 };
 
 export function FamilySyntaxHint({ family, resetToken, onDismiss }: FamilySyntaxHintProps) {
   const hint = getFamilySyntaxHint(family);
 
-  const [dismissed, setDismissed] = useState<boolean>(() => {
-    if (!hint) return true;
-    return isHintDismissed(family);
-  });
+  const [dismissed, setDismissed] = useState(() => isHintDismissed(family));
 
-  useEffect(() => {
-    if (!hint) return;
-    setDismissed(isHintDismissed(family));
-  }, [family, hint, resetToken]);
+  useEffect(() => setDismissed(isHintDismissed(family)), [family, resetToken]);
 
   if (!hint || dismissed) return null;
 
@@ -50,7 +39,7 @@ export function FamilySyntaxHint({ family, resetToken, onDismiss }: FamilySyntax
     <div
       className="@container flex-none border-b border-sky-400/25 bg-sky-500/6 dark:bg-sky-500/8 px-3 py-2 print-hide"
       role="note"
-      aria-label={`Syntax tips for ${hint.family}`}
+      aria-label={`Syntax tips for ${hint.name}`}
     >
       <div className="flex items-start gap-2.5">
         <svg
@@ -65,14 +54,14 @@ export function FamilySyntaxHint({ family, resetToken, onDismiss }: FamilySyntax
         <div className="flex-1 min-w-0 flex flex-col gap-3 @min-[32rem]:flex-row">
           <div className="flex-1 min-w-0">
             <p className="forge-eyebrow wrap-anywhere text-sky-700 dark:text-sky-300/80 mb-1">
-              {hint.family} syntax
+              {hint.name} syntax
             </p>
             <pre
               tabIndex={0}
-              aria-label={`${hint.family} syntax example`}
+              aria-label={`${hint.name} syntax example`}
               className="max-w-full text-[10px] leading-relaxed text-foreground/80 font-mono whitespace-pre overflow-x-auto scrollbar-thin"
             >
-              {hint.keyIdiom}
+              {hint.sample}
             </pre>
           </div>
 
@@ -80,22 +69,20 @@ export function FamilySyntaxHint({ family, resetToken, onDismiss }: FamilySyntax
             <div className="flex items-center gap-1.5">
               <span className="forge-eyebrow text-muted-foreground/70 shrink-0">classDef</span>
               <span
-                className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border leading-none ${CLASSDEF_CLASSES[hint.classDefStatus]}`}
+                className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border leading-none ${CLASSDEF_CLASSES[hint.classDef]}`}
               >
-                {CLASSDEF_LABEL[hint.classDefStatus]}
+                {CLASSDEF_LABEL[hint.classDef]}
               </span>
             </div>
 
-            <p className="text-xs text-muted-foreground leading-snug wrap-anywhere">
-              {hint.themingNote}
-            </p>
+            <p className="text-xs text-muted-foreground leading-snug wrap-anywhere">{hint.notes}</p>
           </div>
         </div>
 
         <button
           type="button"
           onClick={handleDismiss}
-          aria-label={`Dismiss ${hint.family} syntax tip`}
+          aria-label={`Dismiss ${hint.name} syntax tip`}
           className="shrink-0 text-muted-foreground/40 hover:text-muted-foreground transition-colors mt-0.5"
         >
           <svg viewBox="0 0 16 16" fill="currentColor" className="w-3 h-3" aria-hidden="true">

@@ -58,7 +58,7 @@ describe("Mermaid 13 theme output", () => {
       configTarget: "mermaid-13",
     });
 
-    expect(portableSource).toContain('"look": "neo", "layout": "dagre", "theme": "base"');
+    expect(portableSource).toContain('"theme": "base", "look": "neo", "layout": "dagre"');
     expect(localSource).toContain('"theme": "neo"');
     expect(localSource).not.toContain('"look"');
     expect(localSource).not.toContain('"dagre"');

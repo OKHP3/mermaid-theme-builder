@@ -1,4 +1,4 @@
-import type { ScaffoldFormat } from "./theme-engine";
+import type { ScaffoldFormat } from "./prompt-scaffold";
 
 export const SCAFFOLD_FORMAT_KEY = "mtb-scaffold-format";
 

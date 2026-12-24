@@ -4,11 +4,10 @@ import { WarningBanner } from "@/components/WarningBanner";
 import { CapabilityNote } from "@/components/CapabilityNote";
 import {
   generateMarkdownExport,
-  generatePromptScaffoldWithFormat,
   resolveMermaidConfigTarget,
   type ExportOptions,
-  type ScaffoldFormat,
 } from "@/lib/theme-engine";
+import { generatePromptScaffoldWithFormat, type ScaffoldFormat } from "@/lib/prompt-scaffold";
 import { loadExportPreviewOpen, saveExportPreviewOpen } from "@/lib/persistence";
 import { readScaffoldFormat } from "@/lib/scaffold-prefs";
 import {

@@ -65,13 +65,8 @@ describe("AdvancedMermaidConfig — init-directive output", () => {
       rendererTarget: "github",
       advancedMermaidConfig: { htmlLabels: true },
     });
-    expect(result).toContain('"htmlLabels": true');
-    // Must appear before "theme" in the init directive (root level)
-    const directiveLine = result.split("\n")[0];
-    const htmlLabelsPos = directiveLine.indexOf('"htmlLabels"');
-    const themePos = directiveLine.indexOf('"theme"');
-    expect(htmlLabelsPos).toBeGreaterThan(-1);
-    expect(htmlLabelsPos).toBeLessThan(themePos);
+    const directive = JSON.parse(/^%%\{init: (.*)\}%%$/.exec(result.split("\n")[0])![1]);
+    expect(directive.htmlLabels).toBe(true);
   });
 
   it("emits htmlLabels: false at root config level", () => {
@@ -190,7 +185,7 @@ describe("AdvancedMermaidConfig — frontmatter output", () => {
       ...FM_OPTIONS,
       advancedMermaidConfig: { deterministicIds: true, deterministicIDSeed: "fm-seed" },
     });
-    expect(withBoth).toContain('  deterministicIDSeed: "fm-seed"');
+    expect(withBoth).toContain("  deterministicIDSeed: fm-seed");
 
     const noSeed = generateThemedCode(SIMPLE_FLOWCHART, {
       ...FM_OPTIONS,

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import type { ScaffoldFormat } from "@/lib/theme-engine";
+import type { ScaffoldFormat } from "@/lib/prompt-scaffold";
 import {
   SCAFFOLD_FORMAT_KEY,
   resolveScaffoldFormat,

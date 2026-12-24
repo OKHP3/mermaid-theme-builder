@@ -146,11 +146,11 @@ test.describe("Settings menu — action outcomes", () => {
     await page.getByLabel("Mermaid diagram code input").fill("flowchart TD\n  A[Start] --> B[End]");
 
     // 2. The FamilySyntaxHint bar for "flowchart" must be visible.
-    const hintBar = page.getByRole("note", { name: "Syntax tips for flowchart" });
+    const hintBar = page.getByRole("note", { name: "Syntax tips for Flowchart" });
     await expect(hintBar).toBeVisible({ timeout: 5000 });
 
     // 3. Dismiss the hint using its close button.
-    await page.getByRole("button", { name: "Dismiss flowchart syntax tip" }).click();
+    await page.getByRole("button", { name: "Dismiss Flowchart syntax tip" }).click();
 
     // 4. Hint bar must be gone after dismissal.
     await expect(hintBar).not.toBeVisible({ timeout: 3000 });
