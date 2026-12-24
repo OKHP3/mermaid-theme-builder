@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createMermaid } from "mermaid";
 import { familyThemeOverlay, sankeyNodeNames } from "@/lib/family-theming";
-import { generatePromptScaffold, generateThemedCode, getClassDefs } from "@/lib/theme-engine";
+import { generatePromptScaffold } from "@/lib/prompt-scaffold";
+import { generateThemedCode, getClassDefs } from "@/lib/theme-engine";
 import { contrastRatio } from "@/lib/contrast";
 import { BUILTIN_PALETTES, type Palette } from "@/lib/palettes";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
@@ -34,11 +35,14 @@ state E {
 [*] --> F
 }
 }
-B --> C`,
+B --> C
+note right of A : a note`,
   ],
   erDiagram: [`erDiagram\nA ||--o{ B : has\nA {\nstring x\nint y\nint z\n}`],
-  classDiagram: [`classDiagram\nclass A {\n+x\n}\nA --> B : uses`],
-  journey: [`journey\ntitle t\n${lines(8, (i) => [`section s${i}`, `task${i}: 3: Me`])}`],
+  classDiagram: [`classDiagram\nclass A {\n+x\n}\nA --> B : uses\nnote for A "a note"`],
+  journey: [
+    `journey\ntitle t\n${lines(8, (i) => [`section s${i}`, `task${i}: 3: A, B, C, D, E, F`])}`,
+  ],
   gantt: [
     `gantt
 title t
@@ -204,7 +208,8 @@ U2("Two")
 end
 A --> U1
 U1 ..> : include U2
-U2 ..> : extend U1`,
+U2 ..> : extend U1
+note for U1 "a note"`,
   ],
   agentflow: [
     `agentflow-beta
@@ -316,12 +321,14 @@ const PAIRS: Partial<Record<DiagramFamily, [string, string][]>> = {
     ["stateLabelColor", "stateBkg"],
     ["compositeTitleColor", "compositeTitleBackground"],
     ["transitionLabelColor", "stateEdgeLabelBackground"],
+    ["noteTextColor", "noteBkgColor"],
     ...onPage("stateLabelColor"),
   ],
   erDiagram: [["erEdgeLabelColor", "erEdgeLabelBackground"]],
   classDiagram: [
     ["classText", "mainBkg"],
     ["classEdgeLabelColor", "edgeLabelBackground"],
+    ["noteTextColor", "noteBkgColor"],
   ],
   journey: range(8).map((i) => ["primaryTextColor", `fillType${i}`]),
   gantt: [
@@ -392,7 +399,10 @@ const PAIRS: Partial<Record<DiagramFamily, [string, string][]>> = {
     ["railroadNonTerminalTextColor", "railroadNonTerminalFill"],
     ...onPage("railroadRuleNameColor"),
   ],
-  usecase: [["usecaseEdgeLabelColor", "usecaseEdgeLabelBackground"]],
+  usecase: [
+    ["usecaseEdgeLabelColor", "usecaseEdgeLabelBackground"],
+    ["noteTextColor", "noteBkgColor"],
+  ],
   agentflow: [["agentflowEdgeLabelColor", "agentflowEdgeLabelBackground"]],
   json: [
     ["jsonHeaderTextColor", "jsonHeaderBkg0"],
@@ -477,5 +487,47 @@ Homes,"The ""attic""",4`;
     const themed = generateThemedCode(own, { ...options, outputFormat: "frontmatter" });
     expect(themed).toContain('Homes: "#123456"');
     expect(themed).toContain("Power, grid");
+  });
+});
+
+describe("any palette a person can enter", () => {
+  const COLORS = [
+    "#808080",
+    "#ffffff",
+    "#000000",
+    "#ff0000",
+    "#767676",
+    "transparent",
+    "teal",
+    "x",
+  ];
+
+  it.each(["mermaid-13", "legacy"] as const)("gets a value for every variable on %s", (target) => {
+    for (const [i, background] of COLORS.entries()) {
+      for (const text of COLORS) {
+        const palette: Palette = {
+          ...slate,
+          colors: slate.colors.map((color, j) => ({
+            ...color,
+            value:
+              color.key === "background"
+                ? background
+                : color.key === "textColor" || color.key === "primaryTextColor"
+                  ? text
+                  : COLORS[(i + j) % COLORS.length],
+          })),
+        };
+        for (const { id } of DIAGRAM_CAPABILITIES) {
+          const overlay = familyThemeOverlay(palette, id, target === "mermaid-13");
+          for (const [name, value] of Object.entries(overlay)) {
+            const values = typeof value === "string" ? [value] : Object.values(value);
+            expect(
+              values.every((entry) => typeof entry === "string" && !/undefined|NaN/.test(entry)),
+              `${id} ${name}`
+            ).toBe(true);
+          }
+        }
+      }
+    }
   });
 });

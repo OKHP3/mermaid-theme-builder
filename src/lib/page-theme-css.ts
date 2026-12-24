@@ -1,5 +1,6 @@
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
 import cssVariableNames from "@/data/mermaid-css-variables.json" with { type: "json" };
+import { parseColor } from "./contrast";
 import { familyThemeOverlay, type ThemeVariableValue } from "./family-theming";
 import type { Palette } from "./palettes";
 
@@ -9,15 +10,14 @@ import type { Palette } from "./palettes";
  */
 const MERMAID_CSS_VARIABLES: ReadonlySet<string> = new Set(cssVariableNames);
 
-const HEX_RE = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 // Quotes must pair up. An open quote would swallow the rest of the stylesheet.
 const FONT_NAME = String.raw`(?:"[\p{L}\p{N} _.\-]+"|'[\p{L}\p{N} _.\-]+'|[\p{L}\p{N} _\-]+)`;
 const FONT_LIST_RE = new RegExp(`^${FONT_NAME}(?:\\s*,\\s*${FONT_NAME})*$`, "u");
 
 function safeValue(name: string, value: string): string | undefined {
   const text = value.trim();
-  const pattern = name.endsWith("ontFamily") ? FONT_LIST_RE : HEX_RE;
-  return pattern.test(text) ? text : undefined;
+  const isSafe = name.endsWith("ontFamily") ? FONT_LIST_RE.test(text) : parseColor(text);
+  return isSafe ? text : undefined;
 }
 
 // Mermaid's default theme gives these series slots pale fills of its own. Labels on them follow

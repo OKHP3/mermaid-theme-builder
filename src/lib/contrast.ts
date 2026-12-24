@@ -6,6 +6,8 @@
  * keep the palette's own color whenever that color already passes.
  */
 
+import { CSS_COLOR_NAMES } from "../data/css-color-names";
+
 /** WCAG 2 level AA for normal text. */
 export const AA_TEXT = 4.5;
 /** WCAG 2 level AA for large text: 24px, or 18.66px bold. */
@@ -23,16 +25,32 @@ export interface Rgb {
 }
 
 const HEX = /^#(?:([0-9a-f]{3,4})|([0-9a-f]{6})(?:[0-9a-f]{2})?)$/i;
-const RGB = /^rgba?\(\s*(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)/i;
+const NUMBER = String.raw`(\d+(?:\.\d+)?)`;
+const ALPHA = String.raw`(?:[\s,/]+[\d.]+%?)?\s*\)$`;
+const RGB = new RegExp(String.raw`^rgba?\(\s*${NUMBER}[\s,]+${NUMBER}[\s,]+${NUMBER}${ALPHA}`, "i");
+const HSL = new RegExp(
+  String.raw`^hsla?\(\s*${NUMBER}(?:deg)?[\s,]+${NUMBER}%[\s,]+${NUMBER}%${ALPHA}`,
+  "i"
+);
 
-/** Read a hex or rgb() color. Alpha is ignored. Returns null for anything else. */
+/**
+ * Read a hex, rgb(), hsl() or named color. Alpha is ignored. Returns null for anything else, so
+ * a color that can be read is also safe to write into a stylesheet.
+ */
 export function parseColor(value: string): Rgb | null {
-  const text = value.trim();
+  const text = CSS_COLOR_NAMES.get(value.trim().toLowerCase()) ?? value.trim();
   const hex = HEX.exec(text);
   if (hex) {
     const digits = hex[1] ? [...hex[1].slice(0, 3)].map((digit) => digit + digit).join("") : hex[2];
     const number = parseInt(digits, 16);
     return { r: number >> 16, g: (number >> 8) & 255, b: number & 255 };
+  }
+  const hsl = HSL.exec(text);
+  if (hsl) {
+    const [hue, saturation, lightness] = hsl.slice(1, 4).map(Number);
+    return parseColor(
+      fromHsl(hue % 360, Math.min(1, saturation / 100), Math.min(1, lightness / 100))
+    );
   }
   const rgb = RGB.exec(text);
   if (!rgb) return null;
@@ -159,4 +177,25 @@ export function inkForAnyPage(color: string): string {
     else tooLight = middle;
   }
   return fromHsl(hue, saturation, tooLight);
+}
+
+/**
+ * For a type that writes a large label in the color of its shape, moved by `shift` in lightness
+ * (from -1 to 1). Close to the same hue, where the label reads on a light and a dark page and the
+ * shape itself shows best on both.
+ */
+export function fillForShiftedInk(color: string, shift: number): string {
+  const rgb = parseColor(color);
+  if (!rgb) return color;
+  const [hue, saturation] = toHsl(rgb);
+  // A strong yellow or teal is so light that its darker twin would be black.
+  const at = (lightness: number) =>
+    fromHsl(hue, Math.min(saturation, 0.55), Math.min(1, Math.max(0, lightness)));
+  const onBothPages = (hex: string) =>
+    Math.min(contrastRatio(hex, LIGHT_PAGE)!, contrastRatio(hex, DARK_PAGE)!);
+  // The shape is tinted, which takes a little contrast from the label.
+  const readable = Array.from({ length: 101 }, (_, i) => i / 100)
+    .filter((lightness) => onBothPages(at(lightness + shift)) >= AA_LARGE_TEXT * 1.15)
+    .map(at);
+  return readable.sort((a, b) => onBothPages(b) - onBothPages(a))[0] ?? color;
 }

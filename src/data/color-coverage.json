@@ -150,7 +150,6 @@
         "clusterBkg",
         "lineColor",
         "nodeBorder",
-        "primaryBorderColor",
         "primaryColor",
         "secondaryColor",
         "tertiaryColor",
@@ -228,6 +227,7 @@
         "primaryColor",
         "primaryTextColor",
         "secondaryColor",
+        "tertiaryColor",
         "titleColor"
       ],
       "core": [
@@ -237,6 +237,7 @@
         "nodeBorder",
         "primaryColor",
         "secondaryColor",
+        "tertiaryColor",
         "titleColor"
       ]
     },
@@ -265,20 +266,26 @@
     "journey": {
       "all": [
         "background",
+        "lineColor",
         "mainBkg",
+        "nodeBorder",
         "primaryColor",
         "secondaryColor",
         "tertiaryColor",
-        "textColor"
+        "textColor",
+        "titleColor"
       ],
       "core": [
         "background",
+        "lineColor",
         "mainBkg",
+        "nodeBorder",
         "primaryColor",
         "primaryTextColor",
         "secondaryColor",
         "tertiaryColor",
-        "textColor"
+        "textColor",
+        "titleColor"
       ]
     },
     "json": {
@@ -377,10 +384,7 @@
         "background",
         "lineColor",
         "nodeBorder",
-        "primaryBorderColor",
         "primaryColor",
-        "primaryTextColor",
-        "secondaryColor",
         "tertiaryColor",
         "titleColor"
       ],
@@ -388,7 +392,6 @@
         "background",
         "lineColor",
         "nodeBorder",
-        "primaryBorderColor",
         "primaryColor",
         "secondaryColor",
         "tertiaryColor",
@@ -425,20 +428,20 @@
         "background",
         "lineColor",
         "nodeBorder",
-        "primaryBorderColor",
         "primaryColor",
-        "secondaryColor",
         "tertiaryColor",
-        "textColor",
-        "titleColor"
+        "textColor"
       ],
       "core": [
         "background",
         "lineColor",
+        "nodeBorder",
         "primaryColor",
         "primaryTextColor",
         "secondaryColor",
-        "textColor"
+        "tertiaryColor",
+        "textColor",
+        "titleColor"
       ]
     },
     "railroad": {
@@ -490,18 +493,14 @@
         "background",
         "lineColor",
         "nodeBorder",
-        "primaryBorderColor",
         "primaryColor",
-        "secondaryColor",
         "tertiaryColor",
-        "textColor",
-        "titleColor"
+        "textColor"
       ],
       "core": [
         "background",
         "lineColor",
         "nodeBorder",
-        "primaryBorderColor",
         "primaryColor",
         "primaryTextColor",
         "secondaryColor",
@@ -541,8 +540,10 @@
         "edgeLabelBackground",
         "lineColor",
         "nodeBorder",
+        "primaryBorderColor",
         "primaryColor",
-        "textColor",
+        "primaryTextColor",
+        "tertiaryColor",
         "titleColor"
       ],
       "core": [
@@ -552,7 +553,9 @@
         "lineColor",
         "mainBkg",
         "nodeBorder",
+        "primaryBorderColor",
         "primaryTextColor",
+        "tertiaryColor",
         "textColor",
         "titleColor"
       ]
@@ -628,16 +631,17 @@
       "all": [
         "background",
         "lineColor",
-        "primaryColor",
-        "secondaryColor",
+        "nodeBorder",
         "tertiaryColor",
         "textColor"
       ],
       "core": [
         "background",
         "lineColor",
+        "nodeBorder",
         "primaryColor",
         "primaryTextColor",
+        "tertiaryColor",
         "textColor"
       ]
     },
@@ -669,9 +673,7 @@
         "background",
         "lineColor",
         "nodeBorder",
-        "primaryBorderColor",
         "primaryColor",
-        "secondaryColor",
         "tertiaryColor",
         "textColor",
         "titleColor"
@@ -679,9 +681,11 @@
       "core": [
         "background",
         "lineColor",
+        "nodeBorder",
         "primaryColor",
         "primaryTextColor",
         "secondaryColor",
+        "tertiaryColor",
         "textColor",
         "titleColor"
       ]
@@ -706,15 +710,18 @@
     "xychart": {
       "all": [
         "background",
-        "primaryColor",
+        "lineColor",
+        "nodeBorder",
         "primaryTextColor",
-        "secondaryColor"
+        "tertiaryColor"
       ],
       "core": [
         "background",
+        "lineColor",
+        "nodeBorder",
         "primaryColor",
         "primaryTextColor",
-        "secondaryColor"
+        "tertiaryColor"
       ]
     },
     "zenuml": {

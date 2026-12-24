@@ -138,15 +138,24 @@ describe("buildPageThemeCss", () => {
     const hostile = palette("x */ } body{display:none;} </style><script>", {
       primaryColor: "#fff; } body { display: none",
       secondaryColor: "url(https://example.com/a)",
-      lineColor: "red",
+      lineColor: "rgb(1, 2, 3); } body { display: none",
       fontFamily: 'Inter", sans-serif',
     });
     const css = buildPageThemeCss(hostile, { dark: hostile });
     expect(css.match(/\*\//g)).toHaveLength(1);
-    expect(css).not.toMatch(/<\/style|<script|url\(|display:|--mermaid-fontFamily|: red;/);
+    expect(css).not.toMatch(/<\/style|<script|url\(|display:|--mermaid-(fontFamily|lineColor)\b/);
     expect(css).not.toContain("--mermaid-primaryColor");
     const body = css.slice(css.indexOf("*/") + 2);
     expect(body.match(/\{/g)).toHaveLength(body.match(/\}/g)!.length);
+  });
+
+  it("keeps a color in any form that CSS has", () => {
+    const colors = { lineColor: "teal", primaryColor: "hsl(200, 50%, 40%)", mainBkg: "rgb(1 2 3)" };
+    expect(pageThemeVariables(palette("Forms", colors))).toMatchObject({
+      "--mermaid-lineColor": "teal",
+      "--mermaid-primaryColor": "hsl(200, 50%, 40%)",
+      "--mermaid-mainBkg": "rgb(1 2 3)",
+    });
   });
 
   it("keeps a quoted font list", () => {

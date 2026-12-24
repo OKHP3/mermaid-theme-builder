@@ -1,10 +1,14 @@
 import type { Palette } from "./palettes";
 import type { DiagramFamily } from "./detector";
+import { chartColors } from "./chart-colors";
 import {
   adjustForContrast,
   contrastRatio,
+  DARK_PAGE,
+  fillForShiftedInk,
   inkForAnyPage,
   isDarkColor,
+  LIGHT_PAGE,
   parseColor,
   passesContrast,
   readableInk,
@@ -54,6 +58,12 @@ function slots(
     Array.from({ length: count }, (_, i) => [`${prefix}${i + first}`, value(i + first)])
   );
 }
+
+/** Read a list by slot number, for slots that count from `first`. */
+const at =
+  (colors: string[], first = 0) =>
+  (slot: number) =>
+    colors[slot - first];
 
 /**
  * `anyPage` is for a host that shows the diagram on a light or a dark page, whichever the reader
@@ -118,6 +128,20 @@ function paletteRoles(palette: Palette, anyPage = false) {
   /** Pale in a light theme and deep in a dark one, so one ink serves every category. */
   const soft = (index: number) => fit(mix(hue(index), background, index % 2 ? 0.25 : 0.5));
 
+  const pages = anyPage ? [LIGHT_PAGE, DARK_PAGE] : [background];
+  /** Colors for series, slices, branches and people, starting from the theme's own. */
+  const chart = (count: number, options?: Parameters<typeof chartColors>[3], surfaces = pages) =>
+    chartColors(
+      [lineColor, nodeBorder, tertiary, primary, secondary, titleColor],
+      surfaces,
+      count,
+      options
+    );
+  /** Text for the inside of a chart color. */
+  const chartInk = !anyPage && isDarkColor(background) ? background : "#ffffff";
+  /** Chart colors as a surface for plain text: pale in a light theme, deep in a dark one. */
+  const tints = (count: number) => chart(count).map((color) => fit(mix(color, background, 0.6)));
+
   /** A box whose ink also reads on the page, for names that are drawn outside their box. */
   const boxAndPage = (preferred: string[]) => {
     const fills = [primary, mainBkg, tertiary];
@@ -133,6 +157,9 @@ function paletteRoles(palette: Palette, anyPage = false) {
   return {
     anyPage,
     boxAndPage,
+    chart,
+    chartInk,
+    tints,
     primary,
     primaryText,
     primaryBorder,
@@ -159,15 +186,22 @@ function paletteRoles(palette: Palette, anyPage = false) {
 
 type Roles = ReturnType<typeof paletteRoles>;
 
+/** A chart keeps this many colors apart. Longer lists start again. */
+const CHART_COLORS = 12;
+
 /** Sankey reads no theme variables, only colors in `config.sankey`. */
 export function sankeyColors(palette: Palette, names: string[]) {
-  const { soft, background, lineColor } = paletteRoles(palette);
+  const { chart, body, background, lineColor } = paletteRoles(palette);
+  // Labels run across the bars, so the label ink decides how strong these can be.
+  const colors = chart(CHART_COLORS, { ink: body, visible: 1.5 });
   return {
-    nodeColors: Object.fromEntries(names.map((name, index) => [name, soft(index)])),
+    nodeColors: Object.fromEntries(names.map((name, i) => [name, colors[i % CHART_COLORS]])),
     // Links are multiplied over the labels. On a dark page the accent dims them least.
     ...(isDarkColor(background) ? { linkColor: lineColor } : {}),
   };
 }
+
+const EVENT_MODEL_KINDS = ["Ui", "Processor", "ReadModel", "Command", "Event"];
 
 /** Categorical slots of the `cScale` scale, each with its own ink and a visible rule. */
 function scaleSlots(p: Roles, color: (index: number) => string): Record<string, string> {
@@ -209,6 +243,11 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
   const labelInk = p.accent(titleColor, edgeLabelBkg);
   const mainFill = p.fit(p.mainBkg);
   const clusterFill = p.fit(p.clusterBkg);
+  const note = {
+    noteBkgColor: p.tertiary,
+    noteBorderColor: primaryBorder,
+    noteTextColor: p.on(p.tertiary, titleColor),
+  };
 
   switch (family) {
     case "sequenceDiagram": {
@@ -226,9 +265,7 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
         labelBoxBorderColor: primaryBorder,
         labelTextColor: p.on(labelBox),
         loopTextColor: title,
-        noteBkgColor: p.tertiary,
-        noteBorderColor: primaryBorder,
-        noteTextColor: p.on(p.tertiary, titleColor),
+        ...note,
         activationBkgColor: p.secondary,
         activationBorderColor: primaryBorder,
         sequenceNumberColor: p.on(lineColor),
@@ -248,6 +285,7 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
         stateLabelColor: ink,
         stateBkg,
         stateEdgeLabelBackground: background,
+        ...note,
       };
     }
 
@@ -260,7 +298,7 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
       };
 
     case "classDiagram":
-      return { classText: p.on(p.mainBkg), classEdgeLabelColor: labelInk };
+      return { classText: p.on(p.mainBkg), classEdgeLabelColor: labelInk, ...note };
 
     case "gantt": {
       // Section bands are drawn at 20% over the page. Their titles and outside labels sit on them.
@@ -307,27 +345,28 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
 
     case "journey": {
       const order = [p.primary, p.secondary, p.tertiary, p.mainBkg];
-      return slots("fillType", 8, (i) => p.fit(order[i % order.length]));
-    }
-
-    case "pie": {
-      const order = [p.primary, p.secondary, p.tertiary, lineColor, nodeBorder];
-      const ink = p.shared(order);
       return {
-        ...slots("pie", 12, (i) => p.fit(order[i - 1] ?? p.hue(i - 1), ink), 1),
-        // Opaque, so that the slices are the colors the ink was chosen for.
-        pieOpacity: "1",
-        pieStrokeColor: lineColor,
-        pieOuterStrokeColor: lineColor,
-        pieTitleTextColor: title,
-        pieSectionTextColor: ink,
-        pieLegendTextColor: title,
+        ...slots("fillType", 8, (i) => p.fit(order[i % order.length])),
+        ...slots("actor", 6, at(p.chart(6))),
+        // Mermaid draws the eyes and the mouth in this gray.
+        faceColor: p.fit(p.tertiary, "#666666"),
       };
     }
 
+    case "pie":
+      return {
+        ...slots("pie", 12, at(p.chart(12, { ink: p.chartInk }), 1), 1),
+        // Opaque, so that the slices are the colors the ink was chosen for.
+        pieOpacity: "1",
+        pieStrokeColor: p.anyPage ? "transparent" : background,
+        pieOuterStrokeColor: lineColor,
+        pieTitleTextColor: title,
+        pieSectionTextColor: p.chartInk,
+        pieLegendTextColor: title,
+      };
+
     case "gitGraph": {
-      const order = [p.primary, p.secondary, lineColor, nodeBorder];
-      const lane = (i: number) => order[i] ?? p.hue(i);
+      const lane = at(p.chart(8));
       return {
         ...slots("git", 8, lane),
         ...slots("gitBranchLabel", 8, (i) => p.on(lane(i))),
@@ -391,9 +430,10 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
 
     case "xychart": {
       // Mermaid draws all chart text in primaryTextColor, on the page and inside the bars.
-      const { primaryText, primary } = p;
-      const series = [primary, p.secondary, p.tertiary, lineColor, nodeBorder, p.mainBkg];
+      const { primaryText } = p;
       // The chart paints the theme's background behind itself, whatever the page is.
+      const barInk = isDarkColor(background) ? background : "#ffffff";
+      const series = p.chart(10, { ink: barInk }, [background]);
       const chartTitle = p.accent(titleColor);
       const onPage: Record<string, string> = passesContrast(primaryText, background)
         ? {}
@@ -409,11 +449,7 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
             yAxisTickColor: lineColor,
             yAxisLineColor: lineColor,
           };
-      // Its own fallback inside a bar is a near-black.
-      const barInk = passesContrast(primaryText, primary) ? primaryText : "#131300";
-      const inBar: Record<string, string> = passesContrast(barInk, primary)
-        ? {}
-        : { dataLabelColor: p.on(primary), dataLabelOutsideColor: body };
+      const inBar = { dataLabelColor: barInk, dataLabelOutsideColor: body };
       return { xyChart: { plotColorPalette: series.join(","), ...onPage, ...inBar } };
     }
 
@@ -491,8 +527,8 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
 
     case "treemap":
       return {
-        ...slots("cScale", 12, p.soft),
-        ...slots("cScalePeer", 12, p.hue),
+        ...slots("cScale", 12, at(p.tints(12))),
+        ...slots("cScalePeer", 12, at(p.chart(12))),
         ...slots("cScaleLabel", 12, () => body),
         ...slots("cScaleLeafLabel", 12, () => body),
         treemapSectionFillOpacity: "1",
@@ -501,9 +537,14 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
       };
 
     case "venn": {
-      // Mermaid moves each circle's color 30 points away from the page for its label.
+      // Mermaid names each circle in its own color, 30 points lighter on a background it calls
+      // dark (a luminance under a half) and 30 points darker on any other.
+      const shift = (contrastRatio(background, "#000000") ?? 21) < 11 ? 0.3 : -0.3;
+      const circles = p
+        .chart(8)
+        .map((color) => (p.anyPage ? fillForShiftedInk(color, shift) : color));
       return {
-        ...slots("venn", 8, (i) => adjustForContrast(p.hue(i - 1), background, 3), 1),
+        ...slots("venn", 8, at(circles, 1), 1),
         vennTitleTextColor: title,
         vennSetTextColor: pageText,
       };
@@ -566,18 +607,18 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
 
     case "radar":
       return {
-        ...slots("cScale", 12, p.hue),
+        ...slots("cScale", 12, at(p.chart(12))),
         radarAxisColor: lineColor,
         radarGraticuleColor: lineColor,
       };
 
     case "eventModeling": {
-      const kinds = ["Ui", "Processor", "ReadModel", "Command", "Event"];
+      const [fills, strokes] = [p.tints(5), p.chart(5)];
       return {
         ...Object.fromEntries(
-          kinds.flatMap((kind, i) => [
-            [`em${kind}Fill`, p.soft(i)],
-            [`em${kind}Stroke`, p.hue(i)],
+          EVENT_MODEL_KINDS.flatMap((kind, i) => [
+            [`em${kind}Fill`, fills[i]],
+            [`em${kind}Stroke`, strokes[i]],
           ])
         ),
         emSwimlaneBackgroundOdd: clusterFill,
@@ -635,6 +676,7 @@ function overlay(p: Roles, family: DiagramFamily): Overlay {
         usecaseExtendLine: nodeBorder,
         usecaseEdgeLabelBackground: edgeLabelBkg,
         usecaseEdgeLabelColor: labelInk,
+        ...note,
       };
 
     case "agentflow":
@@ -719,14 +761,11 @@ function olderNames(p: Roles, family: DiagramFamily): Overlay {
     }
     case "usecase":
       return { actorTextColor: p.pageText };
-    case "eventModeling":
+    case "eventModeling": {
       // These versions write every label in black.
-      return Object.fromEntries(
-        ["Ui", "Processor", "ReadModel", "Command", "Event"].map((kind, i) => [
-          `em${kind}Fill`,
-          adjustForContrast(p.soft(i), "#000000"),
-        ])
-      );
+      const fills = p.tints(5).map((fill) => adjustForContrast(fill, "#000000"));
+      return Object.fromEntries(EVENT_MODEL_KINDS.map((kind, i) => [`em${kind}Fill`, fills[i]]));
+    }
     case "c4Diagram":
       return { personBkg: p.primary, personBorder: primaryBorder };
     default:

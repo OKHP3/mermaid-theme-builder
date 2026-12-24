@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
+import { parseColor, toHex } from "@/lib/contrast";
 import { COLOR_LABELS, type ThemeColor } from "@/lib/palettes";
 import { hasFontFamilyInjectionChars } from "@/lib/typography";
 
@@ -22,7 +23,8 @@ export function ColorSwatch({ color, onChange, baseValue, note }: ColorSwatchPro
     setLocalValue(color.value);
   }, [color.value]);
 
-  const isHexColor = /^#[0-9a-fA-F]{3,8}$/.test(localValue);
+  const rgb = parseColor(localValue);
+  const hex = rgb && toHex(rgb);
   const isFontValue = color.key === "fontFamily";
   const label = COLOR_LABELS[color.key] ?? color.label;
   const noteId = useId();
@@ -107,15 +109,15 @@ export function ColorSwatch({ color, onChange, baseValue, note }: ColorSwatchPro
       {/* Visual swatch button */}
       <button
         type="button"
-        onClick={isHexColor ? openPicker : undefined}
-        title={isHexColor ? `Pick color for ${label}` : undefined}
-        aria-label={isHexColor ? `Color picker for ${label}` : undefined}
+        onClick={hex ? openPicker : undefined}
+        title={hex ? `Pick color for ${label}` : undefined}
+        aria-label={hex ? `Color picker for ${label}` : undefined}
         aria-describedby={describedBy}
-        className={`relative w-7 h-7 shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary${isHexColor ? " cursor-pointer" : ""}`}
+        className={`relative w-7 h-7 shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary${hex ? " cursor-pointer" : ""}`}
       >
         <span
           className="absolute inset-0 rounded border border-border"
-          style={{ backgroundColor: isHexColor ? localValue : "#e5e7eb" }}
+          style={{ backgroundColor: hex ? localValue : "#e5e7eb" }}
         />
       </button>
 
@@ -161,12 +163,12 @@ export function ColorSwatch({ color, onChange, baseValue, note }: ColorSwatchPro
       {/* Portaled color input — rendered directly in document.body so no
           ancestor CSS transform can displace position:fixed coordinates.
           Position is set imperatively in openPicker() before .click(). */}
-      {isHexColor &&
+      {hex &&
         createPortal(
           <input
             ref={hiddenPickerRef}
             type="color"
-            value={localValue.length === 7 ? localValue : "#1a4f8a"}
+            value={hex}
             onChange={handleColorPicker}
             aria-hidden="true"
             tabIndex={-1}

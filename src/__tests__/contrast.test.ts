@@ -18,12 +18,15 @@ describe("parseColor", () => {
     ["#1a4f8a", { r: 26, g: 79, b: 138 }],
     ["#1a4f8a80", { r: 26, g: 79, b: 138 }],
     ["rgb(26, 79, 138)", { r: 26, g: 79, b: 138 }],
+    ["hsl(120, 100%, 25%)", { r: 0, g: 128, b: 0 }],
+    ["hsla(480deg 100% 25% / 0.5)", { r: 0, g: 128, b: 0 }],
+    ["RebeccaPurple", { r: 102, g: 51, b: 153 }],
     ["rgba(26 79 138 / 50%)", { r: 26, g: 79, b: 138 }],
   ])("reads %s", (value, expected) => {
     expect(parseColor(value)).toEqual(expected);
   });
 
-  it.each(["", "transparent", "currentColor", "steelblue", "#12", "url(#a)"])(
+  it.each(["", "transparent", "currentColor", "steel blue", "#12", "url(#a)", "rgb(1, 2, 3); }"])(
     "refuses %j",
     (value) => {
       expect(parseColor(value)).toBeNull();

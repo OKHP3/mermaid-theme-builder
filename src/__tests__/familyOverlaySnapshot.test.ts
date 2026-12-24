@@ -167,11 +167,8 @@ for (const fixture of FAMILY_FIXTURES) {
 //      critBkgColor          → "#dc2626"  (hardcoded)
 //
 //    pie:
-//      pie1                  → primaryColor
-//      pie2                  → secondaryColor
-//      pie3                  → tertiaryColor
+//      pie1 to pie12         → chart colors
 //      pieTitleTextColor     → titleColor
-//      pieSectionTextColor   → primaryTextColor
 //
 //    stateDiagram:
 //      stateBkg              → primaryColor
@@ -224,31 +221,17 @@ describe("pie overlay invariants", () => {
   const content = getCatalogContent("pie-effort-allocation");
 
   for (const palette of BRAND_PALETTES) {
-    it(`"${palette.name}": pie1 = primaryColor`, () => {
+    it(`"${palette.name}": twelve different slices that one ink reads on`, () => {
       const output = generateThemedCode(content, familyOptions(palette, "pie"));
-      expect(output).toContain(`"pie1": "${paletteColor(palette, "primaryColor")}"`);
-    });
-
-    it(`"${palette.name}": pie2 = secondaryColor`, () => {
-      const output = generateThemedCode(content, familyOptions(palette, "pie"));
-      expect(output).toContain(`"pie2": "${paletteColor(palette, "secondaryColor")}"`);
-    });
-
-    it(`"${palette.name}": pie3 = tertiaryColor`, () => {
-      const output = generateThemedCode(content, familyOptions(palette, "pie"));
-      expect(output).toContain(`"pie3": "${paletteColor(palette, "tertiaryColor")}"`);
+      const slices = [...output.matchAll(/"pie\d+": "(#\w+)"/g)].map((match) => match[1]);
+      const ink = /"pieSectionTextColor": "(#\w+)"/.exec(output)![1];
+      expect(new Set(slices).size).toBe(12);
+      for (const slice of slices) expect(contrastRatio(ink, slice)).toBeGreaterThanOrEqual(4.5);
     });
 
     it(`"${palette.name}": pieTitleTextColor = titleColor`, () => {
       const output = generateThemedCode(content, familyOptions(palette, "pie"));
       expectTitleInk(output, "pieTitleTextColor", palette);
-    });
-
-    it(`"${palette.name}": pieSectionTextColor = primaryTextColor`, () => {
-      const output = generateThemedCode(content, familyOptions(palette, "pie"));
-      expect(output).toContain(
-        `"pieSectionTextColor": "${paletteColor(palette, "primaryTextColor")}"`
-      );
     });
   }
 });
@@ -290,12 +273,7 @@ const REMAINING_FAMILY_OVERLAY_MAPPINGS = [
     id: "gitgraph-repo-evolution",
     family: "gitGraph" as const,
     mappings: {
-      git0: "primaryColor",
-      git1: "secondaryColor",
-      git2: "lineColor",
-      git3: "nodeBorder",
-      gitBranchLabel0: "primaryTextColor",
-      gitBranchLabel1: "primaryTextColor",
+      git0: "lineColor",
       commitLabelColor: "titleColor",
       commitLabelBackground: "background",
     },
