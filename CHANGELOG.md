@@ -2,6 +2,19 @@
 
 ---
 
+## [0.16.0] - 2026-12-24
+
+### Added
+- Switch a Markdown document's destination without losing the working copy. Filter diagrams that need attention. Keep incompatible blocks unchanged and choose explicitly when a host's support is unknown.
+- Include the destination, version evidence and reason for each decision in the JSON report. Diagram text and labels stay out of the report.
+
+### Fixed
+- Preserve user nodes and edges that share a name with an attribution badge. Keep inline YAML maps and explicit layout choices when applying a theme.
+- Use the document's Sankey node colors in previews and exports. Keep private node names out of reusable style briefs.
+- Distinguish hosted runtime selectors from the audit runner. Coordinate registry retries and report incomplete lookups.
+
+---
+
 ## [0.15.0] - 2026-12-24
 
 ### Fixed

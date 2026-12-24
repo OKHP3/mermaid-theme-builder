@@ -1,12 +1,17 @@
 import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
-import { RENDERER_PROFILES } from "@/data/renderer-parity";
+import { getRendererById, runsOlderMermaid, type RendererProfile } from "@/data/renderer-parity";
+import { readDiagramSource } from "./author-settings";
 import { LIGHT_PAGE } from "./contrast";
-import { detectDiagram, normalizeDiagramDeclaration } from "./detector";
+import { declareForOlderMermaid, detectDiagram, normalizeDiagramDeclaration } from "./detector";
 import { extractTheme } from "./extractor";
 import { measureDocumentDiagram, type DocumentMeasurement } from "./document-render";
 import { declaredCanvas } from "./legibility";
 import { replaceMarkdownDiagrams, type MarkdownDiagram } from "./markdown-diagrams";
-import { generateThemedCode, resolveMermaidConfigTarget, type ExportOptions } from "./theme-engine";
+import {
+  generateThemeHeader,
+  resolveMermaidConfigTarget,
+  type ExportOptions,
+} from "./theme-engine";
 
 export type DocumentStatus =
   | "pending"
@@ -17,14 +22,34 @@ export type DocumentStatus =
   | "empty"
   | "unclosed"
   | "ready"
+  | "incompatible"
   | "review"
   | "error";
+
+export interface DocumentDestination {
+  status: "no-target" | "version-compatible" | "unverified" | "unsupported";
+  reason:
+    | "no-target"
+    | "meets-minimum"
+    | "host-version-unknown"
+    | "declaration-unverified"
+    | "needs-beta-declaration"
+    | "family-minimum-unknown"
+    | "host-version-too-old"
+    | "host-family-unavailable";
+  targetId: string | null;
+  minimumVersion: string | null;
+  hostVersion: string | null;
+  evidence: "observed" | "documented" | null;
+  checkedOn: string | null;
+}
 
 export interface DocumentRow extends MarkdownDiagram {
   family: ReturnType<typeof detectDiagram>["family"] | "bpmn-beta";
   label: string;
   status: DocumentStatus;
   included: boolean;
+  destination: DocumentDestination;
   themed?: string;
   header?: string;
   local?: string;
@@ -44,10 +69,10 @@ function editStamp(header: string) {
 
 function originalBody(code: string) {
   const header =
-    /^(%%\{init: [^\r\n]*\}%%|---\r?\n[\s\S]*?\r?\n---)\r?\n%% MTB document theme ([a-f0-9]+)\r?\n/.exec(
+    /^(%%\{init: [^\r\n]*\}%%|---(?:\r\n?|\n)[\s\S]*?(?:\r\n?|\n)---)(?:\r\n?|\n)%% MTB document theme ([a-f0-9]+)(?:\r\n?|\n)/.exec(
       code
     );
-  if (!header || editStamp(header[1].replaceAll("\r\n", "\n")) !== header[2]) return code;
+  if (!header || editStamp(header[1].replace(/\r\n?/g, "\n")) !== header[2]) return code;
   return code.slice(header[0].length);
 }
 
@@ -55,15 +80,69 @@ function originalBody(code: string) {
 export function headerTarget(options: ExportOptions) {
   const target = resolveMermaidConfigTarget(options);
   if (target === "mermaid-13") return "Mermaid 13";
-  const host = RENDERER_PROFILES.find(({ id }) => id === options.rendererTarget);
+  const host = getRendererById(options.rendererTarget ?? "");
   return target === "legacy" && host ? host.displayName : "Mermaid 10 to 13";
+}
+
+function assessDestination(
+  body: string,
+  { family, capability }: ReturnType<typeof detectDiagram>,
+  hasTarget: boolean,
+  host: RendererProfile | undefined
+): DocumentDestination {
+  // The established C4 declarations predate the new c4-beta declaration.
+  const c4Beta =
+    family === "c4Diagram" && /^\s*c4-beta(?=\s|;|$)/im.test(readDiagramSource(body).body);
+  // Markdown preserves the declaration. A family's minimum version may require its older spelling.
+  const plain = declareForOlderMermaid(body) !== body;
+  const needsBeta =
+    plain && !["block", "packet", "sankey", "xychart", "agentflow"].includes(family);
+  const minimumVersion = c4Beta || needsBeta ? "13.0.0" : (capability?.minMermaidVersion ?? null);
+  const observed = host?.id === "github" || host?.id === "cli";
+  const documented = host?.id === "gitlab" || host?.id === "obsidian";
+  const hostVersion = host?.mermaidVersion ?? null;
+  const hostMajor = hostVersion?.split(".")[0] ?? null;
+  const details = {
+    targetId: host?.id ?? null,
+    minimumVersion,
+    hostVersion: host?.id === "gitlab" ? hostMajor : hostVersion,
+    evidence: observed ? ("observed" as const) : documented ? ("documented" as const) : null,
+    checkedOn: observed ? "2026-12-23" : null,
+  };
+
+  if (!hasTarget) return { ...details, status: "no-target", reason: "no-target" };
+  if (host?.id === "github" && (family === "zenuml" || family === "json")) {
+    return { ...details, status: "unsupported", reason: "host-family-unavailable" };
+  }
+  if (!minimumVersion)
+    return { ...details, status: "unverified", reason: "family-minimum-unknown" };
+  // GitLab documents a major version. A higher minimum in that same major needs a host check.
+  // Obsidian's stated syntax version is for Pele, which has its own coverage.
+  if (!host || !hostMajor || host.id === "obsidian")
+    return { ...details, status: "unverified", reason: "host-version-unknown" };
+  if (family === "agentflow" && plain && host.id === "gitlab")
+    return { ...details, status: "unverified", reason: "declaration-unverified" };
+  if (runsOlderMermaid(host, minimumVersion)) {
+    if (
+      needsBeta &&
+      capability?.minMermaidVersion &&
+      !runsOlderMermaid(host, capability.minMermaidVersion)
+    )
+      return { ...details, status: "unsupported", reason: "needs-beta-declaration" };
+    if (host.id === "gitlab" && minimumVersion.startsWith(`${hostMajor}.`))
+      return { ...details, status: "unverified", reason: "host-version-unknown" };
+    return { ...details, status: "unsupported", reason: "host-version-too-old" };
+  }
+  return { ...details, status: "version-compatible", reason: "meets-minimum" };
 }
 
 export function planDocument(diagrams: MarkdownDiagram[], options: ExportOptions): DocumentRow[] {
   const canvas = declaredCanvas(options.palette.colors) ?? LIGHT_PAGE;
+  const host = getRendererById(options.rendererTarget ?? "");
   return diagrams.map((diagram) => {
     const body = originalBody(diagram.code);
-    const { family, label } = detectDiagram(body);
+    const detection = detectDiagram(body);
+    const { family, label } = detection;
     const row: DocumentRow = {
       ...diagram,
       family,
@@ -72,6 +151,7 @@ export function planDocument(diagrams: MarkdownDiagram[], options: ExportOptions
       originalCanvas: LIGHT_PAGE,
       status: "pending",
       included: false,
+      destination: assessDestination(body, detection, Boolean(options.rendererTarget), host),
     };
     if (!diagram.closed) return { ...row, status: "unclosed" };
     if (!body.trim()) return { ...row, status: "empty" };
@@ -96,15 +176,33 @@ export function planDocument(diagrams: MarkdownDiagram[], options: ExportOptions
       includeBadge: false,
       includeMetaComments: false,
     };
-    const header = generateThemedCode("", settings).trimEnd();
+    const source = {
+      body,
+      settings: { frontmatter: [], config: {}, replaced: {}, unreadable: false },
+    };
+    const header = generateThemeHeader(source, settings);
     if (/^ {0,3}(?:`{3,}|~{3,})[ \t]*$/m.test(header)) return { ...row, status: "protected" };
     const markedHeader = header + "\n%% MTB document theme " + editStamp(header);
     const themed = markedHeader + "\n" + body;
     // As in Apply, the local comparison has the exported colors and the local renderer's settings.
-    const local = generateThemedCode("", { ...settings, forPreview: true }).trimEnd() + "\n" + body;
-    if (themed.replaceAll("\r\n", "\n") === diagram.code.replaceAll("\r\n", "\n"))
+    const local = generateThemeHeader(source, { ...settings, forPreview: true }) + "\n" + body;
+    if (themed.replace(/\r\n?/g, "\n") === diagram.code.replace(/\r\n?/g, "\n"))
       return { ...row, local, status: "current" };
-    return { ...row, themed, local, header: markedHeader };
+    // A per-node Sankey map contains author labels. Only a source-free template may leave in a brief.
+    // One sequence template must also work for actors whose labels sit on the page.
+    const reusable =
+      family === "sankey" || family === "sequenceDiagram"
+        ? generateThemeHeader(
+            { ...source, body: family === "sequenceDiagram" ? "sequenceDiagram\nactor A" : "" },
+            settings
+          )
+        : header;
+    return {
+      ...row,
+      themed,
+      local,
+      header: reusable + "\n%% MTB document theme " + editStamp(reusable),
+    };
   });
 }
 
@@ -132,13 +230,21 @@ export async function checkDiagram(
     const after = await measure(row.local ?? row.themed, row.canvas, signal);
     signal.throwIfAborted();
     const review =
+      row.destination.status === "unverified" ||
       after.failed > 0 ||
       !after.total ||
       after.unmeasured > 0 ||
       after.truncated ||
       after.warnings.length > 0 ||
       after.total < before.total;
-    return { ...row, before, after, status: review ? "review" : "ready", included: !review };
+    return {
+      ...row,
+      before,
+      after,
+      status:
+        row.destination.status === "unsupported" ? "incompatible" : review ? "review" : "ready",
+      included: !review && row.destination.status !== "unsupported",
+    };
   } catch {
     signal.throwIfAborted();
     return { ...row, before, status: "error", included: false };
@@ -146,7 +252,9 @@ export async function checkDiagram(
 }
 
 export function canInclude(row: DocumentRow) {
-  return row.status === "ready" || row.status === "review";
+  return (
+    row.destination.status !== "unsupported" && (row.status === "ready" || row.status === "review")
+  );
 }
 
 export function exportDocument(markdown: string, rows: DocumentRow[]) {
@@ -186,18 +294,32 @@ export function buildDocumentReport(rows: DocumentRow[], options: ExportOptions)
     mermaid: MERMAID_VERSION_VERIFIED,
     config: resolveMermaidConfigTarget(options),
     format: options.outputFormat ?? "init-directive",
+    targetId: getRendererById(options.rendererTarget ?? "")?.id ?? null,
     scope:
-      "Local Mermaid 13 label contrast using the indicated canvas. Output for other versions is drawn with the same colors. Lines refer to input Markdown.",
-    diagrams: rows.map(
-      ({ index, line, family, status, included, originalCanvas, canvas, before, after }) => ({
-        index: index + 1,
+      "Contrast measurements use the local Mermaid renderer. Destination compatibility uses known version and diagram support evidence. Lines refer to input Markdown.",
+    diagrams: rows.map((row) => {
+      const {
+        index,
         line,
         family,
         status,
         included,
+        destination,
+        originalCanvas,
+        canvas,
+        before,
+        after,
+      } = row;
+      return {
+        index: index + 1,
+        line,
+        family,
+        status,
+        destination,
+        included: included && canInclude(row),
         before: metrics(status === "current" ? canvas : originalCanvas, before),
         after: metrics(canvas, after),
-      })
-    ),
+      };
+    }),
   };
 }

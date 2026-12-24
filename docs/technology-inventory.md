@@ -1,5 +1,13 @@
 # Technology inventory and update plan
 
+## Reading the current audit
+
+Run `node scripts/check-technology-versions.mjs --fail-on-errors`. The report separates the Node process running the audit, CI pins and the selectors in `.replit`. A newer upstream release does not establish that the corresponding Replit module or channel exists. Verify the managed host before replacing a selector. See [foundation maintenance](foundation-maintenance.md) for the update and acceptance rules.
+
+Requests to one registry share a cooldown on HTTP 429. If the requested wait exceeds the retry budget, the audit records the lookup error. Run the audit again after the indicated delay. An incomplete report cannot establish currency.
+
+## Historical inventory
+
 Reviewed September 18, 2026 (America/Chicago). Registry retrievals continued on September 19 UTC.
 
 The dated September 18 inventory below is historical evidence. The [September 20 dependency review](dependency-review-2026-09-20.md) records the v0.6.3 changes, validated Mermaid 11.17.2 pin, and remaining upgrade decisions. The checked-in manifests and lockfile define current versions.

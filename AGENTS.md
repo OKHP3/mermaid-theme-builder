@@ -529,7 +529,7 @@ release on 2026-11-03. Architecture context retains the 2026-10-26 baseline.
 - **Vision, inferred:** Serve as the visual governance layer in the OKHP3
   Visual Language Stack while remaining a small, static, privacy-respecting
   utility.
-- **Current status, confirmed:** The root package is version `0.15.0`, and the
+- **Current status, confirmed:** The root package is version `0.16.0`, and the
   application source plus CI and GitHub Pages deployment workflows are present.
   Version `0.7.0` was published from `fd03013` after PR #131 passed its required
   checks and Replit Free acceptance. Pages deployment and the live version were
@@ -641,6 +641,11 @@ generate themed Mermaid -> preview -> copy or export
 Any change that breaks this flow is a defect, regardless of other intent.
 
 #### 9.4 Mermaid dependency governance
+
+Version 0.16.0 adds destination checks to document review. Keep host evidence
+separate from local contrast and renderer measurements. Preserve incompatible
+blocks and require opt-in when selected host support is unverified. Check the
+package, release tag, Pages deployment and Replit checkout independently.
 
 Version 0.15.0 writes one of three kinds of code: for Mermaid 13, for any version
 from 10 to 13 (the default), or for a named host. See `resolveMermaidConfigTarget`

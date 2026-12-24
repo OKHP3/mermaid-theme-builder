@@ -49,7 +49,11 @@ describe("a second theme", () => {
         diagramFamily,
         configTarget: "legacy",
       });
-    expect(code("swimlane", earlier)).toBe(code("swimlane", ""));
+    const marked =
+      earlier +
+      "%% Created with: Mermaid Theme Builder by OverKill Hill P³\n%% Tool Version: 0.12.0\n";
+    expect(code("swimlane", marked)).toBe(code("swimlane", ""));
+    expect(code("swimlane", earlier)).toContain('"layout": "dagre"');
     expect(code("flowchart", earlier)).toContain('"layout": "dagre"');
     // Without a theme next to it, the layout is the author's.
     expect(code("swimlane", '%%{init: {"layout": "dagre"}}%%\n')).toContain('"layout": "dagre"');

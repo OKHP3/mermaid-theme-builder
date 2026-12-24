@@ -19,6 +19,7 @@ import { withoutEarlierExport } from "./earlier-export";
 import { sanitizeFontFamily, type TypographySettings } from "./typography";
 import { DIAGRAM_CAPABILITIES, MERMAID_VERSION_VERIFIED } from "../data/mermaid-capabilities";
 import {
+  BUILDER_BADGE_STYLE,
   isSettingMap,
   mergeSettings,
   readDiagramSource,
@@ -139,7 +140,7 @@ export interface ExportOptions {
 }
 
 export const TOOL_URL = "https://overkillhill.com/projects/mermaid-theme-builder/";
-const TOOL_VERSION = "0.15.0";
+const TOOL_VERSION = "0.16.0";
 
 export function resolveMermaidConfigTarget(
   options: Pick<ExportOptions, "rendererTarget" | "configTarget">
@@ -395,14 +396,37 @@ function buildMetaComments(palette: Palette, themeName: string): string {
 }
 
 /** One faint, unconnected node that names the theme. No other type has a place for one. */
-function badgeLines(themeName: string): string[] {
+function badgeLines(themeName: string, diagram: string): string[] {
+  const usedNames = new Set(diagram.match(/\b(?:MTB_ATTR|mtb_watermark)(?:_[1-9]\d*)?\b/g));
+  let suffix = "";
+  for (
+    let index = 1;
+    usedNames.has(`MTB_ATTR${suffix}`) || usedNames.has(`mtb_watermark${suffix}`);
+    index++
+  ) {
+    suffix = `_${index}`;
+  }
+  const node = `MTB_ATTR${suffix}`;
+  const className = `mtb_watermark${suffix}`;
   const name = themeName.replace(/\s+/g, " ").replaceAll('"', "#quot;");
   return [
-    `MTB_ATTR(["Styled with ${name} via Mermaid Theme Builder"])`,
-    "classDef mtb_watermark fill:none,stroke:#888,stroke-width:1px,color:#888,font-size:10px",
-    "class MTB_ATTR mtb_watermark",
-    `click MTB_ATTR "${TOOL_URL}" _blank`,
+    `${node}(["Styled with ${name} via Mermaid Theme Builder"])`,
+    `classDef ${className} ${BUILDER_BADGE_STYLE}`,
+    `class ${node} ${className}`,
+    `click ${node} "${TOOL_URL}" _blank`,
   ];
+}
+
+/** Use the actual body for family-specific colors without rewriting any document text. */
+export function generateThemeHeader(source: DiagramSource, options: ExportOptions): string {
+  const settings = exportSettings(
+    { ...options, diagram: source.body },
+    resolveMermaidConfigTarget(options),
+    withSankeyColors(source, options.palette, options.diagramFamily)
+  );
+  return options.outputFormat === "frontmatter"
+    ? toFrontmatter(settings, source.settings.frontmatter)
+    : toInitDirective(settings);
 }
 
 export function generateThemedCode(originalCode: string, options: ExportOptions): string {
@@ -412,15 +436,9 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
 
   const source = readDiagramSource(originalCode);
   const { settings: author, body: strippedCode } = source;
-  const settings = exportSettings(
-    { ...options, diagram: strippedCode },
-    configTarget,
-    withSankeyColors(source, palette, diagramFamily)
-  );
+  if (author.unparsedRoot) return originalCode;
   const isFrontmatter = options.outputFormat === "frontmatter";
-  const themeDirective = isFrontmatter
-    ? toFrontmatter(settings, author.frontmatter)
-    : toInitDirective(settings);
+  const themeDirective = generateThemeHeader(source, options);
   const metaComments = includeMetaComments ? buildMetaComments(palette, themeName) : null;
 
   const parts = [themeDirective];
@@ -435,7 +453,7 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
       : declareForOlderMermaid(strippedCode);
   parts.push(diagram.trimEnd());
   if (includeBadge && diagramFamily === "flowchart") {
-    parts.push(...badgeLines(themeName).map((line) => `    ${line}`));
+    parts.push(...badgeLines(themeName, diagram).map((line) => `    ${line}`));
   }
 
   return parts.join("\n");

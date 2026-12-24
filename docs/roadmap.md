@@ -2,6 +2,8 @@
 
 ## Revitalization status (2026-12-23)
 
+Version 0.16.0 checks a document against the chosen destination. Recheck the same text for another renderer, inspect flagged blocks and keep incompatible diagrams unchanged. See [document themes](document-themes.md).
+
 Version 0.15.0 keeps diagram settings when a theme is applied, writes SVG files that work outside browsers, themes every Mermaid 13 diagram type that has colors, and adds page themes and a color reference. See the [changelog](../CHANGELOG.md).
 
 Version 0.14.0 brings reuse to whole Markdown documents. Authors can preview a switch, protect existing configuration, measure legibility, and take the style brief to another document. See [document themes](document-themes.md) for acceptance criteria and limits. Next, verify representative outputs in destination hosts and observe whether authors need fewer correction prompts.

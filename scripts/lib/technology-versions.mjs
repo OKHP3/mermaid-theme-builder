@@ -1,3 +1,5 @@
+import { setTimeout as delay } from "node:timers/promises";
+
 // Reads pnpm's generated v9 layout, not arbitrary YAML. Unknown layouts fail.
 const unquote = (value) => value.replace(/^['"]|['"]$/g, "");
 
@@ -67,6 +69,66 @@ export function parseLockfile(text) {
 
 export function registryUrl(name) {
   return `https://registry.npmjs.org/${encodeURIComponent(name)}/latest`;
+}
+
+function retryDelay(header, now) {
+  if (header && /^\d+$/.test(header)) {
+    const milliseconds = Number(header) * 1000;
+    if (Number.isSafeInteger(milliseconds)) return milliseconds;
+  }
+  const date = Date.parse(header);
+  return Number.isFinite(date) ? Math.max(0, date - now) : 1000;
+}
+
+export function createJsonFetcher({
+  fetchResponse = fetch,
+  headersFor = () => ({}),
+  now = Date.now,
+  wait = delay,
+  maxCooldownMs = 30_000,
+} = {}) {
+  const origins = new Map();
+
+  return async (url) => {
+    const { origin } = new URL(url);
+    if (!origins.has(origin)) origins.set(origin, { resumeAt: 0, waiting: null });
+    const cooldown = origins.get(origin);
+    const deadline = now() + maxCooldownMs;
+    const rateLimitError = () =>
+      new Error(
+        `HTTP 429 from ${url} (retry after ${Math.max(0, Math.ceil((cooldown.resumeAt - now()) / 1000))}s)`
+      );
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      // A response can extend a cooldown while other requests await it.
+      while (cooldown.resumeAt > now()) {
+        if (cooldown.resumeAt > deadline) throw rateLimitError();
+        cooldown.waiting ??= wait(cooldown.resumeAt - now()).finally(() => {
+          cooldown.waiting = null;
+        });
+        await cooldown.waiting;
+      }
+
+      try {
+        const response = await fetchResponse(url, {
+          headers: headersFor(url),
+          signal: AbortSignal.timeout(20_000),
+        });
+        if (response.ok) return await response.json();
+        if (response.status === 429) {
+          const receivedAt = now();
+          cooldown.resumeAt = Math.max(
+            cooldown.resumeAt,
+            receivedAt + retryDelay(response.headers.get("Retry-After"), receivedAt)
+          );
+          throw rateLimitError();
+        }
+        throw new Error(`HTTP ${response.status} from ${url}`);
+      } catch (error) {
+        if (attempt === 1) throw error;
+      }
+    }
+  };
 }
 
 export async function mapLimit(items, task, limit = 8) {
@@ -148,6 +210,7 @@ export const needsReview = (row) =>
     "prerelease-in-use",
     "no-stable-release",
     "ahead-of-latest",
+    "requires-host-verification",
     "unknown",
     "error",
   ].includes(row.status);
@@ -181,13 +244,17 @@ export function renderMarkdown(report, { full = true } = {}) {
     "",
     "## Runtimes and package manager",
     "",
+    ...(report.auditRunner
+      ? [`Audit runner: Node.js ${report.auditRunner.node} on ${report.auditRunner.platform}.`, ""]
+      : []),
     table(
-      ["Technology", "Declared / running here", "Latest stable", "Status", "Source"],
+      ["Technology", "Declared", "Upstream latest", "Status", "Evidence", "Source"],
       report.runtimes.map((r) => [
         r.name,
-        `${r.declared ?? "unversioned"} / ${r.running ?? "not observed"}`,
+        r.declared ?? "unversioned",
         r.latest,
         r.status,
+        r.note,
         r.source,
       ])
     ),

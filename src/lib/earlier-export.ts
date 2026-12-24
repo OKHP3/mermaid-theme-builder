@@ -33,7 +33,11 @@ const isEmpty: Test = (value) => isSettingMap(value) && Object.keys(value).lengt
  * came with a theme have to go with it. They follow from its theme variables, which is how they
  * can be told from colors the author chose.
  */
-export function withoutEarlierExport({ config, replaced }: AuthorSettings): SettingMap {
+export function withoutEarlierExport({
+  config,
+  replaced,
+  legacyLayout,
+}: AuthorSettings): SettingMap {
   const { theme, look, themeVariables: variables } = replaced;
   if (!isSettingMap(variables)) return config;
 
@@ -53,7 +57,8 @@ export function withoutEarlierExport({ config, replaced }: AuthorSettings): Sett
     sequence: without(config.sequence, (value, key) => key === "fontSize" && value === fontSize),
   };
   // Before 0.13, code for a named host had this for every type. It takes the lanes off a swimlane.
-  const isEarlierLayout = theme === "base" && look !== undefined && config.layout === "dagre";
+  const isEarlierLayout =
+    legacyLayout === true && theme === "base" && look !== undefined && config.layout === "dagre";
   return without(
     { ...config, ...sections },
     (value, key) => isEmpty(value, key) || (key === "layout" && isEarlierLayout)

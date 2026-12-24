@@ -6,6 +6,8 @@ import {
   stableVersion,
   actionStatus,
   auditPackages,
+  createJsonFetcher,
+  needsReview,
   renderMarkdown,
 } from "./lib/technology-versions.mjs";
 
@@ -80,6 +82,96 @@ test("network failures, prerelease latest tags, and missing locks cannot report 
   assert.ok(results.every((r) => r.error));
 });
 
+test("a rate-limited origin shares one retry delay while another origin remains available", async () => {
+  const registry = "https://registry.npmjs.org";
+  const requests = [];
+  const waits = [];
+  const waiting = Promise.withResolvers();
+  const resume = Promise.withResolvers();
+  let time = 0;
+  const getJson = createJsonFetcher({
+    fetchResponse: async (url) => {
+      requests.push(url);
+      if (requests.length === 1)
+        return new Response(null, { status: 429, headers: { "Retry-After": "2" } });
+      return Response.json({ url });
+    },
+    now: () => time,
+    wait: async (milliseconds) => {
+      waits.push(milliseconds);
+      waiting.resolve();
+      await resume.promise;
+      time += milliseconds;
+    },
+  });
+
+  const first = getJson(`${registry}/first`);
+  await waiting.promise;
+  const second = getJson(`${registry}/second`);
+  const independent = await getJson("https://nodejs.org/dist/index.json");
+  assert.equal(independent.url, "https://nodejs.org/dist/index.json");
+  assert.deepEqual(requests, [`${registry}/first`, independent.url]);
+  assert.deepEqual(waits, [2000]);
+
+  resume.resolve();
+  assert.deepEqual(await Promise.all([first, second]), [
+    { url: `${registry}/first` },
+    { url: `${registry}/second` },
+  ]);
+});
+
+test("a Retry-After HTTP date outside the retry budget suppresses further requests and reports each URL", async () => {
+  const base = Date.parse("2026-12-24T06:25:00Z");
+  const registry = "https://registry.npmjs.org";
+  let time = base;
+  let requests = 0;
+  const getJson = createJsonFetcher({
+    fetchResponse: async () => {
+      requests++;
+      return requests === 1
+        ? new Response(null, {
+            status: 429,
+            headers: { "Retry-After": new Date(base + 550_000).toUTCString() },
+          })
+        : Response.json({ version: "1.0.0" });
+    },
+    now: () => time,
+    wait: async () => assert.fail("exceeded retry budget"),
+  });
+
+  await assert.rejects(getJson(`${registry}/first`), {
+    message: `HTTP 429 from ${registry}/first (retry after 550s)`,
+  });
+  await assert.rejects(getJson(`${registry}/second`), {
+    message: `HTTP 429 from ${registry}/second (retry after 550s)`,
+  });
+  assert.equal(requests, 1);
+
+  time += 550_000;
+  assert.deepEqual(await getJson(`${registry}/second`), { version: "1.0.0" });
+  assert.equal(requests, 2);
+});
+
+test("a 429 with no Retry-After uses a short delay and reports persistent failures", async () => {
+  let time = 0;
+  let requests = 0;
+  const getJson = createJsonFetcher({
+    fetchResponse: async () => {
+      requests++;
+      return new Response(null, { status: 429 });
+    },
+    now: () => time,
+    wait: async (milliseconds) => {
+      time += milliseconds;
+    },
+  });
+  await assert.rejects(getJson("https://registry.npmjs.org/demo"), {
+    message: "HTTP 429 from https://registry.npmjs.org/demo (retry after 1s)",
+  });
+  assert.equal(time, 1000);
+  assert.equal(requests, 2);
+});
+
 test("report renders missing versions explicitly and escapes table cells", () => {
   const markdown = renderMarkdown({
     generatedAt: "2026-09-18",
@@ -103,6 +195,34 @@ test("report renders missing versions explicitly and escapes table cells", () =>
   });
   assert.match(markdown, /unknown/);
   assert.match(markdown, /a\\\|b/);
+});
+
+test("the audit runner, Replit selector, and CI pin are reported separately", () => {
+  const markdown = renderMarkdown({
+    auditRunner: { node: "v26.15.1", platform: "linux-x64" },
+    runtimes: [
+      {
+        name: "Node.js Replit selector",
+        declared: "24",
+        latest: "v26.15.1",
+        status: "requires-host-verification",
+        note: "Installed Replit version requires a host check.",
+      },
+      { name: "Node.js CI pin", declared: "26.15.1", latest: "v26.15.1", status: "current" },
+    ],
+    npm: [],
+    actions: [],
+    catalogOnly: [],
+    manifests: [],
+    transitive: [],
+  });
+  assert.match(markdown, /Audit runner: Node\.js v26\.15\.1 on linux-x64\./);
+  assert.match(
+    markdown,
+    /Node\.js Replit selector \| 24 \| v26\.15\.1 \| requires-host-verification/
+  );
+  assert.match(markdown, /Node\.js CI pin \| 26\.15\.1 \| v26\.15\.1 \| current/);
+  assert.ok(needsReview({ status: "requires-host-verification" }));
 });
 
 test("a prerelease latest tag falls back to the highest published stable version", async () => {

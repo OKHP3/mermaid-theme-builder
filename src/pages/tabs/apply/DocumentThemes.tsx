@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MermaidPreview } from "@/components/MermaidPreview";
 import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
+import { getRendererById, RENDERER_PROFILES } from "@/data/renderer-parity";
 import {
   buildDocumentReport,
   buildStyleBrief,
@@ -63,6 +64,7 @@ const descriptions: Record<DocumentStatus, string> = {
   protected: "Existing settings or edited header preserved",
   unclosed: "Missing closing fence",
   ready: "Ready",
+  incompatible: "Unavailable at destination",
   review: "Review before including",
   error: "Could not render locally. Check syntax and connection.",
 };
@@ -73,6 +75,37 @@ function summary(result: DocumentMeasurement) {
   if (result.unmeasured) parts.push(result.unmeasured + " unmeasured");
   if (result.truncated) parts.push("partial scan");
   return parts.join(" · ");
+}
+
+function needsAttention(row: DocumentRow) {
+  return (
+    row.destination.status === "unsupported" ||
+    row.destination.status === "unverified" ||
+    !["ready", "current", "pending"].includes(row.status)
+  );
+}
+
+function destinationNote(row: DocumentRow, target: string) {
+  const { status, reason, hostVersion, minimumVersion } = row.destination;
+  if (row.status === "unclosed" || row.status === "empty" || row.status === "unsupported")
+    return "";
+  if (reason === "needs-beta-declaration")
+    return `${target} needs the older declaration. Add -beta to the diagram type and recheck. Source preserved.`;
+  if (reason === "declaration-unverified")
+    return "Support for agentflow varies across Mermaid 12 releases. Try agentflow-beta and recheck.";
+  if (status === "unsupported") {
+    const why =
+      reason === "host-family-unavailable"
+        ? `The tested ${target} renderer did not draw this family.`
+        : `This syntax needs Mermaid ${minimumVersion} or later. ${target} uses ${hostVersion}.`;
+    return why + " Kept unchanged. Use an image or a newer renderer for this diagram.";
+  }
+  if (status === "unverified") {
+    return `Support on ${target} is unverified. Check the diagram there before including it.`;
+  }
+  if (status === "no-target" && minimumVersion?.startsWith("13."))
+    return "This syntax needs Mermaid 13.";
+  return "";
 }
 
 function wrapDiagrams(input: string) {
@@ -87,7 +120,7 @@ function wrapDiagrams(input: string) {
 }
 
 export function DocumentThemes({
-  options,
+  options: initialOptions,
   input,
   onClose,
 }: {
@@ -104,13 +137,28 @@ export function DocumentThemes({
   const [preview, setPreview] = useState<number | null>(null);
   const [showBefore, setShowBefore] = useState(false);
   const [message, setMessage] = useState("");
+  const [destination, setDestination] = useState(
+    initialOptions.rendererTarget ||
+      (initialOptions.configTarget === "mermaid-13" ? "mermaid-13" : "")
+  );
+  const [attentionOnly, setAttentionOnly] = useState(false);
+  const options = useMemo<ExportOptions>(
+    () => ({
+      ...initialOptions,
+      rendererTarget: destination === "mermaid-13" ? "" : destination,
+      configTarget: destination === "mermaid-13" ? "mermaid-13" : undefined,
+    }),
+    [initialOptions, destination]
+  );
   const busy = progress !== null;
   const diagrams = useMemo(() => scanMarkdownDiagrams(source), [source]);
   const plan = useMemo(() => planDocument(diagrams, options), [diagrams, options]);
   const entries = rows ?? plan;
   const included = entries.filter((row) => row.included).length;
   const checks = plan.filter((row) => row.status === "pending" || row.status === "current");
-  const target = headerTarget(options);
+  const target = getRendererById(destination)?.displayName ?? headerTarget(options);
+  const evidence = entries[0]?.destination;
+  const attention = entries.filter(needsAttention);
 
   useEffect(() => {
     const el = dialog.current!;
@@ -130,6 +178,7 @@ export function DocumentThemes({
 
   function reset(next: string) {
     controller.current?.abort();
+    setAttentionOnly(false);
     setRows(null);
     setProgress(null);
     setMessage("");
@@ -138,6 +187,8 @@ export function DocumentThemes({
   }
 
   async function check() {
+    controller.current?.abort();
+    setAttentionOnly(false);
     const abort = new AbortController();
     controller.current = abort;
     const { signal } = abort;
@@ -217,9 +268,7 @@ export function DocumentThemes({
                 ))}
               </span>
               <strong>{options.customThemeName || options.palette.name}</strong>
-              <span>
-                {target} · {options.outputFormat === "frontmatter" ? "YAML" : "Init directive"}
-              </span>
+              <span>{options.outputFormat === "frontmatter" ? "YAML" : "Init directive"}</span>
             </div>
           </div>
           <button type="button" className="workspace-button shrink-0" onClick={closeDialog}>
@@ -307,6 +356,43 @@ export function DocumentThemes({
             )}
           </section>
           <section className="doc-review" aria-label="Diagram review">
+            <div className="doc-destination">
+              <label htmlFor="doc-destination">Document destination</label>
+              <select
+                id="doc-destination"
+                value={destination}
+                onChange={(event) => {
+                  reset(source);
+                  setDestination(event.target.value);
+                  setMessage("Destination changed. Check diagrams again.");
+                }}
+              >
+                <option value="">Mermaid 10 to 13</option>
+                <option value="mermaid-13">Mermaid 13</option>
+                <optgroup label="Publishing destinations">
+                  {RENDERER_PROFILES.map((profile) => (
+                    <option key={profile.id} value={profile.id}>
+                      {profile.displayName}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
+            <p className="doc-note">
+              {evidence?.hostVersion && evidence.evidence === "observed"
+                ? `${target} reported Mermaid ${evidence.hostVersion} on ${evidence.checkedOn}. `
+                : destination === "gitlab"
+                  ? "GitLab.com documents Mermaid 12. Self-managed versions vary. "
+                  : destination === "obsidian"
+                    ? "Obsidian uses a different renderer. Test each diagram there. "
+                    : destination && destination !== "mermaid-13"
+                      ? "Destination support is unverified. Choose diagrams individually. "
+                      : !destination
+                        ? "Portable settings cannot add newer syntax to older renderers. "
+                        : ""}
+              Contrast is checked locally in Mermaid {MERMAID_VERSION_VERIFIED}. Only selected
+              headers change.
+            </p>
             <div className="doc-row">
               <h3 className="font-semibold" aria-live="polite">
                 {busy
@@ -328,14 +414,21 @@ export function DocumentThemes({
                 </button>
               )}
             </div>
-            <p className="doc-note">
-              Label contrast uses Mermaid {MERMAID_VERSION_VERIFIED} on the declared background or
-              white.
-              {target === "Mermaid 13"
-                ? ""
-                : ` Headers for ${target} are checked with the same colors.`}{" "}
-              Check your destination. Only selected headers change.
-            </p>
+            {rows && !busy && attention.length > 0 && (
+              <button
+                type="button"
+                className="doc-filter"
+                aria-pressed={attentionOnly}
+                onClick={() => {
+                  setAttentionOnly(!attentionOnly);
+                  setPreview(null);
+                }}
+              >
+                {attentionOnly
+                  ? `Show all ${entries.length} diagrams`
+                  : `Needs attention (${attention.length})`}
+              </button>
+            )}
             {entries.length === 0 ? (
               <div className="doc-empty">
                 <h3>{source ? "No Mermaid blocks found" : "One theme for the whole story"}</h3>
@@ -347,8 +440,12 @@ export function DocumentThemes({
               </div>
             ) : (
               <ol className="doc-list">
-                {entries.map((row) => (
-                  <li key={row.index} data-status={row.status}>
+                {(attentionOnly ? attention : entries).map((row) => (
+                  <li
+                    key={row.index}
+                    data-status={row.status}
+                    data-destination={row.destination.status}
+                  >
                     <div className="doc-row">
                       <button
                         type="button"
@@ -383,6 +480,9 @@ export function DocumentThemes({
                         ? "BPMN beta needs an external plugin. Source preserved."
                         : descriptions[row.status]}
                     </p>
+                    {destinationNote(row, target) && (
+                      <p className="doc-advice">{destinationNote(row, target)}</p>
+                    )}
                     {row.before && <p className="doc-note">Before · {summary(row.before)}</p>}
                     {row.after && <p className="doc-note">After · {summary(row.after)}</p>}
                     {row.after?.warnings.map((text) => (

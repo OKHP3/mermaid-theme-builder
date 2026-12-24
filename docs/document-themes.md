@@ -16,12 +16,39 @@ Mermaid.ai, or any third-party brand represented by user-entered colors.
 
 Editing invalidates the previous check. **Stop check** cancels the remaining work. **Close** and Escape discard the dialog copy. Save original text to keep editor changes without applying a theme. Nothing in the dialog writes back to Apply or saves its text to browser storage.
 
+## Check a destination
+
+Change **Document destination** inside the dialog to check another renderer. Your text stays in the editor. Changing the destination clears the selection, previews and previous results. Choose **Check diagrams** again. The choice applies only to this working copy.
+
+For a quick comparison, paste these two blocks, select GitHub and run the check.
+
+````markdown
+```mermaid
+flowchart LR
+  Write --> Publish
+```
+
+```mermaid
+json
+{"stage":"proof"}
+```
+````
+
+The flowchart can receive a theme. The [recorded GitHub check](renderer-compatibility.md) found that JSON did not render. Choose **Needs attention** to find the affected block, then use the line number to jump to it. The export keeps its original text. Use an image if the destination needs a visual fallback. Switch to **Mermaid 13** and recheck to compare the results.
+
+The first line matters too. For example, Mermaid 12.0.0 and 12.4.1 rendered `architecture-beta` in local checks and rejected `architecture`. The review flags incompatible spellings because a document export leaves the diagram body alone. If the destination needs the older spelling, edit that line and check the document again.
+
+- **Unavailable at destination** keeps the block out of the selection and style brief even when it renders locally.
+- **Review before including** requires a decision. A host with unverified support always requires opt-in. A compatible version alone cannot guarantee the appearance of the finished diagram.
+- **Mermaid 10 to 13** selects portable settings. A newer family can still need newer syntax. This option makes no claim about a particular host.
+
 ## Read the evidence
 
 - **Ready** means the local renderer produced both diagrams and the themed result had measurable labels with no detected failures, missing measurements, clipping of the scan, fewer measured labels or renderer warnings. It does not certify accessibility or visual accuracy.
 - **Review** starts unchecked. Inspect the counts, minimum ratio and warnings before opting in. A lower minimum ratio can still meet the [label contrast threshold](legibility.md). Semantic meaning, reading order and background images require human review.
 - **Preserved** blocks include preexisting directives, YAML, manually changed document headers, unsupported types, incomplete fences and local render failures. Resolve these in the source before retrying. The external `bpmn-beta` plugin is separate from Mermaid core. The old `fishbone` alias needs an explicit change to `ishikawa` for Mermaid 13.
-- **Save report** exports JSON with source line numbers, families, inclusion, status, local renderer version, format and aggregate measurements. Warnings are counts. The report omits headings, labels, parser messages, source and theme names. It still reveals document structure and the tested canvas colors.
+- **Save report** exports JSON with source line numbers, families, inclusion, status, local renderer version, format and aggregate measurements. The additive `targetId` and `destination` fields record the selected profile, compatibility reason, minimum version and available host evidence. Missing versions and dates are null. Warnings are counts. The report omits headings, labels, parser messages, source and theme names. It still reveals document structure and the tested canvas colors.
+- Sankey exports use the node names from each diagram to assign colors. Reusable briefs omit the node map so the names stay private.
 - **Save style brief** exports reusable instructions and one generated header per included family. Review these settings, including any custom seed, before sharing. The brief contains no diagram bodies. Only the user decides whether to send it to an external service.
 
 ## Boundaries

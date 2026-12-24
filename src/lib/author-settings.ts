@@ -30,6 +30,10 @@ export interface AuthorSettings {
   replaced: SettingMap;
   /** A front matter or init block exists but could not be read. */
   unreadable: boolean;
+  /** An unparsed inline root cannot be combined with a second YAML mapping. */
+  unparsedRoot?: boolean;
+  /** A marked export from a Builder release that forced Dagre on every family. */
+  legacyLayout?: boolean;
 }
 
 export interface DiagramSource {
@@ -120,8 +124,30 @@ function readFrontmatter(block: string[]): {
   lines: string[];
   config: SettingMap;
   isReadable: boolean;
+  unparsedRoot?: boolean;
 } {
   const lines = block.filter((line) => !line.startsWith(FRONTMATTER_NOTE));
+  const start = lines.findIndex((line) => !/^\s*(?:#.*)?$/.test(line));
+  if (lines[start]?.trimStart().startsWith("{")) {
+    // A YAML flow map occupies the entire root. Appending a second config below it is invalid.
+    try {
+      const root = ["root: " + lines[start].trimStart(), ...lines.slice(start + 1)];
+      const { value, end } = readYamlEntry(root, 0);
+      if (isSettingMap(value) && root.slice(end).every((line) => /^\s*(?:#.*)?$/.test(line))) {
+        const { config, ...other } = value;
+        if (config === undefined || isSettingMap(config)) {
+          return {
+            lines: [...lines.slice(0, start), ...settingsToYaml(other, 0), ...root.slice(end)],
+            config: config ?? {},
+            isReadable: true,
+          };
+        }
+      }
+    } catch {
+      // Leave unsupported maps intact so the caller can protect the original.
+    }
+    return { lines, config: {}, isReadable: false, unparsedRoot: true };
+  }
   let config: SettingMap = {};
   let isReadable = true;
   let found = 0;
@@ -208,8 +234,45 @@ function withoutThemeSettings(config: SettingMap, replaced: SettingMap): Setting
 const METADATA_LINE =
   /^%% (?:Theme|Theme ID|Theme Version|Created with|Tool URL|Tool Version|Theme Created|Theme Updated|Brand source): /;
 const METADATA_MARKER = "%% Created with: Mermaid Theme Builder";
-const WATERMARK_LINE =
-  /^\s*(?:(?:MTB_ATTR|_mtb_attr)\s*[([]|classDef mtb_watermark\b|class MTB_ATTR\b|(?:style|click) (?:MTB_ATTR|_mtb_attr)\b)/;
+export const BUILDER_BADGE_STYLE =
+  "fill:none,stroke:#888,stroke-width:1px,color:#888,font-size:10px";
+const BADGE_LINK = '"https://overkillhill.com/projects/mermaid-theme-builder/" _blank';
+
+/** Match complete Builder badge blocks, including those from older exports. */
+function builderBadgeLength(lines: string[], row: number): number {
+  const label = lines[row].trim();
+  const badge = /^MTB_ATTR(_[1-9]\d*)?\(\["Styled with .* via Mermaid Theme Builder"\]\)$/.exec(
+    label
+  );
+  const legacyBadge = /^_mtb_attr\["Themed with Mermaid Theme Builder · .*"\]$/.test(label);
+  if (!badge && !legacyBadge) return 0;
+  const style = lines[row + 1]?.trim() ?? "";
+  const next = lines[row + 2]?.trim() ?? "";
+  if (badge) {
+    const suffix = badge[1] ?? "";
+    const node = `MTB_ATTR${suffix}`;
+    const className = `mtb_watermark${suffix}`;
+    if (
+      style !== `classDef ${className} ${BUILDER_BADGE_STYLE}` ||
+      next !== `class ${node} ${className}`
+    )
+      return 0;
+    const click = lines[row + 3]?.trim() ?? "";
+    if (click === `click ${node} ${BADGE_LINK}`) return 4;
+    // Older exports added a badge with no click handler outside flowcharts.
+    return !suffix && !/^click\b/.test(click) ? 3 : 0;
+  }
+  if (
+    style.startsWith("style _mtb_attr fill:") &&
+    style.includes(",stroke:") &&
+    style.includes(",color:") &&
+    style.endsWith(",font-size:9px,opacity:0.7")
+  ) {
+    if (next === `click _mtb_attr href ${BADGE_LINK}`) return 3;
+    return /^click\b/.test(next) ? 0 : 2;
+  }
+  return 0;
+}
 
 /**
  * Remove lines that an earlier export added, so a diagram can be themed again
@@ -228,7 +291,9 @@ function withoutBuilderLines(body: string): string {
       i = end - 1;
       continue;
     }
-    if (!WATERMARK_LINE.test(lines[i])) kept.push(lines[i]);
+    const badgeLength = builderBadgeLength(lines, i);
+    if (badgeLength > 0) i += badgeLength - 1;
+    else kept.push(lines[i]);
   }
   return kept.join("\n");
 }
@@ -258,8 +323,11 @@ export function readDiagramSource(code: string): DiagramSource {
   return {
     settings: {
       frontmatter: frontmatter.lines,
+      ...(frontmatter.unparsedRoot && { unparsedRoot: true }),
       config: withoutThemeSettings(config, replaced),
       replaced,
+      ...(body.includes(METADATA_MARKER) &&
+        /^%% Tool Version: 0\.(?:[0-9]|1[0-2])\.\d+\s*$/m.test(body) && { legacyLayout: true }),
       unreadable: !isReadable || !isClosed || hasStrayBlock,
     },
     body: withoutBuilderLines(body).trimStart(),
