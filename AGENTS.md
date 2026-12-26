@@ -827,7 +827,7 @@ The detailed version policy rationale is in `docs/roadmap.md` "Version Policy" s
 
 #### 9.8 Project references
 
-**Notion anchor:** <https://app.notion.com/p/7bc611bd57454d9185fadccdae11a93f>
+**Project charter:** [`docs/project-charter.md`](docs/project-charter.md). It is kept in this repository so nothing here depends on Notion.
 
 **GitHub:** <https://github.com/OKHP3/mermaid-theme-builder>
 
