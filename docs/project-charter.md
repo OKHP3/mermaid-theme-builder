@@ -34,13 +34,17 @@ The article series mapping confirmed on 2026-09-28 is v0.6 Notion, v0.7 Replit, 
 
 The project grew out of the ROY and Mermaid diagram experiment behind [The First Diagram Is Usually a Liar](https://overkillhill.com/writings/first-diagram-is-a-liar/). That work showed why visual consistency needs a reusable contract.
 
-| Early milestone | What it established |
+The [changelog](../CHANGELOG.md) is the official version history. This table is a short version of it.
+
+| Version | What it added |
 | --- | --- |
-| V0.1, Foundation | Paste, detect, palette, preview, export, and the prompt scaffold |
-| V0.2, Brand System | Three brand palettes, family-specific theming, Extract mode |
-| V0.3, Architecture Hardening | React, Vite, and TypeScript monorepo, Compose tab, five-tier typography |
-| V0.4, Renderer Intelligence | Renderer profiles, parity matrix, Look API, light and dark modes, diff view |
-| V0.5.0, May 2026 | Capability registry, agent skill, test suite, multi-diagram splitting, shareable URLs |
+| 0.1.0, April 2026 | Paste, detect, theme, preview and export. Seven palettes and three export formats |
+| 0.2.0, April 2026 | Capability registry, Compose and Examples tabs, Extract, diff view, multi-diagram splitting, share links, light and dark modes |
+| 0.3.0, May 2026 | App icon, corrected brand colors, better touch handling, diagram render fixes |
+| 0.4.0, May 2026 | Reference tab and links to each tab |
+| 0.5.0, May 2026 | Forge UI system, pan and zoom, working deployment |
+
+The agent skill and the renderer profiles came after 0.5.0, on May 22, 2026. Older notes used names such as "Architecture Hardening" for these versions. Those names don't match the changelog, so don't use them.
 
 ## Open idea, not decided
 

@@ -3,10 +3,10 @@
  *
  * Purpose
  * -------
- * The "Architecture Hardening (V0.3)" section eyebrow, "What shipped in
+ * The "App Icon + Palette Corrections (V0.3)" section eyebrow, "What shipped in
  * v0.4 and v0.5" section heading, and "What shipped in v0.6" section heading
- * inside TIMELINE_PROJECT_HISTORY are the canonical milestone labels for the
- * project history timeline.  This test locks them in so that any accidental
+ * inside TIMELINE_PROJECT_HISTORY are the labels for the project history
+ * timeline.  Version names follow CHANGELOG.md and docs/roadmap.md.  This test locks them in so that any accidental
  * edit to the constant (or to the example-library sync pass) is caught
  * immediately as a test failure rather than silently reaching users.
  *
@@ -30,16 +30,16 @@ describe("milestone heading content guard — timeline-overkill-theme-builder-hi
     expect(entry, `EXAMPLE_CATALOG entry "${TIMELINE_ENTRY_ID}" not found`).toBeDefined();
   });
 
-  it('section eyebrow contains "Architecture Hardening"', () => {
-    expect(entry!.content).toContain("Architecture Hardening");
+  it("v0.3 eyebrow uses the changelog name, not a milestone nickname", () => {
+    expect(entry!.content).not.toContain("Architecture Hardening");
   });
 
   it('section heading contains "What shipped in v0.4 and v0.5"', () => {
     expect(entry!.content).toContain("What shipped in v0.4 and v0.5");
   });
 
-  it('full canonical eyebrow label is "Architecture Hardening (V0.3)"', () => {
-    expect(entry!.content).toContain("Architecture Hardening (V0.3)");
+  it('full canonical eyebrow label is "App Icon + Palette Corrections (V0.3)"', () => {
+    expect(entry!.content).toContain("App Icon + Palette Corrections (V0.3)");
   });
 
   it('section heading contains "What shipped in v0.6"', () => {
