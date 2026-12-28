@@ -213,6 +213,14 @@ package manifest and the lockfile; older dated inventories remain historical.
 
 ---
 
+## Where this fits
+
+Mermaid Theme Builder owns how a diagram looks. It's part of a family of projects built on [ReFolDec](https://github.com/OKHP3/refoldec), the theory of folding an idea up into finished work and unfolding it back into parts.
+
+For what a process means, start with [BPMN for Mermaid](https://github.com/OKHP3/mermaid-diagram-bpmn). The [family map](https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map) shows every project and what it owns.
+
+---
+
 ## Disclaimer
 
 Not affiliated with Mermaid, Mermaid Chart, Mermaid.ai, Builders FirstSource, or any third-party brand. OverKill Hill P³ is a personal project by Jamie Hill.

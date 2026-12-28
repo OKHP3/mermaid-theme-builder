@@ -45,21 +45,9 @@ The one-sentence version:
 
 ## OKHP³ Visual Language Stack
 
-Mermaid Theme Builder is the visual governance layer in the OKHP³ Visual Language Stack — a set of independent but composable tools that cover the full lifecycle of structured visual communication.
+Mermaid Theme Builder is the visual governance layer in the OKHP³ Visual Language Stack. The [family map](https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map) in the ReFolDec repository shows every project and what it owns.
 
-```
-ReFolDec              Recursive decomposition and folding theory
-    |
-skillz                Agent-skill execution substrate
-    |
-BPMN for Mermaid      Process structure, notation, and workflow modeling layer
-    |
-Mermaid Theme Builder Visual governance, palette, renderer profile, and style-contract layer
-    |
-Target renderers      GitHub, Notion, Obsidian, M365 Loop, Confluence, Mermaid Live, CLI
-```
-
-Each layer is independent. You can use Mermaid Theme Builder without adopting any other layer. When combined, they form a coherent pipeline from raw intent to governed, brand-consistent visual output.
+Each tool is independent. You can use Mermaid Theme Builder without adopting any other.
 
 **Where this product fits:** Mermaid Theme Builder is the last mile before rendering. It does not create diagrams, interpret processes, or understand business logic. It takes any Mermaid code from any source — including AI assistants — and governs its visual output.
 
@@ -67,7 +55,7 @@ Each layer is independent. You can use Mermaid Theme Builder without adopting an
 
 **Stage 2** of the product roadmap (LLM workflow integration — MCP server, CLI lint) connects this tool to the skillz execution layer, allowing AI agents to load the `okhp3-mermaid-theme-builder` skill and apply governance profiles programmatically.
 
-See `docs/okhp3-visual-language-stack.md` for the full stack reference.
+See `docs/okhp3-visual-language-stack.md` for what this repository owns and where to start.
 
 ---
 
