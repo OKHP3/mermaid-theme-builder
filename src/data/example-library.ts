@@ -471,7 +471,7 @@ const TIMELINE_PROJECT_HISTORY = `timeline
                    : Showcase diagram merged (Claude + ChatGPT)
                    : 91-type diagram taxonomy cataloged
                    : Legal analysis on color palettes completed
-    section Architecture Hardening (V0.3)
+    section App Icon + Palette Corrections (V0.3)
         2026-05-05 : Custom app icon shipped
                    : Brand palette colors corrected
                    : Render errors fixed (sequence, requirement, fishbone)
@@ -1586,7 +1586,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     category: "timeline",
     content: TIMELINE_PROJECT_HISTORY,
     description:
-      "Timeline diagram tracing the Mermaid Theme Builder from origin through V0.5. Covers Architecture Hardening (V0.3) and what shipped in v0.4 and v0.5. Shows how palette section-header backgrounds and event-label colors respond to palette changes.",
+      "Timeline diagram tracing the Mermaid Theme Builder from origin through V0.5. Covers App Icon + Palette Corrections (V0.3) and what shipped in v0.4 and v0.5. Shows how palette section-header backgrounds and event-label colors respond to palette changes.",
     tags: ["timeline", "project history", "OKH", "milestones", "chronological"],
   },
   {
