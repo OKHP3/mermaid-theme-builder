@@ -17,7 +17,7 @@ The design borrows from the separation of HTML and CSS. Keep a diagram as Mermai
 
 The app has no accounts and sends no diagram content anywhere. The hosted site records anonymous pageviews with Plausible.
 
-**Stack context:** Mermaid Theme Builder is the visual governance layer in the OKHP³ Visual Language Stack. Sibling projects include BPMN for Mermaid (process structure and workflow modeling), skillz (agent-skill execution substrate), and ReFolDec (recursive decomposition theory). See `docs/okhp3-visual-language-stack.md` for the full stack reference.
+**Stack context:** Mermaid Theme Builder is the visual governance layer in the OKHP³ Visual Language Stack. The [family map](https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map) shows its sibling projects and what each one owns.
 
 ---
 

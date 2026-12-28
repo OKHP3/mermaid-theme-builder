@@ -325,8 +325,9 @@ flowchart TD
 
 Each project works alone. A plugin host can combine visual settings with its
 own BPMN source. An ordinary flowchart cannot stand in for native BPMN
-semantics without a modeling decision. More detail is in
-[`okhp3-visual-language-stack.md`](okhp3-visual-language-stack.md).
+semantics without a modeling decision. The
+[family map](https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map)
+shows every related project.
 
 ---
 
