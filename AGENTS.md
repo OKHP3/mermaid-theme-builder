@@ -608,7 +608,10 @@ References to these sibling projects by name are permitted and encouraged in doc
 skill files, and positioning copy. References must be descriptive only -- do not
 claim features or behaviors for sibling projects that have not been verified.
 
-See `docs/okhp3-visual-language-stack.md` for the authoritative stack reference.
+The one map of the related projects is the family map in the ReFolDec repository
+(<https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map>).
+Link to it and do not redraw it here. `docs/okhp3-visual-language-stack.md` says what
+this repository owns.
 
 **Canonical disclaimer** -- always include this in README and major docs:
 
@@ -827,7 +830,7 @@ The detailed version policy rationale is in `docs/roadmap.md` "Version Policy" s
 
 #### 9.8 Project references
 
-**Notion anchor:** <https://app.notion.com/p/7bc611bd57454d9185fadccdae11a93f>
+**Project charter:** [`docs/project-charter.md`](docs/project-charter.md). It is kept in this repository so nothing here depends on Notion.
 
 **GitHub:** <https://github.com/OKHP3/mermaid-theme-builder>
 
