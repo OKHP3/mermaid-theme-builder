@@ -1,0 +1,260 @@
+{
+  "reviewed": "2026-12-29",
+  "scope": "Default branches at the listed commits. File counts include repeated blobs at distinct paths. UTF-8 excludes data with NUL bytes. All other entries were checked as bytes.",
+  "method": "Start with <repository name>-coverage.tsv from the pinned ZIP. Key rows by path. Remove listed paths, then apply addOrReplace (oid corresponds to object). Use only path, mode, object, bytes and sha256. Do not inherit descriptive fields for replaced rows. Each resulting Git tree was rebuilt and matched to the pinned root.",
+  "baseline": "https://github.com/OKHP3/first-diagram-is-a-liar/blob/afe09162005531a88b85c901b26b3184ca15b9cf/docs/mermaid-repository-review/coverage-ledgers.zip",
+  "baselineSha256": "8ee4dbcd5e1117e8f47e8d36c0cee0627bdfb68f40c3a086b27dd4953271bbbc",
+  "repositories": [
+    {
+      "repository": "OKHP3/mermaid-diagram-bpmn",
+      "branch": "main",
+      "commit": "b840312f4aa3003703c1ddcff4eb4cd81114cce4",
+      "tree": "00e65150fe78306d3329f6133f1186e177cc305c",
+      "files": 1267,
+      "utf8": 1240,
+      "bytes": 18512796,
+      "removed": [],
+      "addOrReplace": [
+        {
+          "path": "CHANGELOG.md",
+          "mode": "100644",
+          "oid": "9db48f26777e326152ce37fab71087515fd89d86",
+          "bytes": 19059,
+          "sha256": "34560da9f8c69992f5490bad0ad095d1e76521e63da8d3866af47df1548091dc"
+        },
+        {
+          "path": "app/docs/release-checklist.md",
+          "mode": "100644",
+          "oid": "621f98995a59afd92bfd3de54835af3fe37da664",
+          "bytes": 6469,
+          "sha256": "020e788f8fd667ff34616cb0cfa6742b0ed4ebfdc5e4a803877a57a1e8d05e91"
+        },
+        {
+          "path": "app/public/release-manifest.json",
+          "mode": "100644",
+          "oid": "32950d56a8333c8dbc561ef27d9e851276b5c1d3",
+          "bytes": 3354,
+          "sha256": "9c3d8c9375f29efe5cc6421338d7ce10c2079dadb2afdd877b69e7999bacf422"
+        },
+        {
+          "path": "app/src/lib/__tests__/bpmn-exchange.test.ts",
+          "mode": "100644",
+          "oid": "c620c30a44a59759f5e819d860d219492d3dbcd4",
+          "bytes": 13661,
+          "sha256": "1670a6922d2ade04abb24c2b0794cbb0c4bfa2787377d6f77a74bfd4ce96f891"
+        },
+        {
+          "path": "app/src/lib/__tests__/guide-examples.test.ts",
+          "mode": "100644",
+          "oid": "602befe92e5ac9af490522f28039538632a3a0a5",
+          "bytes": 3963,
+          "sha256": "9bb2963d689f1e7867d71070793f3bcdc6c7bea52564c8d2264aa9e267c80543"
+        },
+        {
+          "path": "app/src/lib/exchange/import.ts",
+          "mode": "100644",
+          "oid": "b476fd37b02f81c1e6b534cee40703d47e2e6b75",
+          "bytes": 55543,
+          "sha256": "9505b9ce9c2b5ec5e2c696ab458e1dd8cbb54ca1fc830e079cd2bf3a9031cf7f"
+        },
+        {
+          "path": "app/src/pages/UserGuide.tsx",
+          "mode": "100644",
+          "oid": "341cb6c402c5acee9395847480185a590df17c4e",
+          "bytes": 14475,
+          "sha256": "602aa219414417ca8054769bf3658777dc9afb0a37602ce868086b652d41ab99"
+        },
+        {
+          "path": "docs/guide/README.md",
+          "mode": "100644",
+          "oid": "d8f6066bc53c249070826d57047799df1fc154f5",
+          "bytes": 6952,
+          "sha256": "32615a64955f3193b366e31e714076761c1276a4d4f9f95db63083b7a0b1f9d7"
+        },
+        {
+          "path": "docs/guide/levels.md",
+          "mode": "100644",
+          "oid": "e99af675515764dff32fd35be08a60027e2ee9fb",
+          "bytes": 5957,
+          "sha256": "d4d41545d587eee2909edf4823b4bd76b72fe1249217a4d4f7fcb75c582637ce"
+        },
+        {
+          "path": "docs/guide/workbench.md",
+          "mode": "100644",
+          "oid": "bc2fc8e5379877d4ddf439969f4f851ddbe51d33",
+          "bytes": 14508,
+          "sha256": "0ad8c1eeef275d04f2849b2736e11e5d8ed9a72d78e02c8eee016ec5994de4eb"
+        },
+        {
+          "path": "docs/guide/writing-diagrams.md",
+          "mode": "100644",
+          "oid": "96caa3e45687c966c31ea97bd08072d5179ea21e",
+          "bytes": 14783,
+          "sha256": "31f5d0adb5bc9899b36c67c01fa06c31e7515be5db633451fb9f26d9ff52aa0b"
+        },
+        {
+          "path": "scripts/content-canon.json",
+          "mode": "100644",
+          "oid": "39100902f5dc4c018690614b13f1bee922a06083",
+          "bytes": 772,
+          "sha256": "f1fd5c8fa2ace24f92add526a96892aac45a60c5da795bd70f3a033d8f85a390"
+        },
+        {
+          "path": "scripts/generate-manifest.mjs",
+          "mode": "100644",
+          "oid": "7900877a2c26adbaf035f7f41d904fdb963b401c",
+          "bytes": 8862,
+          "sha256": "184e67c36648001ad4b6002d5a37f595769caa64895a709ccb77abe0b1d10215"
+        },
+        {
+          "path": "skills/okhp3-visual-process-modeling/scripts/bpmn-exchange.mjs",
+          "mode": "100644",
+          "oid": "94b9edcba7773eaf7b3ef3b923fa57a1f6163e4f",
+          "bytes": 253117,
+          "sha256": "853e6faf3f870f3f7d686c5b2a51fb36fe75e28070fc73703195b6d8c8127c75"
+        }
+      ]
+    },
+    {
+      "repository": "OKHP3/mermaid-theme-builder",
+      "branch": "main",
+      "commit": "5c262ebbaa9ee52aea6a97ddddd6be022ffe0d8a",
+      "tree": "7a426c4f38c151fedb0e41a0bcd9db507c133e06",
+      "files": 1147,
+      "utf8": 1112,
+      "bytes": 12639040,
+      "removed": [],
+      "addOrReplace": []
+    },
+    {
+      "repository": "OKHP3/first-diagram-is-a-liar",
+      "branch": "main",
+      "commit": "afe09162005531a88b85c901b26b3184ca15b9cf",
+      "tree": "43302224c483b0dc490a62b704ce8691ce722452",
+      "files": 885,
+      "utf8": 827,
+      "bytes": 130359667,
+      "removed": [],
+      "addOrReplace": [
+        {
+          "path": "README.md",
+          "mode": "100644",
+          "oid": "62dd277bbf7f64ad51069248839bdeca3d67b9e4",
+          "bytes": 14659,
+          "sha256": "f9b022ebb7f9c002ce2b560dfc00adf247302bf11e3ceb3a830a21316608b7d7"
+        },
+        {
+          "path": "docs/mermaid-repository-review/coverage-ledgers.zip",
+          "mode": "100644",
+          "oid": "c4c9f04fe8a9ecb30d48539b678d9eb120fbbc5f",
+          "bytes": 2230417,
+          "sha256": "8ee4dbcd5e1117e8f47e8d36c0cee0627bdfb68f40c3a086b27dd4953271bbbc"
+        },
+        {
+          "path": "docs/mermaid-repository-review/coverage.json",
+          "mode": "100644",
+          "oid": "60459866d1057547420ea9ddcdd9c8d28fc3854a",
+          "bytes": 13580,
+          "sha256": "4fc2d6ab60e1c5d4e26d4ea45ca0ad63212ea6d8a7889f4bc05ee34ad902ce8d"
+        },
+        {
+          "path": "docs/mermaid-repository-review/first-diagram-and-skillz.md",
+          "mode": "100644",
+          "oid": "928735cd6024d52bf6f12481c25d8573be91afa5",
+          "bytes": 9325,
+          "sha256": "67a9a035bc50250500e11227534a47656af1d625a06a06ee8a06e4985ca647a9"
+        },
+        {
+          "path": "docs/mermaid-repository-review/mermaid-diagram-bpmn-review.md",
+          "mode": "100644",
+          "oid": "a22e3be21b8b971dcceac7516ed411162467745a",
+          "bytes": 15647,
+          "sha256": "db2b3e365caa979d18cd6401c698b22447d61760f5d4feb23b88c0b2335d975d"
+        },
+        {
+          "path": "docs/mermaid-repository-review/mermaid-ecosystem-source-review-across-eight-repositories.md",
+          "mode": "100644",
+          "oid": "d8c263ac8709be8c59908968f495f2a42ed90e04",
+          "bytes": 16544,
+          "sha256": "1e2490b89050d965913848ae74549c9b4af418475b1e9b2d9cfbd3540671ced2"
+        },
+        {
+          "path": "docs/mermaid-repository-review/mermaid-live-editor-and-bot-review.md",
+          "mode": "100644",
+          "oid": "ea3759e38f9a09175f0e46811407ca788abc3244",
+          "bytes": 17404,
+          "sha256": "6e1fe7265bb040850b71cd1c06531ccfa9278b3c2a4293a5c2ff0ab277e5a1b5"
+        },
+        {
+          "path": "docs/mermaid-repository-review/mermaid-theme-builder-review.md",
+          "mode": "100644",
+          "oid": "53a8f3686a445a5fd7a5d606dcf4ef4c474b2ce0",
+          "bytes": 15228,
+          "sha256": "71bf3b71cf122e04a45aa8bad8a9666318b3e002abfeaa788ed53891f7f09442"
+        },
+        {
+          "path": "docs/mermaid-repository-review/upstream-engine-and-zenuml.md",
+          "mode": "100644",
+          "oid": "1eeaa93d88eea8af56db9ecf669b24a3a14ea751",
+          "bytes": 15831,
+          "sha256": "1d5841c01685f3eca7b06bdbf53243ce919fc32edec6306f6b06e13112d02d60"
+        }
+      ]
+    },
+    {
+      "repository": "OKHP3/skillz",
+      "branch": "main",
+      "commit": "11416c4355c2aaf77aa586fbbbdc8a5789c670ff",
+      "tree": "e123f5a30da24a42f391cc51e6839c2b612e6f25",
+      "files": 4948,
+      "utf8": 4917,
+      "bytes": 45760392,
+      "removed": [],
+      "addOrReplace": []
+    },
+    {
+      "repository": "mermaid-js/mermaid",
+      "branch": "develop",
+      "commit": "8816152368322bfe6c617ceeafe4269b9c83e7ee",
+      "tree": "c3efa6dfec9a7639401ee0da56f467441f07b21f",
+      "files": 17427,
+      "utf8": 17381,
+      "bytes": 234225947,
+      "removed": [],
+      "addOrReplace": []
+    },
+    {
+      "repository": "mermaid-js/mermaid-live-editor",
+      "branch": "develop",
+      "commit": "62b0086b2498c698fd4f88499d08df190e503222",
+      "tree": "870cd3597f16e80e39ad44a275e05512e0cce2d7",
+      "files": 248,
+      "utf8": 244,
+      "bytes": 1613277,
+      "removed": [],
+      "addOrReplace": []
+    },
+    {
+      "repository": "mermaid-js/mermaid-bot",
+      "branch": "main",
+      "commit": "1bd73755119d66fb5a3393aff949b796d6241038",
+      "tree": "21967928060ddd100efe44e17617a9425630fe77",
+      "files": 20,
+      "utf8": 20,
+      "bytes": 546437,
+      "removed": [],
+      "addOrReplace": []
+    },
+    {
+      "repository": "mermaid-js/zenuml-core",
+      "branch": "main",
+      "commit": "14fce97e267a3e2e6b5c51949f0f85b35ed1bbe2",
+      "tree": "2b75fd19b4374a3340a462f5c7f56ed5428c52da",
+      "files": 2185,
+      "utf8": 1819,
+      "bytes": 26351787,
+      "removed": [],
+      "addOrReplace": []
+    }
+  ]
+}

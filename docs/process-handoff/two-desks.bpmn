@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             id="TwoDesks" targetNamespace="urn:example:two-desks">
+  <process id="Intake" name="Parcel intake" isExecutable="false">
+    <startEvent id="arr" name="Parcel arrives"/>
+    <userTask id="seal" name="Check seal"/>
+    <exclusiveGateway id="ok" name="Seal intact?"/>
+    <endEvent id="pass" name="Accept"/>
+    <endEvent id="stop" name="Hold"/>
+    <sequenceFlow id="f1" sourceRef="arr" targetRef="seal"/>
+    <sequenceFlow id="f2" sourceRef="seal" targetRef="ok"/>
+    <sequenceFlow id="f3" name="Yes" sourceRef="ok" targetRef="pass"/>
+    <sequenceFlow id="f4" name="No" sourceRef="ok" targetRef="stop"/>
+  </process>
+  <process id="Returns" name="Return screening" isExecutable="false">
+    <startEvent id="ret" name="Return arrives"/>
+    <userTask id="tag" name="Tag for review"/>
+    <endEvent id="wait" name="Hold"/>
+    <sequenceFlow id="f5" sourceRef="ret" targetRef="tag"/>
+    <sequenceFlow id="f6" sourceRef="tag" targetRef="wait"/>
+  </process>
+</definitions>

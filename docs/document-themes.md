@@ -16,6 +16,8 @@ Mermaid.ai, or any third-party brand represented by user-entered colors.
 
 Editing invalidates the previous check. **Stop check** cancels the remaining work. **Close** and Escape discard the dialog copy. Save original text to keep editor changes without applying a theme. Nothing in the dialog writes back to Apply or saves its text to browser storage.
 
+For a mixed document with two outcomes named "Hold," try [Two desks, two holds](process-handoff/README.md). Check which process owns each outcome before comparing the colors.
+
 ## Check a destination
 
 Change **Document destination** inside the dialog to check another renderer. Your text stays in the editor. Changing the destination clears the selection, previews and previous results. Choose **Check diagrams** again. The choice applies only to this working copy.
