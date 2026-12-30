@@ -24,6 +24,18 @@ describe("splitDiagrams", () => {
     ]);
   });
 
+  it.each(["block --> C", "timeline -.-> D", "xychart ==> E", "sankey --- F", "info <--> G"])(
+    "keeps the flowchart edge %s with its diagram",
+    (edge) => {
+      const source = `${flowchart}\n${edge}`;
+      expect(splitDiagrams(source)).toEqual([{ index: 0, label: "Diagram 1", content: source }]);
+      expect(splitDiagrams(`${source}\nblock\n  a b`).map(({ content }) => content)).toEqual([
+        source,
+        "block\n  a b",
+      ]);
+    }
+  );
+
   it("recognizes info as a complete diagram without a body", () => {
     expect(splitDiagrams(`info\n${flowchart}\ninfo`)).toEqual([
       { index: 0, label: "1. info", content: "info" },

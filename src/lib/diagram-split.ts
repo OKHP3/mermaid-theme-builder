@@ -16,6 +16,13 @@ function declarationAt(line: string, previousFamily?: DiagramFamily): Declaratio
   if (!keyword) return;
 
   const suffix = line.slice(keyword.length);
+  // A declaration keyword can also be the source node of a flowchart edge.
+  if (
+    previousFamily === "flowchart" &&
+    /^\s+(?:[\w-]+@)?(?:[<ox]?(?:--|==|-\.)|~~~)/.test(suffix)
+  ) {
+    return;
+  }
   // A YAML key can share a spelling with a Mermaid declaration.
   if (previousFamily === "json" && /:(?:\s|$)/.test(suffix)) return;
   if (suffix && !/^[\s;:]/.test(suffix)) return;
