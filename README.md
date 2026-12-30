@@ -16,6 +16,8 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 
 **Working with an agent?** Give it [the short instructions](public/llms.txt) or [the agent quickstart](docs/agent-quickstart.md) once. Then try “Ocean Depth for GitHub. Keep the revision loop.” with the [practice chapter](public/guide/review.md).
 
+**Can you change a color without changing a decision?** Try the [field report exercise](docs/mermaid-review/README.md). Separate the style, change one fill, then prove that the return path and the decline outcome survived. The guide includes editable files, an agent checklist and evidence from eight repositories.
+
 ![Mermaid Theme Builder — Apply tab showing the Extract navigation tab, palette picker, %%{init}%% and YAML format toggle, code panel, and live themed preview](docs/screenshot-latest.jpg)
 
 ---
