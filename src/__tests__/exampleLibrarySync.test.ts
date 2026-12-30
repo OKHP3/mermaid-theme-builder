@@ -6,6 +6,7 @@ import { EXAMPLE_CATALOG } from "@/data/example-library";
 const EXAMPLES_DIR = path.resolve(import.meta.dirname, "../../examples");
 
 const SYNC_CASES: Array<{ catalogId: string; mmdFile: string }> = [
+  { catalogId: "requirement-scope-firewall", mmdFile: "requirement-scope-firewall.mmd" },
   { catalogId: "block-mermaid-basic", mmdFile: "basic-block.mmd" },
   { catalogId: "c4-mermaid-basic", mmdFile: "basic-c4.mmd" },
   { catalogId: "radar-mermaid-basic", mmdFile: "basic-radar.mmd" },
