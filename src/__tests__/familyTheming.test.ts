@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
 import { CONTRAST_AA_NORMAL, DARK_PAGE, LIGHT_PAGE, contrastRatioOf } from "@/lib/contrast";
+import { getRendererById } from "@/data/renderer-parity";
 import type { DiagramFamily } from "@/lib/detector";
 import { familyThemeOverlay, olderC4Colors } from "@/lib/family-theming";
 import { BUILTIN_PALETTES, type Palette } from "@/lib/palettes";
@@ -155,15 +156,31 @@ describe("text outside the shapes", () => {
 describe("a centered pie legend", () => {
   const pie = (settings: string) =>
     `---\nconfig:\n  pie:\n${settings}\n---\npie\n  "Dogs": 3\n  "Cats": 1`;
-  const legendInk = (theme: Palette, code: string) => {
+  const colorsOf = (theme: Palette, code: string, options: Partial<ExportOptions>) => {
     const themed = generateThemedCode(code, {
       palette: theme,
       diagramFamily: "pie",
       includeMetaComments: false,
       includeBadge: false,
-      configTarget: "mermaid-13",
+      ...options,
     });
-    return themed.match(/"pieLegendTextColor": "([^"]+)"/)?.[1] ?? "";
+    return Object.fromEntries(
+      [...themed.matchAll(/"(pie\w+|background)": "([^"]+)"/g)].map(([, key, value]) => [
+        key,
+        value,
+      ])
+    );
+  };
+  const legendInk = (theme: Palette, code: string) =>
+    colorsOf(theme, code, { configTarget: "mermaid-13" }).pieLegendTextColor;
+  const CENTERED = pie("    legendPosition: center");
+  const readsOnSlices = (colors: Record<string, string>, target: number) => {
+    for (let slot = 1; slot <= 12; slot++) {
+      for (const ink of [colors.pieLegendTextColor, colors.pieSectionTextColor]) {
+        const ratio = contrastRatioOf(ink, colors[`pie${slot}`]);
+        expect(ratio, `${ink} on pie${slot}`).toBeGreaterThanOrEqual(target);
+      }
+    }
   };
 
   it.each(BUILTIN_PALETTES)("reads on every slice in $name", (theme) => {
@@ -191,4 +208,25 @@ describe("a centered pie legend", () => {
       expect(legendInk(theme, pie("    legendPosition: center\n    donutHole: 0.3"))).toBe(page);
     }
   );
+
+  // Mermaid before 11.16 ignores the setting and writes the legend on the page.
+  it.each(BUILTIN_PALETTES)(
+    "reads on the slices and on the page in any version: $name",
+    (theme) => {
+      const colors = colorsOf(theme, CENTERED, {});
+      readsOnSlices(colors, CONTRAST_AA_NORMAL);
+      const onPage = contrastRatioOf(colors.pieLegendTextColor, colors.background);
+      expect(onPage).toBeGreaterThanOrEqual(CONTRAST_AA_NORMAL);
+    }
+  );
+
+  it.each(BUILTIN_PALETTES)("follows the version that a named host runs: $name", (theme) => {
+    readsOnSlices(colorsOf(theme, CENTERED, { rendererTarget: "github" }), CONTRAST_AA_NORMAL);
+    const beside = colorsOf(theme, pie("    legendPosition: right"), { rendererTarget: "github" });
+    for (const rendererTarget of ["confluence", "notion", "m365-loop"]) {
+      expect(getRendererById(rendererTarget)?.mermaidVersion, rendererTarget).toBeUndefined();
+      const { pieLegendTextColor } = colorsOf(theme, CENTERED, { rendererTarget });
+      expect(pieLegendTextColor, rendererTarget).toBe(beside.pieLegendTextColor);
+    }
+  });
 });
