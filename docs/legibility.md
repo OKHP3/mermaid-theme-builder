@@ -188,8 +188,8 @@ variable is consumed shows up there first.
 ## Known follow-ups
 
 - The headless skill in `skills/okhp3-mermaid-theme-builder/` runs this engine
-  since 0.15.0. The copy in the Skillz catalog is older and does not apply the
-  guard. Mirror the package there.
+  since 0.15.0. The copy in the Skillz catalog matched it on December 30, 2026.
+  Mirror the package there again after each change.
 - Measuring hatched fills would need pixel sampling of the rendered SVG.
 - The check is not yet part of exported artifacts. A contrast summary in the
   theme JSON would let a reviewer see the result without opening the app.
