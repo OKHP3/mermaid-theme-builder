@@ -1,12 +1,19 @@
 ## [Unreleased]
 
+### Changed
+- Name the classes in the Class Library and the Prompt Scaffold after the roles in the ReFolDec registry, such as `step`, `decision` and `external`. There are 19 instead of 16. `gate` is now `decision`, `outOfScope` is now `external` and `redDash` is now `alert`. The style names `primary`, `secondary`, `tertiary`, `platform`, `accent`, `deepBlue` and `slate` are no longer offered.
+- Use the same role names in the governance skill's profile template. Profiles that already declare other names stay valid.
+- Suggest a class name for a typo only when more than half of its letters match.
+
 ### Added
+- Recognize the old class names in saved diagrams. The Class Library shows their class lines and renames the three that have a new name, definition and uses together. Nothing is renamed without a click.
 - Open the visual guide from Reference. Practice with a revision loop, choose a file format and copy a short task for an agent.
 - Start a new theme with neutral colors and default settings, independent of the current palette.
 - Separate a diagram into content and style files in Extract. Edit hex colors visually, compare the content with the styled result and rejoin a matching pair.
 - Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
 
 ### Fixed
+- Leave out class names that stop a diagram from drawing: `note` in class diagrams, and `actor` and `note` in use case diagrams. The Class Library offered `actor` there.
 - Keep a centered pie legend readable on its slices. It took the title color, which disappeared on some slices in all seven themes. A donut keeps the page color, because its legend starts in the hole.
 - Keep messages readable in a sequence `rect` with no color. Three themes fell below 4.5:1.
 - Keep the guide and other secondary pages out of the offline app shell cache.

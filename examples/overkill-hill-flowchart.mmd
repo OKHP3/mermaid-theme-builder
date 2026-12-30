@@ -5,33 +5,34 @@
 %% Personal OverKill Hill P³ project by Jamie Hill — overkillhill.com
 %% Not affiliated with Builders FirstSource, Mermaid, Mermaid Chart, or Mermaid.ai
 flowchart TD
-    classDef primary fill:#111827,stroke:#c46a2c,color:#e5e7eb
-    classDef secondary fill:#181f26,stroke:#c46a2c,color:#e5e7eb
-    classDef gate fill:#c46a2c,stroke:#c46a2c,color:#0d1117
-    classDef accent fill:#c46a2c,stroke:#c46a2c,color:#0d1117
-    classDef platform fill:#111827,stroke:#c46a2c,color:#e6a03c,stroke-width:2px
+    classDef app fill:#111827,stroke:#c46a2c,color:#e5e7eb
+    classDef control fill:#181f26,stroke:#c46a2c,color:#e5e7eb
+    classDef data fill:#181f26,stroke:#c46a2c,color:#e5e7eb
+    classDef decision fill:#c46a2c,stroke:#c46a2c,color:#0d1117
+    classDef startend fill:#c46a2c,stroke:#c46a2c,color:#0d1117
+    classDef actor fill:#111827,stroke:#c46a2c,color:#e6a03c,stroke-width:2px
 
     subgraph Client [Client Layer]
-        A([User / API Consumer]):::platform
+        A([User / API Consumer]):::actor
     end
 
     subgraph Gateway [API Gateway]
-        B{Auth Check}:::gate
-        C[Rate Limiter]:::secondary
+        B{Auth Check}:::decision
+        C[Rate Limiter]:::control
     end
 
     subgraph Services [Service Layer]
-        D[Request Router]:::primary
-        E[Service A]:::primary
-        F[Service B]:::primary
+        D[Request Router]:::control
+        E[Service A]:::app
+        F[Service B]:::app
     end
 
     subgraph Data [Data Layer]
-        G[(Primary Store)]:::secondary
-        H[(Cache)]:::secondary
+        G[(Primary Store)]:::data
+        H[(Cache)]:::data
     end
 
-    I([Response]):::accent
+    I([Response]):::startend
 
     A -->|Request| B
     B -->|Valid| C

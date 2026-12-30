@@ -39,7 +39,8 @@ export function levenshtein(a: string, b: string): number {
  * distance-1 and distance-2 results). Results are sorted alphabetically within
  * that tier. At most 3 suggestions are returned.
  *
- * Returns an empty array when no defined name is within distance 2.
+ * Returns an empty array when no defined name is within distance 2. A name also
+ * has to share more than half of its letters with the typo.
  */
 export function suggestClassMatch(unknown: string, defined: readonly string[]): string[] {
   if (defined.length === 0) return [];
@@ -51,7 +52,8 @@ export function suggestClassMatch(unknown: string, defined: readonly string[]): 
 
   for (const name of defined) {
     const dist = levenshtein(unknown, name);
-    if (dist <= MAX_DISTANCE) {
+    // A short name such as `ai` is two edits from almost anything.
+    if (dist <= MAX_DISTANCE && dist < name.length / 2) {
       candidates.push({ name, dist });
     }
   }

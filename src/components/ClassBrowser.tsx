@@ -21,6 +21,12 @@ interface ClassBrowserProps {
    *  `typo` is the unrecognized token; `suggestion` is the closest defined name.
    *  When omitted, Fix buttons are not rendered. */
   onApplyFix?: (typo: string, suggestion: string) => void;
+  /** Old class names in the diagram that now have a new name. */
+  renames?: readonly { from: string; to: string }[];
+  /** Called when the user accepts a rename. When omitted, the buttons are not rendered. */
+  onRename?: (from: string, to: string) => void;
+  /** Old class names that the diagram uses but does not define. No role replaces them. */
+  retiredNames?: readonly string[];
 }
 
 function parseDashArray(extra: string): string | undefined {
@@ -187,6 +193,9 @@ export function ClassBrowser({
   supportsClassDef = true,
   usedClassNames,
   onApplyFix,
+  renames = [],
+  onRename,
+  retiredNames = [],
 }: ClassBrowserProps) {
   const [copiedState, setCopiedState] = useState<CopiedState>(null);
   const [showPreview, setShowPreview] = useState(false);
@@ -770,6 +779,39 @@ export function ClassBrowser({
             })}{" "}
             — not defined in the current palette. Check for typos.
           </span>
+        </div>
+      )}
+
+      {supportsClassDef && (renames.length > 0 || retiredNames.length > 0) && (
+        <div
+          role="note"
+          aria-label="Older class names"
+          className="mb-3 space-y-1 rounded-md border border-sky-500/30 bg-sky-500/8 px-3 py-2.5 text-[11px] text-sky-700 dark:text-sky-400"
+        >
+          {renames.map(({ from, to }) => (
+            <p key={from}>
+              <span className="font-mono">{from}</span> is now called{" "}
+              <span className="font-mono">{to}</span>.
+              {onRename && (
+                <button
+                  type="button"
+                  onClick={() => onRename(from, to)}
+                  className="ml-1 inline-flex items-center px-1 py-px rounded text-[9px] font-semibold uppercase tracking-wide bg-sky-500/15 border border-sky-500/30 hover:bg-sky-500/25 transition-colors cursor-pointer"
+                  aria-label={`Rename ${from} to ${to}`}
+                >
+                  Rename
+                </button>
+              )}
+            </p>
+          ))}
+          {retiredNames.length > 0 && (
+            <p>
+              <span className="font-mono">{retiredNames.join(", ")}</span>:{" "}
+              {retiredNames.length === 1 ? "an older style name" : "older style names"} with no
+              class line in this diagram. Copy the line from the library, or use the class that says
+              what the item is.
+            </p>
+          )}
         </div>
       )}
 

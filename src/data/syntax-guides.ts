@@ -26,7 +26,7 @@ export const SYNTAX_GUIDES: Record<Exclude<DiagramFamily, "info" | "unknown">, S
       'Put a label in double quotes when it holds brackets or other punctuation: `A["Order (new)"]`.',
       "Group nodes with `subgraph Name` and `end`. Do not name a node `end`.",
     ],
-    classUse: "class A primary",
+    classUse: "class A step",
   },
 
   sequenceDiagram: {
@@ -60,7 +60,7 @@ export const SYNTAX_GUIDES: Record<Exclude<DiagramFamily, "info" | "unknown">, S
       'Put cardinality in double quotes beside the arrow: `A "1" --> "0..*" B : has`.',
       "Give a class its style where it is declared. A relation line does not take `:::`.",
     ],
-    classUse: "class Cat:::primary",
+    classUse: "class Cat:::data",
   },
 
   stateDiagram: {
@@ -77,7 +77,7 @@ export const SYNTAX_GUIDES: Record<Exclude<DiagramFamily, "info" | "unknown">, S
       "Nest states in `state Name { }`. Separate parallel regions with `--`.",
       'Give a state a longer name with `state "Waiting for review" as s1`.',
     ],
-    classUse: "class Draft primary",
+    classUse: "class Draft step",
   },
 
   erDiagram: {
@@ -92,7 +92,7 @@ export const SYNTAX_GUIDES: Record<Exclude<DiagramFamily, "info" | "unknown">, S
       "Give every relation a name after the colon.",
       "Write an attribute as `type name`, then an optional key (`PK`, `FK` or `UK`) and an optional comment in double quotes.",
     ],
-    classUse: "class CUSTOMER primary",
+    classUse: "class CUSTOMER data",
   },
 
   gantt: {
@@ -210,7 +210,7 @@ export const SYNTAX_GUIDES: Record<Exclude<DiagramFamily, "info" | "unknown">, S
       "Relate two boxes with `app - satisfies -> login`. The others are `contains`, `copies`, `derives`, `verifies`, `refines` and `traces`.",
       'Put a value in double quotes when it holds punctuation: `docref: "/docs/api"`.',
     ],
-    classUse: "class login primary",
+    classUse: "class login scope",
   },
 
   c4Diagram: {
@@ -252,7 +252,7 @@ export const SYNTAX_GUIDES: Record<Exclude<DiagramFamily, "info" | "unknown">, S
       "`space` leaves a cell empty. `id:2` makes a block two columns wide.",
       "Declare the blocks before the links between them.",
     ],
-    classUse: "class A primary",
+    classUse: "class A step",
   },
 
   sankey: {
@@ -318,7 +318,7 @@ Food,Dining out,7`,
       "Put names in double quotes. Indentation nests them.",
       'Give a number to leaves only: `"Photos": 40`.',
     ],
-    classUse: '  "Notes": 10:::primary',
+    classUse: '  "Notes": 10:::data',
   },
 
   venn: {
@@ -422,7 +422,7 @@ Food,Dining out,7`,
       "Each `subgraph` at the top level is a lane.",
       "Nodes, links and labels follow flowchart syntax.",
     ],
-    classUse: "class A primary",
+    classUse: "class A step",
   },
 
   zenuml: {
@@ -465,7 +465,7 @@ Food,Dining out,7`,
       'Write a use case as `Id("Label")`. Put the ones of a system between `systemBoundary "Name"` and `end`.',
       "Relations: `User --> Buy`, `Buy ..> : include Pay` and `Pay ..> : extend Buy`.",
     ],
-    classUse: "class Buy primary",
+    classUse: "class Buy step",
   },
 
   agentflow: {
@@ -481,7 +481,7 @@ Food,Dining out,7`,
       'Write a step as `a["Text"]@{ shape: task }` and a decision as `d{"Question?"}`.',
       "Links and labels follow flowchart syntax.",
     ],
-    classUse: "class read primary",
+    classUse: "class read step",
   },
 
   json: {
@@ -492,6 +492,6 @@ Food,Dining out,7`,
   "dark": true
 }`,
     rules: ["Write `json` or `yaml` on the first line and valid data below it."],
-    classUse: "class colors primary",
+    classUse: "class colors data",
   },
 };

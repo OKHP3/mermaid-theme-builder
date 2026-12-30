@@ -2,7 +2,7 @@
  * E2E test: Fix button replaces the typo in the live diagram source (Task #527).
  *
  * The ClassBrowser in ReferenceTab detects :::token typos (e.g. :::prmary
- * alongside the palette's "primary" classDef) and surfaces a Fix button.
+ * alongside the diagram's own "primary" classDef) and surfaces a Fix button.
  * Clicking it calls onApplyFix → handleApplyFix → onInputChange(applyClassFix(...)),
  * which updates the Apply tab diagram source textarea in place.
  *
@@ -35,7 +35,7 @@ const DIAGRAM_WITH_TYPO = `flowchart TD
 `;
 
 const DIAGRAM_WITH_TWO_TYPOS = `flowchart TD
-  A[Start]:::prmary --> B[Middle]:::secndary
+  A[Start]:::decison --> B[Middle]:::externl
 `;
 
 // ---------------------------------------------------------------------------
@@ -158,26 +158,26 @@ test("Fix button only corrects the selected typo when multiple typos are present
   await openApplyTab(page);
 
   const input = page.getByLabel("Mermaid diagram code input");
-  await expect(input).toHaveValue(/:::prmary/);
-  await expect(input).toHaveValue(/:::secndary/);
+  await expect(input).toHaveValue(/:::decison/);
+  await expect(input).toHaveValue(/:::externl/);
 
   await openClassLibrary(page);
 
-  const primaryFixButton = page.getByRole("button", {
-    name: "Fix :::prmary → :::primary",
+  const decisionFixButton = page.getByRole("button", {
+    name: "Fix :::decison → :::decision",
   });
-  const secondaryFixButton = page.getByRole("button", {
-    name: "Fix :::secndary → :::secondary",
+  const externalFixButton = page.getByRole("button", {
+    name: "Fix :::externl → :::external",
   });
-  await expect(primaryFixButton).toBeVisible({ timeout: 5000 });
-  await expect(secondaryFixButton).toBeVisible({ timeout: 5000 });
+  await expect(decisionFixButton).toBeVisible({ timeout: 5000 });
+  await expect(externalFixButton).toBeVisible({ timeout: 5000 });
 
-  await primaryFixButton.click();
+  await decisionFixButton.click();
 
-  await expect(input).toHaveValue(/:::primary/);
-  await expect(input).not.toHaveValue(/:::prmary/);
-  await expect(input).toHaveValue(/:::secndary/);
-  await expect(secondaryFixButton).toBeVisible();
+  await expect(input).toHaveValue(/:::decision/);
+  await expect(input).not.toHaveValue(/:::decison/);
+  await expect(input).toHaveValue(/:::externl/);
+  await expect(externalFixButton).toBeVisible();
 });
 
 // ---------------------------------------------------------------------------
@@ -254,4 +254,36 @@ test("fixed class assignment keeps its classDef styling after page reload", asyn
   const primaryNodeShape = primaryNode.locator(":scope > rect");
   await expect(primaryNodeShape).toHaveCSS("fill", "rgb(18, 52, 86)");
   await expect(primaryNodeShape).toHaveCSS("stroke", "rgb(196, 106, 44)");
+});
+
+// ---------------------------------------------------------------------------
+// Test 8 — A diagram saved with an old class name keeps its colors when renamed
+// ---------------------------------------------------------------------------
+
+test("renaming an old class moves its definition and its uses together", async ({ page }) => {
+  await loadWithDiagram(
+    page,
+    `flowchart TD
+  classDef gate fill:#123456,stroke:#c46a2c,color:#e5e7eb
+  A[Garden gate] --> B{Ready?}:::gate
+  A --> C[Aside]:::slate
+`
+  );
+  await openApplyTab(page);
+  const preview = page.locator('section[aria-label="Diagram preview"] [id^="mermaid-preview-"]');
+  const shape = preview.locator('g.node[data-id="B"] polygon').first();
+  await expect(shape).toHaveCSS("fill", "rgb(18, 52, 86)", { timeout: 10_000 });
+
+  await openClassLibrary(page);
+  const note = page.getByRole("note", { name: "Older class names" });
+  await expect(note).toContainText("slate: an older style name with no class line");
+  await page.getByRole("button", { name: "Rename gate to decision" }).click();
+  await expect(note).not.toContainText("decision");
+
+  await openApplyTab(page);
+  const input = page.getByLabel("Mermaid diagram code input");
+  await expect(input).toHaveValue(/classDef decision fill:#123456/);
+  await expect(input).toHaveValue(/A\[Garden gate\] --> B\{Ready\?\}:::decision/);
+  await expect(preview.locator('g.node[data-id="B"]')).toHaveClass(/\bdecision\b/);
+  await expect(shape).toHaveCSS("fill", "rgb(18, 52, 86)");
 });

@@ -4,33 +4,34 @@ interface PaletteExamples {
 }
 
 const OVERKILL_HILL_FLOWCHART = `flowchart TD
-    classDef primary fill:#111827,stroke:#c46a2c,color:#e5e7eb
-    classDef secondary fill:#181f26,stroke:#c46a2c,color:#e5e7eb
-    classDef gate fill:#c46a2c,stroke:#c46a2c,color:#0d1117
-    classDef accent fill:#c46a2c,stroke:#c46a2c,color:#0d1117
-    classDef platform fill:#111827,stroke:#c46a2c,color:#e6a03c,stroke-width:2px
+    classDef app fill:#111827,stroke:#c46a2c,color:#e5e7eb
+    classDef control fill:#181f26,stroke:#c46a2c,color:#e5e7eb
+    classDef data fill:#181f26,stroke:#c46a2c,color:#e5e7eb
+    classDef decision fill:#c46a2c,stroke:#c46a2c,color:#0d1117
+    classDef startend fill:#c46a2c,stroke:#c46a2c,color:#0d1117
+    classDef actor fill:#111827,stroke:#c46a2c,color:#e6a03c,stroke-width:2px
 
     subgraph Client [Client Layer]
-        A([User / API Consumer]):::platform
+        A([User / API Consumer]):::actor
     end
 
     subgraph Gateway [API Gateway]
-        B{Auth Check}:::gate
-        C[Rate Limiter]:::secondary
+        B{Auth Check}:::decision
+        C[Rate Limiter]:::control
     end
 
     subgraph Services [Service Layer]
-        D[Request Router]:::primary
-        E[Service A]:::primary
-        F[Service B]:::primary
+        D[Request Router]:::control
+        E[Service A]:::app
+        F[Service B]:::app
     end
 
     subgraph Data [Data Layer]
-        G[(Primary Store)]:::secondary
-        H[(Cache)]:::secondary
+        G[(Primary Store)]:::data
+        H[(Cache)]:::data
     end
 
-    I([Response]):::accent
+    I([Response]):::startend
 
     A -->|Request| B
     B -->|Valid| C
@@ -77,28 +78,29 @@ export const OVERKILL_HILL_SEQUENCE = `sequenceDiagram
     deactivate O`;
 
 const ASKJAMIE_FLOWCHART = `flowchart TD
-    classDef primary fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
-    classDef gate fill:#2d6f7e,stroke:#1a505c,color:#fdfbf7
-    classDef secondary fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
-    classDef accent fill:#e8f4f7,stroke:#2d6f7e,color:#2e2b29
-    classDef outOfScope fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:5
+    classDef startend fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+    classDef handoff fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+    classDef decision fill:#2d6f7e,stroke:#1a505c,color:#fdfbf7
+    classDef step fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
+    classDef system fill:#e8f4f7,stroke:#2d6f7e,color:#2e2b29
+    classDef external fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:5
 
     subgraph Intake [Request Intake]
-        A([User submits question]):::primary
-        B{Is question clear?}:::gate
-        C[Ask for clarification]:::secondary
+        A([User submits question]):::startend
+        B{Is question clear?}:::decision
+        C[Ask for clarification]:::step
     end
 
     subgraph Resolution [Resolution Path]
-        D{Found in knowledge base?}:::gate
-        E[Return answer]:::accent
-        F[Escalate to human agent]:::primary
+        D{Found in knowledge base?}:::decision
+        E[Return answer]:::system
+        F[Escalate to human agent]:::handoff
     end
 
     subgraph Followup [Follow-up]
-        G{Was it helpful?}:::gate
-        H[Close ticket]:::accent
-        I[Reopen with feedback]:::secondary
+        G{Was it helpful?}:::decision
+        H[Close ticket]:::system
+        I[Reopen with feedback]:::step
     end
 
     A --> B
@@ -149,32 +151,31 @@ export const ASKJAMIE_SEQUENCE = `sequenceDiagram
     deactivate A`;
 
 const GLEE_FULLY_FLOWCHART = `flowchart TD
-    classDef primary fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-    classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
-    classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
-    classDef gate fill:#d94f63,stroke:#b03050,color:#fffdfa,font-weight:bold
-    classDef accent fill:#f9f3ef,stroke:#d94f63,color:#2e2b29
+    classDef startend fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+    classDef step fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
+    classDef decision fill:#d94f63,stroke:#b03050,color:#fffdfa,font-weight:bold
+    classDef data fill:#f9f3ef,stroke:#d94f63,color:#2e2b29
 
     subgraph Morning [Morning Routine]
-        A([Wake up]):::primary
-        B[Drink water]:::secondary
-        C{Workout today?}:::gate
-        D[30-min workout]:::accent
-        E[Stretch 10 min]:::tertiary
+        A([Wake up]):::startend
+        B[Drink water]:::step
+        C{Workout today?}:::decision
+        D[30-min workout]:::step
+        E[Stretch 10 min]:::step
     end
 
     subgraph Planning [Daily Planning]
-        F[Review today's goals]:::primary
-        G{Goals clear?}:::gate
-        H[Clarify one goal]:::secondary
-        I[Write top 3 tasks]:::accent
+        F[Review today's goals]:::step
+        G{Goals clear?}:::decision
+        H[Clarify one goal]:::step
+        I[Write top 3 tasks]:::data
     end
 
     subgraph Focus [Focus Block]
-        J[Work on task 1]:::primary
-        K{Done in session?}:::gate
-        L[Take a break]:::tertiary
-        M([Start next task]):::secondary
+        J[Work on task 1]:::step
+        K{Done in session?}:::decision
+        L[Take a break]:::step
+        M([Start next task]):::startend
     end
 
     A --> B --> C

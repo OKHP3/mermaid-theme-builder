@@ -17,6 +17,7 @@ import {
   getRendererById,
   rendererToScaffoldSection,
 } from "../data/renderer-parity";
+import { RENAMED_CLASSES, RETIRED_CLASSES } from "./class-renames";
 import {
   CONTRAST_AA_NORMAL,
   adjustForContrast,
@@ -40,6 +41,7 @@ import {
   toFrontmatter,
   toInitDirective,
   TOOL_URL,
+  type ClassDef,
   type ExportOptions,
 } from "./theme-engine";
 import { typographyToScaffoldSection, type TypographySettings } from "./typography";
@@ -103,16 +105,14 @@ Do NOT use this theme for:
 
 /** The theme's classes as Mermaid lines. A font size is only written when it is not Mermaid's. */
 function buildClassDefLibrary(
-  palette: Palette,
+  classDefs: ClassDef[],
   typography?: TypographySettings,
   strokeWidth?: number
 ): string[] {
   const nodeFontSize = typography?.nodeLabel.fontSize ?? 16;
   const fontSizeRule = nodeFontSize === 16 ? "" : `font-size:${nodeFontSize}px`;
   const strokeWidthRule = strokeWidth === undefined ? undefined : `stroke-width:${strokeWidth}px`;
-  return getClassDefs(palette).map((def) =>
-    buildClassDefString(def, fontSizeRule, strokeWidthRule)
-  );
+  return classDefs.map((def) => buildClassDefString(def, fontSizeRule, strokeWidthRule));
 }
 
 function blend(under: string, over: string, opacity: number): string {
@@ -275,9 +275,12 @@ export function generatePromptScaffoldWithFormat(
 
   // ── Classes ────────────────────────────────────────────────────────────────
   const classUse = renderer?.classDefSupport === "none" ? undefined : guide.classUse;
-  const library = buildClassDefLibrary(palette, options.typography, options.strokeWidth)
-    // Use case diagrams keep this name for themselves.
-    .filter((line) => family !== "usecase" || !line.startsWith("classDef actor "));
+  const classDefs = getClassDefs(palette, family);
+  const library = buildClassDefLibrary(classDefs, options.typography, options.strokeWidth);
+  const codeList = (names: readonly string[]) => names.map((name) => `\`${name}\``).join(", ");
+  const renames = Object.entries(RENAMED_CLASSES)
+    .map(([from, to]) => `\`${from}\` is now \`${to}\``)
+    .join(", ");
   const classCaveat =
     renderer?.classDefSupport === "partial"
       ? `> **Partial support on ${renderer.shortName}:** classes may not show there. Check the diagram before you rely on them.\n\n`
@@ -293,10 +296,9 @@ ${example([...library.map((line) => `  ${line}`), family === "treemap" ? classUs
 
 | Class | Use for |
 |-------|---------|
-${getClassDefs(palette)
-  .filter(({ name }) => library.some((line) => line.startsWith(`classDef ${name} `)))
-  .map(({ name, description }) => `| \`${name}\` | ${description} |`)
-  .join("\n")}
+${classDefs.map(({ name, description }) => `| \`${name}\` | ${description} |`).join("\n")}
+
+**Older diagrams:** ${renames}. If a diagram has its own \`classDef\` lines for ${codeList(RETIRED_CLASSES)}, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
