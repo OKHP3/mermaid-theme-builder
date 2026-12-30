@@ -1,3 +1,4 @@
+import { posix } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 // Reads pnpm's generated v9 layout, not arbitrary YAML. Unknown layouts fail.
@@ -65,6 +66,25 @@ export function parseLockfile(text) {
   if (!Object.keys(importers).length) throw new Error("No lockfile importers found");
   if (!packages.length) throw new Error("No lockfile packages found");
   return { importers, packages };
+}
+
+export function dependencyVersion(manifest, name, specifier, importers, workspace) {
+  const dir = posix.dirname(manifest);
+  const importer = importers[dir];
+  if (!importer && dir.startsWith("skills/")) {
+    // Standalone skills ship their own pins. Only the repository's simple list of
+    // positive workspace globs proves a skill is outside the root lockfile.
+    const packages = workspace.match(/^packages:[ \t]*\r?\n([\s\S]*?)(?=^\S|$(?![\s\S]))/m)?.[1];
+    const outside = packages
+      ?.trimEnd()
+      .split(/\r?\n/)
+      .every((line) => {
+        const pattern = line.match(/^  - (["']?)([\w./*-]+)\1$/)?.[2];
+        return pattern && !posix.matchesGlob(dir, pattern);
+      });
+    if (outside) return { declared: specifier };
+  }
+  return { current: importer?.[name] ?? null };
 }
 
 export function registryUrl(name) {
@@ -186,7 +206,8 @@ export async function auditPackages(rows, getJson) {
         throw new Error(
           "Registry latest tag is missing or a prerelease; manual source review required"
         );
-      const status = versionStatus(row.current, latest);
+      const pin = stableVersion(row.declared);
+      const status = versionStatus(row.current ?? (pin === row.declared ? pin : null), latest);
       return {
         ...row,
         latest,
@@ -195,7 +216,12 @@ export async function auditPackages(rows, getJson) {
         selection: metadata.selection ?? "Stable latest tag",
         latestNodeEngine: metadata.engines?.node ?? null,
         ...(status === "unknown"
-          ? { error: "No exact lockfile resolution for this declaration" }
+          ? {
+              error:
+                row.declared !== undefined
+                  ? "Expected an exact version pin for the standalone skill"
+                  : "No exact lockfile resolution for this declaration",
+            }
           : {}),
       };
     } catch (error) {
@@ -238,7 +264,7 @@ export function renderMarkdown(report, { full = true } = {}) {
       ? "The source commit is the baseline; uncommitted maintenance changes are included in this report."
       : "Source checkout was clean when measured.",
     "",
-    "Current npm versions are lockfile resolutions, not a claim about every host's installed modules. Latest means the publisher's stable npm latest tag or official release feed. Unknowns and ahead-of-latest results require review; they never trigger downgrades.",
+    "Workspace versions come from the lockfile. Standalone skills report their declared pins. Neither establishes which modules are installed on a host. Latest means the publisher's stable npm latest tag or official release feed. Unknowns and ahead-of-latest results require review and never trigger downgrades.",
     "",
     `Summary: ${JSON.stringify(report.summary)}`,
     "",
@@ -269,10 +295,16 @@ export function renderMarkdown(report, { full = true } = {}) {
     "## Direct dependencies in all repository manifests",
     "",
     table(
-      ["Package", "Resolved", "Latest stable", "Status", "Manifest"],
+      ["Package", "Resolved or declared", "Latest stable", "Status", "Manifest"],
       report.npm
         .filter((r) => full || needsReview(r))
-        .map((r) => [`[${r.name}](${r.source})`, r.current, r.latest, r.status, r.manifest])
+        .map((r) => [
+          `[${r.name}](${r.source})`,
+          r.declared === undefined ? r.current : `${r.declared} (declared)`,
+          r.latest,
+          r.status,
+          r.manifest,
+        ])
     ),
     "",
     "## Unused workspace catalog entries",
