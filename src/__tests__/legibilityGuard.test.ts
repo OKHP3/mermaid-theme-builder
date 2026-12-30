@@ -47,6 +47,8 @@ const PAIRS: Partial<Record<DiagramFamily, [string, string][]>> = {
     ["noteTextColor", "noteBkgColor"],
     ["sequenceNumberColor", "signalColor"],
     ["signalTextColor", "activationBkgColor"],
+    ["signalTextColor", "rectBkgColor"],
+    ["loopTextColor", "rectBkgColor"],
     ...onPage("actorTextColor", "signalTextColor", "loopTextColor"),
   ],
   stateDiagram: [

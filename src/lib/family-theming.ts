@@ -1,5 +1,6 @@
 import type { Palette } from "./palettes";
 import type { DiagramFamily } from "./detector";
+import { isSettingMap, type SettingMap } from "./author-settings";
 import { chartColors } from "./chart-colors";
 import {
   adjustForContrast,
@@ -294,7 +295,20 @@ function sharedInk(p: Roles, fills: Record<string, string>): [string, Record<str
   ];
 }
 
-function overlay(p: Roles, family: DiagramFamily, diagram: string): Overlay {
+/** Mermaid ignores a wider donut hole and draws a full pie. */
+const WIDEST_HOLE = 0.9;
+
+/**
+ * True when `legendPosition: center` writes the legend on the slices. In a donut it starts in the
+ * hole, where the page shows.
+ */
+function isLegendOnSlices({ pie }: SettingMap): boolean {
+  if (!isSettingMap(pie) || pie.legendPosition !== "center") return false;
+  const hole = Number(pie.donutHole ?? 0);
+  return !(hole > 0 && hole <= WIDEST_HOLE);
+}
+
+function overlay(p: Roles, family: DiagramFamily, diagram: string, config: SettingMap): Overlay {
   const { background, lineColor, nodeBorder, primaryBorder, titleColor, edgeLabelBkg, body } = p;
   const { pageText, pageTitle: title } = p;
   const labelInk = p.accent(titleColor, edgeLabelBkg);
@@ -328,6 +342,8 @@ function overlay(p: Roles, family: DiagramFamily, diagram: string): Overlay {
         ...note,
         // The text of a message to oneself starts on this bar.
         activationBkgColor: p.anyPage ? p.carry(p.secondary) : p.fit(p.secondary, title),
+        // A `rect` with no color of its own. Messages and loop titles are written on it.
+        rectBkgColor: p.anyPage ? p.carry(p.tertiary) : p.fit(p.tertiary, title),
         activationBorderColor: primaryBorder,
         sequenceNumberColor: p.on(lineColor),
       };
@@ -439,7 +455,7 @@ function overlay(p: Roles, family: DiagramFamily, diagram: string): Overlay {
         pieOuterStrokeColor: lineColor,
         pieTitleTextColor: title,
         pieSectionTextColor: p.chartInk,
-        pieLegendTextColor: title,
+        pieLegendTextColor: isLegendOnSlices(config) ? p.chartInk : title,
       };
 
     case "gitGraph": {
@@ -897,19 +913,21 @@ export function olderC4Colors(palette: Palette): Record<string, string> {
  * sequence, state or chart diagram looks like part of the theme.
  *
  * Every target but Mermaid 13 also gets the names that older versions read. `diagram` is the code
- * to theme, for a type whose colors depend on what it draws.
+ * to theme, for a type whose colors depend on what it draws. `config` holds the author's settings,
+ * for a type where they move text onto another surface.
  */
 export function familyThemeOverlay(
   palette: Palette,
   family: DiagramFamily,
   target: MermaidConfigTarget = "legacy",
-  diagram = ""
+  diagram = "",
+  config: SettingMap = {}
 ): Overlay {
   const p = paletteRoles(palette, target === "legacy");
   return {
     // Mermaid writes text in one color, on nodes and on the page.
     ...(p.splitsText && { textColor: p.body, nodeTextColor: p.on(p.mainBkg) }),
-    ...overlay(p, family, diagram),
+    ...overlay(p, family, diagram, config),
     ...(target !== "mermaid-13" && olderNames(p, family)),
   };
 }

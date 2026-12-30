@@ -151,3 +151,44 @@ describe("text outside the shapes", () => {
     expect(colorsFor(dark, "flowchart", "github").nodeTextColor).toBe("#e5e7eb");
   });
 });
+
+describe("a centered pie legend", () => {
+  const pie = (settings: string) =>
+    `---\nconfig:\n  pie:\n${settings}\n---\npie\n  "Dogs": 3\n  "Cats": 1`;
+  const legendInk = (theme: Palette, code: string) => {
+    const themed = generateThemedCode(code, {
+      palette: theme,
+      diagramFamily: "pie",
+      includeMetaComments: false,
+      includeBadge: false,
+      configTarget: "mermaid-13",
+    });
+    return themed.match(/"pieLegendTextColor": "([^"]+)"/)?.[1] ?? "";
+  };
+
+  it.each(BUILTIN_PALETTES)("reads on every slice in $name", (theme) => {
+    const slices = familyThemeOverlay(theme, "pie", "mermaid-13");
+    const sources = [
+      pie("    legendPosition: center"),
+      `%%{init: {"pie": {"legendPosition": "center"}}}%%\npie\n  "Dogs": 3`,
+      // Too wide for Mermaid, which then draws a full pie.
+      pie("    legendPosition: center\n    donutHole: 0.95"),
+    ];
+    for (const code of sources) {
+      const ink = legendInk(theme, code);
+      for (let slot = 1; slot <= 12; slot++) {
+        const ratio = contrastRatioOf(ink, slices[`pie${slot}`] as string);
+        expect(ratio, `${ink} on pie${slot}`).toBeGreaterThanOrEqual(CONTRAST_AA_NORMAL);
+      }
+    }
+  });
+
+  it.each(BUILTIN_PALETTES)(
+    "keeps the page's ink beside the pie and in a donut: $name",
+    (theme) => {
+      const page = familyThemeOverlay(theme, "pie", "mermaid-13").pieLegendTextColor;
+      expect(legendInk(theme, pie("    legendPosition: left"))).toBe(page);
+      expect(legendInk(theme, pie("    legendPosition: center\n    donutHole: 0.3"))).toBe(page);
+    }
+  );
+});
