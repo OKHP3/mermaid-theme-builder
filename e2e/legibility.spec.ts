@@ -81,6 +81,30 @@ test.describe("legibility check", () => {
     await expect(preview.getByRole("button", { name: /all \d+ labels pass AA/i })).toBeVisible();
   });
 
+  for (const [name, code, labels] of [
+    [
+      "centered pie legend",
+      '---\nconfig:\n  pie:\n    legendPosition: center\n---\npie\n  "Dogs" : 386\n  "Cats" : 85\n  "Rats" : 60',
+      6,
+    ],
+    [
+      "sequence rect with no color",
+      "sequenceDiagram\n  participant A\n  participant B\n  rect\n    A->>B: Ask\n    loop Retry\n      B-->>A: Reply\n    end\n  end",
+      5,
+    ],
+  ] as const) {
+    test(`a ${name} is readable in every theme`, async ({ page }) => {
+      await page.goto("./#apply");
+      await page.getByLabel("Mermaid diagram code input").fill(code);
+      for (const palette of BUILTIN_PALETTES) {
+        await selectTheme(page, palette.name);
+        const result = await counts(visiblePreview(page));
+        expect(result.total, palette.name).toBeGreaterThanOrEqual(labels);
+        expect(result.failing, palette.name).toBe(0);
+      }
+    });
+  }
+
   test("flags hard-coded label colors a theme cannot fix, and outlines them", async ({ page }) => {
     await page.goto("./#examples");
     await selectTheme(page, "Ocean Depth");

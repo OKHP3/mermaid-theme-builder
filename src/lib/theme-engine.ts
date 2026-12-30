@@ -215,11 +215,12 @@ function advancedSettings(advanced?: AdvancedMermaidConfig): SettingMap {
 
 function resolveThemeVariables(
   { palette, diagramFamily: family, look, fontSize, typography, forPreview, diagram }: ThemeOptions,
-  configTarget: MermaidConfigTarget
+  configTarget: MermaidConfigTarget,
+  authorConfig: SettingMap
 ): Record<string, ThemeVariableValue> {
   const baseVars = buildThemeVars(palette);
   const overlay = {
-    ...familyThemeOverlay(palette, family, configTarget, diagram),
+    ...familyThemeOverlay(palette, family, configTarget, diagram, authorConfig),
     ...(look === "neo" && neoColors(palette, family, forPreview || configTarget === "mermaid-13")),
   };
   // Base palette tokens win over family-derived defaults so user edits propagate.
@@ -299,7 +300,7 @@ export function exportSettings(
   authorConfig: SettingMap = {}
 ): SettingMap {
   const { palette, diagramFamily: family, look = "classic", typography } = options;
-  const { fontFamily, ...colors } = resolveThemeVariables(options, target);
+  const { fontFamily, ...colors } = resolveThemeVariables(options, target, authorConfig);
   const { fontSize } = colors;
   const themeVariables: SettingMap = {
     ...colors,

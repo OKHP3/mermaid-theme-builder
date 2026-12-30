@@ -1,6 +1,8 @@
 # Where theme colors still make labels hard to read
 
-Theme Builder's palettes were applied to 6,432 diagrams found in the reviewed repositories. Most were readable. Two problems come from Theme Builder's own color choices, and a tested change fixes both. The app has not been changed.
+Theme Builder's palettes were applied to 6,432 diagrams found in the reviewed repositories. Most were readable. Two problems came from Theme Builder's own color choices.
+
+**Update, December 30, 2026:** F10 and F11 are fixed in the theme engine. The rest of this page records the state before the fix.
 
 This continues the [December 30 gap check](theme-builder-palettes-already-color-native-bpmn-diagrams.md), and the finding numbers follow on from it. The raw counts and the smallest failing diagrams are in [corpus-theme-check.json](corpus-theme-check.json).
 
@@ -35,6 +37,8 @@ Each change was applied to the generated header only, then drawn and measured ag
 |---|---|---|---|---:|
 | F10 | Set `rectBkgColor` to the tertiary color, adjusted until `signalTextColor` reads on it | 3 in each of three palettes | 0 in all seven | 4.50 |
 | F11 | Use `pieSectionTextColor` for the legend when it is centered | 4 in each of seven palettes | 0 in all seven | 4.60 |
+
+The fix covers full pies. A donut keeps the title color, because its legend starts in the hole, on the page. A long label can still run onto the slices.
 
 F11 must stay conditional. A legend beside the chart sits on the page and still needs the title color. The code for both is in `src/lib/family-theming.ts`. The headless skill carries the same engine, so a fix needs a skill rebuild, a version bump and the Skillz mirror.
 

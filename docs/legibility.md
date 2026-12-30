@@ -109,6 +109,8 @@ The guard is in `src/lib/family-theming.ts`. It takes its contrast helpers from
 | A fill that Mermaid draws in a second tint (timeline) | Solves the label for both tints. |
 | Names drawn in a box and on the page (sequence actors, states) | Uses the first fill whose text also reads on the page. |
 | Node text that cannot be read on the page | Writes node text and page text in two colors. |
+| A centered pie legend | Uses the slice text color on a full pie. A donut keeps the page color, because the legend starts in the hole. |
+| A sequence `rect` with no color | Sets a fill that message text can be read on. |
 | Gantt section rows, drawn at 20% opacity | Leaves out a row color that would hide the title. |
 
 A color that already passes stays as it is.
@@ -163,6 +165,8 @@ never stored and never applied to copied code or downloads.
 - **Some types write in one color where a theme needs two.** Ishikawa and use
   case diagrams use one color on nodes and on the page. A theme with dark nodes
   on a light page gets the best compromise there, not AA.
+- **Long legend labels in a donut.** A centered legend can run from the hole onto
+  the slices. No single color reads on both, so the part on the slices can fail.
 - **Some text on a host page keeps its color.** Titles of class, state, and ER
   diagrams share the color of the text in their boxes. Mermaid 10 to 12 also
   write C4 relations in dark gray and packet byte numbers in black, whatever the
@@ -188,7 +192,7 @@ variable is consumed shows up there first.
 ## Known follow-ups
 
 - The headless skill in `skills/okhp3-mermaid-theme-builder/` runs this engine
-  since 0.15.0. The copy in the Skillz catalog matched it on December 30, 2026.
+  since 0.15.0. The copy in the Skillz catalog matched version 0.7.1.
   Mirror the package there again after each change.
 - Measuring hatched fills would need pixel sampling of the rendered SVG.
 - The check is not yet part of exported artifacts. A contrast summary in the
