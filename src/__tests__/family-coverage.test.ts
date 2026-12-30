@@ -23,6 +23,9 @@ A->>+B: hi
 Note over A,B: note
 loop again
 B-->>-A: yo
+end
+rect
+A->>B: hi
 end`,
   ],
   stateDiagram: [
