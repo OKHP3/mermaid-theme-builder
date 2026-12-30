@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   parseLockfile,
+  dependencyVersion,
   stableVersion,
   compareVersions,
   versionStatus,
@@ -27,6 +28,7 @@ const manifests = files
   .map((path) => ({ path, ...JSON.parse(read(path)) }));
 const pkg = manifests.find((m) => m.path === "package.json");
 const lock = parseLockfile(read("pnpm-lock.yaml"));
+const workspace = read("pnpm-workspace.yaml");
 const errors = [];
 const replit = read(".replit");
 
@@ -49,15 +51,11 @@ const declared = manifests.flatMap((manifest) =>
       kind,
       specifier,
       manifest: manifest.path,
-      current:
-        lock.importers[
-          manifest.path === "package.json" ? "." : manifest.path.replace(/\/package\.json$/, "")
-        ]?.[name] ?? null,
+      ...dependencyVersion(manifest.path, name, specifier, lock.importers, workspace),
     }))
   )
 );
-const catalogBlock =
-  read("pnpm-workspace.yaml").match(/^catalog:\s*\r?\n([\s\S]*?)(?=^\S|$(?![\s\S]))/m)?.[1] ?? "";
+const catalogBlock = workspace.match(/^catalog:\s*\r?\n([\s\S]*?)(?=^\S|$(?![\s\S]))/m)?.[1] ?? "";
 const catalogOnly = [...catalogBlock.matchAll(/^  ["']?([^"':]+)["']?:\s*(.+)$/gm)]
   .filter((m) => !declared.some((r) => r.name === m[1]))
   .map((m) => ({ name: m[1], specifier: m[2].trim() }));
