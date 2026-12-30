@@ -4764,6 +4764,9 @@ var RETIRED_CLASSES = [
 	"deepBlue",
 	"slate"
 ];
+var LIST = String.raw`[\w-]+(?:[ \t]*,[ \t]*[\w-]+)*`;
+new RegExp(String.raw`((?:^|;)[ \t]*classDef[ \t]+)(${LIST})(?=[ \t])`, "gm");
+new RegExp(String.raw`((?:^|;)[ \t]*(?:class|cssClass)[ \t]+(?:"[^"]*"|[^\s";,]+(?:[ \t]*,[ \t]*[^\s";,]+)*)[ \t]+)(${LIST})(?=[ \t]*(?:;|$))`, "gm");
 // src/lib/prompt-scaffold.ts
 /**
 * The prompt scaffold: instructions that make an AI assistant write diagrams in a theme.

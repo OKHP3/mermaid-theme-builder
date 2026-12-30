@@ -88,4 +88,36 @@ describe("old names in a diagram", () => {
       "flowchart TD\n  class gate decision"
     );
   });
+
+  it.each([
+    ['A["Use :::gate here"] --> B:::gate', 'A["Use :::gate here"] --> B:::decision'],
+    ["A[Use :::gate here]:::gate", "A[Use :::gate here]:::decision"],
+    ["A{Use :::gate here}:::gate", "A{Use :::gate here}:::decision"],
+    ["A -->|a :::gate| B:::gate", "A -->|a :::gate| B:::decision"],
+    ['A["two\nclass B gate\nlines"]:::gate', 'A["two\nclass B gate\nlines"]:::decision'],
+  ])("leaves label text alone: %s", (line, renamed) => {
+    expect(renameClass(`flowchart TD\n${line}`, "gate", "decision")).toBe(
+      `flowchart TD\n${renamed}`
+    );
+  });
+
+  it("does not find an old name that only a label mentions", () => {
+    expect(oldClassNamesIn('flowchart TD\n  A["Use :::gate here"] --> B')).toEqual([]);
+  });
+
+  it("renames each statement on a shared line", () => {
+    const line = "classDef gate fill:#111; class B gate; class A primary;class C,D gate";
+    expect(renameClass(`flowchart TD\n${line}`, "gate", "decision")).toBe(
+      "flowchart TD\nclassDef decision fill:#111; class B decision; class A primary;class C,D decision"
+    );
+    expect(oldClassNamesIn(`flowchart TD\n${line}`)).toEqual(["gate", "primary"]);
+  });
+
+  it.each([
+    ['cssClass "A,B" gate', 'cssClass "A,B" decision'],
+    ["class Cat:::gate {\n  +name\n}", "class Cat:::decision {\n  +name\n}"],
+    ['"Notes": 10:::gate', '"Notes": 10:::decision'],
+  ])("knows the forms of other diagram types: %s", (line, renamed) => {
+    expect(renameClass(line, "gate", "decision")).toBe(renamed);
+  });
 });
