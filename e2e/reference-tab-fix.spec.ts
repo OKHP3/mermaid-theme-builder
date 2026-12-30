@@ -257,7 +257,7 @@ test("fixed class assignment keeps its classDef styling after page reload", asyn
 });
 
 // ---------------------------------------------------------------------------
-// Test 8 — A diagram saved with an old class name keeps its colors when renamed
+// Test 8: A diagram saved with an old class name keeps its colors when renamed
 // ---------------------------------------------------------------------------
 
 test("renaming an old class moves its definition and its uses together", async ({ page }) => {
