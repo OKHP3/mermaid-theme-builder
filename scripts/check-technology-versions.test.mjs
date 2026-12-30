@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   parseLockfile,
+  dependencyVersion,
   versionStatus,
   stableVersion,
   actionStatus,
@@ -38,6 +39,31 @@ snapshots:
   assert.deepEqual(lock.importers["artifacts/empty"], {});
   assert.equal(lock.packages.length, 3);
   assert.equal(lock.packages[2].current, "1.0.0-beta.2");
+});
+
+test("standalone skill pins are compared as declarations and never replace workspace locks", async () => {
+  const skill = "skills/publish";
+  const workspace = 'packages:\n  - "."\n  - "artifacts/*"\n\ncatalog:\n  demo: 2.0.0\n';
+  const version = (dir, pins = {}, yaml = workspace, specifier = "1.0.0") =>
+    dependencyVersion(`${dir}/package.json`, "demo", specifier, pins, yaml);
+  const rows = [
+    version(skill),
+    version(skill, { [skill]: { demo: "2.0.0" } }),
+    version(skill, { [skill]: {} }),
+    version("artifacts/workbench"),
+    version(skill, {}, workspace.replace("artifacts/*", "skills/*")),
+    version(skill, {}, "packages: ['skills/*']"),
+    version(skill, {}, workspace, "^1.0.0"),
+  ].map((evidence) => ({ name: "demo", ...evidence }));
+  const results = await auditPackages(rows, async () => ({ version: "2.0.0" }));
+  assert.equal(results[0].declared, "1.0.0");
+  assert.equal(results[0].current, undefined);
+  assert.equal(results[0].status, "update-available");
+  assert.equal(dependencyVersion("package.json", "demo", "1.0.0", {}, workspace).current, null);
+  assert.equal(results[1].current, "2.0.0");
+  assert.equal(results[1].status, "current");
+  for (const row of results.slice(2, 6)) assert.match(row.error, /lockfile/);
+  assert.match(results[6].error, /exact.*pin/i);
 });
 
 test("unsupported lockfile versions and malformed package records fail visibly", () => {
@@ -190,10 +216,12 @@ test("report renders missing versions explicitly and escapes table cells", () =>
         manifest: "a|b",
         source: "https://registry.npmjs.org/demo/latest",
       },
+      { name: "pin", declared: "1.2.0", latest: "1.2.0", status: "current" },
     ],
     transitive: [],
   });
   assert.match(markdown, /unknown/);
+  assert.match(markdown, /1\.2\.0 \(declared\)/);
   assert.match(markdown, /a\\\|b/);
 });
 
