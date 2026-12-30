@@ -57,4 +57,11 @@ For an agent or a reviewer:
 
 > For each repeated label, list its source process, stable ID, incoming condition and destination. Compare those facts before conversion, after conversion and after styling. Report source losses separately from rendering limitations. State which destination you actually checked. If the original is missing, leave ownership unresolved.
 
-See [document review](../document-themes.md), [the related single-diagram review](https://github.com/OKHP3/mermaid-theme-builder/pull/174) and the [coverage changes](coverage-delta.json).
+See [document review](../document-themes.md) and the [coverage changes](coverage-delta.json).
+
+## Two related checks
+
+Two revisions landed after the pinned inventory. They are separate from its counts.
+
+- [Change one color](../mermaid-review/README.md) tests a single diagram. Its missing-evidence loop and decline route must survive separation and rejoining. This tests paint edits after the process has been established.
+- [Can you reach the correction?](https://github.com/OKHP3/first-diagram-is-a-liar/blob/1ebcc8f9d19edd43eff2715e995df942967cc5f4/docs/mermaid-repository-review/testing-mermaid-diagrams-against-claims-they-make.md) tests the difference between parsing a diagram and reaching the intended step. Recounting its [recorded results](https://github.com/OKHP3/first-diagram-is-a-liar/blob/1ebcc8f9d19edd43eff2715e995df942967cc5f4/docs/mermaid-repository-review/diagram-results.tsv.gz) gives 5,305 accepted inputs and 809 refusals. Of the refusals, 727 were language-service fixtures. These include deliberate fragments. The count is not a product defect rate.
