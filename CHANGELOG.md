@@ -7,6 +7,8 @@
 - Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
 
 ### Fixed
+- Keep a centered pie legend readable on its slices. It took the title color, which disappeared on some slices in all seven themes. A donut keeps the page color, because its legend starts in the hole.
+- Keep messages readable in a sequence `rect` with no color. Three themes fell below 4.5:1.
 - Keep the guide and other secondary pages out of the offline app shell cache.
 - Restore the changelog entries for 0.1.0 to 0.5.0, which a merge dropped on August 5. Use the changelog names for early versions in the project charter and the project history example.
 - Check the diagram declaration when planning document themes. Flowchart nodes named `bpmn-beta` stay eligible, and BPMN timers keep their original source.
@@ -18,6 +20,8 @@
 
 ### Fixed
 - Send agents that need BPMN to skills that exist. The theme builder skill named `okhp3-bpmn-for-mermaid`, which was never published. It now names `okhp3-visual-process-modeling` and `okhp3-mermaid-bpmn`. A test checks the skill names in every skill.
+- Stop asking for a separate diagram for each audience when one text can serve them all. The core skill says to write one foldable `bpmn-beta` text for a business process, and keeps separate diagrams for everything else.
+- Correct two claims in the BPMN skill. GitHub does make the boxes of a diagram links, and a BPMN tool can open the file that `okhp3-visual-process-modeling` writes. The taxonomy no longer says that no text tool covers BPMN.
 
 ---
 

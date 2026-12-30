@@ -1,0 +1,30 @@
+{
+  "format": "mermaid-style/1",
+  "contentId": "496-7cb5a01d",
+  "sections": [
+    {
+      "at": 496,
+      "kind": "classDef",
+      "retained": 0,
+      "text": "  classDef followup fill:#fff1db,stroke:#88440d,color:#182333\n"
+    },
+    {
+      "at": 496,
+      "kind": "style",
+      "retained": 0,
+      "text": "  style e1 fill:#e2f3e8,stroke:#216844,color:#182333\n"
+    },
+    {
+      "at": 496,
+      "kind": "style",
+      "retained": 0,
+      "text": "  style e2 fill:#f1eafb,stroke:#674099,color:#182333\n"
+    },
+    {
+      "at": 496,
+      "kind": "linkStyle",
+      "retained": 0,
+      "text": "  linkStyle 1 stroke:#88440d,stroke-width:3px\n"
+    }
+  ]
+}

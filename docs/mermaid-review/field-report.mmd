@@ -1,0 +1,15 @@
+flowchart TD
+  accTitle: Field report review
+  accDescr: Missing evidence sends the analyst back to add it and resubmit. Complete evidence goes to a reviewer for release or a recorded decline.
+  s1["Analyst submits report"] --> d1{"Evidence complete?"}
+  d1 -->|Missing| r1["Analyst adds evidence"]
+  r1 -->|Resubmit| d1
+  d1 -->|Complete| t1["Reviewer checks findings"]
+  t1 --> d2{"Cleared for release?"}
+  d2 -->|Yes| e1["Release report"]
+  d2 -->|No| e2["Record decline"]
+  class r1 followup
+  classDef followup fill:#fff1db,stroke:#88440d,color:#182333
+  style e1 fill:#e2f3e8,stroke:#216844,color:#182333
+  style e2 fill:#f1eafb,stroke:#674099,color:#182333
+  linkStyle 1 stroke:#88440d,stroke-width:3px

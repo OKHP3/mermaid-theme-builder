@@ -1,0 +1,430 @@
+{
+  "checked": "2026-12-30",
+  "mermaid": "13.0.0",
+  "plugins": {
+    "0.2.0": "@okhp3/mermaid-diagram-bpmn from npm",
+    "0.3.0": "built from OKHP3/mermaid-diagram-bpmn at b840312f4aa3003703c1ddcff4eb4cd81114cce4, not on npm on this date"
+  },
+  "browser": "headless Chromium",
+  "input": "15 diagrams in app/examples of that commit",
+  "measure": "measureSvgLegibility in src/lib/legibility.ts at 7a8f28bf24d1, unchanged",
+  "headers": ["any", "mermaid-live", "github"],
+  "note": "All three headers gave the same counts, so each row covers one header. Plugin 0.2.0 refused 15-order-to-cash.mmd in every run because it uses lanes inside a subprocess. The palette 'none' is the diagram with no theme.",
+  "unmeasuredLabels": 0,
+  "results": [
+    {
+      "plugin": "0.2.0",
+      "palette": "none",
+      "page": "white",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 13.75
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "none",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 101,
+      "lowestRatio": 1.22
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "ocean-depth",
+      "page": "palette background",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 9.36
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "ocean-depth",
+      "page": "white",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 9.36
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "ocean-depth",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 101,
+      "lowestRatio": 1.65
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "forest-sage",
+      "page": "palette background",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 9.66
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "forest-sage",
+      "page": "white",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 9.66
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "forest-sage",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 101,
+      "lowestRatio": 1.65
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "slate-ember",
+      "page": "palette background",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 14.02
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "slate-ember",
+      "page": "white",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 101,
+      "lowestRatio": 1.04
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "slate-ember",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 14.02
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "violet-mist",
+      "page": "palette background",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 9.61
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "violet-mist",
+      "page": "white",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 9.61
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "violet-mist",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 101,
+      "lowestRatio": 1.65
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "overkill-hill",
+      "page": "palette background",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 13.43
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "overkill-hill",
+      "page": "white",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 101,
+      "lowestRatio": 1.23
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "overkill-hill",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 13.43
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "glee-fully",
+      "page": "palette background",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 12.78
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "glee-fully",
+      "page": "white",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 12.78
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "glee-fully",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 101,
+      "lowestRatio": 1.34
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "askjamie",
+      "page": "palette background",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 12.52
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "askjamie",
+      "page": "white",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 0,
+      "lowestRatio": 12.52
+    },
+    {
+      "plugin": "0.2.0",
+      "palette": "askjamie",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 14,
+      "labelsPerHeader": 217,
+      "below4_5": 101,
+      "lowestRatio": 1.34
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "none",
+      "page": "white",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 13.75
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "none",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 106,
+      "lowestRatio": 1.22
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "ocean-depth",
+      "page": "palette background",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 9.36
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "ocean-depth",
+      "page": "white",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 9.36
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "ocean-depth",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 106,
+      "lowestRatio": 1.65
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "forest-sage",
+      "page": "palette background",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 9.66
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "forest-sage",
+      "page": "white",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 9.66
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "forest-sage",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 106,
+      "lowestRatio": 1.65
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "slate-ember",
+      "page": "palette background",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 14.02
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "slate-ember",
+      "page": "white",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 106,
+      "lowestRatio": 1.04
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "slate-ember",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 14.02
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "violet-mist",
+      "page": "palette background",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 9.61
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "violet-mist",
+      "page": "white",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 9.61
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "violet-mist",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 106,
+      "lowestRatio": 1.65
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "overkill-hill",
+      "page": "palette background",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 13.43
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "overkill-hill",
+      "page": "white",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 106,
+      "lowestRatio": 1.23
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "overkill-hill",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 13.43
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "glee-fully",
+      "page": "palette background",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 12.78
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "glee-fully",
+      "page": "white",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 12.78
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "glee-fully",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 106,
+      "lowestRatio": 1.34
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "askjamie",
+      "page": "palette background",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 12.52
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "askjamie",
+      "page": "white",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 0,
+      "lowestRatio": 12.52
+    },
+    {
+      "plugin": "0.3.0",
+      "palette": "askjamie",
+      "page": "dark #0d1117",
+      "diagramsPerHeader": 15,
+      "labelsPerHeader": 229,
+      "below4_5": 106,
+      "lowestRatio": 1.34
+    }
+  ]
+}
