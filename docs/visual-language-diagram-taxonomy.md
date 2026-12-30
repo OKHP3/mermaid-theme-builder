@@ -251,7 +251,7 @@ This is the count from April 2026. See the section above for what Mermaid has ad
 
 | Gap | Why it matters |
 |-----|----------------|
-| BPMN (ISO 19510) | Millions of practitioners. No text-diagram tool covers it. |
+| BPMN (ISO 19510) | Millions of practitioners. Mermaid still has no BPMN type of its own. The [BPMN for Mermaid](https://github.com/OKHP3/mermaid-diagram-bpmn) plugin has added one since. |
 | Use Case Diagram (UML) | **Closed in Mermaid 12.0.** |
 | Wardley Map | **Closed in Mermaid 11.14.** |
 | Threat Model (STRIDE/DFD) | Security-first orgs. Growing with DevSecOps. |

@@ -42,7 +42,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-core",
     displayName: "Mermaid Core",
-    version: "0.4.0",
+    version: "0.4.1",
     role: "foundation",
     description:
       "Foundation skill for all Mermaid diagram work — load this first. Handles diagram type selection, the OKHP3 design system, file naming, and the three-gate validation framework.",
@@ -60,7 +60,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-bpmn",
     displayName: "BPMN / Business Process",
-    version: "0.4.0",
+    version: "0.4.1",
     role: "domain",
     description:
       "BPMN-informed business process modeling — workflows, approval chains, swim lanes, cross-department handoffs, and decision gateways in Mermaid syntax.",
