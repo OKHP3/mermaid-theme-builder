@@ -1,0 +1,443 @@
+{
+  "checked": "2026-12-30",
+  "mermaid": "13.0.0",
+  "themeBuilder": "7a8f28b",
+  "browser": "Chromium, headless",
+  "measure": "measureSvgLegibility on each palette's own background",
+  "commits": {
+    "mermaid": "8816152368322bfe6c617ceeafe4269b9c83e7ee",
+    "zenuml-core": "14fce97e267a3e2e6b5c51949f0f85b35ed1bbe2",
+    "skillz": "11416c4355c2aaf77aa586fbbbdc8a5789c670ff",
+    "first-diagram-is-a-liar": "1ebcc8f"
+  },
+  "documentationRun": {
+    "diagrams": 1007,
+    "refusedWithoutTheme": 2,
+    "palettes": [
+      "askjamie",
+      "forest-sage",
+      "glee-fully",
+      "ocean-depth",
+      "overkill-hill",
+      "slate-ember",
+      "violet-mist"
+    ],
+    "themedRenders": 7035,
+    "drawnPlainButRefusedThemed": 0,
+    "labels": 69510,
+    "labelsBelow4_5": 469,
+    "unmeasured": 0
+  },
+  "fixtureRun": {
+    "diagrams": 5425,
+    "refusedWithoutTheme": 784,
+    "palettes": ["ocean-depth", "overkill-hill"],
+    "themedRenders": 9290,
+    "drawnPlainButRefusedThemed": 2,
+    "labels": 102458,
+    "labelsBelow4_5": 1713,
+    "unmeasured": 0
+  },
+  "reproductions": [
+    {
+      "case": "gantt link",
+      "source": "gantt\n  dateFormat YYYY-MM-DD\n  section Links\n    Linked   :l1, 2024-01-02, 9d\n    Plain    :l2, after l1, 9d\n    Active linked :active, l3, after l2, 12d\n    Done linked :done, l4, after l3, 12d\n    Critical linked :crit, l5, after l4, 12d\n  click l1 href \"https://example.com/one\"\n  click l3 href \"https://example.com/three\"\n  click l4 href \"https://example.com/4\"\n  click l5 href \"https://example.com/5\"",
+      "results": {
+        "askjamie": {
+          "labels": 14,
+          "below4_5": 1,
+          "worst": 2.69
+        },
+        "forest-sage": {
+          "labels": 14,
+          "below4_5": 2,
+          "worst": 1.63
+        },
+        "glee-fully": {
+          "labels": 14,
+          "below4_5": 1,
+          "worst": 2.69
+        },
+        "none": {
+          "labels": 13,
+          "below4_5": 1,
+          "worst": 3.24
+        },
+        "ocean-depth": {
+          "labels": 14,
+          "below4_5": 2,
+          "worst": 1.56
+        },
+        "overkill-hill": {
+          "labels": 14,
+          "below4_5": 4,
+          "worst": 1.05
+        },
+        "slate-ember": {
+          "labels": 14,
+          "below4_5": 4,
+          "worst": 1.08
+        },
+        "violet-mist": {
+          "labels": 14,
+          "below4_5": 2,
+          "worst": 1.83
+        }
+      }
+    },
+    {
+      "case": "seq rect",
+      "source": "sequenceDiagram\n  participant A\n  participant B\n  rect\n    A->>B: Inside a plain rect\n    Note over A,B: A note\n    loop Retry\n      B-->>A: Reply\n    end\n  end\n  A->>B: Outside",
+      "results": {
+        "askjamie": {
+          "labels": 10,
+          "below4_5": 0,
+          "worst": null
+        },
+        "forest-sage": {
+          "labels": 10,
+          "below4_5": 0,
+          "worst": null
+        },
+        "glee-fully": {
+          "labels": 10,
+          "below4_5": 3,
+          "worst": 3.66
+        },
+        "none": {
+          "labels": 7,
+          "below4_5": 0,
+          "worst": null
+        },
+        "ocean-depth": {
+          "labels": 10,
+          "below4_5": 0,
+          "worst": null
+        },
+        "overkill-hill": {
+          "labels": 10,
+          "below4_5": 3,
+          "worst": 3.2
+        },
+        "slate-ember": {
+          "labels": 10,
+          "below4_5": 3,
+          "worst": 3.68
+        },
+        "violet-mist": {
+          "labels": 10,
+          "below4_5": 0,
+          "worst": null
+        }
+      }
+    },
+    {
+      "case": "pie center",
+      "source": "---\nconfig:\n  pie:\n    legendPosition: center\ndescription: the legend center of the pie (legendPosition), the viewBox covering it (D224)\n---\npie title Legend center\n  \"Dogs\" : 386\n  \"Cats\" : 85\n  \"Rats\" : 15\n  \"A much longer label for the fourth slice\" : 40\n",
+      "results": {
+        "askjamie": {
+          "labels": 9,
+          "below4_5": 4,
+          "worst": 1
+        },
+        "forest-sage": {
+          "labels": 9,
+          "below4_5": 4,
+          "worst": 1.73
+        },
+        "glee-fully": {
+          "labels": 9,
+          "below4_5": 4,
+          "worst": 1.06
+        },
+        "none": {
+          "labels": 9,
+          "below4_5": 0,
+          "worst": null
+        },
+        "ocean-depth": {
+          "labels": 9,
+          "below4_5": 4,
+          "worst": 1.39
+        },
+        "overkill-hill": {
+          "labels": 9,
+          "below4_5": 4,
+          "worst": 1
+        },
+        "slate-ember": {
+          "labels": 9,
+          "below4_5": 4,
+          "worst": 1
+        },
+        "violet-mist": {
+          "labels": 9,
+          "below4_5": 4,
+          "worst": 1
+        }
+      }
+    },
+    {
+      "case": "folded",
+      "source": "---\ndescription: folded blocks of three types, one titled, one untitled and one with an unknown type line, beside an open block\n---\nflowchart LR\n  Start --> login\n  mermaid login[\"Login flow\"] {\n    sequenceDiagram\n      User->>Server: credentials\n      Server-->>User: token\n  }\n  login@{ view: collapsed }\n  login --> model\n  model@{ view: collapsed }\n  mermaid model {\n    classDiagram\n      class User\n  }\n  model --> ideas\n  mermaid ideas[\"Ideas\"] {\n    mindmap\n      root\n        leaf\n  }\n  ideas --> later\n  mermaid later[\"Later\"] {\n    notADiagramYet\n      anything at all\n  }\n  later@{ view: collapsed }\n",
+      "results": {
+        "askjamie": {
+          "labels": 10,
+          "below4_5": 3,
+          "worst": 1.33
+        },
+        "forest-sage": {
+          "labels": 10,
+          "below4_5": 5,
+          "worst": 1.57
+        },
+        "glee-fully": {
+          "labels": 10,
+          "below4_5": 3,
+          "worst": 1.39
+        },
+        "none": {
+          "labels": 10,
+          "below4_5": 3,
+          "worst": 2.1
+        },
+        "ocean-depth": {
+          "labels": 10,
+          "below4_5": 5,
+          "worst": 1.3
+        },
+        "overkill-hill": {
+          "labels": 10,
+          "below4_5": 3,
+          "worst": 1.02
+        },
+        "slate-ember": {
+          "labels": 10,
+          "below4_5": 3,
+          "worst": 1.34
+        },
+        "violet-mist": {
+          "labels": 10,
+          "below4_5": 5,
+          "worst": 1.24
+        }
+      }
+    },
+    {
+      "case": "xy label",
+      "source": "xychart\n  x-axis [jan, feb, mar]\n  y-axis \"R\" 0 --> 100\n  bar [60, 70, 80]\n  line [35 \"low\", 55, 45 \"peak\"]",
+      "results": {
+        "askjamie": {
+          "labels": 17,
+          "below4_5": 2,
+          "worst": 1.39
+        },
+        "forest-sage": {
+          "labels": 17,
+          "below4_5": 2,
+          "worst": 1.24
+        },
+        "glee-fully": {
+          "labels": 17,
+          "below4_5": 2,
+          "worst": 1.71
+        },
+        "none": {
+          "labels": 17,
+          "below4_5": 2,
+          "worst": 1.44
+        },
+        "ocean-depth": {
+          "labels": 17,
+          "below4_5": 2,
+          "worst": 1.61
+        },
+        "overkill-hill": {
+          "labels": 17,
+          "below4_5": 2,
+          "worst": 1.53
+        },
+        "slate-ember": {
+          "labels": 17,
+          "below4_5": 2,
+          "worst": 1.17
+        },
+        "violet-mist": {
+          "labels": 17,
+          "below4_5": 2,
+          "worst": 1.92
+        }
+      }
+    }
+  ],
+  "candidateFixes": [
+    {
+      "case": "seq rect",
+      "palette": "ocean-depth",
+      "before": {
+        "below4_5": 0,
+        "lowest": 4.5
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 4.5
+      }
+    },
+    {
+      "case": "seq rect",
+      "palette": "forest-sage",
+      "before": {
+        "below4_5": 0,
+        "lowest": 4.62
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 4.62
+      }
+    },
+    {
+      "case": "seq rect",
+      "palette": "slate-ember",
+      "before": {
+        "below4_5": 3,
+        "lowest": 3.68
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 4.53
+      }
+    },
+    {
+      "case": "seq rect",
+      "palette": "violet-mist",
+      "before": {
+        "below4_5": 0,
+        "lowest": 4.53
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 4.53
+      }
+    },
+    {
+      "case": "seq rect",
+      "palette": "overkill-hill",
+      "before": {
+        "below4_5": 3,
+        "lowest": 3.2
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 4.5
+      }
+    },
+    {
+      "case": "seq rect",
+      "palette": "glee-fully",
+      "before": {
+        "below4_5": 3,
+        "lowest": 3.66
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 4.51
+      }
+    },
+    {
+      "case": "seq rect",
+      "palette": "askjamie",
+      "before": {
+        "below4_5": 0,
+        "lowest": 4.73
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 4.73
+      }
+    },
+    {
+      "case": "pie center",
+      "palette": "ocean-depth",
+      "before": {
+        "below4_5": 4,
+        "lowest": 1.39
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 4.79
+      }
+    },
+    {
+      "case": "pie center",
+      "palette": "forest-sage",
+      "before": {
+        "below4_5": 4,
+        "lowest": 1.73
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 4.66
+      }
+    },
+    {
+      "case": "pie center",
+      "palette": "slate-ember",
+      "before": {
+        "below4_5": 4,
+        "lowest": 1
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 5.12
+      }
+    },
+    {
+      "case": "pie center",
+      "palette": "violet-mist",
+      "before": {
+        "below4_5": 4,
+        "lowest": 1
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 4.66
+      }
+    },
+    {
+      "case": "pie center",
+      "palette": "overkill-hill",
+      "before": {
+        "below4_5": 4,
+        "lowest": 1
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 4.6
+      }
+    },
+    {
+      "case": "pie center",
+      "palette": "glee-fully",
+      "before": {
+        "below4_5": 4,
+        "lowest": 1.06
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 4.79
+      }
+    },
+    {
+      "case": "pie center",
+      "palette": "askjamie",
+      "before": {
+        "below4_5": 4,
+        "lowest": 1
+      },
+      "after": {
+        "below4_5": 0,
+        "lowest": 4.95
+      }
+    }
+  ]
+}

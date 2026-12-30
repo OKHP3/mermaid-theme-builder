@@ -1,0 +1,59 @@
+# Where theme colors still make labels hard to read
+
+Theme Builder's palettes were applied to 6,432 diagrams found in the reviewed repositories. Most were readable. Two problems come from Theme Builder's own color choices, and a tested change fixes both. The app has not been changed.
+
+This continues the [December 30 gap check](theme-builder-palettes-already-color-native-bpmn-diagrams.md), and the finding numbers follow on from it. The raw counts and the smallest failing diagrams are in [corpus-theme-check.json](corpus-theme-check.json).
+
+## What was run
+
+| Run | Diagrams | Palettes | Themed renders | Labels | Below 4.5:1 |
+|---|---:|---:|---:|---:|---:|
+| Documentation and examples from Mermaid, First Diagram, Skillz and ZenUML | 1,007 | 7 | 7,035 | 69,510 | 469 |
+| Mermaid's test fixtures and Theme Builder's examples | 5,425 | 2 | 9,290 | 102,458 | 1,713 |
+
+Everything was drawn with Mermaid 13.0.0 in headless Chromium and measured with the app's own `measureSvgLegibility`, on each palette's own background. The second run used Ocean Depth and OverKill Hill. In it, 784 fixtures do not parse even without a theme, and most of those are deliberately broken.
+
+Nearly all the failing labels use colors the diagram's author wrote, such as a pale `classDef` fill with no text color on a dark palette. The findings below are the rest.
+
+## Findings
+
+| ID | What happens | Lowest contrast | Where the color comes from |
+|---|---|---|---|
+| F10 | A sequence `rect` with no color makes message and loop text fail in Slate Ember, OverKill Hill and Glee-fully | 3.20 | Theme Builder never sets `rectBkgColor`, so Mermaid derives it from the tertiary color |
+| F11 | A pie chart with `legendPosition: center` has unreadable legend labels in all seven palettes. Without a theme it reads | 1.00 | Theme Builder sets `pieLegendTextColor` to the title color. A centered legend sits on the slices |
+| F12 | A Gantt task with a `click` link has a dark blue label on a dark bar. Critical bars fail in every palette | 1.05 | Mermaid fixes linked labels at `#003163`. A theme can change only the bar |
+| F13 | Labels in a diagram embedded in a flowchart fail in the light utility palettes | 1.24 | Theme Builder writes colors for the outer diagram type only |
+| F14 | The type label on a folded embedded diagram fails. It also fails without a theme, at 2.10 | 1.02 | Mermaid derives the color |
+| F15 | Point labels on an XY chart line fail. They also fail without a theme, at 1.44 | 1.17 | Mermaid uses the series color |
+| F16 | Two fixtures draw without a theme and are refused with one. One repeats the opening `---` of its front matter. The other is a Wardley map whose trailing space gets trimmed | n/a | Theme Builder's header handling |
+
+## Tested fixes for F10 and F11
+
+Each change was applied to the generated header only, then drawn and measured again.
+
+| Finding | Change | Labels failing before | Labels failing after | Lowest contrast after |
+|---|---|---|---|---:|
+| F10 | Set `rectBkgColor` to the tertiary color, adjusted until `signalTextColor` reads on it | 3 in each of three palettes | 0 in all seven | 4.50 |
+| F11 | Use `pieSectionTextColor` for the legend when it is centered | 4 in each of seven palettes | 0 in all seven | 4.60 |
+
+F11 must stay conditional. A legend beside the chart sits on the page and still needs the title color. The code for both is in `src/lib/family-theming.ts`. The headless skill carries the same engine, so a fix needs a skill rebuild, a version bump and the Skillz mirror.
+
+F12 could be eased by lightening the bars when the source has a `click` line. That was not tested.
+
+## Other gaps
+
+| ID | Finding | Owner |
+|---|---|---|
+| F17 | Mermaid Live's source at the reviewed commit registers no BPMN plugin. It should not draw `bpmn-beta`, so don't send readers there with one. The live site was not tested | Theme Builder documents |
+| F18 | The BPMN project plans to give up the `bpmn-beta` keyword if Mermaid ships its own BPMN diagram. Theme Builder support for BPMN should not depend on one plugin owning that word | Theme Builder, if support is added |
+| F19 | Three BPMN snippets in the sister repository need plugin 0.3.0: two examples and one skill reference | `mermaid-diagram-bpmn` |
+| F20 | `standards/README.md` in the BPMN repository has four broken links. The files are now in `app/standards/` | `mermaid-diagram-bpmn` |
+| F21 | Skillz has 171 broken relative Markdown links. Most are in an archived README | `skillz` |
+
+None of the 11 changesets waiting in Mermaid's source at the reviewed commit alters a theme variable that Theme Builder writes.
+
+## What was read, and what was not
+
+- Every text file under 3 MB in the eight repositories, 27,557 files, was scanned by script for secrets, private links, local paths and broken relative links. No live secret was found. Eighteen larger files were skipped.
+- Governing documents, planning documents and the source that affects Theme Builder were read. Copied skills, generated code, icons and most test fixtures were scanned or run, not read line by line.
+- Diagrams were tested in one browser on a local page. GitHub, Notion and Mermaid Live were not tested.

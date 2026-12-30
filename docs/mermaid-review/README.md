@@ -116,6 +116,8 @@ Two repositories advanced during review. Both later trees were checked separatel
 
 - The [First Diagram research companion](https://github.com/OKHP3/first-diagram-is-a-liar/blob/afe09162005531a88b85c901b26b3184ca15b9cf/docs/mermaid-repository-review/mermaid-ecosystem-source-review-across-eight-repositories.md) links a deeper review of each project. Its [eight file ledgers](https://github.com/OKHP3/first-diagram-is-a-liar/blob/afe09162005531a88b85c901b26b3184ca15b9cf/docs/mermaid-repository-review/coverage-ledgers.zip) matched all 28,118 independently inventoried paths by Git mode, object ID, length and SHA-256.
 - BPMN added [a guide to different levels of detail](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/b840312f4aa3003703c1ddcff4eb4cd81114cce4/docs/guide/levels.md). Its [importer](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/b840312f4aa3003703c1ddcff4eb4cd81114cce4/app/src/lib/exchange/import.ts#L1320-L1349) reports processes combined outside pools and omitted process names. Check those losses before comparing a simplified view to the source.
+- A [gap check on December 30](theme-builder-palettes-already-color-native-bpmn-diagrams.md) tested the seven built-in palettes on native `bpmn-beta` and lists statements in this repository that had gone stale.
+- A [test of 6,432 diagrams](corpus-theme-check.md) shows where the built-in palettes still leave labels hard to read, with tested fixes for two causes.
 
 [Extraction record](preserving-mermaid-decisions-across-style-changes.md) · [Agent quickstart](../agent-quickstart.md) · [Project boundaries](../project-charter.md)
 
