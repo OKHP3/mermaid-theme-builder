@@ -1,0 +1,46 @@
+{
+  "purpose": "Restyle the field report without changing who does what or which outcomes are possible.",
+  "classification": "synthetic",
+  "source": "field-report.mmd",
+  "content": "field-report-content.mmd",
+  "style": "field-report.mermaid-style.json",
+  "format": "mermaid-style/1",
+  "actions": {
+    "portableFlowchart": "Use Extract for paired source. Use a complete theme for reuse across diagrams.",
+    "nativeBpmn": "Preserve bpmn-beta and use a host with the BPMN plugin registered.",
+    "markdown": "Review eligible blocks individually. Preserve unsupported blocks and prose.",
+    "unknownDestination": "Mark destination unverified. Keep the editable source."
+  },
+  "edges": [
+    ["s1", "", "d1"],
+    ["d1", "Missing", "r1"],
+    ["r1", "Resubmit", "d1"],
+    ["d1", "Complete", "t1"],
+    ["t1", "", "d2"],
+    ["d2", "Yes", "e1"],
+    ["d2", "No", "e2"]
+  ],
+  "focusEdge": 1,
+  "edit": {
+    "from": "#fff1db",
+    "to": "#dbeaff"
+  },
+  "rejectIf": [
+    "The original pair fails an exact text round trip.",
+    "The missing-evidence loop or decline outcome disappears.",
+    "The structure, text, accessibility description or link order changes during the paint edit.",
+    "The target cannot render the chosen notation and the output is presented as verified."
+  ],
+  "returnFields": [
+    "sourceRevision",
+    "representation",
+    "styleArtifact",
+    "combinedSource",
+    "paintDiff",
+    "reviewedExceptions",
+    "bodyDiff",
+    "localRender",
+    "destinationEvidence",
+    "unknowns"
+  ]
+}
