@@ -197,7 +197,7 @@ Do not delete the artifact registration or its supporting package files.
 |   |   |-- e2e.yml                   Playwright end-to-end tests
 |   |   |-- foundation-updates.yml    exact-pin update proposals
 |   |   |-- link-check.yml            internal Markdown links and source references
-|   |   |-- release-gate.yml          CHANGELOG check and README screenshot on tag push
+|   |   |-- release-gate.yml          CHANGELOG, version, CI, E2E and link checks, then the README screenshot, on tag push
 |   |   |-- skill-tests.yml           Node.js skill package tests
 |   |   |-- sync-forge-tokens.yml     weekly upstream token check (see Section 9.5)
 |   |   |-- technology-version-audit.yml scheduled dependency and runtime audit

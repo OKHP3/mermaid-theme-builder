@@ -45,6 +45,6 @@ body:
     attributes:
       label: App version
       description: It is shown in the app. Leave this empty if you used the agent skill.
-      placeholder: v0.16.1
+      placeholder: v0.17.0
     validations:
       required: false

@@ -27,7 +27,7 @@ Mermaid Theme Builder is a personal OverKill Hill P³ project by Jamie Hill. It 
 | Mermaid Studio was treated as style completion inside an IDE | It has a [visual theme editor and generator](https://mermaidstudio.dev/docs/features/custom-themes/). Applied themes are plain front matter that also renders on GitHub. Making your own theme needs a paid edition | The closest paid product |
 | No free visual rival was known | [mermaid.design](https://mermaid.design/docs/export-and-share) edits themes in the browser without an account and exports JSON or front matter | The closest free product |
 | pretty-mermaid-skills could not be read | [Pretty-mermaid-skills](https://github.com/imxv/Pretty-mermaid-skills) renders six diagram types with 15 themes. It has no theme editor | A different job: it makes pictures, and the Mermaid source keeps its old style |
-| Version 0.6.1, themes for the most common types | Version 0.16.1 themes 34 diagram types, chosen diagrams in a Markdown document, and whole repositories | The product is much easier to show than it was |
+| Version 0.6.1, themes for the most common types | Version 0.17.0 themes 34 diagram types, chosen diagrams in a Markdown document, and whole repositories | The product is much easier to show than it was |
 
 These rows come from product documentation. No rival was installed or tested.
 

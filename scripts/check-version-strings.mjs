@@ -98,10 +98,10 @@ check(
 // ---------------------------------------------------------------------------
 
 check(
-  `docs/attribution.md sample line references "v${version}"`,
+  `docs/attribution.md sample says "Tool Version: ${version}"`,
   "docs/attribution.md",
-  new RegExp(`v${version.replace(/\./g, "\\.")}`),
-  `Update the example "%% Created with: Mermaid Theme Builder v${version}" line`
+  new RegExp(`%% Tool Version: ${version.replace(/\./g, "\\.")}\\n`),
+  `Update the example "%% Tool Version: ${version}" line`
 );
 
 // ---------------------------------------------------------------------------

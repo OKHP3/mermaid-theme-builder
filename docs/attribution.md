@@ -15,14 +15,15 @@ When enabled, all generated Mermaid code includes a block of `%%` comment lines 
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": { ... }}}%%
-%% Created with: Mermaid Theme Builder v0.17.0
-%% Tool: https://overkillhill.com/projects/mermaid-theme-builder/
 %% Theme: OKHP3
 %% Theme ID: overkill-hill
 %% Theme Version: 0.2.0
-%% Generated: 2026-01-01T00:00:00.000Z
-%% Brand source: https://overkillhill.com
-%% Not affiliated with Mermaid, Mermaid Chart, or Mermaid.ai
+%% Created with: Mermaid Theme Builder by OverKill Hill P³
+%% Tool URL: https://overkillhill.com/projects/mermaid-theme-builder/
+%% Tool Version: 0.17.0
+%% Theme Created: 2026-01-01T00:00:00.000Z
+%% Theme Updated: 2026-01-01T00:00:00.000Z
+%% Brand source: https://overkillhill.com/
 flowchart TD
     ...
 ```
