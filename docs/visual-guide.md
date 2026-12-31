@@ -117,7 +117,7 @@ flowchart LR
 | A diagram to restyle without reauthoring it | **Extract → Separate style** | [Paired content and style files](style-files.md) and a combined Mermaid export |
 | Your own diagram to test while designing a theme | **Compose → Preview diagram → Current Apply diagram** | A live preview using a copy of the diagram in Apply |
 | An AI assistant that drifts off style | **Prompt Scaffold** export | A thread opener that states your rules |
-| A native `bpmn-beta` process | [BPMN for Mermaid](https://okhp3.github.io/mermaid-diagram-bpmn/) or a host with the plugin | A process diagram rendered by the BPMN plugin. Document review keeps native BPMN source unchanged. |
+| A native `process-map` process, or an older `bpmn-beta` one | [BPMN for Mermaid](https://okhp3.github.io/mermaid-diagram-bpmn/) or a host with the plugin | A process diagram rendered by the BPMN plugin. Document review keeps native BPMN source unchanged. |
 | No diagram at all | **Examples** | A working sample for any supported family |
 | A question about a destination | **Reference** | What that destination can and cannot render |
 
@@ -298,7 +298,7 @@ flowchart TD
   subgraph meaning [What the process means]
     bpskill[BP-SKILL process skills<br/>capture and narrative]
     pns[Process Narrative Specification]
-    bpmn[BPMN for Mermaid<br/>bpmn-beta plugin and playground]
+    bpmn[BPMN for Mermaid<br/>process-map plugin and playground]
   end
   subgraph look [How it looks]
     mtb[Mermaid Theme Builder<br/>themes, destinations, legibility]

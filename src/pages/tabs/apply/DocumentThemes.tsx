@@ -476,8 +476,8 @@ export function DocumentThemes({
                     </div>
                     <h4>{row.heading || "Diagram " + (row.index + 1)}</h4>
                     <p>
-                      {row.family === "bpmn-beta"
-                        ? "BPMN beta needs an external plugin. Source preserved."
+                      {row.family === "process-map" || row.family === "bpmn-beta"
+                        ? "This diagram needs the BPMN for Mermaid plugin. Source preserved."
                         : descriptions[row.status]}
                     </p>
                     {destinationNote(row, target) && (
