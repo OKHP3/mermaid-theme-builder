@@ -52,6 +52,13 @@ Built-in palettes must be original generic palettes or OverKill Hill P³ ecosyst
 
 If you are an AI agent or automated tool, read `AGENTS.md` before making any changes. It contains the brand firewall, architecture constraints, diagram detection rules, export rules, and the canonical disclaimer that must appear in all major documentation.
 
+## What Happens After You Open an Issue
+
+- **You get a first reply within seven days.** One person maintains this project, so a reply is a promise and a fix date isn't.
+- The first reply says one of three things: we can reproduce it, we need something from you, or it is out of scope and why.
+- A diagram and the name of the place where it looks wrong get the fastest answer. The [issue forms](https://github.com/OKHP3/mermaid-theme-builder/issues/new/choose) ask for both.
+- If seven days pass without a reply, comment on the issue. It was missed.
+
 ## What We Accept
 
 - Bug fixes

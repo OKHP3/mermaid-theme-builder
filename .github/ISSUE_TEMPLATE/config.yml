@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: See what each destination supports
+    url: https://github.com/OKHP3/mermaid-theme-builder/blob/main/docs/renderer-compatibility.md
+    about: What has been checked on GitHub, Obsidian, Notion and other destinations, and what has not.

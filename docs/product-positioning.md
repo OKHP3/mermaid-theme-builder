@@ -1,12 +1,14 @@
 # Product Positioning — Mermaid Theme Builder
 
-**Last updated:** 2026-06-20
+**Last updated:** 2026-12-31
 **Derived from:** Market Research (`docs/market-research.md`), three independent research sessions
 
-> **Research freshness:** This positioning preserves the June proposal. Read the
+> **Research freshness:** This positioning preserves the June proposal. Its
+> competitor comparison was corrected on December 31, 2026. Read the
 > [October 14, 2026 review](market-research-review-2026-10-14.md) before relying on
-> its competitor exclusions, growth thresholds, naming conclusions, or staged
-> enterprise recommendations. Those claims are limited, corrected, or deferred.
+> its growth thresholds, naming conclusions, or staged enterprise
+> recommendations. The [promotion strategy](promotion-strategy.md) lists the claims
+> that public copy may use.
 
 ---
 
@@ -73,29 +75,35 @@ See `docs/okhp3-visual-language-stack.md` for what this repository owns and wher
 
 ## Competitive Differentiation
 
-| Feature | Mermaid Live Editor | Mermaid Chart | Mermaid Studio | **Mermaid Theme Builder** |
+Read from product documentation on December 31, 2026. No rival was installed or tested. "Not found" means that the pages we read do not mention it.
+
+| Feature | Mermaid Chart | Mermaid Studio | mermaid.design | **Mermaid Theme Builder** |
 |---|---|---|---|---|
-| Visual color editing | Dropdown only | Dropdown only | CSS completions | Two-way color swatch editor |
-| Multi-family theme | No | No | Partial | 35-type capability registry |
-| Renderer compatibility warnings | No | No | No | Per-renderer warning system |
-| LLM prompt scaffold export | No | No | No | Prompt Scaffold export |
-| Portable `%%{init}%%` export | Paste only | No | No | Styled Code + Markdown Bootstrap |
-| Mermaid Live Editor link | No | No | No | Live Editor button |
-| No login required | Yes | No | IDE account | Yes |
-| No diagram content transmitted | Yes | No | Partial | Yes |
-| Pricing | Free | $10–20/seat/mo | $49–99/yr | Free (portfolio project) |
+| Visual theme editor | Not found. Mermaid AI writes styling from a description | Yes, with a generator | Yes | Yes |
+| Portable theme export | Not found | Front matter and JSON | Front matter and JSON | Front matter, directive, JSON and page CSS |
+| Diagram types themed | Not stated | All it supports except C4 | Those in Mermaid 12 | 34 |
+| Destination profiles | Not found | Not found | Not found | Eight, with warnings. Some share the same code |
+| Contrast check | Not found | An estimate for flowchart colors | Not found | Measured on labels in the preview. It reports any it can't measure |
+| Checks a repository for theme drift | Not found | Not found | Not found | `check-drift.mjs`, locally or in CI |
+| Help for AI assistants | Agent skill and MCP server, neither for themes | MCP server, no theme tool found | Not found | Prompt scaffold and agent skill |
+| Account | Required | IDE plugin | None | None |
+| Price of making your own theme | Not applicable | Paid edition | No price stated | Free, MIT licensed |
+
+Sources: [Mermaid Chart themes](https://mermaid.ai/docs/style-and-customize/apply-a-theme), [custom styles](https://mermaid.ai/docs/style-and-customize/create-custom-styles) and [agent skill](https://mermaid.ai/docs/guides/mermaid-api-skill); [Mermaid Studio custom themes](https://mermaidstudio.dev/docs/features/custom-themes/) and [editions](https://mermaidstudio.dev/docs/editions/); [mermaid.design export](https://mermaid.design/docs/export-and-share).
 
 ---
 
-## The Defensible Wedge
+## What Is Hard to Copy
 
-The three advantages that a well-funded first-party (Mermaid Chart) is unlikely to replicate quickly:
+Visual theme editing is no longer rare. Three things are still less common, and each one is upkeep more than invention:
 
-1. **Diagram-family parity awareness** — tracking which theming features work per family (classDef, look mode, linkStyle, subgraph style) is unglamorous maintenance work. The first-party is focused on collaboration and AI generation, not governance.
+1. **Knowing what each diagram type reads.** The app measures which colors work in each type and says when a setting does nothing.
 
-2. **LLM prompt-injectable theme artifact** — packaging a Mermaid theme as a system-prompt fragment that constrains LLM output is novel. No competitor ships this workflow end-to-end.
+2. **Keeping a theme after the first day.** The drift check compares every diagram in a repository with the team theme and can repair the ones that lost it.
 
-3. **Renderer divergence matrix** — validating theme output across GitHub, GitLab, Notion, Obsidian, Confluence, Docusaurus, Hugo, and VS Code and publishing the results is a knowledge moat. It compounds over time and is not the first-party's core product motion.
+3. **Dated evidence for each destination.** The [compatibility page](renderer-compatibility.md) says what was drawn, where and when, and which rows nobody has checked.
+
+None of this proves demand. The [promotion strategy](promotion-strategy.md) puts ten real users ahead of any launch.
 
 ---
 
@@ -108,17 +116,17 @@ The three advantages that a well-funded first-party (Mermaid Chart) is unlikely 
 
 ### Stage 2 — LLM Workflow Integration
 - MCP server and/or prompt scaffold snippets for Claude, ChatGPT, Cursor, Copilot
-- CLI lint (`mermaid-lint --theme acme.mmtheme path/`) wrapping `mmdc`
+- Shipped: `check-drift.mjs` in the agent skill checks files against a team theme
 - Connects to the skillz layer — agents load `okhp3-mermaid-theme-builder` and apply governance profiles programmatically
 - **Threshold to advance:** Integration adopted by 1+ documentation platform team or cited in 1+ Mermaid GitHub thread as the recommended AI workflow approach
 
 ### Stage 3 — Enterprise Governance Plane
 - SSO-gated central themes
 - Figma variables to Mermaid themeVariables sync
-- Git pre-commit hook + PR-bot with theme-diff previews
-- Pricing analog: Mermaid Studio's $99/yr/seat, Mermaid Chart Premium tier
+- Shipped: a pre-commit recipe in the skill README. Still open: a pull request bot with theme previews
+- Pricing analog: Mermaid Studio and Mermaid Chart paid tiers. Check current prices first
 
-**Stages 2 and 3 are deliberately out of scope for v1.0.** The "permanently out of scope" list in `docs/roadmap.md` holds for v1.0.
+**Everything else in Stages 2 and 3 is deliberately out of scope for v1.0.** The "permanently out of scope" list in `docs/roadmap.md` holds for v1.0.
 
 ---
 
@@ -134,6 +142,6 @@ The three advantages that a well-funded first-party (Mermaid Chart) is unlikely 
 
 ---
 
-## Naming Consideration
+## Naming
 
-The name "Mermaid Theme Builder" creates potential confusion with Mermaid Chart's "Theme Selector." No USPTO/WIPO trademark was found for "Mermaid" in the diagram-software class (surface search only — not a formal clearance). For portfolio/personal use this is not a current risk. For any commercial launch, a trademark clearance and a differentiated name should be evaluated. Research-suggested alternatives: "Theme Forge for Mermaid," "MermaidThemes.dev."
+The display name is an open decision for the maintainer. Whatever it is, every listing says that the project is independent and not affiliated with Mermaid, Mermaid Chart, or Mermaid.ai.

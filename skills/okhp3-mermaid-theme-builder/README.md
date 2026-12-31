@@ -6,9 +6,12 @@ Apply one visual theme to Mermaid diagrams and keep it applied. The skill runs t
 
 Copy this whole folder, not only `SKILL.md`, because the instructions call the scripts. Create the skills folder first if you do not have one.
 
+Run this from a clone of this repository:
+
 ```bash
-cp -r skills/okhp3-mermaid-theme-builder ~/.claude/skills/     # personal
-cp -r skills/okhp3-mermaid-theme-builder .claude/skills/       # one project
+mkdir -p ~/.claude/skills /path/to/your-project/.claude/skills
+cp -r skills/okhp3-mermaid-theme-builder ~/.claude/skills/                       # personal
+cp -r skills/okhp3-mermaid-theme-builder /path/to/your-project/.claude/skills/   # one project
 ```
 
 For other agents, put the folder wherever the agent reads skills, or point its instructions file at `SKILL.md`.
