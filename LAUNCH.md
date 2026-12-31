@@ -14,7 +14,7 @@ Complete every item before triggering any post.
 - [ ] `scripts/check-doc-truth.mjs` exits 0 (all four truth gates pass)
 - [ ] WCAG 2.1 AA accessibility audit passed (Task #601 resolved)
 - [ ] All Playwright E2E tests pass in CI
-- [ ] mermaid-js/mermaid community integrations PR merged or confirmed listed ([#8034](https://github.com/mermaid-js/mermaid/pull/8034))
+- [ ] mermaid-js/mermaid community integrations PR merged or confirmed listed ([#9633](https://github.com/mermaid-js/mermaid/pull/9633))
 - [ ] awesome-diagramming PR merged or confirmed listed ([demian0311/awesome-diagramming#1](https://github.com/demian0311/awesome-diagramming/pull/1))
 - [ ] agenticskills.io submission completed (see `DISTRIBUTION.md`)
 - [ ] agentskills.my submission completed (see `DISTRIBUTION.md`)
