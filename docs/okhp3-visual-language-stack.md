@@ -28,7 +28,7 @@ It is a static browser tool with no backend and no login. See [`governance-profi
 | Mermaid code from an AI assistant | Apply, then export the Prompt Scaffold so the next output arrives styled |
 | An agent that generates diagrams | The `okhp3-mermaid-theme-builder` skill, with a Governance Profile exported from the live tool |
 
-Use the `okhp3-visual-process-modeling` skill for `bpmn-beta` diagrams, or `okhp3-mermaid-bpmn` for a BPMN-informed flowchart. Use `okhp3-mermaid-theme-builder` for palettes, visual governance, and export scaffolding.
+Use the `okhp3-visual-process-modeling` skill for `process-map` diagrams, or `okhp3-mermaid-bpmn` for a BPMN-informed flowchart. Use `okhp3-mermaid-theme-builder` for palettes, visual governance, and export scaffolding.
 
 ## Skill ownership
 
