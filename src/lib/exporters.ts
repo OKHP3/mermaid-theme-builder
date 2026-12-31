@@ -302,13 +302,12 @@ export interface PortableBundleImport {
  * warnings in the same amber banner used for single imports.
  *
  * The bundle format matches `palettesToBundleJson` output:
- * ```json
- * {
- *   "type": "mtb-palette-bundle",
- *   "schemaVersion": 1,
- *   "palettes": [ { "type": "mtb-palette", ... }, ... ]
- * }
- * ```
+ *
+ *     {
+ *       "type": "mtb-palette-bundle",
+ *       "schemaVersion": 1,
+ *       "palettes": [ { "type": "mtb-palette", ... }, ... ]
+ *     }
  */
 export function parsePaletteBundle(json: string): PortableBundleImport | PortablePaletteError {
   try {
@@ -317,10 +316,10 @@ export function parsePaletteBundle(json: string): PortableBundleImport | Portabl
       return { ok: false, error: "Not a JSON object." };
     }
     if (data.type !== "mtb-palette-bundle") {
-      return { ok: false, error: "Missing or wrong `type` field — expected `mtb-palette-bundle`." };
+      return { ok: false, error: "Missing or wrong 'type' field — expected 'mtb-palette-bundle'." };
     }
     if (!Array.isArray(data.palettes) || data.palettes.length === 0) {
-      return { ok: false, error: "Missing or empty `palettes` array." };
+      return { ok: false, error: "Missing or empty 'palettes' array." };
     }
     const results: PortablePaletteImport[] = [];
     for (let i = 0; i < data.palettes.length; i++) {
@@ -344,7 +343,7 @@ export function parsePortablePalette(json: string): PortablePaletteImport | Port
       return { ok: false, error: "Not a JSON object." };
     }
     if (data.type !== "mtb-palette") {
-      return { ok: false, error: "Missing or wrong `type` field — expected `mtb-palette`." };
+      return { ok: false, error: "Missing or wrong 'type' field — expected 'mtb-palette'." };
     }
     // Legacy exports without this field are accepted, but an explicitly
     // supplied version must match the portable palette format we understand.
@@ -352,7 +351,7 @@ export function parsePortablePalette(json: string): PortablePaletteImport | Port
       return { ok: false, error: "Unsupported schemaVersion — expected 1." };
     }
     if (!Array.isArray(data.colors) || data.colors.length === 0) {
-      return { ok: false, error: "Missing or empty `colors` array." };
+      return { ok: false, error: "Missing or empty 'colors' array." };
     }
     // Validate top-level string fields — reject when present with the wrong type,
     // but allow absent (undefined) values and substitute a safe default.
