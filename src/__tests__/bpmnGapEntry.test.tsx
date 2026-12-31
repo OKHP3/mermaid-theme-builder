@@ -14,7 +14,7 @@ describe("BPMN 2.0 entry in the diagram inventory", () => {
     const link = screen.getByRole("link", { name: "Open BPMN for Mermaid" });
     expect(link.getAttribute("href")).toBe("https://okhp3.github.io/mermaid-diagram-bpmn/");
     expect(screen.getByText(/Theme Builder leaves those diagrams as they are/)).toBeTruthy();
-    expect(screen.queryByText(/not implementable in Mermaid/)).toBeNull();
+    expect(screen.queryByText(/not implementable in Mermaid/i)).toBeNull();
   });
 
   it("keeps the general heading for a notation Mermaid can't draw", () => {

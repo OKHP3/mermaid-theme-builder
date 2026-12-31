@@ -436,7 +436,7 @@ export function DiagramInventory({
                     {filteredGaps.length} entries
                   </span>
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-400/20">
-                    Not implementable in Mermaid
+                    Not built into Mermaid
                   </span>
                 </div>
                 <div className="border border-border rounded-lg overflow-hidden">
