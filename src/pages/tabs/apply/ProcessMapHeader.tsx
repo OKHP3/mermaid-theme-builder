@@ -19,12 +19,8 @@ export function ProcessMapHeader({ code, options, onShowToast }: ProcessMapHeade
 
   const page = isDarkColor(declaredCanvas(options.palette.colors) ?? "#ffffff") ? "dark" : "light";
   const copy = async () => {
-    try {
-      await writeToClipboard(header);
-      onShowToast("Header copied.");
-    } catch {
-      onShowToast("Copy failed. Select the header and copy it.");
-    }
+    const copied = await writeToClipboard(header);
+    onShowToast(copied ? "Header copied." : "Copy failed. Select the header and copy it.");
   };
 
   return (
