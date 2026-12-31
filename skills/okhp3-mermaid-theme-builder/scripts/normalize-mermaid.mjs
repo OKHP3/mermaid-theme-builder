@@ -4,12 +4,10 @@
  * Usage: node scripts/normalize-mermaid.mjs <file>
  */
 
-import { readFileSync } from "node:fs";
-import { isMain } from "./lib/cli.mjs";
-import { dedent, findDiagrams, splitLines } from "./lib/markdown.mjs";
+import { isMain, readText, runScript } from "./lib/cli.mjs";
+import { dedent, findFences, splitLines } from "./lib/markdown.mjs";
 import { DIAGRAM_CAPABILITIES } from "./lib/theme-core.mjs";
 
-const UNLABELLED_FENCE = /(?:^|\n)[ \t]*(```|~~~)[ \t]*\n([\s\S]*?)\n[ \t]*\1/;
 // What may follow the keyword on a declaration line. Prose goes on differently.
 const DECLARATION_TAIL =
   /^(?:\s*(?:TD|TB|BT|LR|RL|title\b.*|showData\b.*|horizontal|vertical))?\s*:?\s*;?$/;
@@ -24,6 +22,16 @@ function startsDiagram(line) {
   });
 }
 
+/** The line where a diagram starts, its front matter included, or -1. */
+function findStart(text) {
+  const lines = text.split("\n").map((line) => line.trim());
+  return lines.findIndex(
+    (line, i) =>
+      startsDiagram(line) ||
+      (line === "---" && /^(?:title|config|displayMode):/.test(lines[i + 1] ?? ""))
+  );
+}
+
 /**
  * @param {string} input - Raw input, possibly wrapped in fences or prose
  * @returns {string} Clean Mermaid code, settings included
@@ -33,23 +41,21 @@ export function normalizeMermaid(input) {
   const code = input.replace(/\r\n?/g, "\n").trim();
 
   const lines = splitLines(code);
-  const [block] = findDiagrams(lines);
-  if (block) {
-    return lines
-      .slice(block.start, block.end)
-      .map(({ text }) => dedent(text, block.lead))
+  const fences = findFences(lines).map((fence) => ({
+    ...fence,
+    text: lines
+      .slice(fence.start, fence.end)
+      .map(({ text }) => dedent(text, fence.lead))
       .join("\n")
-      .trim();
-  }
-  const unlabelled = code.match(UNLABELLED_FENCE);
-  if (unlabelled) return unlabelled[2].trim();
+      .trim(),
+  }));
+  const fence =
+    fences.find(({ mermaid }) => mermaid) ??
+    fences.find(({ text }) => findStart(text) === 0) ??
+    (findStart(code) === -1 ? fences.find(({ label }) => !label) : undefined);
+  if (fence) return fence.text;
 
-  const trimmed = code.split("\n").map((line) => line.trim());
-  const start = trimmed.findIndex(
-    (line, i) =>
-      startsDiagram(line) ||
-      (line === "---" && /^(?:title|config|displayMode):/.test(trimmed[i + 1]))
-  );
+  const start = findStart(code);
   return start > 0 ? code.split("\n").slice(start).join("\n").trim() : code;
 }
 
@@ -59,5 +65,5 @@ if (isMain(import.meta.url)) {
     console.error("Usage: node normalize-mermaid.mjs <file>");
     process.exit(2);
   }
-  console.log(normalizeMermaid(readFileSync(file, "utf8")));
+  runScript(() => console.log(normalizeMermaid(readText(file))));
 }

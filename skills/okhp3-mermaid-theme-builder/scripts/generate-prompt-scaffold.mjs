@@ -1,17 +1,16 @@
 /**
  * generate-prompt-scaffold.mjs
  * Write a prompt scaffold that asks a model for consistently themed Mermaid.
- * Usage: node scripts/generate-prompt-scaffold.mjs <theme id> [renderer] [A|B|C]
+ * Usage: node scripts/generate-prompt-scaffold.mjs <theme id or .theme.json> [renderer] [A|B|C]
  */
 
-import { isMain } from "./lib/cli.mjs";
+import { isMain, runScript, UsageError } from "./lib/cli.mjs";
 import {
   generatePromptScaffoldWithFormat,
   generateThemedCode,
   rendererToScaffoldSection,
-  RENDERER_PROFILES,
 } from "./lib/theme-core.mjs";
-import { exportOptions, toTheme } from "./lib/theme.mjs";
+import { exportOptions, hostProfile, loadTheme, toTheme } from "./lib/theme.mjs";
 
 /**
  * @param {Object|string} palette - Palette ID, palette with themeVariables, or app theme
@@ -24,9 +23,11 @@ import { exportOptions, toTheme } from "./lib/theme.mjs";
  */
 export function generatePromptScaffold(palette, options = {}) {
   const { targetModel, targetRenderer, format = "C", family = "flowchart" } = options;
+  if (!["A", "B", "C"].includes(format)) {
+    throw new UsageError('Unknown format "' + format + '". Use A, B or C');
+  }
   const theme = toTheme(palette, "generatePromptScaffold");
-  const id = targetModel ?? targetRenderer;
-  const renderer = RENDERER_PROFILES.find((entry) => entry.id === id);
+  const renderer = hostProfile(theme, targetModel ?? targetRenderer);
   const settings = exportOptions(theme, family, { renderer: renderer?.id });
 
   if (format === "C") {
@@ -51,11 +52,15 @@ ${directive}
 ${notes}`;
 }
 
-if (isMain(import.meta.url)) {
+function main() {
   const [palette, renderer, format] = process.argv.slice(2);
   if (!palette) {
-    console.error("Usage: node generate-prompt-scaffold.mjs <theme id> [renderer] [A|B|C]");
-    process.exit(2);
+    throw new UsageError(
+      "Usage: node generate-prompt-scaffold.mjs <theme id or .theme.json> [renderer] [A|B|C]"
+    );
   }
-  console.log(generatePromptScaffold(palette, { targetRenderer: renderer, format }));
+  const options = { targetRenderer: renderer, format: format?.toUpperCase() };
+  console.log(generatePromptScaffold(loadTheme(palette), options));
 }
+
+if (isMain(import.meta.url)) runScript(main);

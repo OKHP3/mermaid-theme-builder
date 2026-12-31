@@ -61,7 +61,7 @@
     "supportsCustomFonts": "partial",
     "lookSupport": ["classic"],
     "riskLevel": "medium",
-    "recommendedMode": "formatB",
+    "recommendedMode": "formatA",
     "notes": "Since version 1.15, Obsidian draws Mermaid code with Pele, its own renderer, which follows Mermaid 12.1 syntax. Pele takes colors from CSS variables. From a diagram's theme it reads only the series colors: pie slices, Git branches, the color scale, Venn sets and XY chart series. Node, line and text colors follow the Obsidian theme."
   },
   {
