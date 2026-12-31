@@ -36,12 +36,13 @@ vi.mock("@/components/PaletteSelectorBar", () => ({
 }));
 
 vi.mock("@/lib/clipboard", () => ({
-  writeToClipboard: vi.fn().mockResolvedValue(undefined),
+  writeToClipboard: vi.fn().mockResolvedValue(true),
 }));
 
 import { render, screen, cleanup } from "@testing-library/react";
 import { fireEvent } from "@testing-library/dom";
 import { createElement, act } from "react";
+import { writeToClipboard } from "@/lib/clipboard";
 import { ApplyTab } from "@/pages/tabs/ApplyTab";
 import { ExportToolbar } from "@/pages/tabs/apply/ExportToolbar";
 import { BRAND_PALETTES } from "@/lib/palettes";
@@ -445,5 +446,22 @@ describe("ExportToolbar — Preview copy flash", () => {
     );
 
     expect(screen.getByRole("button", { name: "Copy export code from preview" })).toBeTruthy();
+  });
+});
+
+describe("ApplyTab Copy code button", () => {
+  it.each([
+    [true, "Styled code copied."],
+    [false, "Copy failed. Use Download to save the styled code."],
+  ])("reports the result when the copy returns %s", async (copied, message) => {
+    vi.mocked(writeToClipboard).mockResolvedValueOnce(copied);
+    const onShowToast = vi.fn();
+    render(
+      createElement(ApplyTab, { ...BASE_PROPS, inputCode: "flowchart LR\nA-->B", onShowToast })
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Copy code" }));
+    });
+    expect(onShowToast).toHaveBeenCalledExactlyOnceWith(message);
   });
 });

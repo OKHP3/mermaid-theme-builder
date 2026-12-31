@@ -86,6 +86,26 @@ const at =
 /** The ink that reads on any page reaches 4.35:1 on white. This leaves a fill a little color. */
 const ON_ANY_PAGE = 4;
 
+/** Mermaid writes the name of a Gantt task with a `click` line in this color, in every theme. */
+const LINK_INK = "#003163";
+type TaskState = "task" | "active" | "done" | "crit";
+
+/** The kinds of Gantt bar that hold at least one linked task. */
+function linkedBars(diagram: string): Set<TaskState> {
+  const linked = new Set(
+    [...diagram.matchAll(/^[^\S\n]*click[^\S\n]+(\S+)/gim)].flatMap(([, ids]) => ids.split(","))
+  );
+  const bars = new Set<TaskState>();
+  if (linked.size === 0) return bars;
+  for (const [, data] of diagram.matchAll(/^[^:\n]*:(.*)$/gm)) {
+    const parts = data.split(",").map((part) => part.trim());
+    if (!parts.some((part) => linked.has(part))) continue;
+    const state = (["active", "done", "crit"] as const).find((tag) => parts.includes(tag));
+    bars.add(state ?? "task");
+  }
+  return bars;
+}
+
 /** Figures, databases and other icons in a sequence diagram have their names on the page. */
 const NAMES_ON_PAGE = /^\s*(?:create\s+)?(?:actor\s|participant\s[^\n]*@\{)/im;
 
@@ -133,8 +153,8 @@ function paletteRoles(palette: Palette, anyPage = false) {
   /** A fill that `ink` can be read on. */
   const fit = (fill: string, ink = body) => adjustForContrast(fill, ink);
   /** A fill for the ink that reads on any page. It stays pale or dark, whichever it was. */
-  const carry = (fill: string) =>
-    adjustForContrast(fill, pageText, ON_ANY_PAGE, isDarkColor(fill) ? 0 : 1);
+  const carry = (fill: string, ink = pageText) =>
+    adjustForContrast(fill, ink, ON_ANY_PAGE, isDarkColor(fill) ? 0 : 1);
   const nodeText = on(mainBkg, find("textColor") ?? primaryText);
   /** Every second row of a table, where the text is the same as in the first. */
   const stripe = fit(tertiary, nodeText);
@@ -302,14 +322,14 @@ const WIDEST_HOLE = 0.9;
  * True when `legendPosition: center` writes the legend on the slices. In a donut it starts in the
  * hole, where the page shows.
  */
-function isLegendOnSlices({ pie }: SettingMap): boolean {
+export function isLegendOnSlices({ pie }: SettingMap): boolean {
   if (!isSettingMap(pie) || pie.legendPosition !== "center") return false;
   const hole = Number(pie.donutHole ?? 0);
   return !(hole > 0 && hole <= WIDEST_HOLE);
 }
 
 /** The first version that reads `legendPosition`. Older ones write the legend beside the pie. */
-const FIRST_CENTERED_LEGEND = "11.16.0";
+export const FIRST_CENTERED_LEGEND = "11.16.0";
 
 /** Inks for a pie, and its slices where one ink has to serve both them and the page. */
 function pieInks(p: Roles, config: SettingMap, target: MermaidConfigTarget, version?: string) {
@@ -414,19 +434,28 @@ function overlay(p: Roles, family: DiagramFamily, diagram: string, pie: () => Pi
         !p.anyPage && [background, ...overPage].some((fill) => !passesContrast(onBands, fill));
       const sections = split ? bands.map(() => background) : bands;
       const outside = split ? title : onBands;
-      const [taskInk, task] = sharedInk(p, { taskBkgColor: p.primary });
+      // A linked name is dark blue, so its bar has to be pale.
+      const linked = linkedBars(diagram);
+      const bar = (state: TaskState, fill: string) =>
+        linked.has(state) ? adjustForContrast(fill, LINK_INK, undefined, 1) : fill;
+      const [taskInk, task] = sharedInk(p, { taskBkgColor: bar("task", p.primary) });
       // Active and done tasks share one ink, which also writes the label beside a short active bar.
-      const stateFills = [p.secondary, p.tertiary];
+      const stateFills = [bar("active", p.secondary), bar("done", p.tertiary)];
       const surfaces = [...stateFills, background];
+      // On a dark page, a pale bar leaves no ink that is ideal in both places.
+      const isBetween =
+        !p.anyPage && isDarkColor(background) && (linked.has("active") || linked.has("done"));
       const stateInk = p.anyPage
         ? pageText
-        : ([outside, p.shared(stateFills)].find((ink) =>
-            surfaces.every((fill) => passesContrast(ink, fill))
-          ) ?? body);
+        : isBetween
+          ? p.between(outside, "#ffffff")
+          : ([outside, p.shared(stateFills)].find((ink) =>
+              surfaces.every((fill) => passesContrast(ink, fill))
+            ) ?? body);
       const [active, done] = stateFills.map((fill) =>
-        p.anyPage ? p.carry(fill) : p.fit(fill, stateInk)
+        p.anyPage || isBetween ? p.carry(fill, stateInk) : p.fit(fill, stateInk)
       );
-      const crit = "#dc2626";
+      const crit = bar("crit", "#dc2626");
       return {
         sectionBkgColor: sections[0],
         altSectionBkgColor: sections[1],
@@ -602,6 +631,9 @@ function overlay(p: Roles, family: DiagramFamily, diagram: string, pie: () => Pi
         ...borders,
         ...kinds,
         c4ElementTextColor: ink,
+        // For a fill that the author chose or that Mermaid mixed. It takes the ink that reads better.
+        // The first ink is the theme's own, so a fill in the middle can stay a little below AA.
+        c4ElementAltTextColor: isDarkColor(ink) ? "#ffffff" : "#000000",
         c4RelationColor: lineColor,
         c4TitleColor: title,
         c4BoundaryColor: p.anyPage ? inkForAnyPage(lineColor) : p.accent(lineColor),
@@ -645,6 +677,8 @@ function overlay(p: Roles, family: DiagramFamily, diagram: string, pie: () => Pi
         ...slots("cScaleLeafLabel", 12, () => body),
         treemapSectionFillOpacity: "1",
         treemapLeafFillOpacity: "1",
+        // Leaves outside a section have no fill of their own.
+        treemapLeafLabelColor: pageText,
         treemapTitleColor: title,
       };
 
@@ -951,6 +985,11 @@ export function familyThemeOverlay(
     ...overlay(p, family, diagram, () => pieInks(p, config, target, version)),
     ...(target !== "mermaid-13" && olderNames(p, family)),
   };
+}
+
+/** The type name on a folded diagram block, which Mermaid writes in the color of a faint line. */
+export function foldedLabelColor(palette: Palette, target: MermaidConfigTarget): string {
+  return paletteRoles(palette, target === "legacy").pageText;
 }
 
 /** What the Neo look paints in other places than Classic. `isNeoTheme` is for Mermaid 13. */

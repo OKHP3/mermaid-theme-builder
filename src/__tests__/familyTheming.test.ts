@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
 import { CONTRAST_AA_NORMAL, DARK_PAGE, LIGHT_PAGE, contrastRatioOf } from "@/lib/contrast";
-import { getRendererById } from "@/data/renderer-parity";
+import { getRendererById, RENDERER_PROFILES } from "@/data/renderer-parity";
 import type { DiagramFamily } from "@/lib/detector";
 import { familyThemeOverlay, olderC4Colors } from "@/lib/family-theming";
 import { BUILTIN_PALETTES, type Palette } from "@/lib/palettes";
@@ -153,6 +153,58 @@ describe("text outside the shapes", () => {
   });
 });
 
+describe("a Gantt task with a link", () => {
+  const LINK_INK = "#003163"; // Fixed in Mermaid.
+  const gantt = (tag: string, link: string) =>
+    `gantt\n  section S\n  One :${tag}a1, 2026-01-01, 9d\n  Two :b1, after a1, 9d\n${link}`;
+  const BARS = { "": "task", "active, ": "activeTask", "done, ": "doneTask", "crit, ": "crit" };
+
+  it.each(BUILTIN_PALETTES)("has a bar that carries Mermaid's link color: $name", (theme) => {
+    for (const target of ["mermaid-13", "any-version", "legacy"] as const) {
+      for (const [tag, bar] of Object.entries(BARS)) {
+        const colors = familyThemeOverlay(
+          theme,
+          "gantt",
+          target,
+          gantt(tag, "  click a1 call f()")
+        );
+        const fill = colors[`${bar}BkgColor`] as string;
+        expect(contrastRatioOf(LINK_INK, fill), bar).toBeGreaterThanOrEqual(CONTRAST_AA_NORMAL);
+        const ink = { task: "taskTextColor", crit: "critTextColor" }[bar] ?? "taskTextDarkColor";
+        expect(contrastRatioOf(colors[ink] as string, fill), ink).toBeGreaterThan(3.99);
+      }
+    }
+  });
+
+  it("leaves the bars alone when no task has a link", () => {
+    const plain = familyThemeOverlay(palette, "gantt");
+    expect(familyThemeOverlay(palette, "gantt", "legacy", gantt("", ""))).toEqual(plain);
+    expect(
+      familyThemeOverlay(palette, "gantt", "legacy", gantt("", '  click zz href "https://a.b"'))
+    ).toEqual(plain);
+  });
+});
+
+it.each(BUILTIN_PALETTES)("writes a leaf without a section in the page's ink: $name", (theme) => {
+  const page = theme.colors.find(({ key }) => key === "background")!.value;
+  const ink = familyThemeOverlay(theme, "treemap", "mermaid-13").treemapLeafLabelColor as string;
+  expect(contrastRatioOf(ink, page)).toBeGreaterThanOrEqual(CONTRAST_AA_NORMAL);
+});
+
+it("gives C4 a dark and a light ink, for fills that the author chose", () => {
+  for (const theme of BUILTIN_PALETTES) {
+    const { c4ElementTextColor, c4ElementAltTextColor } = familyThemeOverlay(theme, "c4Diagram");
+    for (const fill of ["#fde68a", "#1e3a5f"]) {
+      const best = Math.max(
+        ...[c4ElementTextColor, c4ElementAltTextColor].map((ink) =>
+          contrastRatioOf(ink as string, fill)!
+        )
+      );
+      expect(best, `${theme.id} ${fill}`).toBeGreaterThanOrEqual(CONTRAST_AA_NORMAL);
+    }
+  }
+});
+
 describe("a centered pie legend", () => {
   const pie = (settings: string) =>
     `---\nconfig:\n  pie:\n${settings}\n---\npie\n  "Dogs": 3\n  "Cats": 1`;
@@ -221,12 +273,20 @@ describe("a centered pie legend", () => {
   );
 
   it.each(BUILTIN_PALETTES)("follows the version that a named host runs: $name", (theme) => {
-    readsOnSlices(colorsOf(theme, CENTERED, { rendererTarget: "github" }), CONTRAST_AA_NORMAL);
+    for (const rendererTarget of ["github", "notion", "m365-loop"]) {
+      readsOnSlices(colorsOf(theme, CENTERED, { rendererTarget }), CONTRAST_AA_NORMAL);
+    }
     const beside = colorsOf(theme, pie("    legendPosition: right"), { rendererTarget: "github" });
-    for (const rendererTarget of ["confluence", "notion", "m365-loop"]) {
-      expect(getRendererById(rendererTarget)?.mermaidVersion, rendererTarget).toBeUndefined();
-      const { pieLegendTextColor } = colorsOf(theme, CENTERED, { rendererTarget });
-      expect(pieLegendTextColor, rendererTarget).toBe(beside.pieLegendTextColor);
+    expect(getRendererById("confluence")?.mermaidVersion).toBeUndefined();
+    const { pieLegendTextColor } = colorsOf(theme, CENTERED, { rendererTarget: "confluence" });
+    expect(pieLegendTextColor).toBe(beside.pieLegendTextColor);
+  });
+
+  // The preview always runs the bundled Mermaid, which writes this legend on the slices.
+  it.each(BUILTIN_PALETTES)("reads in the preview for every host: $name", (theme) => {
+    for (const { id } of RENDERER_PROFILES) {
+      const colors = colorsOf(theme, CENTERED, { rendererTarget: id, forPreview: true });
+      readsOnSlices(colors, CONTRAST_AA_NORMAL);
     }
   });
 });

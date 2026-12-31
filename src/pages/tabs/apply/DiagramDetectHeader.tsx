@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
+import { useMenuKeyboard } from "@/hooks/useMenuKeyboard";
 import { DIAGRAM_CAPABILITIES, type DiagramFamily } from "@/data/mermaid-capabilities";
 import { RENDERER_PROFILES, type RendererProfile } from "@/data/renderer-parity";
 import type { DetectionResult } from "@/lib/detector";
@@ -19,6 +20,9 @@ interface DiagramDetectHeaderProps {
   showSyntaxTipButton?: boolean;
   onResetSyntaxHints?: () => void;
 }
+
+/** Size in pixels. The position needs it before the menu is drawn. */
+const FAMILY_MENU = { width: 220, height: 320 };
 
 export function DiagramDetectHeader({
   detection,
@@ -46,16 +50,7 @@ export function DiagramDetectHeader({
   }[look];
   const [showFamilyMenu, setShowFamilyMenu] = useState(false);
   const [familyMenuPos, setFamilyMenuPos] = useState({ top: 0, left: 0 });
-  const familyBtnRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!showFamilyMenu) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowFamilyMenu(false);
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [showFamilyMenu]);
+  const familyMenu = useMenuKeyboard(showFamilyMenu, setShowFamilyMenu);
 
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-b border-border bg-card/20 px-3 pb-3 print-hide">
@@ -66,13 +61,22 @@ export function DiagramDetectHeader({
         </span>
         <div className="relative">
           <button
-            ref={familyBtnRef}
+            ref={familyMenu.triggerRef}
             type="button"
             onClick={() => {
-              const rect = familyBtnRef.current?.getBoundingClientRect();
-              if (rect) setFamilyMenuPos({ top: rect.bottom + 4, left: rect.left });
+              const rect = familyMenu.triggerRef.current?.getBoundingClientRect();
+              if (rect) {
+                // Stay on screen when the button sits low or far to the right.
+                const lowest = window.innerHeight - FAMILY_MENU.height - 8;
+                const rightmost = window.innerWidth - FAMILY_MENU.width - 8;
+                setFamilyMenuPos({
+                  top: Math.max(8, Math.min(rect.bottom + 4, lowest)),
+                  left: Math.max(8, Math.min(rect.left, rightmost)),
+                });
+              }
               setShowFamilyMenu((v) => !v);
             }}
+            onKeyDown={familyMenu.onTriggerKeyDown}
             aria-haspopup="menu"
             aria-expanded={showFamilyMenu}
             title={
@@ -105,23 +109,27 @@ export function DiagramDetectHeader({
           </button>
           {showFamilyMenu && (
             <>
+              <div className="fixed inset-0 z-30" onClick={familyMenu.close} aria-hidden="true" />
               <div
-                className="fixed inset-0 z-30"
-                onClick={() => setShowFamilyMenu(false)}
-                aria-hidden="true"
-              />
-              <div
-                style={{ top: familyMenuPos.top, left: familyMenuPos.left }}
-                className="fixed z-40 min-w-[200px] max-h-[320px] overflow-auto rounded-md border border-border bg-popover shadow-lg py-1"
+                ref={familyMenu.menuRef}
+                onKeyDown={familyMenu.onMenuKeyDown}
+                style={{
+                  ...familyMenuPos,
+                  width: FAMILY_MENU.width,
+                  maxHeight: `min(${FAMILY_MENU.height}px, calc(100dvh - 16px))`,
+                }}
+                className="fixed z-40 overflow-auto rounded-md border border-border bg-popover shadow-lg py-1"
                 role="menu"
                 aria-label="Override diagram family"
               >
                 <button
+                  type="button"
                   role="menuitemradio"
+                  tabIndex={-1}
                   aria-checked={!familyOverride}
                   onClick={() => {
                     onFamilyOverrideChange(null);
-                    setShowFamilyMenu(false);
+                    familyMenu.close();
                   }}
                   className={`w-full text-left px-3 py-1.5 text-xs hover:bg-muted transition-colors flex items-center justify-between gap-2 ${
                     !familyOverride ? "font-medium text-foreground" : "text-muted-foreground"
@@ -138,11 +146,13 @@ export function DiagramDetectHeader({
                   return (
                     <button
                       key={cap.id}
+                      type="button"
                       role="menuitemradio"
+                      tabIndex={-1}
                       aria-checked={active}
                       onClick={() => {
                         onFamilyOverrideChange(cap.id);
-                        setShowFamilyMenu(false);
+                        familyMenu.close();
                       }}
                       className={`w-full text-left px-3 py-1.5 text-xs hover:bg-muted transition-colors ${
                         active ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground"

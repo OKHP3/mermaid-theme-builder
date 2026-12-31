@@ -6,6 +6,7 @@ import {
   settingToJson,
 } from "./author-settings";
 import { styleStatements } from "./class-def-edits";
+import { bpmnPluginNote, bpmnPluginWord } from "./bpmn-plugin";
 import { detectDiagram } from "./detector";
 import { readYamlEntry } from "./settings-reader";
 
@@ -128,6 +129,8 @@ export function separateStyle(source: string) {
     return unchanged("This diagram exceeds the 500,000 character limit.");
   if (/^[ \t]*(?:```|~~~)/m.test(source))
     return unchanged("Paste one Mermaid diagram without Markdown fences.");
+  const word = bpmnPluginWord(source);
+  if (word) return unchanged(bpmnPluginNote(word));
   const { family } = detectDiagram(source);
   if (family === "unknown") return unchanged("Use a recognized Mermaid diagram.");
   if (readDiagramSource(source).settings.unreadable)

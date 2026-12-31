@@ -2,9 +2,30 @@
 
 Theme Builder's palettes were applied to 6,432 diagrams found in the reviewed repositories. Most were readable. Two problems came from Theme Builder's own color choices.
 
-**Update, December 30, 2026:** F10 and F11 are fixed in the theme engine. The rest of this page records the state before the fix.
+**Update, December 30, 2026:** F10 and F11 are fixed in the theme engine. The status table below covers every finding. The rest of this page records the state before the fixes.
 
 This continues the [December 30 gap check](theme-builder-palettes-already-color-native-bpmn-diagrams.md), and the finding numbers follow on from it. The raw counts and the smallest failing diagrams are in [corpus-theme-check.json](corpus-theme-check.json).
+
+## Status on December 31, 2026
+
+Every finding except F17 was checked again against the current code. Themed code was generated for the same 6,432 diagrams, before and after, in four palettes. It changed for 416 of them, and those were drawn both ways. No diagram stopped drawing.
+
+In code for GitHub on a white page, 19 diagrams have a few more labels just under 4.5:1, at about 4.3:1. That is the price of one color for light and dark pages.
+
+| ID | Status |
+|---|---|
+| F10, F11 | Fixed in the theme engine |
+| F12 | Fixed for names inside a bar. A name beside a short bar keeps Mermaid's dark blue unless the task is done, so it stays hard to read on a dark page |
+| F13 | Fixed. Labels in every embedded type reach 4.5:1 on the theme's own page, except the `?` of an unknown architecture icon at 4.42:1. Code for a named host whose outer diagram has a title is the other exception. See [legibility](../legibility.md) |
+| F14 | Fixed for the type label. The block's title keeps the node text color, which can fail on a page that isn't the theme's |
+| F15 | Open. A line's point label can cross a bar, and no theme variable colors it apart from the line. It affects 4 of the 111 XY charts |
+| F16 | Fixed for both fixtures |
+| F17 | Not checked again |
+| F18 | It has happened. From 0.4.0 the plugin's first word is `process-map` |
+| F19, F20 | Fixed in `mermaid-diagram-bpmn` |
+| F21 | Open. Only 3 of the links need a fix. Two point to a missing license file, one to a missing skill. The rest are in archived files or are placeholders in templates |
+
+One problem is new and open, in the BPMN plugin. In versions 0.2.0 to 0.4.0, the outlines of pools and lanes stay below 3:1 in Ocean Depth, Forest Sage, Slate Ember and Violet Mist, at 1.48 to 1.57. The plugin's repository has a fix that is not released yet.
 
 ## What was run
 

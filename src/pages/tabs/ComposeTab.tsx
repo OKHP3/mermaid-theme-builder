@@ -1,3 +1,4 @@
+import { describeLongLine, findLongLine, getRendererById } from "@/data/renderer-parity";
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
 import type { Palette, ThemeColor } from "@/lib/palettes";
 import { BRAND_PALETTES, UTILITY_PALETTES, paletteColor } from "@/lib/palettes";
@@ -488,9 +489,12 @@ export function ComposeTab({
     });
     const text = generateMarkdownExport(portableCode, selectedPalette, exportOptions);
     await writeToClipboard(text);
+    const host = getRendererById(rendererTarget);
+    const longLine = findLongLine(host, portableCode);
+    if (host && longLine) onShowToast(`Copied, but ${describeLongLine(host, longLine)}`);
     setCopiedBootstrap(true);
     setTimeout(() => setCopiedBootstrap(false), 2000);
-  }, [sampleEntry, selectedPalette, exportOptions]);
+  }, [sampleEntry, selectedPalette, exportOptions, rendererTarget, onShowToast]);
 
   const handleScaffoldCopy = useCallback(
     async (format: ScaffoldFormat) => {
@@ -1326,7 +1330,7 @@ export function ComposeTab({
                         )}
                         {hasFontFamilyInjectionChars(tier.fontFamily) && (
                           <p className="text-[9px] text-destructive leading-snug mt-0.5">
-                            Contains ; &#123; or &#125; — stripped on export
+                            Characters such as ; &#123; or &lt; are stripped on export
                           </p>
                         )}
                       </div>
@@ -1868,7 +1872,7 @@ export function ComposeTab({
                 setShowWorkingSource(selectWorkingSource);
                 if (!selectWorkingSource) handleSampleIdChange(id);
               }}
-              className="text-xs text-muted-foreground bg-transparent border-0 outline-none cursor-pointer min-w-0 truncate flex-1"
+              className="text-xs text-muted-foreground bg-transparent border-0 cursor-pointer min-w-0 truncate flex-1"
               aria-label="Preview diagram"
             >
               {workingSource !== undefined && (

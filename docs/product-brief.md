@@ -1,9 +1,9 @@
-# Product Brief: Mermaid Theme Builder v0.16.1
+# Product Brief: Mermaid Theme Builder v0.17.0
 
 **Project:** Mermaid Theme Builder
 **Owner:** Jamie Hill / OverKill Hill P³
 **Status:** Active. `main` deploys to GitHub Pages. Release tags are made separately
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-31
 
 ---
 
@@ -15,7 +15,7 @@ Jamie Hill started Mermaid Theme Builder after noticing how often a request for 
 
 The design borrows from the separation of HTML and CSS. Keep a diagram as Mermaid text, maintain its visual choices independently, and bring them together for preview or publication. The Builder is an independent fan project made in appreciation of Knut, Andrew and the Mermaid team. Mermaid supplies the notation and renderer. The Builder helps authors choose, inspect and reuse a visual style.
 
-The app has no accounts and sends no diagram content anywhere. The hosted site records anonymous pageviews with Plausible.
+The app has no accounts. The app sends no diagram content on its own. If you choose to open a diagram in Mermaid Live, its code goes to mermaid.live in the link. The hosted site records anonymous pageviews with Plausible.
 
 **Stack context:** Mermaid Theme Builder is the visual governance layer in the OKHP³ Visual Language Stack. The [family map](https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map) shows its sibling projects and what each one owns.
 
@@ -91,10 +91,10 @@ See `docs/governance-profiles.md` for the full lifecycle mode definitions.
 
 Mermaid Theme Builder includes a full Diagram Inventory accessible from the Reference tab. The registry answers four questions for every tracked diagram type:
 
-1. **Does Mermaid support it?:** Support Status: Native, Partial, Emulatable, Gap, or External
-2. **How safely can Theme Builder theme it?:** Theme Confidence: High, Medium, Generic Only, Low, or N/A
+1. **Does Mermaid support it?:** Support Status: Native, Emulatable, Gap, or External
+2. **How safely can Theme Builder theme it?:** Theme Confidence: High, Medium, or N/A
 3. **Is the notation formally compliant?:** Notation Compliance: Mermaid-native, Approximation only, Not supported, or External tool recommended
-4. **What example should I start from?:** Each entry links to the OverKill Mermaid Example Pack
+4. **What example should I start from?:** Each Mermaid family names an example from the OverKill Mermaid Example Pack
 
 ### Mermaid families tracked (35)
 Flowchart, Sequence, Class, State, ER, Journey, Gantt, Pie, Quadrant, Requirement, Git Graph, C4, Mindmap, Timeline, ZenUML, Sankey, XY Chart, Block, Packet, Kanban, Architecture, Radar, Treemap, Venn, Ishikawa, Wardley, Tree View, Event Modeling, Cynefin, Railroad, Swimlane, Use Case, Agentflow, JSON and YAML, Mermaid Version.
@@ -106,21 +106,13 @@ BPMN 2.0, ArchiMate, SysML, Value Stream Map, Service Blueprint, OKR Alignment M
 
 Gaps are tracked for honest reference only. **Mermaid Theme Builder does not implement unsupported formal notations.** BPMN 2.0 is a high-leverage gap but outside V1 implementation scope. Full new Mermaid diagram type creation is a separate upstream contribution lane. For BPMN-like process diagrams, see the BPMN for Mermaid sibling project.
 
-### Style strategy summary
-
-| Strategy | Meaning |
-|---|---|
-| **Full** | All themeVariables apply reliably |
-| **Partial** | Most apply; some colors are managed internally |
-| **Limited** | Background/text apply; diagram-specific colors do not |
-
 ---
 
 ## Attribution model
 
 - Metadata comments are included by default in all exports
 - An optional attribution badge node can be injected into flowchart diagrams only
-- All exports include a non-affiliation disclaimer
+- The Markdown export says that this is a personal OverKill Hill P³ project
 
 ---
 
@@ -132,7 +124,7 @@ Gaps are tracked for honest reference only. **Mermaid Theme Builder does not imp
 
 ## Success criteria (v0.5.0 — completed)
 
-- [x] Full BFS/employer brand firewall in place
+- [x] Full employer brand firewall in place
 - [x] Three OKHP3 brand presets with accurate colors
 - [x] 27-type capability registry (10 gap entries)
 - [x] Capability note shown for non-full diagram types

@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mapLimit, stableVersion, compareVersions } from "./lib/technology-versions.mjs";
+import { readStackPins, updateStackVersions } from "./lib/doc-references.mjs";
 import { exactUpdate, selectStableRelease, updateCatalog } from "./lib/foundation-updates.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -66,6 +67,16 @@ for (const { file, original, value } of manifests) {
 const workspace = read("pnpm-workspace.yaml");
 const updatedWorkspace = updateCatalog(workspace, catalog);
 if (workspace !== updatedWorkspace) pending.set("pnpm-workspace.yaml", updatedWorkspace);
+
+// The guides name the exact pins, and check:doc-truth compares them.
+const pins = readStackPins(
+  manifests.find(({ file }) => file === "package.json").value,
+  updatedWorkspace
+);
+for (const file of ["README.md", "replit.md"]) {
+  const updated = updateStackVersions(read(file), pins);
+  if (updated !== read(file)) pending.set(file, updated);
+}
 
 const nodeReleases = await getJson("https://nodejs.org/dist/index.json");
 const node = nodeReleases

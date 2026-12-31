@@ -1,0 +1,50 @@
+name: A theme looks wrong
+description: A diagram looks different from the preview, or a color does nothing.
+title: "[Theme] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Replace names and private details in your diagram with placeholders before you paste it.
+        You can expect a first reply within seven days.
+  - type: textarea
+    id: diagram
+    attributes:
+      label: Your diagram, as exported
+      description: Paste the exported code, theme included. The smallest diagram that shows the problem is best.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: destination
+    attributes:
+      label: Where does it look wrong?
+      options:
+        - In the app's own preview
+        - GitHub
+        - GitLab
+        - Obsidian
+        - Notion
+        - Confluence
+        - Microsoft 365 Loop
+        - Mermaid Live Editor
+        - VS Code
+        - Somewhere else (say where below)
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what do you see?
+      description: A screenshot helps. Drag it into this box.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: It is shown in the app. Leave this empty if you used the agent skill.
+      placeholder: v0.17.0
+    validations:
+      required: false

@@ -50,6 +50,14 @@ describe("describeRenderError", () => {
     expect(problem.line).toBeUndefined();
   });
 
+  it.each(["process-map", "bpmn-beta"])("sends %s to the BPMN plugin", async (word) => {
+    const source = `${word}\n  start s "Go"`;
+    const code = `---\nconfig:\n  theme: base\n---\n${source}`;
+    const problem = describeRenderError(await failure(code), code, source);
+    expect(problem.summary).toContain(`This ${word} diagram needs the BPMN for Mermaid plugin`);
+    expect(problem.link?.url).toBe("https://okhp3.github.io/mermaid-diagram-bpmn/");
+  });
+
   it("leaves the line out when it cannot be found in the source", () => {
     const error = Object.assign(new Error("Unexpected token"), { line: 2, column: 1 });
     expect(describeRenderError(error, "flowchart LR\nX", "flowchart LR\nY")).toEqual({
@@ -61,5 +69,13 @@ describe("describeRenderError", () => {
     expect(describeRenderError(new Error("Bad<br/><b>token</b>"), "").summary).toBe("Bad\ntoken");
     expect(describeRenderError("offline", "").summary).toBe("offline");
     expect(describeRenderError(undefined, "").summary).toBe("undefined");
+  });
+
+  it.each([
+    "Failed to fetch dynamically imported module: https://example.com/assets/a.js",
+    "error loading dynamically imported module: https://example.com/assets/a.js",
+    "Importing a module script failed.",
+  ])("says to reload when a file of the app is gone: %s", (message) => {
+    expect(describeRenderError(new TypeError(message), "").summary).toMatch(/Reload the page/);
   });
 });

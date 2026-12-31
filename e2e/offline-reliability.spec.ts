@@ -79,3 +79,44 @@ test("a warmed workspace reloads offline and returns online without losing theme
     await page.evaluate(() => JSON.parse(localStorage.getItem("mtb.state.v2")!).themes)
   ).toEqual(saved.themes);
 });
+
+test("a new release replaces the cached one and then opens offline", async ({ page, context }) => {
+  await page.goto("./#apply");
+  await expect
+    .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
+    .toBe(true);
+  await page.reload();
+  const preview = page.locator('[id^="mermaid-preview-"] svg').first();
+  await expect(preview).toBeVisible();
+
+  // The second release has a new entry file, and the first one's entry is gone from the server.
+  const entry = await page.locator('script[type="module"][src*="/assets/"]').getAttribute("src");
+  if (!entry) throw new Error("The page has no hashed entry file");
+  const next = entry.replace(/-[\w-]+\.js$/, "-NEXTBUILD.js");
+  const entryUrl = new URL(entry, page.url()).href;
+  const script = await (await context.request.get(entryUrl)).text();
+  const shell = await (await context.request.get(new URL("./", page.url()).href)).text();
+  let firstEntryRequests = 0;
+  await context.route(entryUrl, (route) => {
+    firstEntryRequests += 1;
+    return route.fulfill({ status: 404, body: "" });
+  });
+  await context.route(new URL(next, page.url()).href, (route) =>
+    route.fulfill({ contentType: "text/javascript", body: script })
+  );
+  await context.route(/\/mermaid-theme-builder\/(?:index\.html)?$/, (route) =>
+    route.fulfill({ contentType: "text/html", body: shell.replaceAll(entry, next) })
+  );
+
+  const loaded = () => page.locator(`script[src="${next}"]`).count();
+  await page.reload();
+  expect(await loaded()).toBe(1);
+  await expect(preview).toBeVisible();
+
+  await context.unrouteAll();
+  await context.setOffline(true);
+  await page.reload();
+  expect(await loaded()).toBe(1);
+  await expect(preview).toBeVisible();
+  expect(firstEntryRequests).toBe(0);
+});

@@ -6,7 +6,7 @@ Use this checklist before tagging and deploying any release.
 
 ## Pre-release: brand firewall
 
-- [ ] Search codebase for `BFS`, `Builders FirstSource`, `BuildersFirstSource`, `BFS Light`, `Builders Blue`, `FirstSource`, `employer`, `daytime employer` — none found
+- [ ] Search the codebase for employer names and employer color names. Expect none outside the disclaimer.
 - [ ] Search for `Walmart`, `Starbucks`, `Apple Theme`, `Microsoft Theme`, `Target Theme`, `Home Depot Theme` — none found
 - [ ] Canonical disclaimer present in README and major docs
 - [ ] No real-company brand presets in palette list
@@ -23,7 +23,7 @@ Use this checklist before tagging and deploying any release.
 - [ ] `CAPABILITY_GAPS` reviewed — no gap entries have moved to native support
 - [ ] `docs/mermaid-capability-registry.md` table updated to match
 - [ ] Record the review date in the capability registry and its documentation
-- [ ] `pnpm check:older-mermaid` passes. It draws every example with a theme in the last releases of Mermaid 10, 11 and 12, which hosts still run. It needs the network and takes about half a minute
+- [ ] `pnpm check:older-mermaid` passes. It draws every example with a theme in the last releases of Mermaid 10, 11 and 12, and in the versions and settings of Notion and Loop. It needs the network and takes about half a minute
 
 ---
 
@@ -33,7 +33,7 @@ Run the following manual test scenarios:
 
 ### Test A — Flowchart (full theme support)
 - [ ] Paste a flowchart diagram
-- [ ] Header chip shows "Flowchart"
+- [ ] The detection chip in Apply shows "Flowchart"
 - [ ] No blue capability note appears
 - [ ] Select a brand preset — preview updates
 - [ ] Click "Styled Code" — valid `%%{init}%%` Mermaid code copied
@@ -45,13 +45,13 @@ Run the following manual test scenarios:
 
 ### Test B — Sequence diagram
 - [ ] Paste a `sequenceDiagram`
-- [ ] Header chip shows "Sequence Diagram"
-- [ ] Capability note shows "Stable", "Native" and "Theme: High"
+- [ ] The detection chip in Apply shows "Sequence Diagram"
+- [ ] No capability note appears
 - [ ] Turn the attribution badge on: the copied code does not change, and it draws
 
 ### Test C — JSON (beta)
 - [ ] Paste `json` on one line and `{"a": 1}` below it
-- [ ] Header chip shows "JSON & YAML"
+- [ ] The detection chip in Apply shows "JSON & YAML"
 - [ ] Capability note shows "Beta" and says that the syntax may still change
 
 ### Test D — Unknown input
@@ -61,7 +61,7 @@ Run the following manual test scenarios:
 - [ ] Export buttons remain accessible
 
 ### Test G — Diagram Inventory
-- [ ] Click "Inventory" button in header
+- [ ] In Examples, click **Browse all supported families**
 - [ ] Full-screen inventory panel opens
 - [ ] Shows "35 Mermaid families · 10 gaps tracked" in header
 - [ ] "All" tab shows both Mermaid Families and Capability Gaps sections
@@ -78,8 +78,8 @@ Run the following manual test scenarios:
 
 ### Test H — ZenUML detection
 - [ ] Paste `zenuml\n  title Test\n  A.method()`
-- [ ] Header chip shows "ZenUML"
-- [ ] Support badge shows "Native"
+- [ ] The detection chip in Apply shows "ZenUML"
+- [ ] No capability note appears
 
 ### Test E — Brand presets
 - [ ] OverKill Hill P³ preset loads and renders visually
@@ -88,12 +88,10 @@ Run the following manual test scenarios:
 - [ ] Each utility preset (Ocean Depth, Forest Sage, Slate Ember, Violet Mist) loads correctly
 
 ### Test F2 — Example library
-- [ ] "Load example ▾" dropdown opens for all brand and utility palettes
-- [ ] Brand palettes: Flowchart and Sequence options load correct palette-matched examples
-- [ ] Utility palettes: Generic option loads the basic flowchart sample
-- [ ] All palettes: "Rube Goldberg Showcase" option appears below a separator
-- [ ] Loading Showcase: YAML frontmatter warning appears in the input pane
-- [ ] Loading Showcase: "Advanced" badge is visible on the menu item
+- [ ] In Examples, the search box and each sidebar group list examples
+- [ ] Selecting an example draws it in the active palette. Changing the palette redraws it
+- [ ] **Load into Apply Tab** sends the example's source to Apply
+- [ ] Load the Rube Goldberg Showcase into Apply
 - [ ] Applying a theme to the Showcase replaces its theme, keeps its other settings, and renders the flowchart
 - [ ] Showcase renders or fails gracefully with an actionable Mermaid error
 
@@ -126,7 +124,7 @@ bash scripts/check-links.sh
 - [ ] `bash scripts/check-links.sh` exits 0 — no broken internal doc links found
 - [ ] If it fails: fix each broken relative link reported, then re-run
 
-> External URLs (http/https) are intentionally skipped by the checker to avoid rate-limit failures. CI enforces this gate on every push to `main` and on every PR targeting `main` (see `.github/workflows/link-check.yml`). Checked scope: `docs/`, `skills/`, `README.md`, `CHANGELOG.md`, `AGENTS.md`.
+> External URLs (http/https) are intentionally skipped by the checker to avoid rate-limit failures. CI runs this check on every pull request (see `.github/workflows/link-check.yml`). Checked scope: every tracked Markdown file. `#heading` anchors are not checked.
 
 ---
 
@@ -151,14 +149,17 @@ Retake the README screenshot for the release version and update the stable
 `docs/screenshot-latest.jpg` README alias:
 
 ```bash
-pnpm build && pnpm serve &
+export PORT=4173 BASE_PATH=/mermaid-theme-builder/
+pnpm build
+pnpm serve &
+# Wait until http://localhost:4173/mermaid-theme-builder/ opens, then:
 pnpm run capture-screenshot
 # then: git add docs/screenshot-vX.Y.Z.jpg docs/screenshot-latest.jpg
 #       git commit -m "chore: refresh README screenshot for vX.Y.Z"
 ```
 
-Alternatively, the `capture-screenshot` job in `release-gate.yml` runs automatically
-on every version tag, uploads the refreshed image as a GitHub Actions artifact
+Alternatively, the `capture-screenshot` job in `release-gate.yml` runs on
+every version tag after the other release checks pass, uploads the refreshed image as a GitHub Actions artifact
 (retained 30 days), and opens a pull request when the image changed. It attempts
 to queue that PR for automatic squash merge, so protected `main` rules remain in
 effect and the release job never pushes to `main`.
@@ -177,7 +178,7 @@ updates merge automatically after required checks and approvals pass.
 
 - [ ] **CHANGELOG.md** — move all items from `[Unreleased]` into a new `## [x.y.z] — YYYY-MM-DD` section; add the comparison link in the footer block (e.g. `[x.y.z]: https://github.com/OKHP3/mermaid-theme-builder/compare/vPREV...vNEXT`); confirm an empty `[Unreleased]` section remains for future development items
 - [ ] README.md reflects current feature list
-- [ ] ROADMAP.md updated with released / deferred items
+- [ ] `docs/roadmap.md` updated with released / deferred items
 - [ ] docs/mermaid-capability-registry.md version tag updated
 - [ ] AGENTS.md current
 
@@ -185,7 +186,8 @@ updates merge automatically after required checks and approvals pass.
 
 ## Pre-release: build
 
-- [ ] `pnpm --filter @workspace/mermaid-theme-builder run build` succeeds with no TypeScript errors
+- [ ] `pnpm typecheck` passes, and `PORT=4173 BASE_PATH=/mermaid-theme-builder/ pnpm run build` succeeds. The build alone does not check types
+- [ ] Offline: load the production build, reload it once online, then go offline and reload. The app opens. `e2e/offline-reliability.spec.ts` covers this automatically
 - [ ] No console errors in browser on fresh load
 - [ ] Production build renders the default example correctly
 
@@ -193,16 +195,17 @@ updates merge automatically after required checks and approvals pass.
 
 ## Release: tag and deploy
 
-- [ ] Run CHANGELOG gate locally: `bash scripts/check-changelog.sh v{major}.{minor}.{patch}` — must exit 0 before tagging (CI also enforces this on tag push)
+- [ ] Run CHANGELOG gate locally: `bash scripts/check-changelog.sh v{major}.{minor}.{patch}` — must exit 0 before tagging
 - [ ] Create a git tag: `git tag v{major}.{minor}.{patch}`
 - [ ] Push tag to GitHub: `git push origin v{major}.{minor}.{patch}`
+- [ ] Wait for **Release gate** to pass on the tag. It checks the CHANGELOG entry and the version in `package.json`, then runs CI, the browser tests and the link check on the tagged commit. It can't take back a tag that fails
 - [ ] Deploy build to hosting target
-- [ ] Verify health check (see `docs/DEPLOYMENT.md`)
+- [ ] Verify health check (see `docs/deployment.md`)
 
 ---
 
 ## Post-release
 
 - [ ] Update `TOOL_VERSION` in `src/lib/theme-engine.ts` if version changed
-- [ ] Note the release in ROADMAP.md under completed milestones
+- [ ] Note the release in `docs/roadmap.md` under completed milestones
 - [ ] Confirm Dependabot is active (`.github/dependabot.yml`)

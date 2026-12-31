@@ -183,7 +183,7 @@ test("Download → .mermaid triggers a file download with a .mermaid filename", 
 
   // The menu item text is ".mermaid" (from DOWNLOAD_LABELS).
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: ".mermaid" }).click();
+  await page.getByRole("menuitem", { name: ".mermaid" }).click();
   const download = await downloadPromise;
 
   expect(download.suggestedFilename()).toMatch(/\.mermaid$/);
@@ -200,7 +200,7 @@ test("Download → .theme.json triggers a file download with a .json filename", 
   await page.getByRole("button", { name: "Download" }).click();
 
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: ".theme.json" }).click();
+  await page.getByRole("menuitem", { name: ".theme.json" }).click();
   const download = await downloadPromise;
 
   expect(download.suggestedFilename()).toMatch(/\.json$/);
@@ -296,7 +296,7 @@ test("Download → .md file contains a ```mermaid fenced block with %%{init}%% m
 
   // The menu item for Markdown shows the label ".md" (from DOWNLOAD_LABELS).
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: ".md" }).click();
+  await page.getByRole("menuitem", { name: ".md" }).click();
   const download = await downloadPromise;
 
   // 1. Filename must end in .md.
@@ -473,7 +473,7 @@ test("Download → .md heading carries the custom theme name and shows 'Custom �
   await downloadBtn.click();
 
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: ".md" }).click();
+  await page.getByRole("menuitem", { name: ".md" }).click();
   const download = await downloadPromise;
 
   expect(download.suggestedFilename()).toMatch(/\.md$/);

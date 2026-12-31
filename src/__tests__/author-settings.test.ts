@@ -244,6 +244,9 @@ accTitle: Orders`),
   ),
   "indented front matter": `  ---\n  title: Orders\n  config:\n    layout: elk\n  ---\n  ${BODY}`,
   "a comment and a directive before front matter": `\n%% Orders\n%%{init: {"flowchart": {"curve": "basis"}}}%%\n---\nconfig:\n  layout: elk\n---\n${BODY}`,
+  "a YAML document marker below the opening fence": `---\n---\nconfig:\n  layout: elk\n---\n${BODY}`,
+  "a blank line above a YAML document marker": `---\n\n---\nconfig:\n  layout: elk\n---\n${BODY}`,
+  "empty front matter": `---\n---\n${BODY}`,
   "names that every object has": frontmatter(`config:\n  toString:\n    a: 1\n  layout: elk`),
   "a directive in single quotes": `%%{init: {'layout': 'elk', 'flowchart': {'nodeSpacing': 80}}}%%\n${BODY}`,
   "a directive without a colon": `%%{init {"layout": "elk"}}%%\n${BODY}`,
@@ -319,6 +322,12 @@ describe("author settings, compared with what Mermaid reads", () => {
     themed(`%%{init: ${"[".repeat(50_000)}${"]".repeat(50_000)}}%%\n${BODY}`);
     expect(performance.now() - start).toBeLessThan(3000);
   });
+});
+
+it("keeps a space at the end of the last line, which a Wardley map needs", () => {
+  const map = "wardley-beta\nevolution A -> ";
+  const options = { palette, diagramFamily: "wardley" } as ExportOptions;
+  expect(generateThemedCode(`${map}\n\n`, options).endsWith(map)).toBe(true);
 });
 
 describe("theming a diagram again", () => {

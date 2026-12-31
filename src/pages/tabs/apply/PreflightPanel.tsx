@@ -12,10 +12,15 @@ import { useState } from "react";
 import type { DiagramCapability, DiagramFamily } from "@/data/mermaid-capabilities";
 import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
 import type { RendererProfile } from "@/data/renderer-parity";
-import { getRendererDefaultOutputFormat, runsOlderMermaid } from "@/data/renderer-parity";
+import {
+  describeLongLine,
+  findLongLine,
+  getRendererDefaultOutputFormat,
+  runsOlderMermaid,
+} from "@/data/renderer-parity";
 import type { MermaidLook } from "@/lib/theme-engine";
 import { resolveMermaidConfigTarget } from "@/lib/theme-engine";
-import { readsOnAnyPage } from "@/lib/family-theming";
+import { FIRST_CENTERED_LEGEND, readsOnAnyPage } from "@/lib/family-theming";
 import { FamilySyntaxHint } from "@/components/FamilySyntaxHint";
 import type { Palette } from "@/lib/palettes";
 import { isDarkColor } from "@/lib/contrast";
@@ -59,6 +64,8 @@ export function buildPreflightReport(opts: {
   look: MermaidLook;
   selectedPalette: Palette;
   outputFormat: "init-directive" | "frontmatter";
+  /** The code as it leaves the app. */
+  exportCode?: string;
 }): PreflightReport {
   const { family, capability, rendererProfile, look, selectedPalette, outputFormat } = opts;
   const items: PreflightItem[] = [];
@@ -113,9 +120,33 @@ export function buildPreflightReport(opts: {
       items.push({
         status: "unsupported",
         feature: `${capability?.displayName ?? family} on ${rendererProfile.shortName}`,
-        detail: `This type needs Mermaid ${capability?.minMermaidVersion}. ${rendererProfile.shortName} runs ${rendererProfile.mermaidVersion}, so it will not draw there.`,
+        detail: `This type needs Mermaid ${capability?.minMermaidVersion}. ${rendererProfile.checkedApp ?? rendererProfile.shortName} runs ${rendererProfile.mermaidVersion}, so it will not draw there.`,
       });
       hasIssues = true;
+    }
+
+    const longLine = findLongLine(rendererProfile, opts.exportCode ?? "");
+    if (longLine) {
+      items.push({
+        status: "unsupported",
+        feature: `Line length on ${rendererProfile.shortName}`,
+        detail: `${describeLongLine(rendererProfile, longLine)} Shorten that line first.`,
+      });
+      hasIssues = true;
+    }
+
+    // The preview cannot show this, because it always runs the bundled version.
+    if (
+      family === "pie" &&
+      !rendererProfile.mermaidVersion &&
+      rendererProfile.id !== "mermaid-live"
+    ) {
+      items.push({
+        status: "degraded",
+        feature: `Centered legend on ${rendererProfile.shortName}`,
+        detail: `The Mermaid version there is not confirmed. If it is ${FIRST_CENTERED_LEGEND} or later, a legend with legendPosition: center can be hard to read. Other legends are fine.`,
+      });
+      // Listed, but not counted as an issue: most pies do not center the legend.
     }
 
     // init directive support
@@ -132,12 +163,22 @@ export function buildPreflightReport(opts: {
       hasIssues = true;
     }
 
+    if (rendererProfile.overridesFrontmatterTheme && outputFormat === "frontmatter") {
+      items.push({
+        status: "degraded",
+        feature: `YAML front matter on ${rendererProfile.shortName}`,
+        detail: `${rendererProfile.shortName} replaces some colors of a theme in front matter with its own. An init directive keeps them.`,
+        actionLabel: "Format toggle → %%{init}%%",
+      });
+      hasIssues = true;
+    }
+
     // themeVariable support
     if (rendererProfile.themeVariableSupport !== "full") {
       items.push({
         status: rendererProfile.themeVariableSupport === "none" ? "unsupported" : "degraded",
         feature: `Theme variables on ${rendererProfile.shortName}`,
-        detail: `Only a subset of themeVariables are applied on ${rendererProfile.shortName}.`,
+        detail: `${rendererProfile.shortName} may apply only part of a theme.`,
       });
       hasIssues = true;
     }
@@ -287,6 +328,8 @@ interface PreflightPanelProps {
   outputFormat: "init-directive" | "frontmatter";
   onOutputFormatChange?: (format: "init-directive" | "frontmatter") => void;
   inputCode: string;
+  /** The code as it leaves the app. */
+  exportCode?: string;
   onEditTheme?: () => void;
 }
 
@@ -306,6 +349,7 @@ export function PreflightPanel({
   outputFormat,
   onOutputFormatChange,
   inputCode,
+  exportCode,
   onEditTheme,
 }: PreflightPanelProps) {
   const [expanded, setExpanded] = useState(false);
@@ -319,10 +363,15 @@ export function PreflightPanel({
     look,
     selectedPalette,
     outputFormat,
+    exportCode,
   });
   const allIssues = inputCode.trim()
     ? [
         ...new Set([
+          // The collapsed bar shows one line, so what stops the diagram comes first.
+          ...report.items
+            .filter((item) => item.status === "unsupported")
+            .map((item) => item.detail),
           ...exportAdvisories,
           ...(rendererLookWarning ? [rendererLookWarning] : []),
           ...inputWarnings,

@@ -58,7 +58,13 @@ import {
   getClassDefs,
   generateThemedCode,
 } from "@/lib/theme-engine";
-import { getRendererById, getRendererDefaultOutputFormat } from "@/data/renderer-parity";
+import {
+  describeLongLine,
+  findLongLine,
+  getCopyFormat,
+  getRendererById,
+  getRendererDefaultOutputFormat,
+} from "@/data/renderer-parity";
 import { type MyThemeSlot, type MyThemeSlotId, slotDisplayName } from "@/lib/my-theme-slots";
 import { downloadTextFile, makeFilename } from "@/lib/exporters";
 import {
@@ -558,7 +564,7 @@ export function AppShell() {
             .filter((id): id is string => typeof id === "string")
             .slice(0, RECENT_PALETTES_MAX)
         );
-      if (["original", "themed", "diff", "code"].includes(String(preferences.previewMode)))
+      if (["original", "themed", "diff", "code"].includes(preferences.previewMode as string))
         setPreviewMode(preferences.previewMode as typeof previewMode);
       if (typeof preferences.lastSelectedExampleId === "string")
         setLastSelectedExampleId(preferences.lastSelectedExampleId);
@@ -619,10 +625,13 @@ export function AppShell() {
     setHydrated(true);
   }, [initialLibrary, applyCompleteTheme, updateMyThemeSlots]);
 
-  // Auto-clear toast after 2.5s
+  // Auto-clear toast after 2.5s, or after 10s when it explains a problem.
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2500);
+    const t = setTimeout(
+      () => setToast(null),
+      typeof toast === "string" && toast.length > 80 ? 10_000 : 2500
+    );
     return () => clearTimeout(t);
   }, [toast]);
 
@@ -1115,9 +1124,8 @@ export function AppShell() {
 
   /**
    * Generate themed export code formatted for a specific renderer and copy it
-   * to the clipboard.  Renderers with partial %%{init}%% support always receive
-   * the init-directive format regardless of the user's current outputFormat
-   * setting; fully-supported renderers respect the user's preference.
+   * to the clipboard. Hosts that prefer %%{init}%% always get it, whatever the
+   * current outputFormat setting is; the others respect the user's preference.
    */
   const handleCopyForRenderer = useCallback(
     async (rendererId: string) => {
@@ -1127,10 +1135,7 @@ export function AppShell() {
         showToast("No diagram to copy. Add Mermaid diagram code first.");
         return;
       }
-      // Renderers with partial init-directive support: force init-directive.
-      // Full-support renderers: respect the user's chosen output format.
-      const format: "init-directive" | "frontmatter" =
-        renderer.initDirectiveSupport === "partial" ? "init-directive" : outputFormat;
+      const format = getCopyFormat(renderer, outputFormat);
       const code = generateThemedCode(inputCode, {
         palette: selectedPalette,
         diagramFamily: detectDiagram(inputCode).family,
@@ -1146,7 +1151,12 @@ export function AppShell() {
         strokeWidth,
       });
       await writeToClipboard(code);
-      showToast(`Copied for ${renderer.shortName}`);
+      const longLine = findLongLine(renderer, code);
+      showToast(
+        longLine
+          ? `Copied, but ${describeLongLine(renderer, longLine)}`
+          : `Copied for ${renderer.shortName}`
+      );
     },
     [
       inputCode,
@@ -1930,7 +1940,8 @@ export function AppShell() {
             </div>
             <div
               role="tabpanel"
-              id={`tabpanel-${activeTab}`}
+              // Apply has its own panel above, and an id may appear only once.
+              id={activeTab === "apply" ? undefined : `tabpanel-${activeTab}`}
               aria-label={TAB_CONFIG.find((t) => t.id === activeTab)?.label ?? activeTab}
               tabIndex={-1}
               className="md:h-full"
@@ -2084,11 +2095,11 @@ export function AppShell() {
       </main>
 
       <div
-        className="md:hidden fixed bottom-14 left-0 right-0 z-20 flex items-center justify-center px-4 py-1 print-hide"
+        className="md:hidden fixed bottom-14 left-0 right-0 z-20 flex items-center justify-center px-2 py-1 print-hide"
         style={{ background: "#0f1a17", borderTop: "1px solid rgba(212,201,181,0.08)" }}
         hidden={hydrated && !firstVisitComplete}
       >
-        <p className="forge-mobile-disclaimer text-[9px] text-center">
+        <p className="forge-mobile-disclaimer text-[11px] text-center">
           Not affiliated with Mermaid, Mermaid Chart, or Mermaid.ai
         </p>
       </div>
@@ -2144,23 +2155,20 @@ export function AppShell() {
         })}
       </nav>
 
-      <footer
-        className="forge-footer flex-none hidden md:flex items-center justify-between px-4 py-1.5 print-hide"
-        style={{ minHeight: "34px" }}
-      >
+      <footer className="forge-footer flex-none hidden md:flex items-center justify-between px-4 py-1.5 print-hide">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 forge-footer-meta">
             <a
               href="https://overkillhill.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="forge-footer-brand forge-footer-link"
+              className="forge-footer-brand"
             >
               OverKill Hill P³
             </a>
           </div>
         </div>
-        <div className="flex items-center gap-2 forge-footer-meta" style={{ fontSize: "9px" }}>
+        <div className="flex items-center gap-2 forge-footer-meta">
           Not affiliated with Mermaid, Mermaid Chart, or Mermaid.ai
         </div>
         <div className="flex items-center gap-2">
@@ -2168,8 +2176,7 @@ export function AppShell() {
             href="https://replit.com/refer/overkillhillp3/"
             target="_blank"
             rel="noopener noreferrer"
-            className="forge-footer-link"
-            style={{ color: "#FF3C00" }}
+            className="forge-footer-replit"
           >
             Replit
           </a>
@@ -2178,8 +2185,7 @@ export function AppShell() {
             href="https://mermaidchart.cello.so/UhVlNtC2MlS"
             target="_blank"
             rel="noopener noreferrer"
-            className="forge-footer-link"
-            style={{ color: "#FF3670" }}
+            className="forge-footer-mermaid"
           >
             Mermaid.ai
           </a>

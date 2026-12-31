@@ -340,7 +340,7 @@ direction TB
   M1["OverKill Hill P3"]:::okh
   M2["AskJamie"]:::askjamie
   M3["Glee-fully"]:::glee
-  M4["No employer bleed."]:::warning
+  M4["No third-party brands."]:::warning
   M0 --> M1
   M0 --> M2
   M0 --> M3
