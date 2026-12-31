@@ -26,7 +26,7 @@ Versions 0.15.0 to 0.16.1 were published without tags, so the comparison link st
 - Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
 - Say what the app does on the welcome screen, and link the related projects from it.
 - Show an install command for every agent skill in Reference, with a copy button. Each command also installs the skills that one needs.
-- Test the nine Mermaid skills with 30 requests, each answered with and without the skill. The requests, results and limits ship in each skill's `evals/` and `benchmarks/` folders, and `docs/skill-maturity-review.md` sums them up.
+- Test the nine Mermaid skills with 30 requests, each answered with and without the skill. The requests, results and limits ship in each skill's `evals/` and `benchmarks/` folders, and `docs/skill-maturity-review.md` sums them up. Five of the skills changed after their run, and their records say so.
 
 ### Fixed
 - Install the theme builder skill as a whole folder in Cursor. The README copied `SKILL.md` alone to a rules file, so its script commands had nothing to run. It now lists the skills folder for five agents.

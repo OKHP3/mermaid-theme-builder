@@ -78,7 +78,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-theme-builder",
     displayName: "Theme Builder",
-    version: "0.7.7",
+    version: "0.7.8",
     role: "tooling",
     description:
       "Apply reusable color palettes and visual governance to Mermaid diagrams: themeVariables blocks, %%{init}%% configuration, and renderer-safe styled output.",
@@ -96,7 +96,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-governance",
     displayName: "Governance",
-    version: "1.3.0",
+    version: "1.3.1",
     role: "governance",
     description:
       "Establish visual and behavioral standards for a diagram family — conformance profiles, style rules, and governance checks for consistent team output.",
@@ -114,16 +114,16 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-repair",
     displayName: "Repair",
-    version: "0.6.0",
+    version: "0.7.0",
     role: "workflow",
     description:
-      "Syntax repair for broken Mermaid diagrams — diagnoses parse failures and two faults that only show in the picture, then applies the minimum fix without changing content, style, or labels.",
+      "Syntax repair for broken Mermaid diagrams — diagnoses parse failures and three faults that only show in the picture, then applies the minimum fix without changing content, style, or labels.",
     githubUrl: `${SKILLS_BASE_URL}/okhp3-mermaid-repair/SKILL.md`,
   },
   {
     name: "okhp3-mermaid-update",
     displayName: "Update",
-    version: "0.5.0",
+    version: "0.5.1",
     role: "workflow",
     description:
       "Style-preserving update of an existing diagram — applies the minimum diff for new nodes, revised labels, or restructured flow without touching classDef or theme config.",

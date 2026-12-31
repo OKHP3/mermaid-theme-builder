@@ -99,6 +99,13 @@ test("skill version is 0.7.8", () => {
 
 // ── Required content sections ─────────────────────────────────────────────
 
+test("the plugin manifest has the version of the skill", () => {
+  const manifest = JSON.parse(
+    readFileSync(join(skillRoot, ".claude-plugin", "plugin.json"), "utf8")
+  );
+  assert.ok(frontmatter.includes('version: "' + manifest.version + '"'), manifest.version);
+});
+
 test("SKILL.md contains 'When to use' section", () => {
   assert.ok(skillContent.includes("## When to use"), "Missing '## When to use' section");
 });

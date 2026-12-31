@@ -29,7 +29,15 @@ Read the total with care. Many contract expectations test a convention that only
 
 `okhp3-skill-promotion` was not part of this run. It has its own cases and structural checks, and no live comparison.
 
-`okhp3-mermaid-data` and `okhp3-mermaid-update` are now 0.4.1. Only their evaluation section and one file path changed, so their records are marked historical.
+Five skills changed after their run. Their records are marked historical, and the results above are not results for the text that ships now:
+
+| Skill | Ships as | What changed since the version tested |
+| --- | --- | --- |
+| `okhp3-mermaid-data` | 0.4.1 | The evaluation section only |
+| `okhp3-mermaid-governance` | 1.3.1 | How a look other than Classic is compared with the profile |
+| `okhp3-mermaid-repair` | 0.7.0 | Two more faults that only show in the picture, and a check of the picture after every repair |
+| `okhp3-mermaid-theme-builder` | 0.7.8 | Script output for Notion, Microsoft 365, diagrams inside a diagram and harmful theme names. The scripts also refuse unknown settings |
+| `okhp3-mermaid-update` | 0.5.1 | Rules for `linkStyle` numbers and for arrows that leave a subgraph |
 
 **Weakest case for keeping a skill: publish.** A capable model already renders locally, keeps the source and refuses to upload an internal diagram. What the skill adds is the tested render script, and these cases do not measure that against a host where rendering is hard.
 
@@ -72,7 +80,7 @@ Two work orders from August 1, 2026 were never confirmed as done. Both describe 
 | Work order   | Asked for                                                                           | State today                                                                                              |
 | ------------ | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Application  | Put the corrected eight-skill family on `main`                                      | Done. `main` has ten skills, with `skills/FAMILY.md`                                                     |
-|              | Brand fields and an About section in every skill                                    | Done, except the About section in the theme builder skill, which has the links in its header             |
+|              | Brand fields and an About section in every skill                                    | Done                                                                                                     |
 |              | Run the cataloger in family mode with no warnings                                   | Replaced. `skills/` is a public catalog, so it uses project mode. `pnpm check:skills-catalog` runs in CI |
 |              | Typecheck, tests, build and a successful Pages deployment                           | Done. CI, browser tests and deployment passed on `main` at `2725b24` on December 31, 2026                |
 | Project page | Say that the skills are published, correct the Mermaid version, check the BPMN link | Belongs to the overkillhill.com repository. The page was not checked for this review                     |

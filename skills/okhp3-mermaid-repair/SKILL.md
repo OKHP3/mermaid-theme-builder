@@ -18,11 +18,11 @@ metadata:
   category: diagramming
   catalog_display_name: "Repair"
   catalog_role: "workflow"
-  catalog_description: "Syntax repair for broken Mermaid diagrams — diagnoses parse failures and two faults that only show in the picture, then applies the minimum fix without changing content, style, or labels."
+  catalog_description: "Syntax repair for broken Mermaid diagrams — diagnoses parse failures and three faults that only show in the picture, then applies the minimum fix without changing content, style, or labels."
   origin: okhp3/mermaid-theme-builder
   homepage: https://overkillhill.com
   author-github: https://github.com/OKHP3
-  in_scope: "Minimum-intervention repair of a broken .mmd file or fenced Mermaid block: syntax, a step drawn in the wrong subgraph, or a linkStyle number on the wrong arrow. Restricted to the failure-mode catalog in this package."
+  in_scope: "Minimum-intervention repair of a broken .mmd file or fenced Mermaid block: syntax, a node ID used for two steps, a step drawn in the wrong subgraph, or a linkStyle number on the wrong arrow. Restricted to the failure-mode catalog in this package."
   out_of_scope: "Content, structure, or style changes to a working diagram (okhp3-mermaid-update); drafting a new diagram (okhp3-mermaid-core)."
 ---
 
@@ -187,7 +187,7 @@ This completes the repair. Do not add style improvements, layout suggestions, or
 
 ## Evaluation and release
 
-The test cases are in `evals/evals.json`, and the results, versions and limits are in `benchmarks/benchmark.json`. The live comparison with and without this skill is one run per setup, so read it as a small sample, not as proof.
+The test cases are in `evals/evals.json`, and the results, versions and limits are in `benchmarks/benchmark.json`. The live comparison with and without this skill ran on version 0.6.0, one run per setup, so read it as a small sample, not as proof. Version 0.7.0 adds the check of the picture, and the cases were not run again.
 
 ---
 
