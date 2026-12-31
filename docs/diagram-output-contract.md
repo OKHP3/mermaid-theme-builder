@@ -9,7 +9,7 @@
 
 The Diagram Output Contract is the set of structural rules that every Mermaid diagram produced by an AI assistant or human author must satisfy to be compatible with Mermaid Theme Builder's governance workflow.
 
-When an AI assistant is given a Prompt Scaffold export from Mermaid Theme Builder, this contract is embedded in that scaffold as the Rules section. Referencing this document by name in a system prompt is equivalent to embedding the full rules inline.
+When an AI assistant is given a Prompt Scaffold export from Mermaid Theme Builder, the scaffold carries a shorter list of rules for the diagram type at hand, not this whole document. An assistant that cannot open this file needs the rules pasted in. Option B below has a short version.
 
 ---
 
@@ -37,7 +37,7 @@ When an AI assistant is given a Prompt Scaffold export from Mermaid Theme Builde
 ### Labels
 
 11. Use double quotes for string labels whenever the label contains spaces, punctuation, or special characters.
-12. Never use backtick labels. Use `A["label"]` not `` A[`label`] ``.
+12. Never use backtick labels. Use `A["label"]` not ``A[`label`]``.
 13. Never use single-quoted labels. Use `A["label"]` not `A['label']`.
 14. No HTML tags inside node labels: no `<br>`, `<b>`, `<i>`, `<span>`, or any other HTML elements.
 15. Prefer concise single-line labels. Long labels overflow in constrained renderers (GitHub, Notion, M365 Loop).
@@ -81,14 +81,16 @@ When a renderer target is specified in the Prompt Scaffold, the following additi
 
 ### Microsoft 365 / Loop / Copilot
 
-- Prefer `%%{init}%%` directive format over YAML frontmatter — Loop may not process YAML frontmatter reliably.
-- Avoid beta or experimental diagram families — they may not render.
-- Use `look: classic` — Neo and Hand-Drawn are not reliably available.
+- Keep every line at 200 characters or fewer. Loop refuses the whole diagram otherwise. Split a long `%%{init}%%` directive after a comma.
+- Prefer the `%%{init}%%` directive over YAML frontmatter. Copilot's support for frontmatter has not been checked.
+- Avoid beta or experimental diagram families — they may not render. Loop ran Mermaid 11.16.1 on 2026-12-31.
+- Use `look: classic`. Neo and Hand-Drawn have not been tested.
 - No custom `fontFamily` — the platform applies its own font stack.
 
 ### Notion
 
-- `%%{init}%%` is parsed but only a subset of `themeVariables` are applied — do not depend on secondary or tertiary color overrides.
+- Put the theme in `%%{init}%%`, not in YAML frontmatter. Notion adds its own theme after the frontmatter, which changes some colors.
+- Notion ran Mermaid 12.1.0 on 2026-12-31. Types that need a later version do not draw.
 - No custom `fontFamily`.
 - Avoid beta diagram families.
 
@@ -98,7 +100,7 @@ When a renderer target is specified in the Prompt Scaffold, the following additi
 
 ### Option A — Include via Prompt Scaffold
 
-Export a Prompt Scaffold from Mermaid Theme Builder (Apply tab or Compose tab). The scaffold embeds this contract's rules in the Rules section automatically, keyed to the active palette, look, and renderer target.
+Export a Prompt Scaffold from Mermaid Theme Builder (Apply tab or Compose tab). The scaffold has its own rule list, matched to the active palette, look, renderer and diagram type. It is shorter than this contract.
 
 ### Option B — Reference directly
 
@@ -107,7 +109,7 @@ Include the following instruction in a system prompt or thread opener:
 ```
 Follow the Mermaid Theme Builder Diagram Output Contract. Key rules:
 - Exactly one mermaid fenced block per response.
-- Include the provided %%{init}%% block verbatim on the first line.
+- Include the provided %%{init}%% block verbatim at the top, with its line breaks.
 - Node IDs: alphanumeric and underscores only.
 - No HTML in labels. No semicolons. Double-quoted string labels.
 - No invented classDef classes. Use only classes from the active governance profile.
@@ -119,9 +121,9 @@ Follow the Mermaid Theme Builder Diagram Output Contract. Key rules:
 
 ## Relationship to the Governance Profile
 
-The contract governs *structure*. The governance profile governs *appearance*. Together they define what a correctly produced Mermaid diagram looks like:
+The contract governs _structure_. The governance profile governs _appearance_. Together they define what a correctly produced Mermaid diagram looks like:
 
 - **Governance profile** — colors, typography, look, renderer constraints, classDef palette
 - **Diagram output contract** — block structure, node IDs, label syntax, styling discipline, update/repair rules
 
-A diagram that satisfies both is safe to paste directly into any supported renderer without further modification.
+A diagram that satisfies both is ready to test in the renderer you publish to. Hosts run different Mermaid versions, so check it there.

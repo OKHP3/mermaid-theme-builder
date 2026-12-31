@@ -2,7 +2,7 @@
 
 Open the [browser app](https://okhp3.github.io/mermaid-theme-builder/) to style Mermaid diagrams. People can start with the [interactive guide](./guide/) or the [Markdown walkthrough](https://github.com/OKHP3/mermaid-theme-builder/blob/main/docs/visual-guide.md).
 
-Version 0.16.1 runs Mermaid 13.0.0 and detects 35 diagram families. Destinations include mermaid.live, GitHub, GitLab, Notion, Obsidian, Confluence, Mermaid CLI, Microsoft Loop and M365.
+Version 0.17.0 runs Mermaid 13.0.0 and detects 35 diagram families. Destinations include mermaid.live, GitHub, GitLab, Notion, Obsidian, Confluence, Mermaid CLI, Microsoft Loop and M365.
 
 Mermaid Theme Builder is a personal OverKill Hill P3 project by Jamie Hill. It is not affiliated with Builders FirstSource, BFS, Mermaid, Mermaid Chart, Mermaid.ai, or any third-party brand represented by user-entered colors.
 

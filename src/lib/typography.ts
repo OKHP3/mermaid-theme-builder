@@ -94,10 +94,11 @@ export function isDefaultTypography(settings: TypographySettings): boolean {
 }
 
 /**
- * Characters that break a CSS property value if injected verbatim.
- * A semicolon ends the declaration early; braces open/close rule blocks.
+ * Characters that end a CSS value, or the `<style>` element, comment or Markdown code around it.
+ * Font names come from imported files and shared links, and an SVG download is read as XML.
  */
-const FONT_FAMILY_UNSAFE_RE = /[;{}]/;
+const FONT_FAMILY_UNSAFE_RE = /[;{}()[\]<>&*\\`\u0000-\u001f\ufffe\uffff]/;
+const PAIRED_QUOTES_RE = /^(?:[^"']|"[^"]*"|'[^']*')*$/;
 
 /** Returns true if the font-family value contains characters that would corrupt CSS output. */
 export function hasFontFamilyInjectionChars(value: string): boolean {
@@ -106,10 +107,13 @@ export function hasFontFamilyInjectionChars(value: string): boolean {
 
 /**
  * Strips characters from a fontFamily value that would break CSS property syntax.
- * The sanitized value is safe to emit verbatim inside a `font-family: ...;` declaration.
+ * The sanitized value is safe to emit verbatim inside a `font-family: ...;` declaration,
+ * also when that CSS is written into an SVG file.
  */
 export function sanitizeFontFamily(value: string): string {
-  return value.replace(/[;{}]/g, "");
+  const text = value.replace(new RegExp(FONT_FAMILY_UNSAFE_RE, "g"), "");
+  // An open quote would swallow the rules after it.
+  return PAIRED_QUOTES_RE.test(text) ? text : text.replace(/["']/g, "");
 }
 
 export function generateTypographyCss(settings: TypographySettings): string {
@@ -135,7 +139,10 @@ export function typographyToScaffoldSection(settings: TypographySettings): strin
     const meta = TIER_META[key];
     // Escape pipe characters so a font-family value like "Font | Fallback" does
     // not split the Markdown table cell into extra columns.
-    const ff = (tier.fontFamily || "(palette fontFamily)").replace(/\|/g, "\\|");
+    const ff = (sanitizeFontFamily(tier.fontFamily) || "(palette fontFamily)").replace(
+      /\|/g,
+      "\\|"
+    );
     return `| ${meta.label} | ${meta.description} | ${tier.fontSize}px | ${ff} |`;
   });
   return `## Typography Hierarchy

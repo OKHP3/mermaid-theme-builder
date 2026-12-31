@@ -1,7 +1,7 @@
 # OKH Forge UI System — v0.5.x
 
 Design language shared across OverKill Hill P³ companion apps.
-Token definitions live in `src/styles/forge-tokens.css`; utility classes live in `src/index.css`.
+Token definitions are edited in the `@forge-tokens` block of OverKill Hill's `assets/css/theme.css`. `src/styles/forge-tokens.css` is a generated copy; utility classes live in `src/index.css`.
 
 ---
 
@@ -20,7 +20,7 @@ Token definitions live in `src/styles/forge-tokens.css`; utility classes live in
 
 | File | Role |
 |---|---|
-| `src/styles/forge-tokens.css` | **Token source** — Sections A–D: raw primitives, header/footer surface tokens, semantic HSL tokens, Tailwind `@theme` bridge |
+| `src/styles/forge-tokens.css` | **Token copy**, synced from `theme.css` and never edited here. Sections A–D: raw primitives, header/footer surface tokens, semantic HSL tokens, Tailwind `@theme` bridge |
 | `src/index.css` | **Utility classes** — Sections E–H: base layer, forge utility classes, utilities, print |
 | `src/App.tsx` | Uses `forge-shell`, `forge-header`, `forge-footer`, `forge-mobile-nav` and all header/footer/nav text classes |
 | `src/components/MermaidPreview.tsx` | Uses `forge-preview-controls`, `forge-preview-btn`, `forge-preview-counter` |
@@ -109,19 +109,21 @@ Token definitions live in `src/styles/forge-tokens.css`; utility classes live in
 
 | Class | Usage |
 |---|---|
-| `.forge-footer-meta` | Footer wrapper text — 10 px muted |
-| `.forge-footer-slug` | Monospace repo slug — slightly brighter |
-| `.forge-footer-brand` | Brand name (`OverKill Hill P³`) — rust-orange |
-| `.forge-footer-link` | Footer link — muted, hover brightens |
+| `.forge-footer-meta` | Plain footer text, muted. The size (11 px) comes from `.forge-footer` |
+| `.forge-footer-brand` | OverKill Hill P³ link: amber, underlined on hover |
+| `.forge-footer-replit` | Replit link in Replit's own orange |
+| `.forge-footer-mermaid` | Mermaid.ai link in Mermaid's own pink |
 
 ### Action buttons
+
+Defined in the token file. No app component uses them today.
 
 | Class | Action color | Shape |
 |---|---|---|
 | `.forge-btn-primary` | Solid rust-orange | Filled, 6px radius — dense in-app action |
 | `.forge-btn-outline` | Warm paper bg | Outlined |
 | `.forge-btn-accent` | Rust tint | Semi-transparent |
-| `.forge-btn-cta` | Gradient rust to amber | Pill (999px) — hero / external link surfaces; applied to the footer "Open Workbench →" link |
+| `.forge-btn-cta` | Gradient rust to amber | Pill (999px): for hero and external link surfaces |
 
 ---
 
@@ -203,10 +205,10 @@ This is the same baseline Tailwind v4 requires for OKLCH color support, so no ex
 
 ## Keeping a sibling app aligned
 
-1. Copy `src/styles/forge-tokens.css` into the sibling app's global CSS.
-2. Layer your own utility classes on top in a second file.
+1. Copy `scripts/sync-forge-tokens.mjs`, its test and `.github/workflows/sync-forge-tokens.yml` into the sibling app, set `LOCAL_PATH`, and import the token file after Tailwind.
+2. Layer your own tokens and utility classes on top in a second file. Do not repeat a shared value there.
 3. Override only the **semantic tokens** (Sections B/C) for app-specific color shifts.
 4. Do not change `--okh-forge-*` tokens — they are the shared identity.
 5. Use the canonical class names from the tables above; do not invent one-off variants.
 6. Header and footer must remain always-dark (`var(--forge-header-bg)` / `var(--forge-footer-bg)`).
-7. Blueprint grid must use the same size and opacity: 28 px, `--forge-grid-light` / `--forge-grid-dark`.
+7. Blueprint grid must use the same size and opacity: 28 px, `--forge-grid-light` / `--forge-grid-dark`. Here it is drawn on `body`, so a full-height wrapper must not set its own background.

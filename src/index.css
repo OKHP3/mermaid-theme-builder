@@ -42,6 +42,20 @@
     border-radius: 4px;
   }
 
+  /* High-contrast mode drops box shadows, so controls that show focus with a
+     ring would show nothing. Fields often fill a clipped panel: draw inside. */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 2px solid Highlight !important;
+    }
+
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline-offset: -2px !important;
+    }
+  }
+
   /* Prevent double-tap zoom delay on touch devices */
   button,
   [role="button"],
@@ -105,7 +119,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background-color: hsl(var(--background));
+  /* No background here: it would hide the blueprint grid on body. */
 }
 
 @media (max-width: 767px) {
@@ -131,6 +145,9 @@
   background-color: var(--forge-footer-bg);
   color: var(--forge-footer-fg);
   border-top: 1px solid var(--forge-footer-border);
+  min-height: 34px;
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 /* ── Mobile bottom nav — always-dark ─────────────────────────────────── */
@@ -403,7 +420,7 @@
   padding: 6px;
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  color: rgba(229, 231, 235, 0.6);
+  color: rgba(229, 231, 235, 0.7);
   transition:
     border-color 0.15s,
     background-color 0.15s,
@@ -442,34 +459,26 @@
 /* ── Footer text elements ─────────────────────────────────────────────── */
 
 .forge-footer-meta {
-  font-size: 10px;
   color: var(--forge-footer-fg);
 }
 
-.forge-footer-slug {
-  font-family: var(--app-font-mono);
-  font-weight: 500;
-  color: rgba(229, 231, 235, 0.65);
-}
-
+/* Each brand's own color, 5:1 or more on the footer. The same three rules are in BPMN for Mermaid. */
 .forge-footer-brand {
   font-weight: 600;
   color: var(--okh-forge-amber);
 }
 
-.forge-footer-link {
-  font-size: 10px;
-  color: rgba(229, 231, 235, 0.65);
-  transition: color 0.15s;
-  text-decoration: none;
+.forge-footer-replit {
+  color: #ff3c00;
 }
 
-.forge-footer-link:hover {
-  color: rgba(229, 231, 235, 0.75);
+.forge-footer-mermaid {
+  color: #ff3670;
 }
 
-.forge-footer-brand.forge-footer-link {
-  color: var(--okh-forge-amber);
+:is(.forge-footer-brand, .forge-footer-replit, .forge-footer-mermaid):hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* ── Preview panel controls (zoom/reset bar) ──────────────────────────── */
@@ -630,6 +639,12 @@
   body {
     background: #ffffff !important;
     color: #000000 !important;
+  }
+
+  /* html and body turn black on white, so dark mode needs its own page and text color here */
+  .forge-shell {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
   }
 
   header,

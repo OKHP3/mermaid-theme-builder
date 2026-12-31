@@ -7,7 +7,7 @@ This is a fully static, browser-only visual governance utility. No pull request 
 - A backend server, API, or database
 - User login or authentication
 - AI API calls or LLM inference
-- Third-party brand themes (BFS, Walmart, Apple, Microsoft, etc.)
+- Third-party brand themes (Walmart, Apple, Microsoft, etc.)
 - Any reference to an employer, workplace, or client project
 
 Built-in palettes must be original generic palettes or OverKill Hill P³ ecosystem palettes only. See `AGENTS.md` for the full brand firewall and `src/lib/palettes.ts` for approved palette definitions.
@@ -21,14 +21,22 @@ Built-in palettes must be original generic palettes or OverKill Hill P³ ecosyst
    pnpm install
    ```
 
-2. Start the dev server (requires `PORT` and `BASE_PATH` env vars — the Replit workflow sets these automatically):
+2. Start the dev server. It stops if `PORT` or `BASE_PATH` is missing. Replit sets both for you.
    ```bash
-   pnpm dev
+   PORT=18624 BASE_PATH=/mermaid-theme-builder/ pnpm dev
    ```
 
-3. Run the TypeScript check:
+   In Windows PowerShell:
+   ```powershell
+   $env:PORT="18624"; $env:BASE_PATH="/mermaid-theme-builder/"; pnpm dev
+   ```
+
+3. Run the checks before you open a pull request:
    ```bash
-   pnpm run typecheck
+   pnpm typecheck
+   pnpm test
+   pnpm check:doc-truth
+   bash scripts/check-links.sh
    ```
 
 ## How to Add a Palette
@@ -44,13 +52,20 @@ Built-in palettes must be original generic palettes or OverKill Hill P³ ecosyst
 
 1. Author your `.mmd` file in the `examples/` directory as a human-readable reference.
 2. Open `src/data/example-library.ts`.
-3. Add an entry to `EXAMPLE_CATALOG` with `id`, `title`, `family`, `content` (inline the `.mmd` text), and `paletteId`.
-4. Place it in the appropriate `EXAMPLE_GROUPS` group, or create a new group if needed.
+3. Add an entry to `EXAMPLE_CATALOG` with `id`, `label`, `family`, `category`, and `content` (inline the `.mmd` text). `badge`, `description`, and `tags` are optional.
+4. `category` puts the entry in its group. A new group needs a new `ExampleCategory` value and an entry in `EXAMPLE_GROUPS`.
 5. The example will appear in the Examples tab automatically.
 
 ## AI Contributor Rules
 
 If you are an AI agent or automated tool, read `AGENTS.md` before making any changes. It contains the brand firewall, architecture constraints, diagram detection rules, export rules, and the canonical disclaimer that must appear in all major documentation.
+
+## What Happens After You Open an Issue
+
+- **You get a first reply within seven days.** One person maintains this project, so a reply is a promise and a fix date isn't.
+- The first reply says one of three things: we can reproduce it, we need something from you, or it is out of scope and why.
+- A diagram and the name of the place where it looks wrong get the fastest answer. The [issue forms](https://github.com/OKHP3/mermaid-theme-builder/issues/new/choose) ask for both.
+- If seven days pass without a reply, comment on the issue. It was missed.
 
 ## What We Accept
 

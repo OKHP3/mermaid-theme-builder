@@ -14,7 +14,7 @@
 import type { Palette, ThemeColor } from "./palettes";
 import type { TypographySettings } from "./typography";
 import { DEFAULT_TYPOGRAPHY } from "./typography";
-import type { MermaidLook } from "./theme-engine";
+import { sanitizeFenceContent, type MermaidLook } from "./theme-engine";
 import type { MyThemeSlot } from "./my-theme-slots";
 import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
 
@@ -531,7 +531,7 @@ export function buildProfileHeaderComment(profile: GovernanceProfile): string {
   if (profile.mermaidVersionVerified)
     parts.push(`Imported Mermaid verification claim: ${profile.mermaidVersionVerified}`);
   else parts.push("Renderer verification not recorded");
-  return `%% ${parts.join(" · ")}`;
+  return `%% ${sanitizeFenceContent(parts.join(" · "))}`;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

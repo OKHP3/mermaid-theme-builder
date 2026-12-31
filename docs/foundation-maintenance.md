@@ -71,6 +71,8 @@ rendering before changing that constant and its export snapshots.
 
 Dependabot still handles security updates and daily GitHub Actions updates.
 Its npm version PR limit is zero to avoid duplicate version proposals.
+If a security update moves a version that README or `replit.md` names, run
+`node scripts/check-doc-truth.mjs --fix` on its branch and commit the result.
 The independent daily technology audit and single backlog issue remain active,
 including lookup failures and Replit runtime/channel drift.
 

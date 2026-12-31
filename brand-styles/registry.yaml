@@ -7,7 +7,7 @@ notes: >
 
   okhp3-forge is the canonical Forge UI system profile shared across all
   OverKill Hill P³ companion apps (authoritative copy lives in the
-  mermaid-diagram-bpmn repo; kept in sync via the forge-tokens.css upstream).
+  mermaid-diagram-bpmn repo; kept in sync via the @forge-tokens block in OverKill Hill's theme.css).
   okhp3-forge-diagram is its always-dark diagram/code-panel sub-system.
   overkill-hill is the broader OverKill Hill P³ brand identity profile.
 profiles:

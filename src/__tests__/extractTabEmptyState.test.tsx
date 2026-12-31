@@ -183,3 +183,13 @@ describe("ExtractTab — full theme found", () => {
     expect(screen.getByText(/variables extracted/i)).toBeTruthy();
   });
 });
+
+describe("ExtractTab with a diagram for the BPMN plugin", () => {
+  it("links to the plugin instead of sending the author to Apply", async () => {
+    renderExtract();
+    await extractCode('process-map\n  start s "Go"');
+    const link = screen.getByRole("link", { name: "Open BPMN for Mermaid" });
+    expect(link.getAttribute("href")).toBe("https://okhp3.github.io/mermaid-diagram-bpmn/");
+    expect(screen.queryByText(/Go to Apply tab/)).toBeNull();
+  });
+});

@@ -3,7 +3,7 @@
 **Last updated:** 2026-06-20
 **Applies to:** Mermaid Theme Builder v0.5.0+
 
-**Implementation note:** The Increment 2 review candidate implements complete
+**Implementation note:** Version 0.9.0 added complete
 local theme persistence and portability. See [complete themes](complete-themes.md)
 for the schema, supported fields, inert semantic metadata, and recovery limits.
 The broader semantic-governance concepts below are not all executable features.
@@ -64,13 +64,13 @@ A governance profile operates across six lifecycle modes. Each mode describes a 
 
 ### Apply Mode
 
-Apply an existing governance profile to raw or unstyled Mermaid code. The tool prepends a `%%{init}%%` directive block and appends `classDef` blocks. The diagram code is not changed structurally — only styling is added.
+Apply an existing governance profile to raw or unstyled Mermaid code. The tool writes the theme as an `%%{init}%%` directive or as YAML front matter, depending on the destination. It does not add class definitions. The diagram's structure stays as it was.
 
 *Primary tool surface: Apply tab.*
 
 ### Extract Mode
 
-Pull a governance profile from existing styled Mermaid code. The tool reads the `%%{init}%%` or YAML frontmatter block and populates the color tokens, typography, and look settings automatically. Useful when you receive themed code from a colleague or AI assistant and want to capture the implicit profile as a named, reusable artifact.
+Pull a governance profile from existing styled Mermaid code. The tool reads the `%%{init}%%` or YAML frontmatter block and fills in the theme variables, the font, and the class definitions. Set the look and the type sizes yourself. Useful when you receive themed code from a colleague or AI assistant and want to capture the implicit profile as a named, reusable artifact.
 
 *Primary tool surface: Compose tab — Import Theme — Extract Theme.*
 
@@ -111,14 +111,14 @@ Package the governance profile as a portable artifact for sharing, injection int
 ## Creating a Governance Profile
 
 1. Open the **Compose** tab.
-2. Select a starting palette from the top bar (brand preset or utility palette), or press **+ New** for a blank slate.
+2. Select a starting palette from the top bar (brand preset or utility palette), or choose **Start from scratch**.
 3. Name the profile in the name field.
 4. Select the rendering look (Classic, Neo, or Hand-Drawn).
 5. Adjust color tokens using the swatch editor.
 6. Configure the five typography tiers.
-7. Select the intended renderer target from the renderer selector.
+7. Choose the renderer in the **Generate Prompt Pattern** dialog.
 8. Preview the profile across multiple diagram families using the family picker.
-9. Export using **Copy Bootstrap**, **Prompt Scaffold**, **Share Link**, or **Download**.
+9. Export with **Export as Markdown**, **Generate Prompt Pattern**, **Share Via URL**, or **Export to JSON**.
 
 ---
 
@@ -132,9 +132,9 @@ Package the governance profile as a portable artifact for sharing, injection int
 
 ---
 
-## Layout Tier Tokens (Roadmap — v0.7)
+## Layout Tier Tokens (Proposed)
 
-A planned v0.7 addition will introduce layout tier tokens as named `classDef` classes that encode structural roles:
+This is planned, with no version assigned. It would introduce layout tier tokens as named `classDef` classes that encode structural roles:
 
 | Token | Semantic meaning | Example usage |
 |---|---|---|
@@ -143,7 +143,7 @@ A planned v0.7 addition will introduce layout tier tokens as named `classDef` cl
 | `:::lane.human` | Human actor or team lane | User-facing process step |
 | `:::lane.automated` | Automated process or system actor | Background job, API call |
 
-These tokens extend color semantic conventions into structural conventions — letting a reader know what kind of element they are looking at, not just which color tier it belongs to. They are tracked in the roadmap as a v0.7 feature.
+These tokens extend color semantic conventions into structural conventions, letting a reader know what kind of element they are looking at, not just which color tier it belongs to. The [roadmap](roadmap.md) tracks them.
 
 ---
 
