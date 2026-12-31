@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-31
 **Status:** Plan of record. It replaces the August 6, 2026 memo, which stays in Git history.
-**Works with:** [`LAUNCH.md`](../LAUNCH.md) for the v1.0.0 gates and copy, and [`DISTRIBUTION.md`](../DISTRIBUTION.md) for every submission and its status.
+**Works with:** [`LAUNCH.md`](../LAUNCH.md) for the launch checklist and copy, and [`DISTRIBUTION.md`](../DISTRIBUTION.md) for every submission and its status.
 
 Mermaid Theme Builder is a personal OverKill Hill P³ project by Jamie Hill. It is not affiliated with Mermaid, Mermaid Chart, Mermaid.ai, or any other company named here.
 
@@ -82,7 +82,7 @@ These rows come from product documentation. No rival was installed or tested.
 
 ### Stage 3. Launched (v1.0.0)
 
-1. Close every gate in [`LAUNCH.md`](../LAUNCH.md).
+1. Close every gate in the [v1.0.0 section of the roadmap](roadmap.md#v100--public-release).
 2. Check the competitor table again within a week of the launch.
 3. Post to one site at a time, over about eight working days, so that there is time to answer every comment. The August memo put them all on one day. One maintainer cannot answer three crowds at once.
 
