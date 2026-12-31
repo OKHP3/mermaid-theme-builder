@@ -3,7 +3,7 @@ name: okhp3-mermaid-governance
 license: MIT
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "1.1.0"
+  version: "1.2.0"
   category: developer-tooling
   catalog_display_name: "Governance"
   catalog_role: "governance"
@@ -30,7 +30,7 @@ description: >
 
 Cross-diagram standard management for Mermaid diagram projects. A governance profile is not a theme — a theme controls colors, a governance profile controls behavior. It declares the complete visual and behavioral contract for a diagram project and checks that diagrams produced over time honor it.
 
-Full concept, design rationale, and competitive position: `mermaid/README.md`.
+Full concept, design rationale, and competitive position: README.md under `mermaid/`.
 
 ---
 
@@ -38,7 +38,7 @@ Full concept, design rationale, and competitive position: `mermaid/README.md`.
 
 Determine which mode applies before proceeding.
 
-**Declare** — No GOVERNANCE.md exists yet (or the user wants to establish one). Set up the standard from scratch. Output: a `GOVERNANCE.md` file.
+**Declare** — No GOVERNANCE.md exists yet (or the user wants to establish one). Set up the standard from scratch. Output: a GOVERNANCE.md file.
 
 **Check** — A GOVERNANCE.md exists and the user has a single diagram to verify. Output: a conformance report (pass / partial / fail per element) with specific remediation steps.
 
@@ -73,7 +73,7 @@ Which renderer(s) must this project's diagrams work in? Renderer constraints pro
 - **Notion** — partial themeVars only; pinned to Mermaid 10.x; no Neo/Hand-Drawn
 - **Confluence** — high risk; partial init; validate every diagram before publishing
 
-Multiple targets are allowed but note the lowest common denominator applies. See `okhp3-mermaid-theme-builder/references/renderer-profiles.md` for full constraints.
+Multiple targets are allowed but note the lowest common denominator applies. See `../okhp3-mermaid-theme-builder/references/renderer-profiles.md` for full constraints.
 
 ### Step 3 — Build the semantic class library
 
@@ -94,7 +94,7 @@ For each diagram type in scope, define the class names and their semantic meanin
 
 These names are roles of the [ReFolDec semantic class registry](https://github.com/OKHP3/refoldec/blob/main/semantic-class-registry/SEMANTIC-CLASSES.md), which has more for architecture diagrams. Mermaid refuses `note` as a class name in class diagrams, and `actor` and `note` in use case diagrams.
 
-A `GOVERNANCE.md` declared with other names, such as `process` or `dataStore`, stays valid. Check diagrams against the names in that file. Do not rename them unless the user asks.
+A GOVERNANCE.md declared with other names, such as `process` or `dataStore`, stays valid. Check diagrams against the names in that file. Do not rename them unless the user asks.
 
 Confirm the class library with the user before proceeding. Unused classes in scope are fine — undefined classes assigned to nodes are a conformance violation.
 
@@ -102,13 +102,13 @@ Confirm the class library with the user before proceeding. Unused classes in sco
 
 Four fields:
 
-**Audience tiers in scope.** Which tiers (Executive / Analyst / Technical) are diagrams in this project expected to serve? Different tiers have different density limits — see `okhp3-mermaid-core/references/audience-profiles.md`.
+**Audience tiers in scope.** Which tiers (Executive / Analyst / Technical) are diagrams in this project expected to serve? Different tiers have different density limits — see `../okhp3-mermaid-core/references/audience-profiles.md`.
 
 **Diagram types excluded.** List any Mermaid diagram types that are out of scope for this project (with rationale). Example: "No pie charts — insufficient structural argument capability."
 
 **Provenance status.** Public or Private. Public means diagrams may be shared in external artifacts, blog posts, or public repos. Private means diagrams contain proprietary process detail and must not appear in public-facing content. Mixed projects should default to Private.
 
-**Registry.** Confirm the project uses a `DIAGRAMS.md` registry (per `okhp3-mermaid-core/references/naming-conventions.md`). If not yet created, note this as a setup action.
+**Registry.** Confirm the project uses a DIAGRAMS.md registry (per `../okhp3-mermaid-core/references/naming-conventions.md`). If not yet created, note this as a setup action.
 
 ### Step 5 — Produce GOVERNANCE.md
 
@@ -215,7 +215,7 @@ The governance profile structure is public OKHP3 IP.
 
 Any specific profile developed for an employer or private client — palette hex overrides, custom semantic class names, employer-specific diagram examples — is private. Do not include private profile details in any public-facing artifact, committed skill, or shared diagram.
 
-See `docs/SECURITY.md`.
+See SECURITY.md under `docs/`.
 
 ---
 
@@ -225,7 +225,7 @@ See `docs/SECURITY.md`.
 - Does not generate diagram content — route to `okhp3-mermaid-core` and domain skills
 - Does not repair syntax — route to `okhp3-mermaid-repair`
 - Does not make content changes to diagrams — route to `okhp3-mermaid-update`
-- Does not manage the DIAGRAMS.md registry directly — that is maintained per `okhp3-mermaid-core/references/naming-conventions.md`
+- Does not manage the DIAGRAMS.md registry directly — that is maintained per `../okhp3-mermaid-core/references/naming-conventions.md`
 
 ---
 
@@ -233,10 +233,10 @@ See `docs/SECURITY.md`.
 
 - `references/profile-template.md` — GOVERNANCE.md template (fill in during Declare mode)
 - `references/conformance-checklist.md` — Detailed checklist for Check and Audit modes
-- `mermaid/README.md` — Concept rationale, design position, guiding principles, and competitive position for the full Mermaid family
-- `okhp3-mermaid-core/references/audience-profiles.md` — Audience tier definitions and density limits
-- `okhp3-mermaid-core/references/naming-conventions.md` — File naming and DIAGRAMS.md registry schema
-- `okhp3-mermaid-theme-builder/references/renderer-profiles.md` — Full renderer constraint matrix
+- README.md under `mermaid/` — Concept rationale, design position, guiding principles, and competitive position for the full Mermaid family
+- `../okhp3-mermaid-core/references/audience-profiles.md` — Audience tier definitions and density limits
+- `../okhp3-mermaid-core/references/naming-conventions.md` — File naming and DIAGRAMS.md registry schema
+- `../okhp3-mermaid-theme-builder/references/renderer-profiles.md` — Full renderer constraint matrix
 
 ## Output contract
 
