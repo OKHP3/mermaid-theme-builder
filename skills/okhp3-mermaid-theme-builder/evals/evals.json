@@ -1,7 +1,7 @@
 {
   "skill_name": "okhp3-mermaid-theme-builder",
   "skill_version": "0.7.4",
-  "status": "design-ready",
+  "status": "live-run",
   "evals": [
     {
       "id": "github-theme",

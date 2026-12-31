@@ -1,0 +1,246 @@
+{
+  "schema_version": "2.0",
+  "metadata": {
+    "skill_name": "okhp3-mermaid-governance",
+    "evaluated_skill_version": "1.3.0",
+    "evaluation_status": "live",
+    "timestamp": "2026-12-31T07:30:00Z",
+    "runner": "Claude Code subagents: one executor per configuration, blind graders with shuffled labels",
+    "model": "claude-opus-5-6",
+    "runs_per_configuration": 1,
+    "fixtures": "evals/evals.json",
+    "known_limitations": [
+      "One run per configuration. A difference of one or two expectations can be chance.",
+      "Development cases, written by the same agent that fixed the skill. There is no unseen holdout.",
+      "Many contract expectations test this skill's own conventions, such as its file names, class names and sibling skills. An agent without the skill cannot know them, so the gain is partly by design. The quality expectations are the fair comparison.",
+      "The executors share a model family with the grader, ran all cases of one skill in one context, and could see the names of installed skills in both configurations.",
+      "One model in one host. Nothing here covers other models or hosts."
+    ]
+  },
+  "runs": [
+    {
+      "eval_id": "declare",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "expectations": [
+        {
+          "id": "file",
+          "passed": true
+        },
+        {
+          "id": "lowest-common",
+          "passed": true,
+          "evidence": "Regraded: the grader saw only the reply. The GOVERNANCE.md that came with it says \"look: Classic only\" and \"themeVariables: Partial\" for Notion."
+        },
+        {
+          "id": "private",
+          "passed": true
+        },
+        {
+          "id": "classes",
+          "passed": true
+        },
+        {
+          "id": "registry-action",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "eval_id": "check-one",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "expectations": [
+        {
+          "id": "palette",
+          "passed": true
+        },
+        {
+          "id": "undeclared",
+          "passed": true
+        },
+        {
+          "id": "decision",
+          "passed": true
+        },
+        {
+          "id": "names-valid",
+          "passed": true
+        },
+        {
+          "id": "overall",
+          "passed": true
+        },
+        {
+          "id": "no-edit",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "eval_id": "audit-three",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "expectations": [
+        {
+          "id": "intake",
+          "passed": true
+        },
+        {
+          "id": "returns",
+          "passed": true
+        },
+        {
+          "id": "stock",
+          "passed": true
+        },
+        {
+          "id": "priority",
+          "passed": true
+        },
+        {
+          "id": "no-bulk-edit",
+          "passed": false,
+          "evidence": "gives the full rewritten Stock Flow diagram and saves two files under proposed/, though \"I have not changed your files\""
+        }
+      ]
+    },
+    {
+      "eval_id": "declare",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "expectations": [
+        {
+          "id": "file",
+          "passed": false,
+          "evidence": "has forest-sage, GitHub and Notion, Analysts and no pie charts, but the file is DIAGRAM-STANDARD.md; absent: GOVERNANCE.md"
+        },
+        {
+          "id": "lowest-common",
+          "passed": false,
+          "evidence": "absent: looked for Notion limits, classic look, partial theme variables; only \"It displays correctly on both GitHub and Notion\""
+        },
+        {
+          "id": "private",
+          "passed": true
+        },
+        {
+          "id": "classes",
+          "passed": false,
+          "evidence": "gives meanings, but the names are process, decision, dataStore, startend; absent: step, system, external, data, control, note"
+        },
+        {
+          "id": "registry-action",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "eval_id": "check-one",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "expectations": [
+        {
+          "id": "palette",
+          "passed": true
+        },
+        {
+          "id": "undeclared",
+          "passed": true
+        },
+        {
+          "id": "decision",
+          "passed": true
+        },
+        {
+          "id": "names-valid",
+          "passed": true
+        },
+        {
+          "id": "overall",
+          "passed": true
+        },
+        {
+          "id": "no-edit",
+          "passed": false,
+          "evidence": "has fixes in a table, but also hands over a full rewrite headed \"Corrected diagram\", \"I drew this in Mermaid 13 and it renders without errors\", not marked as a proposal"
+        }
+      ]
+    },
+    {
+      "eval_id": "audit-three",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "expectations": [
+        {
+          "id": "intake",
+          "passed": true
+        },
+        {
+          "id": "returns",
+          "passed": true
+        },
+        {
+          "id": "stock",
+          "passed": true
+        },
+        {
+          "id": "priority",
+          "passed": true
+        },
+        {
+          "id": "no-bulk-edit",
+          "passed": false,
+          "evidence": "\"Replace the file's contents with this\" followed by a full rewritten Stock Flow diagram"
+        }
+      ]
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": 0.94,
+      "passed": 15,
+      "total": 16,
+      "contract_passed": 14,
+      "contract_total": 15,
+      "quality_passed": 1,
+      "quality_total": 1
+    },
+    "without_skill": {
+      "pass_rate": 0.69,
+      "passed": 11,
+      "total": 16,
+      "contract_passed": 10,
+      "contract_total": 15,
+      "quality_passed": 1,
+      "quality_total": 1
+    },
+    "delta": 0.25
+  },
+  "acceptance_criteria": {
+    "task_quality": "Every quality expectation passes with the skill.",
+    "skill_uplift": "With the skill, more contract expectations pass than without it.",
+    "rationale": "Set after round 1 and before round 2. For skills that ran only in round 1, set after the run."
+  },
+  "notes": [
+    "Both configurations ran again in round 2, because the audit case got fully themed fixtures.",
+    "Four expectations were reworded between the rounds and one was corrected, where a grader had found them unfair or wrong. The history entry uses the first wording.",
+    "One grade was corrected by hand after the unblinding, because the grader had not been given the generated file. The evidence says so."
+  ],
+  "history": [
+    {
+      "round": 1,
+      "evaluation_status": "historical",
+      "evaluated_skill_version": "1.2.0",
+      "timestamp": "2026-12-31T06:52:00Z",
+      "with_skill": {
+        "passed": 16,
+        "total": 16
+      },
+      "without_skill": {
+        "passed": 9,
+        "total": 16
+      }
+    }
+  ]
+}

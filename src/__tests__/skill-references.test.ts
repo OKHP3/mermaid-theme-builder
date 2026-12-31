@@ -59,3 +59,29 @@ describe("references of the agent skills", () => {
     );
   });
 });
+
+const evaluated = readdirSync("skills").filter((name) => name.startsWith("okhp3-mermaid-"));
+
+describe("evaluation records of the Mermaid skills", () => {
+  it.each(evaluated)("%s has a result for every case, and totals that add up", (skill) => {
+    const json = (file: string) => JSON.parse(read(join("skills", skill, file)));
+    const cases: { id: string; expectations: { id: string }[] }[] = json("evals/evals.json").evals;
+    const benchmark = json("benchmarks/benchmark.json");
+    expect(json("evals/evals.json").skill_name).toBe(skill);
+    expect(benchmark.metadata.evaluated_skill_version).toMatch(/^\d+\.\d+\.\d+$/);
+    for (const configuration of ["with_skill", "without_skill"]) {
+      const runs: { eval_id: string; expectations: { id: string; passed: boolean }[] }[] =
+        benchmark.runs.filter(
+          (run: { configuration: string }) => run.configuration === configuration
+        );
+      expect(runs.map((run) => [run.eval_id, run.expectations.map(({ id }) => id)])).toEqual(
+        cases.map((item) => [item.id, item.expectations.map(({ id }) => id)])
+      );
+      const results = runs.flatMap((run) => run.expectations);
+      expect(benchmark.run_summary[configuration]).toMatchObject({
+        passed: results.filter(({ passed }) => passed).length,
+        total: results.length,
+      });
+    }
+  });
+});
