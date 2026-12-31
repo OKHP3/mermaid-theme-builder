@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
 import { CONTRAST_AA_NORMAL, DARK_PAGE, LIGHT_PAGE, contrastRatioOf } from "@/lib/contrast";
-import { getRendererById } from "@/data/renderer-parity";
+import { getRendererById, RENDERER_PROFILES } from "@/data/renderer-parity";
 import type { DiagramFamily } from "@/lib/detector";
 import { familyThemeOverlay, olderC4Colors } from "@/lib/family-theming";
 import { BUILTIN_PALETTES, type Palette } from "@/lib/palettes";
@@ -227,6 +227,14 @@ describe("a centered pie legend", () => {
       expect(getRendererById(rendererTarget)?.mermaidVersion, rendererTarget).toBeUndefined();
       const { pieLegendTextColor } = colorsOf(theme, CENTERED, { rendererTarget });
       expect(pieLegendTextColor, rendererTarget).toBe(beside.pieLegendTextColor);
+    }
+  });
+
+  // The preview always runs the bundled Mermaid, which writes this legend on the slices.
+  it.each(BUILTIN_PALETTES)("reads in the preview for every host: $name", (theme) => {
+    for (const { id } of RENDERER_PROFILES) {
+      const colors = colorsOf(theme, CENTERED, { rendererTarget: id, forPreview: true });
+      readsOnSlices(colors, CONTRAST_AA_NORMAL);
     }
   });
 });

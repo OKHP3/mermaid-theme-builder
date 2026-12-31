@@ -2090,8 +2090,6 @@ function isLegendOnSlices({ pie }) {
 	const hole = Number(pie.donutHole ?? 0);
 	return !(hole > 0 && hole <= WIDEST_HOLE);
 }
-/** The first version that reads `legendPosition`. Older ones write the legend beside the pie. */
-var FIRST_CENTERED_LEGEND = "11.16.0";
 /** Inks for a pie, and its slices where one ink has to serve both them and the page. */
 function pieInks(p, config, target, version) {
 	const beside = {
@@ -2105,7 +2103,7 @@ function pieInks(p, config, target, version) {
 		legend: p.body,
 		slices: p.tints(12)
 	};
-	return target === "mermaid-13" || !!version && version.localeCompare(FIRST_CENTERED_LEGEND, "en", { numeric: true }) >= 0 ? {
+	return target === "mermaid-13" || !!version && version.localeCompare("11.16.0", "en", { numeric: true }) >= 0 ? {
 		...beside,
 		legend: p.chartInk
 	} : beside;
@@ -3672,7 +3670,7 @@ var RENDERER_PROFILES = [
 		classDefSupport: "partial",
 		cssInjectionSupport: "none",
 		customFontSupport: "none",
-		mermaidVersionApprox: "varies by plugin (often 10.x)",
+		mermaidVersionApprox: "varies by app (11.10 to 12.x in three checked)",
 		caveats: [
 			"Third-party plugin required — not native Confluence functionality",
 			"Plugin version determines Mermaid version and feature support",
@@ -3906,7 +3904,7 @@ function advancedSettings(advanced) {
 function resolveThemeVariables(options, configTarget, authorConfig) {
 	const { palette, diagramFamily: family, look, fontSize, typography, forPreview } = options;
 	const { diagram, rendererTarget } = options;
-	const version = rendererTarget && getRendererById(rendererTarget)?.mermaidVersion;
+	const version = forPreview ? MERMAID_VERSION_VERIFIED : rendererTarget && getRendererById(rendererTarget)?.mermaidVersion;
 	const baseVars = buildThemeVars(palette);
 	const overlay = {
 		...familyThemeOverlay(palette, family, configTarget, diagram, authorConfig, version),

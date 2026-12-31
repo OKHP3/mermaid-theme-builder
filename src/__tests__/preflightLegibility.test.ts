@@ -52,6 +52,23 @@ describe("preflight legibility items", () => {
   });
 });
 
+describe("preflight centered legend item", () => {
+  const listed = (family: DiagramFamily, renderer?: string) =>
+    items("askjamie", family, renderer).some(({ feature }) =>
+      feature.startsWith("Centered legend")
+    );
+
+  it("names the risk for a pie only where the host's version is not confirmed", () => {
+    for (const host of ["notion", "confluence", "m365-loop"]) {
+      expect(listed("pie", host), host).toBe(true);
+    }
+    for (const host of ["github", "gitlab", "obsidian", "cli", "mermaid-live", undefined]) {
+      expect(listed("pie", host), host).toBe(false);
+    }
+    expect(listed("flowchart", "notion")).toBe(false);
+  });
+});
+
 describe("preflight Mermaid version item", () => {
   const flagged = (family: DiagramFamily, renderer: string) =>
     buildPreflightReport({

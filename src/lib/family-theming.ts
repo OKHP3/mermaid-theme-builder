@@ -309,7 +309,7 @@ function isLegendOnSlices({ pie }: SettingMap): boolean {
 }
 
 /** The first version that reads `legendPosition`. Older ones write the legend beside the pie. */
-const FIRST_CENTERED_LEGEND = "11.16.0";
+export const FIRST_CENTERED_LEGEND = "11.16.0";
 
 /** Inks for a pie, and its slices where one ink has to serve both them and the page. */
 function pieInks(p: Roles, config: SettingMap, target: MermaidConfigTarget, version?: string) {

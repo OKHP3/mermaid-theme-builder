@@ -221,7 +221,10 @@ function resolveThemeVariables(
 ): Record<string, ThemeVariableValue> {
   const { palette, diagramFamily: family, look, fontSize, typography, forPreview } = options;
   const { diagram, rendererTarget } = options;
-  const version = rendererTarget && getRendererById(rendererTarget)?.mermaidVersion;
+  // The preview is drawn here, by the bundled Mermaid, whatever the host runs.
+  const version = forPreview
+    ? MERMAID_VERSION_VERIFIED
+    : rendererTarget && getRendererById(rendererTarget)?.mermaidVersion;
   const baseVars = buildThemeVars(palette);
   const overlay = {
     ...familyThemeOverlay(palette, family, configTarget, diagram, authorConfig, version),

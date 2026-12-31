@@ -105,6 +105,25 @@ test.describe("legibility check", () => {
     });
   }
 
+  test("a centered pie legend is readable in the preview for a host of unknown version", async ({
+    page,
+  }) => {
+    await page.goto("./#apply");
+    await page
+      .getByLabel("Mermaid diagram code input")
+      .fill(
+        '---\nconfig:\n  pie:\n    legendPosition: center\n---\npie\n  "Dogs" : 386\n  "Cats" : 85'
+      );
+    await selectTheme(page, "Ocean Depth");
+    for (const host of ["notion", "confluence", "m365-loop"]) {
+      await page.getByLabel("Select target renderer").selectOption(host);
+      await settled(visiblePreview(page));
+      const result = await counts(visiblePreview(page));
+      expect(result.total, host).toBeGreaterThanOrEqual(4);
+      expect(result.failing, host).toBe(0);
+    }
+  });
+
   test("flags hard-coded label colors a theme cannot fix, and outlines them", async ({ page }) => {
     await page.goto("./#examples");
     await selectTheme(page, "Ocean Depth");

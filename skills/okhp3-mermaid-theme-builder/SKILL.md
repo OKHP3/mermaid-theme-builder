@@ -19,7 +19,7 @@ compatibility: >
   Mermaid text.
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "0.7.4"
+  version: "0.7.5"
   category: diagram-governance
   catalog_display_name: "Theme Builder"
   catalog_role: "tooling"

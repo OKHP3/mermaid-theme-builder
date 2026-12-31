@@ -15,7 +15,7 @@ import type { RendererProfile } from "@/data/renderer-parity";
 import { getRendererDefaultOutputFormat, runsOlderMermaid } from "@/data/renderer-parity";
 import type { MermaidLook } from "@/lib/theme-engine";
 import { resolveMermaidConfigTarget } from "@/lib/theme-engine";
-import { readsOnAnyPage } from "@/lib/family-theming";
+import { FIRST_CENTERED_LEGEND, readsOnAnyPage } from "@/lib/family-theming";
 import { FamilySyntaxHint } from "@/components/FamilySyntaxHint";
 import type { Palette } from "@/lib/palettes";
 import { isDarkColor } from "@/lib/contrast";
@@ -116,6 +116,20 @@ export function buildPreflightReport(opts: {
         detail: `This type needs Mermaid ${capability?.minMermaidVersion}. ${rendererProfile.shortName} runs ${rendererProfile.mermaidVersion}, so it will not draw there.`,
       });
       hasIssues = true;
+    }
+
+    // The preview cannot show this, because it always runs the bundled version.
+    if (
+      family === "pie" &&
+      !rendererProfile.mermaidVersion &&
+      rendererProfile.id !== "mermaid-live"
+    ) {
+      items.push({
+        status: "degraded",
+        feature: `Centered legend on ${rendererProfile.shortName}`,
+        detail: `The Mermaid version there is not confirmed. If it is ${FIRST_CENTERED_LEGEND} or later, a legend with legendPosition: center can be hard to read. Other legends are fine.`,
+      });
+      // Listed, but not counted as an issue: most pies do not center the legend.
     }
 
     // init directive support

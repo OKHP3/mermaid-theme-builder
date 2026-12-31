@@ -149,7 +149,7 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     classDefSupport: "partial",
     cssInjectionSupport: "none",
     customFontSupport: "none",
-    mermaidVersionApprox: "varies by plugin (often 10.x)",
+    mermaidVersionApprox: "varies by app (11.10 to 12.x in three checked)",
     caveats: [
       "Third-party plugin required — not native Confluence functionality",
       "Plugin version determines Mermaid version and feature support",
