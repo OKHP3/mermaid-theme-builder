@@ -20,6 +20,7 @@ Versions 0.15.0 to 0.16.1 were published without tags, so the comparison link st
 - Check the picture, not only the syntax, in the Mermaid repair skill. It now finds a step drawn in the wrong subgraph and a `linkStyle` number that points at the wrong arrow. Both parse without an error. The skill is now 0.7.0, with a worked example.
 - Keep arrow styles on their own arrows in the Mermaid update skill, now 0.5.1. It numbers the arrows again after an edit and writes an arrow that leaves a subgraph after the last `end`.
 - Recognize the old class names in saved diagrams. The Class Library shows their class lines and renames the three that have a new name, definition and uses together. Nothing is renamed without a click.
+- Copy a theme's colors for a `process-map` or `bpmn-beta` diagram. Apply shows them as a header to paste above the diagram, says which page the theme is made for and links to BPMN for Mermaid, which draws it.
 - Open the visual guide from Reference. Practice with a revision loop, choose a file format and copy a short task for an agent.
 - Start a new theme with neutral colors and default settings, independent of the current palette.
 - Separate a diagram into content and style files in Extract. Edit hex colors visually, compare the content with the styled result and rejoin a matching pair.

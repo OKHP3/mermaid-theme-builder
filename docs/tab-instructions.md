@@ -186,8 +186,9 @@ use the diagram selector to check which one you are previewing and exporting.
 The app detects the diagram family from the source. This includes flowcharts,
 sequence diagrams, class diagrams, Gantt charts, and other registered families.
 Native `process-map` syntax, `bpmn-beta` before plugin version 0.4.0, needs the
-separate BPMN plugin. Use a host that has
-that plugin for native BPMN diagrams.
+separate BPMN plugin. Apply can't draw it, but it shows the theme as a header.
+Copy that header, paste it above `process-map` in place of any header that is
+there, and check the result in a host that has the plugin.
 
 The detected family controls:
 
