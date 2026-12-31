@@ -43,3 +43,22 @@ Mermaid parsing and rendering are CPU- and memory-intensive compared with the re
 ### Elevation of Privilege
 
 In this project, elevation of privilege means turning untrusted diagram or import data into arbitrary same-origin script execution or active content. All Mermaid rendering and export paths must prevent attacker-controlled input from reaching executable DOM or script-capable SVG/HTML contexts, and safer Mermaid modes such as strict sanitization or sandboxing are required whenever externally sourced diagrams are previewed.
+
+## Controls and Evidence
+
+Checked 2026-12-31 against Mermaid 13.0.0 in Chromium. These tests cover known attack shapes. They are not a security certification.
+
+| Input | Control | Test |
+| ----- | ------- | ---- |
+| Pasted diagram | Mermaid runs with `securityLevel: "strict"`, which a diagram cannot turn off | `e2e/hostile-diagrams.spec.ts` draws ten hostile diagrams. It checks the preview, then opens the SVG download as its own document |
+| Font names in a theme | `sanitizeFontFamily` removes characters that can end or swallow a CSS value, open an HTML tag or make an SVG file unreadable | The same browser spec with a shared theme, and `src/__tests__/hostile-inputs.test.ts` for the text formats |
+| Colors, names and descriptions in a theme | Each export removes or escapes line breaks, tags, fences and Mermaid directives before it writes a value | `src/__tests__/hostile-inputs.test.ts` |
+| `?theme=` and `?profile=` links | A size limit before decoding, then schema checks. A `?profile=` theme waits for the user's review. A `?theme=` link applies at once as an unsaved draft | `src/__tests__/hostile-inputs.test.ts`, `e2e/profile-share.spec.ts` |
+| Saved browser data | Data that fails its checks is left alone and offered for recovery. The app still opens | `e2e/hostile-diagrams.spec.ts` |
+| Diagram text leaving the browser | Previews and downloads are made locally | `e2e/privacy-analytics.spec.ts` reads every outside request during a preview and six downloads |
+
+### Known limits
+
+- **Remote images.** A diagram can name an image, as in `A@{ img: "https://example.com/a.png" }`. The preview loads it, so the image's host sees the viewer's IP address and the time. No diagram text is sent. The SVG download keeps the same address.
+- **Text exports.** Styled code and Markdown contain the diagram as the author wrote it. The app that draws them next must use its own safe mode.
+- **Other browsers.** The browser tests run in Chromium only.

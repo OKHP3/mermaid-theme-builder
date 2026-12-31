@@ -158,8 +158,8 @@ pnpm run capture-screenshot
 #       git commit -m "chore: refresh README screenshot for vX.Y.Z"
 ```
 
-Alternatively, the `capture-screenshot` job in `release-gate.yml` runs automatically
-on every version tag, uploads the refreshed image as a GitHub Actions artifact
+Alternatively, the `capture-screenshot` job in `release-gate.yml` runs on
+every version tag after the other release checks pass, uploads the refreshed image as a GitHub Actions artifact
 (retained 30 days), and opens a pull request when the image changed. It attempts
 to queue that PR for automatic squash merge, so protected `main` rules remain in
 effect and the release job never pushes to `main`.
@@ -195,9 +195,10 @@ updates merge automatically after required checks and approvals pass.
 
 ## Release: tag and deploy
 
-- [ ] Run CHANGELOG gate locally: `bash scripts/check-changelog.sh v{major}.{minor}.{patch}` — must exit 0 before tagging (CI also enforces this on tag push)
+- [ ] Run CHANGELOG gate locally: `bash scripts/check-changelog.sh v{major}.{minor}.{patch}` — must exit 0 before tagging
 - [ ] Create a git tag: `git tag v{major}.{minor}.{patch}`
 - [ ] Push tag to GitHub: `git push origin v{major}.{minor}.{patch}`
+- [ ] Wait for **Release gate** to pass on the tag. It checks the CHANGELOG entry and the version in `package.json`, then runs CI, the browser tests and the link check on the tagged commit. It can't take back a tag that fails
 - [ ] Deploy build to hosting target
 - [ ] Verify health check (see `docs/deployment.md`)
 

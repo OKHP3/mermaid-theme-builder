@@ -59,6 +59,11 @@
 - Show keyboard focus in high-contrast mode, and on the Compose preview list in every mode.
 - Allow pinch zoom on phones, and stop cutting off Class Library descriptions when text spacing is widened.
 - Say so when **Copy code** in Apply fails, and keep keyboard focus where it was when a browser blocks the clipboard.
+- Keep a script out of the SVG download when a shared or imported theme has a harmful font name. Font names, colors, theme names and descriptions can no longer add lines, tags or Mermaid settings to any export. The theme builder skill, now 0.7.6, has the same fix.
+- Open the app when a saved preference has the wrong type. It stopped on an error page that a reload could not clear.
+- Say to reload the page when a preview needs a file that a newer release replaced.
+- Reject a theme link that is too long before decoding it.
+- Run CI, the browser tests and the link check on every release tag, and check that the tag matches the version. The release check looked at the changelog only.
 
 ---
 

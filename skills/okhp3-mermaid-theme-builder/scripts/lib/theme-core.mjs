@@ -3514,17 +3514,25 @@ var TIER_ORDER = [
 	"edgeLabel"
 ];
 /**
+* Characters that end a CSS value, or the `<style>` element, comment or Markdown code around it.
+* Font names come from imported files and shared links, and an SVG download is read as XML.
+*/
+var FONT_FAMILY_UNSAFE_RE = /[;{}()[\]<>&*\\`\u0000-\u001f\ufffe\uffff]/;
+var PAIRED_QUOTES_RE = /^(?:[^"']|"[^"]*"|'[^']*')*$/;
+/**
 * Strips characters from a fontFamily value that would break CSS property syntax.
-* The sanitized value is safe to emit verbatim inside a `font-family: ...;` declaration.
+* The sanitized value is safe to emit verbatim inside a `font-family: ...;` declaration,
+* also when that CSS is written into an SVG file.
 */
 function sanitizeFontFamily(value) {
-	return value.replace(/[;{}]/g, "");
+	const text = value.replace(new RegExp(FONT_FAMILY_UNSAFE_RE, "g"), "");
+	return PAIRED_QUOTES_RE.test(text) ? text : text.replace(/["']/g, "");
 }
 function typographyToScaffoldSection(settings) {
 	return "## Typography Hierarchy\n\nThe following 5-tier type scale applies to this diagram. Do not alter font sizes outside this contract.\n\n| Tier | Target | Size | Font Family |\n|------|--------|------|-------------|\n".concat(TIER_ORDER.map((key) => {
 		const tier = settings[key];
 		const meta = TIER_META[key];
-		const ff = (tier.fontFamily || "(palette fontFamily)").replace(/\|/g, "\\|");
+		const ff = (sanitizeFontFamily(tier.fontFamily) || "(palette fontFamily)").replace(/\|/g, "\\|");
 		return "| ".concat(meta.label, " | ", meta.description, " | ", tier.fontSize, "px | ", ff, " |");
 	}).join("\n"), "\n\n**Hierarchy rule:** Each tier's size must be ≤ the tier above it. Use a separate size for inner subgraph headings when the renderer preserves cluster nesting. Mermaid 13 renders clusters as siblings, so the subgraph tier applies to all cluster headings.\n\n**CSS targets (flowchart):**\n- Diagram title: `.flowchartTitleText`\n- Subgraph title: `.cluster-label`\n- Node label: `.node text` (Mermaid 13) or `.node .label` (legacy)\n- Edge label: `.edgeLabel text` (Mermaid 13) or `.edgeLabel` (legacy)");
 }
@@ -3849,7 +3857,7 @@ function getRendererDefaultOutputFormat(rendererId) {
 *  - Backslash-escapes [ ] ( ) so attacker input cannot synthesise Markdown links
 *    (e.g. `[label](javascript:...)`) inside fields that are not URL-valued. */
 function sanitizeMdText(s) {
-	return s.replace(/[\r\n]/g, " ").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\[/g, "\\[").replace(/\]/g, "\\]").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+	return withoutDirectives(s).replace(/[\r\n]/g, " ").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\[/g, "\\[").replace(/\]/g, "\\]").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 }
 /** Sanitize a string for insertion into a Markdown inline-code span (`` `...` ``).
 *  Strips CR/LF and backticks so the attacker cannot break out of the span.
@@ -3860,7 +3868,18 @@ function sanitizeMdCode(s) {
 /** Sanitize a string for insertion into a fenced code block line.
 *  Strips CR/LF and backticks to prevent premature fence termination. */
 function sanitizeFenceContent(s) {
-	return s.replace(/[\r\n`]/g, " ");
+	return withoutDirectives(s).replace(/[\r\n`]/g, " ");
+}
+/** Mermaid runs `%%{init: ...}%%` wherever it finds it, even in a comment that names a theme. */
+function withoutDirectives(s) {
+	return s.replace(/%+(?=\{)/g, "");
+}
+/**
+* A palette color for a `classDef` or `style` line. Imported palettes keep values that are not
+* colors, and one with a line break would add its own lines to the diagram.
+*/
+function styleColor(palette, key, fallback) {
+	return (palette.colors.find((color) => color.key === key)?.value ?? fallback).replace(/[^\w #(),.%/+-]/g, "").trim() || fallback;
 }
 /** Accept only http: and https: URLs for Markdown link generation.
 *  Returns the URL constructor's re-serialized href (which percent-encodes
@@ -4102,7 +4121,7 @@ function badgeLines(themeName, diagram) {
 	const node = "MTB_ATTR".concat(suffix);
 	const className = "mtb_watermark".concat(suffix);
 	return [
-		"".concat(node, "([\"Styled with ", themeName.replace(/\s+/g, " ").replaceAll("\"", "#quot;"), " via Mermaid Theme Builder\"])"),
+		"".concat(node, "([\"Styled with ", withoutDirectives(themeName).replace(/\s+/g, " ").replaceAll("\"", "#quot;").replaceAll("<", "#lt;").replaceAll(">", "#gt;"), " via Mermaid Theme Builder\"])"),
 		"classDef ".concat(className, " ", BUILDER_BADGE_STYLE),
 		"class ".concat(node, " ", className),
 		"click ".concat(node, " \"", TOOL_URL, "\" _blank")
@@ -4158,7 +4177,7 @@ function buildClassDefString(def, fontSizeRule, strokeWidthOverride) {
 	return "classDef ".concat(def.name, " ", parts.join(","));
 }
 function classColors(palette) {
-	const c = (key, fallback) => palette.colors.find((cl) => cl.key === key)?.value ?? fallback;
+	const c = (key, fallback) => styleColor(palette, key, fallback);
 	return {
 		primary: c("primaryColor", "#111827"),
 		primaryText: c("primaryTextColor", "#f0f0f0"),
@@ -4624,6 +4643,10 @@ new RegExp("((?:^|;)[ \\t]*(?:class|cssClass)[ \\t]+(?:\"[^\"]*\"|[^\\s\";,]+(?:
 * the example is a themed export of the guide's sample, so none of it can drift from what Mermaid
 * draws.
 */
+/** Text that starts its own line. A marker there would open a code block, heading, list or rule. */
+function mdParagraph(text) {
+	return sanitizeMdText(text).trimStart().replace(/^(?=[`~#+*=|_-])/, "\\").replace(/^(\d+)(?=\.)/, "$1\\");
+}
 var RULER = "═".repeat(67);
 var partHeader = (...lines) => [
 	"",
@@ -4669,7 +4692,7 @@ function inkOn(fill, inks, opacity) {
 }
 /** Six levels of emphasis for flowchart subgraphs. */
 function buildSubgraphTiers(palette) {
-	const c = (key, fallback) => palette.colors.find((cl) => cl.key === key)?.value ?? fallback;
+	const c = (key, fallback) => styleColor(palette, key, fallback);
 	const primary = c("primaryColor", "#111827");
 	const secondary = c("secondaryColor", "#1f2937");
 	const tertiary = c("tertiaryColor", "#374151");
@@ -4707,7 +4730,7 @@ function generatePromptScaffoldWithFormat(palette, options, format) {
 	const themeName = sanitizeMdText(customName || palette.name);
 	const themeLabel = sanitizeMdText(customName ? "Custom — based on ".concat(palette.name) : palette.name);
 	const paletteId = sanitizeMdCode(palette.id);
-	const color = (key, fallback = "n/a") => palette.colors.find((c) => c.key === key)?.value ?? fallback;
+	const color = (key, fallback = "n/a") => sanitizeMdCode(palette.colors.find((c) => c.key === key)?.value ?? fallback);
 	const font = color("fontFamily", "system-ui, sans-serif");
 	const settings = exportSettings({
 		...options,
@@ -4777,7 +4800,7 @@ function generatePromptScaffoldWithFormat(palette, options, format) {
 		"Put the metadata comments right after the theme directive.",
 		"Use `".concat(keyword, "` as the diagram type."),
 		...guide.rules,
-		...family === "sankey" ? ["Name every node in `sankey.nodeColors` in the theme directive. Take these colors in order: ".concat(nodeColors.map((value) => "`".concat(value, "`")).join(", "), ".")] : [],
+		...family === "sankey" ? ["Name every node in `sankey.nodeColors` in the theme directive. Take these colors in order: ".concat(nodeColors.map((value) => "`".concat(sanitizeMdCode(value), "`")).join(", "), ".")] : [],
 		classUse ? "Color single items only with the classes above, as in `".concat(classUse.trim(), "`.") : renderer?.classDefSupport === "none" && guide.classUse ? "Do NOT use `classDef` or `:::className`. ".concat(renderer.shortName, " does not support classes.") : "Do NOT use `classDef` or `:::className`. The theme directive colors a ".concat(displayName, "."),
 		"Do NOT add inline `fill:`, `stroke:` or `color:` values.",
 		"Do NOT change any color value. Copy each one exactly.",
@@ -4791,9 +4814,9 @@ function generatePromptScaffoldWithFormat(palette, options, format) {
 		"Write out the complete diagram. Do not shorten it or use \"...\" in place of a part."
 	];
 	const sourceUrl = palette.sourceUrls?.[0] ? sanitizeSourceUrl(palette.sourceUrls[0]) : null;
-	const colorLines = palette.colors.filter((c) => !["fontFamily", "edgeLabelBackground"].includes(c.key)).map((c) => "- ".concat(COLOR_LABELS[c.key] ?? c.label, ": `", c.value, "`")).join("\n");
+	const colorLines = palette.colors.filter((c) => !["fontFamily", "edgeLabelBackground"].includes(c.key)).map((c) => "- ".concat(COLOR_LABELS[c.key] ?? sanitizeMdText(c.label), ": `", sanitizeMdCode(c.value), "`")).join("\n");
 	const optionalSection = (text) => text ? "".concat(text, "\n\n---\n\n") : "";
-	return "# Mermaid Diagram Prompt Scaffold: ".concat(themeName, "\n\n**Theme:** ", themeLabel, "  \n**Theme ID:** `", paletteId, "`  \n**Version:** ", sanitizeMdText(palette.version), "  \n**Tool:** [Mermaid Theme Builder](", TOOL_URL, ")", sourceUrl ? "\n**Source:** <".concat(sourceUrl, ">") : "", "\n\n", options.rendererTarget ? "".concat(buildRendererHeaderComment(options.rendererTarget), "\n") : "", "---\n\n", partHeader("PART 1: THREAD OPENER", "Paste this whole part as your first message in a new AI thread."), "\n\n## Instructions for AI\n\nWhen you write a ", displayName, ", apply this visual theme exactly. Do not invent colors, do not add CSS, and do not change the theme directive.\n", getBrandGuidance(palette), "\n\n---\n\n## Required: Theme directive\n\n", directiveSection, "\n\n---\n\n## Required: Metadata comments\n\nAdd these lines right after the theme directive:\n\n```\n", metadata, "\n```\n\n---\n\n", classSection, subgraphSection, "## Theme: ", themeName, "\n\n", sanitizeMdText(palette.description ?? ""), "\n", palette.themeIntent ? "\n**Intended use:** ".concat(sanitizeMdText(palette.themeIntent), "\n") : "", "\n**What takes the theme:** ", capability.notes, "\n\n### Color reference\n\n", colorLines, "\n\n### Font\n\n`", font, "`\n\n---\n\n", optionalSection(options.typography ? typographyToScaffoldSection(options.typography) : ""), optionalSection(options.rendererTarget ? rendererToScaffoldSection(options.rendererTarget, options.look) : ""), "## Rules\n\n", numbered(rules), "\n\n---\n\n## Example\n\n```mermaid\n", example(), "\n```\n\n---\n\n", partHeader("PART 2: UPDATE PROMPT", "Paste this when the diagram has lost its styling."), "\n\n## Update Prompt\n\nThe diagram above has drifted from its theme. Write it again in full with these corrections:\n\n", numbered(updateRules), "\n\nTheme reference:\n\n- Theme: **", themeName, "** (`", paletteId, "`)\n- Primary node color: `", color("primaryColor"), "`\n- Border color: `", color("primaryBorderColor"), "`\n- Accent and line color: `", color("lineColor"), "`\n- Font: `", font, "`\n\n---\n\n", partHeader("PART 3: REPAIR PROMPT", "Paste this when Mermaid reports an error. Add the error text."), "\n\n## Repair Prompt\n\nThe diagram below fails with this error:\n\n```\n[PASTE ERROR HERE]\n```\n\nRepair it so that it renders:\n\n", numbered([
+	return "# Mermaid Diagram Prompt Scaffold: ".concat(themeName, "\n\n**Theme:** ", themeLabel, "  \n**Theme ID:** `", paletteId, "`  \n**Version:** ", sanitizeMdText(palette.version), "  \n**Tool:** [Mermaid Theme Builder](", TOOL_URL, ")", sourceUrl ? "\n**Source:** <".concat(sourceUrl, ">") : "", "\n\n", options.rendererTarget ? "".concat(buildRendererHeaderComment(options.rendererTarget), "\n") : "", "---\n\n", partHeader("PART 1: THREAD OPENER", "Paste this whole part as your first message in a new AI thread."), "\n\n## Instructions for AI\n\nWhen you write a ", displayName, ", apply this visual theme exactly. Do not invent colors, do not add CSS, and do not change the theme directive.\n", getBrandGuidance(palette), "\n\n---\n\n## Required: Theme directive\n\n", directiveSection, "\n\n---\n\n## Required: Metadata comments\n\nAdd these lines right after the theme directive:\n\n```\n", metadata, "\n```\n\n---\n\n", classSection, subgraphSection, "## Theme: ", themeName, "\n\n", mdParagraph(palette.description ?? ""), "\n", palette.themeIntent ? "\n**Intended use:** ".concat(sanitizeMdText(palette.themeIntent), "\n") : "", "\n**What takes the theme:** ", capability.notes, "\n\n### Color reference\n\n", colorLines, "\n\n### Font\n\n`", font, "`\n\n---\n\n", optionalSection(options.typography ? typographyToScaffoldSection(options.typography) : ""), optionalSection(options.rendererTarget ? rendererToScaffoldSection(options.rendererTarget, options.look) : ""), "## Rules\n\n", numbered(rules), "\n\n---\n\n## Example\n\n```mermaid\n", example(), "\n```\n\n---\n\n", partHeader("PART 2: UPDATE PROMPT", "Paste this when the diagram has lost its styling."), "\n\n## Update Prompt\n\nThe diagram above has drifted from its theme. Write it again in full with these corrections:\n\n", numbered(updateRules), "\n\nTheme reference:\n\n- Theme: **", themeName, "** (`", paletteId, "`)\n- Primary node color: `", color("primaryColor"), "`\n- Border color: `", color("primaryBorderColor"), "`\n- Accent and line color: `", color("lineColor"), "`\n- Font: `", font, "`\n\n---\n\n", partHeader("PART 3: REPAIR PROMPT", "Paste this when Mermaid reports an error. Add the error text."), "\n\n## Repair Prompt\n\nThe diagram below fails with this error:\n\n```\n[PASTE ERROR HERE]\n```\n\nRepair it so that it renders:\n\n", numbered([
 		"Fix only what causes the error.",
 		"Do NOT change the theme directive, the metadata comments".concat(classUse ? ", the classDef lines" : "", " or any color value."),
 		"Do NOT change the logic of the diagram unless the structure itself causes the error.",
@@ -5541,4 +5564,4 @@ function parseThemeImport(json) {
 		};
 	}
 }
-export { BUILTIN_PALETTES, DIAGRAM_CAPABILITIES, GOVERNANCE_PROFILE_TYPE, KNOWN_COLOR_KEYS, MERMAID_VERSION_VERIFIED, RENDERER_PROFILES, REQUIRED_COLOR_KEYS, completeThemeToPalette, contrastRatio, createGovernanceProfile, describeLongLine, detectDiagram, extractTheme, findLongLine, frontmatterEnd, generatePromptScaffoldWithFormat, generateThemedCode, getCopyFormat, getRendererDefaultOutputFormat, paletteToCompleteTheme, parseGovernanceProfile, parseThemeImport, profileToPortableJson, readDiagramSource, rendererToScaffoldSection, resolveMermaidConfigTarget };
+export { BUILTIN_PALETTES, DIAGRAM_CAPABILITIES, GOVERNANCE_PROFILE_TYPE, KNOWN_COLOR_KEYS, MERMAID_VERSION_VERIFIED, RENDERER_PROFILES, REQUIRED_COLOR_KEYS, completeThemeToPalette, contrastRatio, createGovernanceProfile, describeLongLine, detectDiagram, extractTheme, findLongLine, frontmatterEnd, generatePromptScaffoldWithFormat, generateThemedCode, getCopyFormat, getRendererDefaultOutputFormat, paletteToCompleteTheme, parseGovernanceProfile, parseThemeImport, profileToPortableJson, readDiagramSource, rendererToScaffoldSection, resolveMermaidConfigTarget, sanitizeMdText };

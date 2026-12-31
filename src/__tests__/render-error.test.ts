@@ -70,4 +70,12 @@ describe("describeRenderError", () => {
     expect(describeRenderError("offline", "").summary).toBe("offline");
     expect(describeRenderError(undefined, "").summary).toBe("undefined");
   });
+
+  it.each([
+    "Failed to fetch dynamically imported module: https://example.com/assets/a.js",
+    "error loading dynamically imported module: https://example.com/assets/a.js",
+    "Importing a module script failed.",
+  ])("says to reload when a file of the app is gone: %s", (message) => {
+    expect(describeRenderError(new TypeError(message), "").summary).toMatch(/Reload the page/);
+  });
 });

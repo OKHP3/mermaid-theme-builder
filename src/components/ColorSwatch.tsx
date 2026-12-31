@@ -92,8 +92,8 @@ export function ColorSwatch({ color, onChange, baseValue, note }: ColorSwatchPro
           />
           {hasFontFamilyInjectionChars(localValue) && (
             <p className="text-[10px] text-amber-600 dark:text-amber-400 mt-0.5 leading-tight">
-              Contains <code className="font-mono">; &#123; &#125;</code> — unsafe characters will
-              be stripped from the export.
+              Font names cannot hold <code className="font-mono">; &#123; &lt;</code> and similar.
+              These unsafe characters will be stripped from the export.
             </p>
           )}
         </div>

@@ -42,7 +42,7 @@ import {
  *  - Backslash-escapes [ ] ( ) so attacker input cannot synthesise Markdown links
  *    (e.g. `[label](javascript:...)`) inside fields that are not URL-valued. */
 export function sanitizeMdText(s: string): string {
-  return s
+  return withoutDirectives(s)
     .replace(/[\r\n]/g, " ")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -67,7 +67,21 @@ export function sanitizeMdCode(s: string): string {
 /** Sanitize a string for insertion into a fenced code block line.
  *  Strips CR/LF and backticks to prevent premature fence termination. */
 export function sanitizeFenceContent(s: string): string {
-  return s.replace(/[\r\n`]/g, " ");
+  return withoutDirectives(s).replace(/[\r\n`]/g, " ");
+}
+
+/** Mermaid runs `%%{init: ...}%%` wherever it finds it, even in a comment that names a theme. */
+function withoutDirectives(s: string): string {
+  return s.replace(/%+(?=\{)/g, "");
+}
+
+/**
+ * A palette color for a `classDef` or `style` line. Imported palettes keep values that are not
+ * colors, and one with a line break would add its own lines to the diagram.
+ */
+export function styleColor(palette: Palette, key: string, fallback: string): string {
+  const value = palette.colors.find((color) => color.key === key)?.value ?? fallback;
+  return value.replace(/[^\w #(),.%/+-]/g, "").trim() || fallback;
 }
 
 /** Accept only http: and https: URLs for Markdown link generation.
@@ -437,7 +451,12 @@ function badgeLines(themeName: string, diagram: string): string[] {
   }
   const node = `MTB_ATTR${suffix}`;
   const className = `mtb_watermark${suffix}`;
-  const name = themeName.replace(/\s+/g, " ").replaceAll('"', "#quot;");
+  // Mermaid's own codes, because some hosts draw labels as HTML.
+  const name = withoutDirectives(themeName)
+    .replace(/\s+/g, " ")
+    .replaceAll('"', "#quot;")
+    .replaceAll("<", "#lt;")
+    .replaceAll(">", "#gt;");
   return [
     `${node}(["Styled with ${name} via Mermaid Theme Builder"])`,
     `classDef ${className} ${BUILDER_BADGE_STYLE}`,
@@ -604,8 +623,7 @@ export interface ClassDef {
 }
 
 function classColors(palette: Palette) {
-  const c = (key: string, fallback: string) =>
-    palette.colors.find((cl) => cl.key === key)?.value ?? fallback;
+  const c = (key: string, fallback: string) => styleColor(palette, key, fallback);
 
   const primary = c("primaryColor", "#111827");
   const primaryText = c("primaryTextColor", "#f0f0f0");
