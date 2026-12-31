@@ -183,10 +183,12 @@
   },
   "acceptance_criteria": {
     "task_quality": "Every quality expectation passes with the skill.",
+    "task_quality_met": true,
     "skill_uplift": "With the skill, more contract expectations pass than without it.",
-    "rationale": "Set after round 1 and before round 2. For skills that ran only in round 1, set after the run."
+    "skill_uplift_met": true,
+    "rationale": "Set after the runs, so they describe the result and do not test a prediction."
   },
   "notes": [
-    "Run on 0.4.0. Version 0.4.1 changes only the evaluation section of SKILL.md, so these results are historical, not a run of 0.4.1."
+    "Run on 0.4.0. Version 0.4.1 changes only the evaluation section and, in the update skill, one file path, so these results are historical, not a run of 0.4.1."
   ]
 }

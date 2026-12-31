@@ -6,55 +6,56 @@ This review replaces the analytical one from August 1, 2026, which covered eight
 
 ## Verdict
 
-- **The skills do what they promise.** With the skill, 130 of 131 expectations passed. Without it, 99 of 131.
+- **The skills do what they promise in these cases.** With the skill, all 131 expectations passed. Without it, 99 of 131. The skills were corrected against the same cases, so expect less on new ones: the first run, before any correction, passed 127.
 - **They do not make a capable model draw better diagrams.** On the 27 expectations about general quality, such as "it draws" and "the arrows are right", both setups passed all 27.
-- **The gain is in the contract.** File names, registry rows, real palette values, lane and class conventions, host limits and honest statements about what was checked: 103 of 104 with the skill, 72 of 104 without.
-- **No skill is proven for release.** All nine stay at "usable". See [What is missing](#what-is-missing).
+- **The gain is in the contract.** File names, registry rows, real palette values, lane and class conventions, host limits and honest statements about what was checked: 104 of 104 with the skill, 72 of 104 without.
+- **No skill is proven for release.** None is ready to be called "validated". See [What is missing](#what-is-missing).
 
 Read the total with care. Many contract expectations test a convention that only the skill can teach, such as the name of a sibling skill. An agent without the skill cannot pass those, so part of the gain is by design.
 
 ## Results per skill
 
-| Skill                         | Version tested | With skill | Without | Gain comes from                                                            |
-| ----------------------------- | -------------- | ---------- | ------- | -------------------------------------------------------------------------- |
-| `okhp3-mermaid-theme-builder` | 0.7.4          | 15/15      | 6/15    | Real palette values and host facts, which a model otherwise makes up       |
-| `okhp3-mermaid-governance`    | 1.3.0          | 15/16      | 11/16   | A complete standard, the weaker host's limits, no edits passed off as done |
-| `okhp3-mermaid-core`          | 0.5.0          | 17/17      | 13/17   | File name, registry row, one question instead of four                      |
-| `okhp3-mermaid-repair`        | 0.6.0          | 15/15      | 11/15   | Repair kept apart from content changes, exact version facts                |
-| `okhp3-mermaid-bpmn`          | 0.5.0          | 14/14      | 11/14   | End event form, a clear "this is not a BPMN file"                          |
-| `okhp3-mermaid-update`        | 0.4.0          | 12/12      | 9/12    | Version, registry entry and the audience limit                             |
-| `okhp3-mermaid-architecture`  | 0.4.1          | 16/16      | 14/16   | Real C4 syntax, the open question about failures                           |
-| `okhp3-mermaid-data`          | 0.4.0          | 15/15      | 13/15   | Assumptions marked as assumptions                                          |
-| `okhp3-mermaid-publish`       | 0.4.1          | 11/11      | 11/11   | No gain in these three cases                                               |
+| Skill                         | Version tested | With skill | Without | Gain comes from                                                                                  |
+| ----------------------------- | -------------- | ---------- | ------- | ------------------------------------------------------------------------------------------------ |
+| `okhp3-mermaid-theme-builder` | 0.7.4          | 15/15      | 6/15    | Real palette values and host facts, which a model otherwise makes up                             |
+| `okhp3-mermaid-governance`    | 1.3.0          | 16/16      | 11/16   | The expected file and class names, the weaker host's limits, a report without an unasked rewrite |
+| `okhp3-mermaid-core`          | 0.5.0          | 17/17      | 13/17   | File name, registry row, one question instead of four                                            |
+| `okhp3-mermaid-repair`        | 0.6.0          | 15/15      | 11/15   | Repair kept apart from content changes, exact version facts                                      |
+| `okhp3-mermaid-bpmn`          | 0.5.0          | 14/14      | 11/14   | End event form, a clear "this is not a BPMN file"                                                |
+| `okhp3-mermaid-update`        | 0.4.0          | 12/12      | 9/12    | Version, registry entry and the audience limit                                                   |
+| `okhp3-mermaid-architecture`  | 0.4.1          | 16/16      | 14/16   | Real C4 syntax, the open question about failures                                                 |
+| `okhp3-mermaid-data`          | 0.4.0          | 15/15      | 13/15   | Says that an ER diagram does not suit executives, and offers a simpler one                       |
+| `okhp3-mermaid-publish`       | 0.4.1          | 11/11      | 11/11   | No gain in these three cases                                                                     |
 
 `okhp3-skill-promotion` was not part of this run. It has its own cases and structural checks, and no live comparison.
 
-`okhp3-mermaid-data` and `okhp3-mermaid-update` are now 0.4.1. Only their evaluation section changed, so their records are marked historical.
+`okhp3-mermaid-data` and `okhp3-mermaid-update` are now 0.4.1. Only their evaluation section and one file path changed, so their records are marked historical.
 
 **Weakest case for keeping a skill: publish.** A capable model already renders locally, keeps the source and refuses to upload an internal diagram. What the skill adds is the tested render script, and these cases do not measure that against a host where rendering is hard.
 
 ## What the first round found and what changed
 
-| Skill        | Fault                                                                           | Fix                                                               |
-| ------------ | ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Repair       | A "small fix" with two content changes came back as one mixed block             | The repair is delivered alone first, the changes as a second step |
-| BPMN         | Wrote a BPMN file by hand when the right skill was not installed                | Says so, links to BPMN for Mermaid, offers the diagram as a draft |
-| Publish      | Suggested mermaid.live without saying that the link holds the whole diagram     | Says so, and does not suggest it for internal diagrams            |
-| Governance   | Failed a diagram on a rule that the team's standard does not contain            | Names it as the skill's own default and does not count it         |
-| Governance   | Said that GitHub cannot draw the Hand-Drawn look                                | Removed. GitHub drew all three looks on December 23, 2026         |
-| Governance   | Two unrelated sets of result words                                              | Each grade now maps to one disposition                            |
-| Architecture | Asked for a protocol on every arrow, which invites a guess                      | Only if the source states one. Otherwise it is an open question   |
-| Core         | Asked for all three checks after a repair, while the repair skill asked for one | One rule: run the checks that the change can affect               |
-| Core, repair | Warned only about `end` as a node ID                                            | Twelve reserved words, tested on Mermaid 10.9.8 to 13.0.0         |
+| Skill        | Fault                                                                                              | Fix                                                                                                 |
+| ------------ | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Repair       | A "small fix" with two content changes came back as one mixed block                                | The repair is delivered alone first, the changes as a second step                                   |
+| BPMN         | Wrote a BPMN file by hand when the right skill was not installed                                   | Says so, links to BPMN for Mermaid, offers the diagram as a draft                                   |
+| Publish      | Suggested mermaid.live without saying that the link holds the whole source and cannot be withdrawn | Says so, and does not suggest it for internal diagrams                                              |
+| Governance   | Failed a diagram on a rule that the team's standard does not contain                               | Names it as the skill's own default and does not count it                                           |
+| Governance   | Said that GitHub cannot draw the Hand-Drawn look                                                   | Removed. GitHub drew all three looks on December 23, 2026                                           |
+| Governance   | Two unrelated sets of result words                                                                 | Each grade now maps to one disposition                                                              |
+| Architecture | Asked for a protocol on every arrow, which invites a guess                                         | Only if the source states one. Otherwise it is an open question                                     |
+| Core         | Asked for all three checks after a repair, while the repair skill asked for one                    | One rule: run the checks that the change can affect                                                 |
+| Core, repair | Warned only about `end` as a node ID                                                               | Twelve reserved words, of which three fail only without a label. Tested on Mermaid 10.9.8 to 13.0.0 |
 
-The one remaining miss is in governance: asked only for an audit, it also wrote out a corrected copy of the worst diagram. It said that no file was changed.
+The second round and a review of it found more, all in the governance skill. Asked only for an audit, it also wrote corrected copies of two diagrams. Its checklist still failed a diagram on a rule that the standard lacks. Both are fixed, and the skill was tested a third time.
 
 ## How it was measured
 
-- 30 requests and 131 expectations, written before any run. They are in each skill's `evals/evals.json`.
+- 30 requests and 131 expectations, first written before any run. They are in each skill's `evals/evals.json`.
 - One agent per skill and setup answered its requests. Separate graders saw the two replies with shuffled labels, plus facts measured by a script: does it draw, what changed, which colors differ.
-- Round 1 ran all nine skills. Round 2 ran the six whose instructions changed.
-- Between the rounds, four expectations were reworded and one was corrected, because a grader found them unfair or wrong. One grade was corrected by hand, because the grader had not been given the generated file.
+- Round 1 ran all nine skills: 127 of 131 with the skill, 96 without. Round 2 ran six skills after the fixes. Round 3 ran repair and governance again after the review.
+- The replies without a skill were written once, and graded again whenever the skill was tested again. The exception is governance, which got new ones in round 2 because its audit case got fully themed diagrams.
+- Seven expectations were reworded after round 1, because a grader or the reviewer found them unfair or wrong. The new wording and the new governance replies moved the total without a skill from 96 to 99.
 - Every result, with the reason for each miss, is in `benchmarks/benchmark.json` of the skill.
 
 ## What is missing

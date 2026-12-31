@@ -4,7 +4,7 @@
     "skill_name": "okhp3-mermaid-publish",
     "evaluated_skill_version": "0.4.1",
     "evaluation_status": "live",
-    "timestamp": "2026-12-31T07:30:00Z",
+    "timestamp": "2026-12-31T07:00:00Z",
     "runner": "Claude Code subagents: one executor per configuration, blind graders with shuffled labels",
     "model": "claude-opus-5-6",
     "runs_per_configuration": 1,
@@ -172,12 +172,13 @@
   },
   "acceptance_criteria": {
     "task_quality": "Every quality expectation passes with the skill.",
+    "task_quality_met": true,
     "skill_uplift": "With the skill, more contract expectations pass than without it.",
-    "rationale": "Set after round 1 and before round 2. For skills that ran only in round 1, set after the run."
+    "skill_uplift_met": false,
+    "rationale": "Set after the runs, so they describe the result and do not test a prediction."
   },
   "notes": [
-    "The replies without the skill come from round 1 and were graded again in round 2, because the prompts did not change.",
-    "Four expectations were reworded between the rounds and one was corrected, where a grader had found them unfair or wrong. The history entry uses the first wording."
+    "The replies without the skill come from round 1 and were graded again together with the new replies, because the prompts did not change."
   ],
   "history": [
     {

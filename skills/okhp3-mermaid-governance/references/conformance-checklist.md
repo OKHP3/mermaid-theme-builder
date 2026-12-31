@@ -2,6 +2,8 @@
 
 Used by `okhp3-mermaid-governance` in Check and Audit modes. Run each item against the diagram and the declared GOVERNANCE.md. Grade each item: **Pass**, **Partial**, or **Fail**.
 
+If GOVERNANCE.md does not state the rule that an item checks, such as a file name pattern, grade it **Not in standard** and report the difference as a remark. It counts neither for nor against the diagram. Two rules must not be missing: if the palette or the provenance is not declared, ask for it before giving an overall grade.
+
 ---
 
 ## Item 1 — init block: palette match
@@ -171,7 +173,7 @@ After running all 8 items, aggregate the results:
 
 | Grade | Condition |
 |---|---|
-| **Compliant** | All 8 items Pass |
+| **Compliant** | Every item that the standard covers passes |
 | **Partially compliant** | 1–2 Fail/Partial items, with no Fail in items 1 or 7 |
 | **Non-compliant** | 3+ Fail/Partial items, OR item 1 (palette) fails, OR item 7 (provenance) fails |
 

@@ -122,7 +122,7 @@ Load the GOVERNANCE.md. If none is available, ask the user to share the declared
 
 Take the full `.mmd` source as input.
 
-Run the conformance checklist in `references/conformance-checklist.md` against the diagram. For each item, grade: **Pass**, **Partial**, or **Fail**.
+Run the conformance checklist in `references/conformance-checklist.md` against the diagram. For each item, grade: **Pass**, **Partial**, **Fail**, or **Not in standard** (see below).
 
 Produce a conformance report in this format:
 
@@ -140,7 +140,7 @@ Produce a conformance report in this format:
 | class assignments — semantic accuracy | Pass / Partial / Fail | [specific finding] |
 | audience fit | Pass / Partial / Fail | [specific finding] |
 | provenance safety | Pass / Partial / Fail | [specific finding] |
-| naming convention | Pass / Partial / Fail | [specific finding] |
+| naming convention | Pass / Partial / Fail / Not in standard | [specific finding] |
 
 **Overall:** [Compliant / Partially compliant (N items) / Non-compliant (N items)]
 
@@ -149,7 +149,9 @@ Produce a conformance report in this format:
 2. ...
 ```
 
-If GOVERNANCE.md does not state a rule that an item checks, such as a file name pattern, say so in the finding: "Not in your standard. This is the default of this skill." Report the difference, but do not count it as a Partial or a Fail. Offer to add the rule to GOVERNANCE.md.
+If GOVERNANCE.md does not state the rule that an item checks, such as a file name pattern, use the status **Not in standard**. Say in the finding that this is the default of this skill, do not count it as a Partial or a Fail, and offer to add the rule to GOVERNANCE.md. If the palette or the provenance is not declared, ask for it before giving an overall grade.
+
+Name the lines to change. Do not write out or save a corrected diagram unless the user asks for one.
 
 For Partial or Fail items, route remediation appropriately:
 - Palette or `%%{init}%%` drift → `okhp3-mermaid-theme-builder` (Format E — extract and re-theme)
@@ -164,7 +166,7 @@ For Partial or Fail items, route remediation appropriately:
 
 Load the GOVERNANCE.md. Receive all `.mmd` sources (or file paths) in scope.
 
-Run Mode 2 (Check) on each diagram individually. Then produce a cross-diagram coherence summary:
+Run Mode 2 (Check) on each diagram individually. An audit reports: it does not write out or save corrected diagrams unless the user asks. Then produce a cross-diagram coherence summary:
 
 ```
 ## Governance Audit — [project name or date]

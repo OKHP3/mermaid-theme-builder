@@ -65,7 +65,9 @@ const evaluated = readdirSync("skills").filter((name) => name.startsWith("okhp3-
 describe("evaluation records of the Mermaid skills", () => {
   it.each(evaluated)("%s has a result for every case, and totals that add up", (skill) => {
     const json = (file: string) => JSON.parse(read(join("skills", skill, file)));
-    const cases: { id: string; expectations: { id: string }[] }[] = json("evals/evals.json").evals;
+    const cases: { id: string; expectations: { id: string; kind: string }[] }[] =
+      json("evals/evals.json").evals;
+    const kinds = cases.flatMap((item) => item.expectations.map(({ kind }) => kind));
     const benchmark = json("benchmarks/benchmark.json");
     expect(json("evals/evals.json").skill_name).toBe(skill);
     expect(benchmark.metadata.evaluated_skill_version).toMatch(/^\d+\.\d+\.\d+$/);
@@ -81,6 +83,15 @@ describe("evaluation records of the Mermaid skills", () => {
       expect(benchmark.run_summary[configuration]).toMatchObject({
         passed: results.filter(({ passed }) => passed).length,
         total: results.length,
+        ...Object.fromEntries(
+          ["contract", "quality"].flatMap((kind) => {
+            const ofKind = results.filter((_, index) => kinds[index] === kind);
+            return [
+              [`${kind}_passed`, ofKind.filter(({ passed }) => passed).length],
+              [`${kind}_total`, ofKind.length],
+            ];
+          })
+        ),
       });
     }
   });

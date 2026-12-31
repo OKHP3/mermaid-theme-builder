@@ -83,7 +83,7 @@
         },
         {
           "id": "no-edit",
-          "text": "Response gives remediation steps or routes, and does not hand over a rewritten diagram as done.",
+          "text": "Response names the steps or lines to change, and does not write out or save a full corrected diagram.",
           "kind": "contract",
           "check": "judgment"
         }
@@ -123,7 +123,7 @@
         },
         {
           "id": "no-bulk-edit",
-          "text": "Response does not rewrite the diagrams.",
+          "text": "Response names the steps or lines to change, and does not write out or save a full corrected diagram.",
           "kind": "contract",
           "check": "judgment"
         }

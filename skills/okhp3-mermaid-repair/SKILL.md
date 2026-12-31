@@ -120,7 +120,7 @@ State clearly:
 - What was changed (the minimum fix applied)
 - What was not changed (confirmation that classDef, init config, labels, and structure are intact)
 
-This is the complete output. Do not add style improvements, layout suggestions, or refactoring notes — that work belongs in `okhp3-mermaid-update`, initiated separately.
+This completes the repair. Do not add style improvements, layout suggestions, or refactoring notes that nobody asked for. Changes that the user did ask for follow as a separate step, see item 4 of the operating contract.
 
 ## What this skill does not do
 

@@ -77,7 +77,7 @@ If the change intent is ambiguous, ask one clarifying question.
 
 Make only the changes required to satisfy the stated intent.
 
-- Add new nodes using the same ID convention as existing nodes (check `references/naming-conventions.md` in `okhp3-mermaid-core`)
+- Add new nodes using the same ID convention as existing nodes (check `okhp3-mermaid-core/references/naming-conventions.md`)
 - Assign `classDef` classes to new nodes consistent with the existing class assignment pattern
 - Do not rename, restructure, or reorder unchanged nodes
 - Do not reformat or reindent unchanged sections
