@@ -16,7 +16,7 @@ Downloadable Agent Skills for Mermaid diagram work. Each subdirectory is a stand
 | [okhp3-mermaid-data](okhp3-mermaid-data/SKILL.md) | Data model and relationship diagrams in Mermaid - entity-relationship (ER) diagrams, class diagra... | 0.4.0 | diagramming |
 | [okhp3-mermaid-governance](okhp3-mermaid-governance/SKILL.md) | OverKill Hill P³ Mermaid governance profile manager. Use when establishing a visual and behaviora... | 1.2.1 | developer-tooling |
 | [okhp3-mermaid-publish](okhp3-mermaid-publish/SKILL.md) | Rendering, exporting, and publishing finished Mermaid diagrams. Use after a diagram has passed ok... | 0.4.0 | diagramming |
-| [okhp3-mermaid-repair](okhp3-mermaid-repair/SKILL.md) | Syntax repair for broken Mermaid diagrams. Use when a .mmd file or fenced Mermaid block fails to ... | 0.4.0 | diagramming |
+| [okhp3-mermaid-repair](okhp3-mermaid-repair/SKILL.md) | Syntax repair for broken Mermaid diagrams. Use when a .mmd file or fenced Mermaid block fails to ... | 0.5.0 | diagramming |
 | [okhp3-mermaid-theme-builder](okhp3-mermaid-theme-builder/SKILL.md) | Apply reusable color palettes and visual governance to Mermaid diagram code. Use this skill when ... | 0.7.6 | diagram-governance |
 | [okhp3-mermaid-update](okhp3-mermaid-update/SKILL.md) | Style-preserving update of an existing Mermaid diagram. Use when the user provides an existing .m... | 0.4.0 | diagramming |
 | [okhp3-skill-promotion](okhp3-skill-promotion/SKILL.md) | Promote and synchronize a project-local Agent Skill into a portable, reviewable distribution pack... | 0.1.0 | universal |
