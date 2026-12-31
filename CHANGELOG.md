@@ -6,6 +6,7 @@
 - Suggest a class name for a typo only when more than half of its letters match.
 
 ### Added
+- Check the picture, not only the syntax, in the Mermaid repair skill. It now finds a step drawn in the wrong subgraph and a `linkStyle` number that points at the wrong arrow. Both parse without an error. The skill is now 0.5.0, with a worked example.
 - Recognize the old class names in saved diagrams. The Class Library shows their class lines and renames the three that have a new name, definition and uses together. Nothing is renamed without a click.
 - Open the visual guide from Reference. Practice with a revision loop, choose a file format and copy a short task for an agent.
 - Start a new theme with neutral colors and default settings, independent of the current palette.
