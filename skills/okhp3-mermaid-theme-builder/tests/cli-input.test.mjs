@@ -87,8 +87,13 @@ test("a theme file with a color that is none is refused", async () => {
 });
 
 test("a theme file may hold any CSS color, and keys that are no color", async () => {
+  const css = {
+    primaryColor: "hsl(-120, 50%, 50%)",
+    secondaryColor: "color(srgb 0.5 0.2 0.1)",
+    nodeBorder: "oklch(0.5 0.1 200)",
+  };
   const colors = builtinTheme("overkill-hill").colors.map((color) =>
-    color.key === "primaryColor" ? { ...color, value: "hsl(-120, 50%, 50%)" } : color
+    css[color.key] ? { ...color, value: css[color.key] } : color
   );
   colors.push({ key: "pieOpacity", label: "Opacity", value: "0.7" });
   const { status, stderr } = await run("apply-theme", themeFile("css.json", { colors }), flow);

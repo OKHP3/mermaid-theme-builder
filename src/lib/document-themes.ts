@@ -327,7 +327,8 @@ function metrics(canvas: string, result?: DocumentMeasurement) {
   return { canvas, total, failed, unmeasured, truncated, worstRatio, warnings: warnings.length };
 }
 
-// Whitelist fields. Headings, code, palette names, label text and renderer messages stay local.
+// Whitelist fields. The explanation of a long line quotes the diagram, so it is left out too.
+// Headings, code, palette names, label text and renderer messages stay local.
 export function buildDocumentReport(rows: DocumentRow[], options: ExportOptions) {
   return {
     schemaVersion: 1,
@@ -355,7 +356,15 @@ export function buildDocumentReport(rows: DocumentRow[], options: ExportOptions)
         line,
         family,
         status,
-        destination,
+        destination: {
+          status: destination.status,
+          reason: destination.reason,
+          targetId: destination.targetId,
+          minimumVersion: destination.minimumVersion,
+          hostVersion: destination.hostVersion,
+          evidence: destination.evidence,
+          checkedOn: destination.checkedOn,
+        },
         included: included && canInclude(row),
         before: metrics(status === "current" ? canvas : originalCanvas, before),
         after: metrics(canvas, after),

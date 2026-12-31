@@ -77,7 +77,7 @@ export function findFences(lines, { mdx = false } = {}) {
   return found;
 }
 
-/** The fenced blocks that are labelled as Mermaid. */
+/** The fenced blocks that are labeled as Mermaid. */
 export function findDiagrams(lines, options) {
   return findFences(lines, options).filter(({ mermaid }) => mermaid);
 }
