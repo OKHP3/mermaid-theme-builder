@@ -60,7 +60,6 @@ This taxonomy is the control layer for a three-part operating model:
 | Status | Meaning |
 |--------|---------|
 | **Native** | Mermaid directly supports the diagram family. |
-| **Partial** | Mermaid supports a related or limited form, but not the full notation. |
 | **Emulatable** | Mermaid can visually approximate the concept, usually with flowchart, block, or mindmap syntax. |
 | **Gap** | Mermaid does not meaningfully support the diagram type. |
 | **External** | The diagram type belongs more naturally in GIS, CAD, BI, statistical, design, engineering, or other specialized tools. |
@@ -73,8 +72,6 @@ This taxonomy is the control layer for a three-part operating model:
 |------------|---------|
 | **High** | Mermaid Theme Builder can apply rich styling or strong visual governance. |
 | **Medium** | Theming is useful, but diagram-specific styling surface is narrower. |
-| **Generic Only** | Broad theme variables may apply, but semantic styling is limited. |
-| **Low** | Renderer/version differences make theming uncertain. |
 | **Not Applicable** | Unsupported or external diagram type. |
 
 ---
@@ -195,12 +192,10 @@ A separate OverKill Hill research project may explore upstream Mermaid contribut
 - It aligns with the diagram-heavy work where AI-generated Mermaid could provide immediate value.
 - Mermaid flowcharts can approximate BPMN-like visuals but do not implement BPMN semantics.
 
-**What Mermaid Theme Builder should do now:**
-- Add `bpmn-lite-emulation.mmd`.
-- Clearly label it as "BPMN-like, not BPMN 2.0 compliant."
-- Track BPMN as a critical gap in the taxonomy database.
-- Add BPMN to the capability registry as `Gap / Emulatable`.
-- Avoid claiming true BPMN support.
+**What Mermaid Theme Builder does:**
+- Ships a BPMN-like example, `examples/emulated/bpmn-lite-process.mmd`.
+- Lists BPMN 2.0 in the capability registry with the status `gap`.
+- Does not claim BPMN support.
 
 **What may happen later:**
 A separate research lane may investigate what it would take to propose BPMN support upstream to Mermaid. The BPMN for Mermaid sibling project provides the interim structural conventions layer.

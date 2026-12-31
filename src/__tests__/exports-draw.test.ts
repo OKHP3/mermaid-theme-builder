@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { EXAMPLE_CATALOG } from "@/data/example-library";
 import { DIAGRAM_CAPABILITIES } from "@/data/mermaid-capabilities";
 import { SYNTAX_GUIDES } from "@/data/syntax-guides";
+import { readDiagramSource } from "@/lib/author-settings";
 import { detectDiagram, type DiagramFamily } from "@/lib/detector";
 import { BUILTIN_PALETTES } from "@/lib/palettes";
 import { generateThemedCode, type ExportOptions } from "@/lib/theme-engine";
@@ -122,5 +123,45 @@ describe("an export for more than one Mermaid version", () => {
       text({ rendererTarget: "github" })
     );
     expect(text({ rendererTarget: "github" })).not.toBe(text({}));
+  });
+});
+
+describe("an export for a host that limits the length of a line", () => {
+  const LIMIT = 200;
+  const length = (code: string) => Math.max(...code.split("\n").map((line) => line.length));
+  const loop = (content: string, options: Partial<ExportOptions> = {}) =>
+    generateThemedCode(content, everything(content, { rendererTarget: "m365-loop", ...options }));
+
+  it.each(EXAMPLE_CATALOG.map(({ id, content }) => [id, content]))(
+    "keeps the lines of %s short and the settings the same",
+    (_id, content) => {
+      const wrapped = loop(content);
+      expect(length(wrapped)).toBeLessThanOrEqual(Math.max(LIMIT, length(content)));
+      // A named host without a limit gets the same theme on one line.
+      const single = generateThemedCode(content, everything(content, { configTarget: "legacy" }));
+      expect(length(single)).toBeGreaterThan(LIMIT);
+      const settings = (code: string) => readDiagramSource(code).settings.config;
+      if (detectDiagram(content).family !== "pie") {
+        expect(settings(wrapped)).toEqual(settings(single));
+      }
+      // Theming it again must find the whole directive.
+      const again = loop(wrapped, { includeBadge: false, includeMetaComments: false });
+      expect(again.match(/%%\{init/g)).toHaveLength(1);
+      expect(again.match(/"themeVariables": /g)).toHaveLength(1);
+    }
+  );
+
+  it("draws in every type", async () => {
+    for (const { id: family } of DIAGRAM_CAPABILITIES) {
+      const { content } = EXAMPLE_CATALOG.find(
+        (entry) => detectDiagram(entry.content).family === family
+      )!;
+      expect(await draw(loop(content)), family).toContain("<svg");
+    }
+  });
+
+  it("splits a long map of node colors in a Sankey diagram", () => {
+    const rows = Array.from({ length: 30 }, (_, i) => `Source number ${i},Target number ${i},5`);
+    expect(length(loop(["sankey-beta", ...rows].join("\n")))).toBeLessThanOrEqual(LIMIT);
   });
 });

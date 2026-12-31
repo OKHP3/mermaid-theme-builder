@@ -38,6 +38,7 @@ import {
   sanitizeMdCode,
   sanitizeMdText,
   sanitizeSourceUrl,
+  styleColor,
   toFrontmatter,
   toInitDirective,
   TOOL_URL,
@@ -47,6 +48,14 @@ import {
 import { typographyToScaffoldSection, type TypographySettings } from "./typography";
 
 export type ScaffoldFormat = "formatA" | "formatB" | "both";
+
+/** Text that starts its own line. A marker there would open a code block, heading, list or rule. */
+function mdParagraph(text: string): string {
+  return sanitizeMdText(text)
+    .trimStart()
+    .replace(/^(?=[`~#+*=|_-])/, "\\")
+    .replace(/^(\d+)(?=\.)/, "$1\\");
+}
 
 const RULER = "═".repeat(67);
 const partHeader = (...lines: string[]) =>
@@ -141,8 +150,7 @@ function inkOn(fill: string, inks: string[], opacity: number): string {
 
 /** Six levels of emphasis for flowchart subgraphs. */
 function buildSubgraphTiers(palette: Palette): string {
-  const c = (key: string, fallback: string) =>
-    palette.colors.find((cl) => cl.key === key)?.value ?? fallback;
+  const c = (key: string, fallback: string) => styleColor(palette, key, fallback);
 
   const primary = c("primaryColor", "#111827");
   const secondary = c("secondaryColor", "#1f2937");
@@ -204,7 +212,7 @@ export function generatePromptScaffoldWithFormat(
   );
   const paletteId = sanitizeMdCode(palette.id);
   const color = (key: string, fallback = "n/a") =>
-    palette.colors.find((c) => c.key === key)?.value ?? fallback;
+    sanitizeMdCode(palette.colors.find((c) => c.key === key)?.value ?? fallback);
   const font = color("fontFamily", "system-ui, sans-serif");
 
   // ── Theme directive ────────────────────────────────────────────────────────
@@ -214,6 +222,9 @@ export function generatePromptScaffoldWithFormat(
     renderer?.themeVariableSupport === "partial"
       ? `\n\n> **Partial theme support on ${renderer.shortName}:** some color tokens may be ignored. Check the diagram there before you publish it.`
       : "";
+  const frontmatterCaveat = renderer?.overridesFrontmatterTheme
+    ? `\n\n> **Not advised on ${renderer.shortName}:** it replaces some colors of a theme in front matter with its own. Use the \`%%{init}%%\` directive there.`
+    : themeCaveat;
   const directiveCaveat =
     renderer?.initDirectiveSupport === "none"
       ? `\n\n> **Not supported on ${renderer.shortName}:** this destination does not read the \`%%{init}%%\` directive. Use YAML front matter there.`
@@ -226,7 +237,7 @@ export function generatePromptScaffoldWithFormat(
       use: isNative
         ? "Use the `%%{init}%%` directive (Format A) if your Mermaid 13 renderer expects a directive."
         : "Use the `%%{init}%%` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.",
-      code: toInitDirective(settings),
+      code: toInitDirective(settings, renderer?.maxLineLength),
       caveat: directiveCaveat,
     },
     formatB: {
@@ -235,7 +246,7 @@ export function generatePromptScaffoldWithFormat(
         ? "Use YAML frontmatter (Format B), the preferred format for Mermaid 13."
         : "Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.",
       code: toFrontmatter(settings),
-      caveat: themeCaveat,
+      caveat: frontmatterCaveat,
     },
   };
   const directiveBlock = ({ use, code, caveat }: (typeof blocks)["formatA"]) =>
@@ -334,7 +345,7 @@ ${buildSubgraphTiers(palette)}
     ...guide.rules,
     ...(family === "sankey"
       ? [
-          `Name every node in \`sankey.nodeColors\` in the theme directive. Take these colors in order: ${nodeColors.map((value) => `\`${value}\``).join(", ")}.`,
+          `Name every node in \`sankey.nodeColors\` in the theme directive. Take these colors in order: ${nodeColors.map((value) => `\`${sanitizeMdCode(value)}\``).join(", ")}.`,
         ]
       : []),
     classUse
@@ -358,7 +369,9 @@ ${buildSubgraphTiers(palette)}
   const sourceUrl = palette.sourceUrls?.[0] ? sanitizeSourceUrl(palette.sourceUrls[0]) : null;
   const colorLines = palette.colors
     .filter((c) => !["fontFamily", "edgeLabelBackground"].includes(c.key))
-    .map((c) => `- ${COLOR_LABELS[c.key] ?? c.label}: \`${c.value}\``)
+    .map(
+      (c) => `- ${COLOR_LABELS[c.key] ?? sanitizeMdText(c.label)}: \`${sanitizeMdCode(c.value)}\``
+    )
     .join("\n");
   const optionalSection = (text: string) => (text ? `${text}\n\n---\n\n` : "");
 
@@ -398,7 +411,7 @@ ${metadata}
 
 ${classSection}${subgraphSection}## Theme: ${themeName}
 
-${sanitizeMdText(palette.description ?? "")}
+${mdParagraph(palette.description ?? "")}
 ${palette.themeIntent ? `\n**Intended use:** ${sanitizeMdText(palette.themeIntent)}\n` : ""}
 **What takes the theme:** ${capability.notes}
 

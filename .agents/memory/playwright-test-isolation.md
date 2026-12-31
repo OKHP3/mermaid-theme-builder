@@ -4,11 +4,11 @@ description: How to keep e2e tests isolated from localStorage state and strict-m
 ---
 
 ## Rule
-Always add `storageState: { cookies: [], origins: [] }` to `playwright.config.ts`'s `use` block so every test starts with empty browser storage. Without this, tab persistence from a previous run bleeds into the next run and changes which tab (and which DOM elements) are visible on load.
+Keep the `storageState` in `playwright.config.ts`. It starts every test with no cookies and seeds one localStorage key, `mtb.firstVisit=true`, for the preview origin. Do not replace it with an empty state.
 
-**Why:** App.tsx initializes `activeTab` from `window.location.hash`, then writes it back. If localStorage persists a previous `#compose` hash, the Compose tab opens on load — exposing a `aria-label="Toggle Settings"` accordion button that is invisible on the Apply tab. Any `getByRole("button", { name: "Settings" })` without `exact: true` then hits *two* elements (the header Settings button + the Compose accordion button) and throws a strict-mode violation.
+**Why:** Without the seed, the first-visit route selector covers the app and blocks specs that do not test it. Without a fixed starting state, saved tabs and settings from one test change what the next one sees.
 
 **How to apply:**
-- `playwright.config.ts` → `use: { storageState: { cookies: [], origins: [] } }` (global, not per-project)
-- All `getByRole("button", { name: "Settings" })` locators → add `exact: true` to prevent substring match on "Toggle Settings"
-- Default tab fallback in `App.tsx` `useState` initializer must remain `"apply"`, not `"compose"`, to match the test expectation `expect(["#apply", "#"]).toContain(initialHash)`
+- A spec that calls `localStorage.clear()` must set `mtb.firstVisit` again afterward.
+- Use `exact: true` with short button names such as "Settings". Playwright matches substrings by default, so another label that contains the word causes a strict-mode error.
+- The default tab in `App.tsx` must remain `"apply"`, to match `expect(["#apply", "#"]).toContain(initialHash)`.

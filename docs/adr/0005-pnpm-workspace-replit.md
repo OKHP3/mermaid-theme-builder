@@ -41,6 +41,10 @@ application code. Keep the `packageManager` field pinned to the verified pnpm
 `10.x` version; do not accept automated bumps that change the major version
 without explicit testing.
 
+**Update, December 31, 2026:** the pin has since moved to pnpm 12. The
+`packageManager` field in `package.json` is the current value. The rule about
+major versions still applies.
+
 The application is the root `package.json` (`@workspace/mermaid-theme-builder`).
 The workspace structure is Replit scaffolding and should not be confused with a
 multi-package monorepo.

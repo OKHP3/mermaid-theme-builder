@@ -4,8 +4,11 @@ import {
   normalizeDiagramDeclaration,
   type DiagramFamily,
 } from "./detector";
+import { embeddedDiagrams } from "./embedded-diagrams";
 import {
   familyThemeOverlay,
+  foldedLabelColor,
+  isLegendOnSlices,
   neoColors,
   olderC4Colors,
   pageTextColors,
@@ -42,7 +45,7 @@ import {
  *  - Backslash-escapes [ ] ( ) so attacker input cannot synthesise Markdown links
  *    (e.g. `[label](javascript:...)`) inside fields that are not URL-valued. */
 export function sanitizeMdText(s: string): string {
-  return s
+  return withoutDirectives(s)
     .replace(/[\r\n]/g, " ")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -67,7 +70,21 @@ export function sanitizeMdCode(s: string): string {
 /** Sanitize a string for insertion into a fenced code block line.
  *  Strips CR/LF and backticks to prevent premature fence termination. */
 export function sanitizeFenceContent(s: string): string {
-  return s.replace(/[\r\n`]/g, " ");
+  return withoutDirectives(s).replace(/[\r\n`]/g, " ");
+}
+
+/** Mermaid runs `%%{init: ...}%%` wherever it finds it, even in a comment that names a theme. */
+function withoutDirectives(s: string): string {
+  return s.replace(/%+(?=\{)/g, "");
+}
+
+/**
+ * A palette color for a `classDef` or `style` line. Imported palettes keep values that are not
+ * colors, and one with a line break would add its own lines to the diagram.
+ */
+export function styleColor(palette: Palette, key: string, fallback: string): string {
+  const value = palette.colors.find((color) => color.key === key)?.value ?? fallback;
+  return value.replace(/[^\w #(),.%/+-]/g, "").trim() || fallback;
 }
 
 /** Accept only http: and https: URLs for Markdown link generation.
@@ -141,7 +158,7 @@ export interface ExportOptions {
 }
 
 export const TOOL_URL = "https://overkillhill.com/projects/mermaid-theme-builder/";
-const TOOL_VERSION = "0.16.1";
+const TOOL_VERSION = "0.17.0";
 
 export function resolveMermaidConfigTarget(
   options: Pick<ExportOptions, "rendererTarget" | "configTarget">
@@ -214,6 +231,47 @@ function advancedSettings(advanced?: AdvancedMermaidConfig): SettingMap {
   };
 }
 
+/**
+ * Diagrams inside another one share its theme variables, and few names mean different things to two
+ * types. Those are the category colors. Radar names its series on the page, so it can take any set,
+ * and labels in a treemap need the palest one.
+ */
+const CATEGORY_ORDER: DiagramFamily[] = ["radar", "timeline", "mindmap", "treemap"];
+
+/** Colors for the diagrams inside this one. Each is on a panel in the theme's own background. */
+function embeddedThemeVariables(
+  { palette, diagramFamily, diagram = "", look, forPreview }: ThemeOptions,
+  configTarget: MermaidConfigTarget,
+  authorConfig: SettingMap
+): Record<string, ThemeVariableValue> {
+  // Two diagrams of one type get one set of colors, so it has to suit both.
+  const byFamily = new Map<DiagramFamily, { bodies: string[]; configs: SettingMap[] }>();
+  for (const { family, body, config } of embeddedDiagrams(diagramFamily, diagram)) {
+    const group = byFamily.get(family) ?? { bodies: [], configs: [] };
+    group.bodies.push(body);
+    group.configs.push(mergeSettings(authorConfig, config));
+    byFamily.set(family, group);
+  }
+  if (byFamily.size === 0) return {};
+
+  const rank = (family: DiagramFamily) => CATEGORY_ORDER.indexOf(family);
+  const isNeoTheme = forPreview || configTarget === "mermaid-13";
+  const overlays = [...byFamily]
+    .sort(([first], [second]) => rank(first) - rank(second))
+    .map(([family, { bodies, configs }]) => {
+      const centered = family === "pie" ? configs.filter(isLegendOnSlices) : [];
+      // Code for any version has a legend that reads both on the slices and beside them.
+      const isMixed = centered.length > 0 && centered.length < configs.length;
+      const target = isMixed ? "any-version" : "mermaid-13";
+      const config = centered[0] ?? configs[0];
+      return {
+        ...familyThemeOverlay(palette, family, target, bodies.join("\n"), config),
+        ...(look === "neo" && neoColors(palette, family, isNeoTheme)),
+      };
+    });
+  return Object.assign({ mutedBorder: foldedLabelColor(palette, configTarget) }, ...overlays);
+}
+
 function resolveThemeVariables(
   options: ThemeOptions,
   configTarget: MermaidConfigTarget,
@@ -221,15 +279,21 @@ function resolveThemeVariables(
 ): Record<string, ThemeVariableValue> {
   const { palette, diagramFamily: family, look, fontSize, typography, forPreview } = options;
   const { diagram, rendererTarget } = options;
-  const version = rendererTarget && getRendererById(rendererTarget)?.mermaidVersion;
+  // The preview is drawn here, by the bundled Mermaid, whatever the host runs.
+  const version = forPreview
+    ? MERMAID_VERSION_VERIFIED
+    : rendererTarget && getRendererById(rendererTarget)?.mermaidVersion;
   const baseVars = buildThemeVars(palette);
   const overlay = {
     ...familyThemeOverlay(palette, family, configTarget, diagram, authorConfig, version),
     ...(look === "neo" && neoColors(palette, family, forPreview || configTarget === "mermaid-13")),
   };
   // Base palette tokens win over family-derived defaults so user edits propagate.
-  const pageColors = configTarget === "legacy" ? pageTextColors(palette, family) : {};
-  const vars = { ...overlay, ...baseVars, ...pageColors };
+  const embedded = embeddedThemeVariables(options, configTarget, authorConfig);
+  // Diagrams inside this one write in the same color, on a panel. Only a title needs the page's.
+  const isOnPage = options.hasTitle || Object.keys(embedded).length === 0;
+  const pageColors = configTarget === "legacy" && isOnPage ? pageTextColors(palette, family) : {};
+  const vars = { ...embedded, ...overlay, ...baseVars, ...pageColors };
 
   // Typography-derived values are applied next (lower priority than explicit fontSize).
   if (typography) {
@@ -248,9 +312,10 @@ function withSankeyColors(
   family: DiagramFamily
 ): SettingMap {
   const config = withoutEarlierExport(settings);
-  const names = family === "sankey" ? sankeyNodeNames(body) : [];
+  const sankeys = [{ family, body }, ...embeddedDiagrams(family, body)];
+  const names = sankeys.flatMap((d) => (d.family === "sankey" ? sankeyNodeNames(d.body) : []));
   if (names.length === 0) return config;
-  return mergeSettings({ sankey: sankeyColors(palette, names) }, config);
+  return mergeSettings({ sankey: sankeyColors(palette, [...new Set(names)]) }, config);
 }
 
 /** Common fonts that stand in for a generic name with a hyphen. */
@@ -296,6 +361,8 @@ type ThemeOptions = Pick<
 > & {
   /** The code to theme. Some colors depend on what it draws. */
   diagram?: string;
+  /** The front matter has a title, which Mermaid writes on the page. */
+  hasTitle?: boolean;
 };
 
 /** Everything an export writes into a diagram's settings, next to what the author set. */
@@ -360,16 +427,36 @@ export function exportSettings(
   return size ? mergeSettings(settings, { sequence: { fontSize: size } }) : settings;
 }
 
-/** The settings as an init directive, with room between entries down to the theme variables. */
-export function toInitDirective(settings: SettingMap): string {
-  const object = (map: SettingMap, isRoot: boolean): string => {
-    const entries = Object.entries(map).map(([key, value]) => {
-      const json = isRoot && isSettingMap(value) ? object(value, false) : settingToJson(value);
-      return `${settingToJson(key)}: ${json}`;
+/**
+ * The settings as an init directive, with room between entries down to the theme variables. It is
+ * one line, or lines of at most `maxLineLength` characters for a host that has a limit. A single
+ * longer entry keeps a line of its own.
+ */
+export function toInitDirective(settings: SettingMap, maxLineLength = Infinity): string {
+  const entriesOf = (map: SettingMap, isRoot: boolean): string[] => {
+    const entries = Object.entries(map).flatMap(([key, value]) => {
+      const name = `${settingToJson(key)}: `;
+      const json = settingToJson(value);
+      // A Sankey diagram's map of node colors can be too long for one line.
+      const isSplit = isRoot || name.length + json.length > maxLineLength / 2;
+      if (!isSplit || !isSettingMap(value)) return [name + json];
+      const [first, ...rest] = entriesOf(value, false);
+      return [name + first, ...rest];
     });
-    return `{${entries.join(", ")}}`;
+    if (entries.length === 0) return ["{}"];
+    entries[0] = `{${entries[0]}`;
+    entries[entries.length - 1] += "}";
+    return entries;
   };
-  return `%%{init: ${object(settings, true)}}%%`;
+  const [first, ...rest] = entriesOf(settings, true);
+  const lines = [`%%{init: ${first}`];
+  for (const entry of rest) {
+    const line = `${lines[lines.length - 1]}, ${entry}`;
+    // Room for the comma or the end of the directive.
+    if (line.length + 3 <= maxLineLength) lines[lines.length - 1] = line;
+    else lines.push(entry);
+  }
+  return `${lines.join(",\n")}}%%`;
 }
 
 /** The settings as YAML front matter, below the author's own lines. */
@@ -414,7 +501,12 @@ function badgeLines(themeName: string, diagram: string): string[] {
   }
   const node = `MTB_ATTR${suffix}`;
   const className = `mtb_watermark${suffix}`;
-  const name = themeName.replace(/\s+/g, " ").replaceAll('"', "#quot;");
+  // Mermaid's own codes, because some hosts draw labels as HTML.
+  const name = withoutDirectives(themeName)
+    .replace(/\s+/g, " ")
+    .replaceAll('"', "#quot;")
+    .replaceAll("<", "#lt;")
+    .replaceAll(">", "#gt;");
   return [
     `${node}(["Styled with ${name} via Mermaid Theme Builder"])`,
     `classDef ${className} ${BUILDER_BADGE_STYLE}`,
@@ -425,14 +517,15 @@ function badgeLines(themeName: string, diagram: string): string[] {
 
 /** Use the actual body for family-specific colors without rewriting any document text. */
 export function generateThemeHeader(source: DiagramSource, options: ExportOptions): string {
+  const hasTitle = source.settings.frontmatter.some((line) => /^(["']?)title\1\s*:/.test(line));
   const settings = exportSettings(
-    { ...options, diagram: source.body },
+    { ...options, diagram: source.body, hasTitle },
     resolveMermaidConfigTarget(options),
     withSankeyColors(source, options.palette, options.diagramFamily)
   );
   return options.outputFormat === "frontmatter"
     ? toFrontmatter(settings, source.settings.frontmatter)
-    : toInitDirective(settings);
+    : toInitDirective(settings, getRendererById(options.rendererTarget ?? "")?.maxLineLength);
 }
 
 export function generateThemedCode(originalCode: string, options: ExportOptions): string {
@@ -457,7 +550,9 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
     configTarget === "mermaid-13"
       ? normalizeDiagramDeclaration(strippedCode)
       : declareForOlderMermaid(strippedCode);
-  parts.push(diagram.trimEnd());
+  // Only blank lines go. A space can matter at the end of a line, as after `;` in a Wardley map.
+  const lastLine = diagram.indexOf("\n", diagram.trimEnd().length);
+  parts.push(lastLine < 0 ? diagram : diagram.slice(0, lastLine));
   if (includeBadge && diagramFamily === "flowchart") {
     parts.push(...badgeLines(themeName, diagram).map((line) => `    ${line}`));
   }
@@ -520,7 +615,7 @@ export function generateMarkdownExport(
 
 ## Usage
 
-Paste the code block below into any Mermaid-compatible renderer. The \`%%{init}%%\` directive applies the theme automatically.
+Paste the code block below into any Mermaid-compatible renderer. The settings at the top of the block apply the theme.
 
 \`\`\`mermaid
 ${themedCode}
@@ -581,8 +676,7 @@ export interface ClassDef {
 }
 
 function classColors(palette: Palette) {
-  const c = (key: string, fallback: string) =>
-    palette.colors.find((cl) => cl.key === key)?.value ?? fallback;
+  const c = (key: string, fallback: string) => styleColor(palette, key, fallback);
 
   const primary = c("primaryColor", "#111827");
   const primaryText = c("primaryTextColor", "#f0f0f0");

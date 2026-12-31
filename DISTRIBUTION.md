@@ -44,7 +44,7 @@ Update this file whenever a new submission is made or a status changes.
 | **Contribution guidance** | No `CONTRIBUTING.md`; the README says “Feel free to contribute,” and recent tool suggestions use issues as the intake path |
 | **Maintainer contact / proposal** | [Issue #51](https://github.com/shubhamgrg04/awesome-diagramming/issues/51) |
 | **Submitted** | 2026-09-07 |
-| **Status** | ⏳ Awaiting maintainer direction — proposal submitted to the canonical upstream repository; no replacement PR opened while the maintainer confirms the preferred format |
+| **Status** | ⏳ No reply. Checked 2026-12-31: the issue is open with no comments, and the repository has had no commits since August 2024. Treat it as dormant and don't follow up |
 | **Appropriateness** | Appropriate to propose: Mermaid is already listed in `### General Purpose` with matching Free / Open Source / Diagram as code / Easy / Modern criteria, and Theme Builder is a Mermaid governance companion rather than a renderer replacement |
 | **Proposed entry** | `* [Mermaid Theme Builder](https://github.com/OKHP3/mermaid-theme-builder) (Free, Open Source, Mermaid governance layer, Ease of use - Easy, Visual Appearance - Modern). Brand palette enforcement, renderer-aware export (5 formats), 31 diagram families, SKILL.md agent skill. Live - [Link](https://okhp3.github.io/mermaid-theme-builder/)` |
 
@@ -58,7 +58,59 @@ Update this file whenever a new submission is made or a status changes.
 | **Submission endpoint** | [Submit a Skill](https://agenticskills.io/submit) |
 | **Review confirmation** | [Review issue URL returned by AgenticSkills](https://github.com/Korona7x17/agenticskills/issues/92) |
 | **Submitted** | 2026-09-03 |
-| **Status** | ⏳ Pending review — endpoint returned HTTP 200 with `ok: true` and a review issue URL. The returned GitHub repository currently responds 404 when checked publicly on 2026-09-03, so no public listing is claimed yet. |
+| **Status** | ⏳ Pending review. The endpoint returned HTTP 200 with `ok: true` and a review issue URL. The returned GitHub repository responded 404 when checked publicly on 2026-09-03. Checked again 2026-12-31: we could not find the skill listed on the site. Treat it as not listed. |
+
+---
+
+## Ready to Submit
+
+Each entry below is complete. Submitting needs the maintainer's account and decision. Rules were read on December 31, 2026. Read them again on the day.
+
+### 1. Claude plugin directory
+
+| Field | Value |
+|-------|-------|
+| **Where** | Submit a plugin from [claude.ai/directory/manage](https://claude.ai/directory/manage). It needs a paid Claude plan |
+| **Repository** | https://github.com/OKHP3/mermaid-theme-builder |
+| **Plugin path** | `skills/okhp3-mermaid-theme-builder` |
+| **Manifest** | `skills/okhp3-mermaid-theme-builder/.claude-plugin/plugin.json` |
+| **Before submitting** | Run `claude plugin validate skills/okhp3-mermaid-theme-builder --strict`, then load the folder with `claude --plugin-dir skills/okhp3-mermaid-theme-builder` and run one of the example prompts |
+| **Documentation** | https://github.com/OKHP3/mermaid-theme-builder/blob/main/skills/okhp3-mermaid-theme-builder/README.md |
+| **Support** | https://github.com/OKHP3/mermaid-theme-builder/issues |
+
+**Example prompts:** "Apply the Ocean Depth theme to this flowchart for GitHub." "Apply the Forest Sage theme to this sequence diagram for GitHub." "Check that the diagrams in docs/ follow team.theme.json."
+
+**Data handling:** The scripts run on your computer with Node. They make no network requests and collect nothing.
+
+### 2. awesome-claude-code
+
+A person has to fill in the [form on GitHub](https://github.com/hesreallyhim/awesome-claude-code) in a browser. The rules turn away pull requests and submissions made with the `gh` command or by an agent. The project has to be more than 14 days old and either in active development or above 100 stars.
+
+| Field | Value |
+|-------|-------|
+| **Name** | Mermaid Theme Builder |
+| **Link** | https://github.com/OKHP3/mermaid-theme-builder/tree/main/skills/okhp3-mermaid-theme-builder |
+| **License** | MIT |
+| **Description** | Applies one color theme to Mermaid diagrams, targets the place you publish, and checks a repository for diagrams that lost the theme. Runs locally on Node with no dependencies. |
+
+### 3. github/awesome-copilot
+
+A pull request to `main` that adds the skill folder. Their rules ask for 🤖🤖🤖 at the end of the title when an AI agent wrote the pull request. The largest script is about 200 KB of generated code, so ask in an issue first whether they accept bundled files.
+
+| Field | Value |
+|-------|-------|
+| **Folder** | `skills/okhp3-mermaid-theme-builder/` |
+| **Title** | Add a skill that themes Mermaid diagrams |
+| **Description** | Applies a palette to Mermaid diagrams, targets a named destination, and checks a repository for diagrams that lost the team theme. |
+
+### Not yet, or not at all
+
+| Directory | Reason |
+|-----------|--------|
+| [skills.sh](https://skills.sh/) | No submission step. A skill appears after people install it with the skills command line tool |
+| heilcheng/awesome-agent-skills | Asks for 20 or more stars |
+| VoltAgent/awesome-agent-skills | Asks for skills with real community use |
+| awesome-cursorrules | Takes Cursor rule files. This is a skill folder with scripts |
 
 ---
 
@@ -102,7 +154,7 @@ The [AgenticSkills](https://agenticskills.io/) submission is recorded above. The
 
 ```
 Name:         Mermaid Theme Builder
-Version:      v0.15.0
+Version:      v0.17.0
 GitHub:       https://github.com/OKHP3/mermaid-theme-builder
 Live app:     https://okhp3.github.io/mermaid-theme-builder/
 Project page: https://overkillhill.com/projects/mermaid-theme-builder/
@@ -110,14 +162,17 @@ License:      MIT
 Language:     TypeScript 7.1
 Mermaid:      13.0.0
 
-Short (≤200 chars):
-  Brand palette enforcement and renderer-aware export for Mermaid diagram-as-code.
-  34 themed diagram types, CSS page themes, 10-skill SKILL.md agent family.
+One line:
+  Restyle Mermaid diagrams without changing what they say.
 
-One-line:
-  Visual governance workbench for Mermaid diagram-as-code — brand palette enforcement,
-  renderer-aware export, and SKILL.md agent skill for Claude Code, Cursor, and GitHub Copilot.
+Short (200 characters or less):
+  Pick colors for a Mermaid diagram and copy code made for the place you publish.
+  Themes 34 diagram types, one at a time or in a Markdown file. Free, MIT licensed, no account.
 
-Tags: mermaid, diagram, theming, governance, skill, claude-code, cursor, github-copilot,
-      typescript, browser-only, open-source, MIT
+Disclaimer (keep it wherever there is room):
+  Independent project. Not affiliated with Mermaid, Mermaid Chart, or Mermaid.ai.
+
+Tags: mermaid, diagrams, theming, accessibility, documentation, agent-skill, open-source
 ```
+
+The older entries above say "31 diagram families". That was true when they were sent.

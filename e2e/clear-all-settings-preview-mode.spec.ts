@@ -68,7 +68,7 @@ test("Clear all settings removes the saved preview mode and a reload starts from
   // selector. When it is shown, dismiss it before continuing to the actual
   // preview-mode check; otherwise the reset has already landed on Apply.
   if (await page.getByRole("heading", { name: WELCOME_HEADING }).isVisible()) {
-    await page.getByRole("button", { name: /Skip the welcome screen/i }).click();
+    await page.getByRole("button", { name: /Skip and go straight/i }).click();
   }
 
   // Add a diagram with a used class. Without a stored preference, the Class

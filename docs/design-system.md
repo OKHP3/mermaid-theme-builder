@@ -109,19 +109,21 @@ Token definitions are edited in the `@forge-tokens` block of OverKill Hill's `as
 
 | Class | Usage |
 |---|---|
-| `.forge-footer-meta` | Footer wrapper text — 10 px muted |
-| `.forge-footer-slug` | Monospace repo slug — slightly brighter |
-| `.forge-footer-brand` | Brand name (`OverKill Hill P³`) — rust-orange |
-| `.forge-footer-link` | Footer link — muted, hover brightens |
+| `.forge-footer-meta` | Plain footer text, muted. The size (11 px) comes from `.forge-footer` |
+| `.forge-footer-brand` | OverKill Hill P³ link: amber, underlined on hover |
+| `.forge-footer-replit` | Replit link in Replit's own orange |
+| `.forge-footer-mermaid` | Mermaid.ai link in Mermaid's own pink |
 
 ### Action buttons
+
+Defined in the token file. No app component uses them today.
 
 | Class | Action color | Shape |
 |---|---|---|
 | `.forge-btn-primary` | Solid rust-orange | Filled, 6px radius — dense in-app action |
 | `.forge-btn-outline` | Warm paper bg | Outlined |
 | `.forge-btn-accent` | Rust tint | Semi-transparent |
-| `.forge-btn-cta` | Gradient rust to amber | Pill (999px) — hero / external link surfaces; applied to the footer "Open Workbench →" link |
+| `.forge-btn-cta` | Gradient rust to amber | Pill (999px): for hero and external link surfaces |
 
 ---
 
@@ -209,4 +211,4 @@ This is the same baseline Tailwind v4 requires for OKLCH color support, so no ex
 4. Do not change `--okh-forge-*` tokens — they are the shared identity.
 5. Use the canonical class names from the tables above; do not invent one-off variants.
 6. Header and footer must remain always-dark (`var(--forge-header-bg)` / `var(--forge-footer-bg)`).
-7. Blueprint grid must use the same size and opacity: 28 px, `--forge-grid-light` / `--forge-grid-dark`.
+7. Blueprint grid must use the same size and opacity: 28 px, `--forge-grid-light` / `--forge-grid-dark`. Here it is drawn on `body`, so a full-height wrapper must not set its own background.
