@@ -424,7 +424,7 @@ Matrix columns:
 | **classDef** | Whether `classDef` node styling is applied |
 | **CSS** | Whether external CSS injection works |
 | **fonts** | Whether custom `fontFamily` values are respected |
-| **Version** | Mermaid version the renderer is believed to run |
+| **Version** | Approximate minimum Mermaid version for full support |
 
 Renderers covered: Mermaid Live, GitHub, GitLab, Notion, Obsidian, Confluence,
 Mermaid CLI (mmdc), and Microsoft 365 / Loop.

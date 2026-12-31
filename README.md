@@ -26,7 +26,7 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 
 - **[Theme a document](docs/document-themes.md)** in Apply. Paste Markdown, compare label contrast and check support at your destination. Switch destinations without repasting. Review flagged diagrams and save only the changes you choose.
 
-- **35 diagram families** detected, and 34 of them can be themed. The registry tracks 10 additional gaps.
+- **35 diagram families** detected, with 19 native and 16 partial entries. The registry tracks 10 additional gaps.
 - **3 rendering looks** include Classic, Neo, and Hand-Drawn. The preview reports settings that Mermaid ignores.
 - **8 renderer profiles** - mermaid.live, GitHub, GitLab, Notion, Obsidian, Confluence, CLI, Microsoft Loop/M365 - with parity matrix and contextual look warnings
 - **5-tier typography hierarchy:** Diagram Title → Subgraph → Nested Subgraph → Node Label → Edge Label, with enforced parent-child sizing constraints
@@ -125,9 +125,9 @@ Full parity matrix with caveats is available in the **Reference** tab of the liv
 
 ## Supported Diagram Families (35 + 10 gaps)
 
-**Drawn by Mermaid (35):** Flowchart, Sequence, Class, State, ER, Gantt, Pie, Git Graph, Mindmap, Timeline, Quadrant Chart, User Journey, Requirement, ZenUML, Kanban, Cynefin, Railroad, Swimlane, C4, Architecture, Block, Sankey, XY Chart, Packet, Radar, Treemap, Venn, Ishikawa, Wardley, Tree View, Event Modeling, Use Case, Agentflow, JSON and YAML (one family), Mermaid Version.
+**Native support (19):** Flowchart, Sequence, Class, State, ER, Gantt, Pie, Git Graph, Mindmap, Timeline, Quadrant Chart, User Journey, Requirement, ZenUML, Kanban, Cynefin, Railroad, Swimlane, Mermaid Version.
 
-A theme styles all of them except Mermaid Version, which only prints the version. Architecture takes less of a theme than the others, and Mermaid still calls JSON and YAML beta.
+**Partial support (16):** C4, Architecture Beta, Block, Sankey, XY Chart, Packet, Radar, Treemap, Venn, Ishikawa, Wardley, Tree View, Event Modeling, Use Case, Agentflow, JSON and YAML (one family).
 
 **Documented capability gaps (10):** BPMN 2.0, ArchiMate, SysML, Value-Stream Map, Service Blueprint, OKR Alignment Map, DFD, Decision Tree, Org Chart, Threat Model DFD — tracked with "not natively supported" status so users know why they render as generic flowcharts.
 
