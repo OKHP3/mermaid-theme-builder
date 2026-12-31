@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { useCodeEditorOverride } from "@/hooks/useCodeEditorOverride";
+import { editedImageCode } from "@/lib/edited-image";
 import type { Palette, ThemeColor } from "@/lib/palettes";
 import { BRAND_PALETTES, UTILITY_PALETTES } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
@@ -308,7 +309,7 @@ export function ApplyTab({
   );
 
   // The export, the same export as this app can draw it, and an image on the theme's background.
-  const [exportCode, previewCode, imageCode] = useMemo(() => {
+  const [exportCode, previewCode, themedImageCode] = useMemo(() => {
     const themed = (changes: Partial<ExportOptions>) =>
       activeDiagramCode.trim()
         ? generateThemedCode(activeDiagramCode, { ...exportOptions, ...changes })
@@ -323,6 +324,13 @@ export function ApplyTab({
   const { codeEditorOverride, setCodeEditorOverride, effectiveExportCode } = useCodeEditorOverride(
     exportCode,
     safeDiagramIdx
+  );
+  const imageCode = useMemo(
+    () =>
+      codeEditorOverride === null
+        ? themedImageCode
+        : editedImageCode(codeEditorOverride, exportCode, exportOptions),
+    [codeEditorOverride, themedImageCode, exportCode, exportOptions]
   );
 
   const warnings = useMemo(() => {
@@ -623,7 +631,6 @@ export function ApplyTab({
           hasCustomizations={hasCustomizations}
           onOpenColorEditor={() => setShowColorEditor(true)}
           inputCode={inputCode}
-          exportCode={exportCode}
           effectiveExportCode={effectiveExportCode}
           selectedPalette={selectedPalette}
           exportOptions={exportOptions}

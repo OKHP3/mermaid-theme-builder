@@ -520,7 +520,7 @@ export function generateMarkdownExport(
 
 ## Usage
 
-Paste the code block below into any Mermaid-compatible renderer. The \`%%{init}%%\` directive applies the theme automatically.
+Paste the code block below into any Mermaid-compatible renderer. The settings at the top of the block apply the theme.
 
 \`\`\`mermaid
 ${themedCode}

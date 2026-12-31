@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
 import { removeThemeSettings } from "@/lib/earlier-export";
-import { COLOR_LABELS, type Palette, type ThemeColor } from "@/lib/palettes";
+import { COLOR_LABELS, PALETTE_TOOL_VERSION, type Palette, type ThemeColor } from "@/lib/palettes";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { DiffView } from "@/components/DiffView";
 import { StyleFiles } from "@/components/StyleFiles";
@@ -167,7 +167,7 @@ export function ExtractTab({
         url: "https://overkillhill.com/projects/mermaid-theme-builder/",
         themeName: name,
         toolName: "Mermaid Theme Builder",
-        toolVersion: "0.3.0",
+        toolVersion: PALETTE_TOOL_VERSION,
       },
     };
   }, [extracted, status, editedVars, themeName]);
