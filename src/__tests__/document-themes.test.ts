@@ -49,6 +49,9 @@ describe("Lines that Loop refuses", () => {
     ]);
     expect(rows[1].destination).toMatchObject({ status: "unsupported", reason: "line-too-long" });
     expect(rows[1].destination.lineProblem).toContain("Line 3 of this diagram has 282");
+    const report = JSON.stringify(buildDocumentReport(rows, loop));
+    expect(report).toContain("line-too-long");
+    expect(report).not.toContain("Long label");
     expect(
       run(text.join("\n"), { ...options, rendererTarget: "github" })[1].destination.status
     ).toBe("version-compatible");

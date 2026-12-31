@@ -18,9 +18,9 @@ import {
 } from "./theme-core.mjs";
 
 const METADATA = /^%% Created with: Mermaid Theme Builder/m;
-// Hex, a CSS function or a name: what the app imports, with or without a warning.
+// Hex, a CSS color function or a name. Mermaid draws all of these.
 const COLOR =
-  /^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\([\d\s.,%/a-z+-]+\)|[a-z]+)$/i;
+  /^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:(?:rgb|hsl)a?|hwb|(?:ok)?(?:lab|lch)|color)\([\d\s.,%/a-z+-]+\)|[a-z]+)$/i;
 const BADGE = /^\s*(?:MTB_ATTR|_mtb_attr)\s*[([]/m;
 
 export function builtinTheme(id) {
