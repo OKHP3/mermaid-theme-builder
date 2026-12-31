@@ -308,7 +308,24 @@ function isLegendOnSlices({ pie }: SettingMap): boolean {
   return !(hole > 0 && hole <= WIDEST_HOLE);
 }
 
-function overlay(p: Roles, family: DiagramFamily, diagram: string, config: SettingMap): Overlay {
+/** The first version that reads `legendPosition`. Older ones write the legend beside the pie. */
+const FIRST_CENTERED_LEGEND = "11.16.0";
+
+/** Inks for a pie, and its slices where one ink has to serve both them and the page. */
+function pieInks(p: Roles, config: SettingMap, target: MermaidConfigTarget, version?: string) {
+  const beside = { ink: p.chartInk, legend: p.pageTitle, slices: p.chart(12, { ink: p.chartInk }) };
+  if (!isLegendOnSlices(config)) return beside;
+  // The same code can put the legend on the page or on the slices.
+  if (target === "any-version") return { ink: p.body, legend: p.body, slices: p.tints(12) };
+  const isCentered =
+    target === "mermaid-13" ||
+    (!!version && version.localeCompare(FIRST_CENTERED_LEGEND, "en", { numeric: true }) >= 0);
+  return isCentered ? { ...beside, legend: p.chartInk } : beside;
+}
+
+type PieInks = ReturnType<typeof pieInks>;
+
+function overlay(p: Roles, family: DiagramFamily, diagram: string, pie: () => PieInks): Overlay {
   const { background, lineColor, nodeBorder, primaryBorder, titleColor, edgeLabelBkg, body } = p;
   const { pageText, pageTitle: title } = p;
   const labelInk = p.accent(titleColor, edgeLabelBkg);
@@ -446,17 +463,19 @@ function overlay(p: Roles, family: DiagramFamily, diagram: string, config: Setti
       };
     }
 
-    case "pie":
+    case "pie": {
+      const { ink, legend, slices } = pie();
       return {
-        ...slots("pie", 12, at(p.chart(12, { ink: p.chartInk }), 1), 1),
+        ...slots("pie", 12, at(slices, 1), 1),
         // Opaque, so that the slices are the colors the ink was chosen for.
         pieOpacity: "1",
         pieStrokeColor: p.anyPage ? "transparent" : background,
         pieOuterStrokeColor: lineColor,
         pieTitleTextColor: title,
-        pieSectionTextColor: p.chartInk,
-        pieLegendTextColor: isLegendOnSlices(config) ? p.chartInk : title,
+        pieSectionTextColor: ink,
+        pieLegendTextColor: legend,
       };
+    }
 
     case "gitGraph": {
       const lane = at(p.chart(8));
@@ -914,20 +933,22 @@ export function olderC4Colors(palette: Palette): Record<string, string> {
  *
  * Every target but Mermaid 13 also gets the names that older versions read. `diagram` is the code
  * to theme, for a type whose colors depend on what it draws. `config` holds the author's settings,
- * for a type where they move text onto another surface.
+ * for a type where they move text onto another surface. `version` is the Mermaid version of a named
+ * host, where it is known.
  */
 export function familyThemeOverlay(
   palette: Palette,
   family: DiagramFamily,
   target: MermaidConfigTarget = "legacy",
   diagram = "",
-  config: SettingMap = {}
+  config: SettingMap = {},
+  version?: string
 ): Overlay {
   const p = paletteRoles(palette, target === "legacy");
   return {
     // Mermaid writes text in one color, on nodes and on the page.
     ...(p.splitsText && { textColor: p.body, nodeTextColor: p.on(p.mainBkg) }),
-    ...overlay(p, family, diagram, config),
+    ...overlay(p, family, diagram, () => pieInks(p, config, target, version)),
     ...(target !== "mermaid-13" && olderNames(p, family)),
   };
 }

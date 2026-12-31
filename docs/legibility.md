@@ -109,7 +109,7 @@ The guard is in `src/lib/family-theming.ts`. It takes its contrast helpers from
 | A fill that Mermaid draws in a second tint (timeline) | Solves the label for both tints. |
 | Names drawn in a box and on the page (sequence actors, states) | Uses the first fill whose text also reads on the page. |
 | Node text that cannot be read on the page | Writes node text and page text in two colors. |
-| A centered pie legend | Uses the slice text color on a full pie. A donut keeps the page color, because the legend starts in the hole. |
+| A centered pie legend | Uses the slice text color on a full pie. Mermaid before 11.16 writes the legend beside the pie, so code for any version tints the slices until one ink reads on both. A named host whose version is unknown keeps the page color, and so does a donut, where the legend starts in the hole. |
 | A sequence `rect` with no color | Sets a fill that message text can be read on. |
 | Gantt section rows, drawn at 20% opacity | Leaves out a row color that would hide the title. |
 
