@@ -206,7 +206,7 @@ Must include:
 
 ### 7.1 Semantic classDef library
 
-The class names are the roles of the [ReFolDec semantic class registry](https://github.com/OKHP3/refoldec/blob/main/semantic-class-registry/SEMANTIC-CLASSES.md). `src/data/semantic-classes.json` is an unchanged copy of registry version 1.0.0, taken from commit `b0ba540`. A test fails when the library and the copy disagree. ReFolDec owns the names and meanings. This repository owns the colors.
+The class names are the roles of the [ReFolDec semantic class registry](https://github.com/OKHP3/refoldec/blob/main/semantic-class-registry/SEMANTIC-CLASSES.md). `src/data/semantic-classes.json` is an unchanged copy of registry version 2.0.0, taken from [ReFolDec PR 32](https://github.com/OKHP3/refoldec/pull/32). A test fails when the library and the copy disagree. ReFolDec owns the names and meanings. This repository owns the colors.
 
 All Prompt Scaffold exports must include these classes, derived from the active palette's own hex values. No BFS or third-party brand values may appear in any class. The `alert` class uses a fixed deep red as a warning marker (not a brand color).
 
