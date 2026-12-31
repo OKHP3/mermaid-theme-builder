@@ -7,7 +7,7 @@ const prose = "Private prose 4927 must survive the export.";
 const flowLabel = "Private intake 4927";
 const sequenceLabel = "Private handoff 4927";
 const malformed = ["```mermaid", "flowchart LR", "  A[Broken private label 4927", "```"].join("\n");
-const bpmn = ["```mermaid", "bpmn-beta", 'start s "Private BPMN label 4927"', "```"].join("\n");
+const bpmn = ["```mermaid", "process-map", 'start s "Private BPMN label 4927"', "```"].join("\n");
 const sequence = ["~~~~mermaid", "sequenceDiagram", `  Alice->>Bob: ${sequenceLabel}`, "~~~~"].join(
   "\n"
 );
@@ -116,6 +116,9 @@ test("checks multiple Mermaid families, exports edited Markdown, and downloads s
   await expect(source).toHaveValue(markdown);
   await check.click();
   await expect(saveMarkdown).toBeEnabled({ timeout: 20_000 });
+  await expect(
+    dialog.getByText("This diagram needs the BPMN for Mermaid plugin. Source preserved.")
+  ).toBeVisible();
 
   const output = await downloadText(page, saveMarkdown, /\.md$/);
   expect(output).toContain(`${heading}\n\n${prose}\n`);

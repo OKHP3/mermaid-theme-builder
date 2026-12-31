@@ -175,10 +175,12 @@ describe("Document themes", () => {
     }
   );
   it("does not mistake a node ID or a title line for a BPMN declaration", () => {
-    const [flow, titled] = run(
+    const [flow, titled, map, longer] = run(
       [
         "flowchart LR\n  bpmn-beta[Process] --> done",
         "---\ntitle: |\n  bpmn-beta\n---\nflowchart LR\n  a --> b",
+        "flowchart LR\n  process-map[Process] --> done",
+        "process-mapping\n  a --> b",
       ]
         .map((code) => `~~~mermaid\n${code}\n~~~`)
         .join("\n")
@@ -186,20 +188,25 @@ describe("Document themes", () => {
     expect(flow).toMatchObject({ family: "flowchart", status: "pending" });
     expect(flow.themed).toContain("bpmn-beta[Process] --> done");
     expect(titled).toMatchObject({ family: "flowchart", status: "protected" });
+    expect(map).toMatchObject({ family: "flowchart", status: "pending" });
+    expect(longer).toMatchObject({ family: "unknown", status: "unsupported" });
   });
-  it("preserves both boundary timer variants even after comments and author settings", () => {
+  it.each([
+    ["process-map", "Process map"],
+    ["bpmn-beta", "BPMN beta"],
+  ])("preserves both %s timer variants even after comments and settings", (word, label) => {
     const markdown = ["", " non-interrupting"]
       .map(
         (modifier) =>
           "~~~mermaid\r\n---\r\ntitle: Review\r\n---\r\n%% Review policy\r\n" +
-          '%%{init: {}}%% bpmn-beta\r\n  task:user review "Review draft"\r\n' +
+          `%%{init: {}}%% ${word}\r\n  task:user review "Review draft"\r\n` +
           `  boundary:timer due "PT1H" on review${modifier}\r\n~~~`
       )
       .join("\r\n");
     const rows = run(markdown, { ...options, rendererTarget: "github" });
     expect(rows).toHaveLength(2);
     for (const row of rows) {
-      expect(row).toMatchObject({ family: "bpmn-beta", status: "unsupported", included: false });
+      expect(row).toMatchObject({ family: word, label, status: "unsupported", included: false });
       expect(row.destination).toMatchObject({ status: "unverified", minimumVersion: null });
       expect(row.themed).toBeUndefined();
     }
@@ -211,6 +218,7 @@ describe("Document themes", () => {
       "%%{init: {}}%%\nflowchart LR",
       "info",
       "bpmn-beta\n  task a",
+      "process-map\n  task a",
       "nonsense",
       "",
       "flowchart LR\n%%{wrap}%%",
@@ -221,6 +229,7 @@ describe("Document themes", () => {
     expect(rows.map((row) => row.status)).toEqual([
       "protected",
       "protected",
+      "unsupported",
       "unsupported",
       "unsupported",
       "unsupported",

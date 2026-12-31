@@ -185,7 +185,8 @@ use the diagram selector to check which one you are previewing and exporting.
 
 The app detects the diagram family from the source. This includes flowcharts,
 sequence diagrams, class diagrams, Gantt charts, and other registered families.
-Native `bpmn-beta` syntax needs the separate BPMN plugin. Use a host that has
+Native `process-map` syntax, `bpmn-beta` before plugin version 0.4.0, needs the
+separate BPMN plugin. Use a host that has
 that plugin for native BPMN diagrams.
 
 The detected family controls:
