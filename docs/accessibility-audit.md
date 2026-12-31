@@ -75,14 +75,13 @@ Other suites cover the theme picker, the settings menu, the tabs and the skip li
 ./scripts/run-e2e.sh e2e/keyboard-and-zoom.spec.ts
 ```
 
-### What the first run found on 2026-12-31
+### What this found on 2026-12-31
 
-Version 0.16.1 failed 14 of the first 23 checks. A few of those were mistakes in
-the new tests. These were real, and are fixed:
+These problems were in version 0.16.1, and are fixed:
 
 - The diagram type menu did not take focus or answer the arrow keys, and Escape from inside it lost the reader's place.
 - The Download menu did not say that it was a menu or whether it was open.
-- The prompt dialog left focus on the page behind it.
+- The prompt dialog left focus on the page behind it, did not say when it had copied, and could not scroll, so its first controls were out of reach on a short screen.
 - In high-contrast mode the skip link, code fields, search box and some lists showed no focus at all. The Compose preview list showed none in any mode.
 - The page blocked pinch zoom on phones that honor that setting.
 - Class Library descriptions were cut off when text spacing was widened on a narrow screen.
@@ -93,7 +92,7 @@ the new tests. These were real, and are fixed:
 Nobody has done this yet. It takes about 15 minutes. On a Mac, Cmd+F5 starts and
 stops VoiceOver. On Windows, use NVDA with Chrome or Firefox. Leave the mouse alone.
 
-1. Open the live site. The page title and the main heading are read.
+1. Open the live site in a private window. On the welcome screen, hear the heading and the choices, then choose Skip and reload.
 2. Press Tab once and Enter. The skip link moves past the header.
 3. On Apply, reach the theme picker. Each theme is read with its name and whether it is selected. An arrow key changes the theme.
 4. Open the diagram type menu. The current choice is read as checked. Type `seq`, press Enter, and hear the new type on the button.
@@ -101,7 +100,7 @@ stops VoiceOver. On Windows, use NVDA with Chrome or Firefox. Leave the mouse al
 6. Open Download, move through the list, and press Escape. You are back on the Download button.
 7. Open Prompt Scaffold. The dialog title is read. Copy a format and hear that it was copied.
 8. On Compose, save a theme under a new name. The name field, the buttons and the result are read.
-9. On Extract, paste a themed diagram. The number of colors found is read or easy to find.
+9. On Extract, paste a themed diagram and choose Extract theme. The result is read or easy to find.
 10. On Reference, open one section and read one table. Column headings are read with the cells.
 
 Record the date, the screen reader, the browser and any step that failed here.

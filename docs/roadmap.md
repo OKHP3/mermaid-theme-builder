@@ -239,7 +239,7 @@ repeat it. A test stops the version from reaching 1.0.0 while a box is open.
 
 **Done**
 
-- [x] **Analytics settled:** Plausible counts one page view with no cookies, query string, hash, diagram or palette data. See [the decision](../DECISIONS_NEEDED.md) (2026-08-24).
+- [x] **Analytics settled:** Plausible counts one page view with no cookies, query string, hash, diagram or palette data. The owner's look at the Plausible dashboard is a follow-up, not a gate. See [the decision](../DECISIONS_NEEDED.md) (2026-08-24).
 - [x] **Accessibility, automatic scans:** axe-core finds no Critical or Serious WCAG 2.1 A or AA problem. See the [accessibility audit](accessibility-audit.md) (2026-08-24).
 - [x] **Accessibility, keyboard, zoom and high contrast:** the theme picker, menus and dialogs work from the keyboard, each Tab stop shows its focus, and every tab fits at 400% zoom. See the [accessibility audit](accessibility-audit.md) (2026-12-31).
 - [x] **Search files:** `robots.txt` and `sitemap.xml` ship with the site (checked 2026-12-23).
@@ -250,7 +250,7 @@ repeat it. A test stops the version from reaching 1.0.0 while a box is open.
 - [ ] **Hostile input:** tests show that hostile diagrams, imported palettes, share links and saved data can't run code or break an export. See gate S in the [readiness review](equilibrium-review-v1-readiness.md).
 - [ ] **Release checks:** pushing a version tag runs typecheck, unit tests and the build on that commit. Today it checks the changelog and takes a screenshot. See CLM-13 in the readiness review.
 - [ ] **Release cadence:** every version from 0.5.0 on has a Git tag and a GitHub release with its changelog notes. On 2026-12-31, versions 0.12.1, 0.13.0, 0.15.0, 0.16.0 and 0.16.1 had neither. Versions 0.6.2, 0.6.3 and 0.6.4 had a tag but no release.
-- [ ] **Second readiness review:** repeat the review on the release candidate. The first one asked for evidence that these gates now cover, plus results from other Mermaid hosts and from updating an installed app.
+- [ ] **Second readiness review:** repeat the review on the release candidate. The first one also asked for evidence on the core journeys (gate C), palettes and saved profiles (gate E), other Mermaid hosts, network requests and updating an installed app.
 
 ---
 

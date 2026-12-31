@@ -119,11 +119,65 @@ test.describe("Keyboard use of the Apply menus and dialogs", () => {
     await page.keyboard.press("ArrowUp");
     await expect(menu.getByRole("menuitem").last()).toBeFocused();
     await page.keyboard.press("Home");
+    await page.keyboard.type("svg");
+    await expect(menu.getByRole("menuitem", { name: /^\.svg/ })).toBeFocused();
+    await page.keyboard.press("Home");
     const download = page.waitForEvent("download");
     await page.keyboard.press("Enter");
     expect((await download).suggestedFilename()).toMatch(/\.mermaid$/);
     await expect(menu).toBeHidden();
     await expect(trigger).toBeFocused();
+  });
+
+  test("holding Enter opens a menu and picks nothing", async ({ page }) => {
+    await openTab(page, "apply");
+    let downloads = 0;
+    page.on("download", () => downloads++);
+    await downloadButton(page).focus();
+    // Pressing a key that is already down sends a repeat.
+    for (let i = 0; i < 6; i++) await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    await expect(page.getByRole("menu", { name: "Download" })).toBeVisible();
+    expect(downloads).toBe(0);
+    await page.keyboard.press("Escape");
+
+    await typeButton(page).focus();
+    for (let i = 0; i < 6; i++) await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    await expect(page.getByRole("menu", { name: "Override diagram family" })).toBeVisible();
+  });
+
+  test("the prompt dialog reaches every control with a preview open, and says that it copied", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await openTab(page, "apply");
+    await page.getByRole("button", { name: "Prompt Scaffold", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Generate Prompt Pattern" });
+    await dialog.getByRole("button", { name: "Preview Format A scaffold" }).click();
+    for (const key of ["Tab", "Shift+Tab"]) {
+      await dialog.getByRole("button", { name: "Close" }).focus();
+      const reached = new Set<string>();
+      for (let press = 0; press < 12; press++) {
+        await page.keyboard.press(key);
+        reached.add(
+          await page.evaluate(() => {
+            const el = document.activeElement!;
+            return el.getAttribute("aria-label") ?? el.textContent ?? "";
+          })
+        );
+      }
+      // Close, target, three cards, three preview buttons, the preview and its copy button.
+      expect(reached.size, key).toBe(10);
+    }
+
+    const copy = dialog.getByRole("button", { name: "Copy Format A scaffold" });
+    await copy.focus();
+    await page.keyboard.press("Enter");
+    await expect(dialog.getByRole("status")).toHaveText("Prompt copied");
+    expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    await expect(dialog).toBeHidden();
   });
 
   for (const [tab, name] of [
@@ -180,13 +234,18 @@ test.describe("Every Tab stop shows where focus is", () => {
         await page.emulateMedia({ forcedColors, reducedMotion: "reduce" });
         await openTab(page, tab);
         await expandSections(page, tab);
-        await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+        // Start from the top. After a click, Tab would go on from the clicked place.
+        await page.evaluate(() => {
+          document.body.tabIndex = -1;
+          document.body.focus();
+        });
         const missing = new Set<string>();
         for (let i = 0; i < 250; i++) {
           await page.keyboard.press("Tab");
           const stop = await page.evaluate((highContrast) => {
             const el = document.activeElement as HTMLElement | null;
             if (!el || el === document.body) return null;
+            el.dataset.reached = "";
             const look = () => {
               const s = getComputedStyle(el);
               return {
@@ -211,6 +270,26 @@ test.describe("Every Tab stop shows where focus is", () => {
           if (!stop.shown) missing.add(stop.name);
         }
         expect([...missing]).toEqual([]);
+
+        const skipped = await page.evaluate(() =>
+          [
+            ...document.querySelectorAll<HTMLElement>(
+              "a[href], button, input, select, textarea, summary, [tabindex='0']"
+            ),
+          ]
+            .filter(
+              (el) =>
+                el.dataset.reached === undefined &&
+                el.tabIndex >= 0 &&
+                !el.matches(":disabled") &&
+                !el.closest("[inert]") &&
+                el.checkVisibility({ visibilityProperty: true }) &&
+                // Arrow keys move inside a group of radio buttons.
+                !(el instanceof HTMLInputElement && el.type === "radio")
+            )
+            .map((el) => `${el.tagName} ${el.getAttribute("aria-label") ?? el.textContent}`)
+        );
+        expect(skipped, "Tab never reached these").toEqual([]);
       });
     }
   }
@@ -253,14 +332,6 @@ test.describe("400% zoom (a 320 pixel wide view)", () => {
     });
   }
 
-  test("no id is used twice", async ({ page }) => {
-    await openTab(page, "apply");
-    const ids = await page.evaluate(() =>
-      [...document.querySelectorAll("[id]")].filter((el) => !el.closest("svg")).map((el) => el.id)
-    );
-    expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
-  });
-
   test("the Apply menus and dialogs fit", async ({ page }) => {
     await openTab(page, "apply");
     await page.getByRole("button", { name: "Edit diagram code" }).click();
@@ -275,11 +346,37 @@ test.describe("400% zoom (a 320 pixel wide view)", () => {
     await page.getByRole("button", { name: "Prompt Scaffold", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Generate Prompt Pattern" });
     await expect(dialog).toBeVisible();
-    for (const control of await dialog.getByRole("button").all()) {
-      await control.scrollIntoViewIfNeeded();
-      await expect(control).toBeInViewport({ ratio: 0.9 });
+    await dialog.getByRole("button", { name: "Preview Format A scaffold" }).click();
+    // 256 pixels is what 400% zoom leaves of a screen that is 1024 pixels high.
+    for (const height of [640, 256]) {
+      await page.setViewportSize({ width: 320, height });
+      for (const control of await dialog.locator("button, select").all()) {
+        await control.scrollIntoViewIfNeeded();
+        await expect(control).toBeInViewport({ ratio: 0.9 });
+      }
     }
   });
+});
+
+test("no id is used twice", async ({ page }) => {
+  for (const tab of TABS) {
+    await openTab(page, tab);
+    const ids = await page.evaluate(() =>
+      [...document.querySelectorAll("[id]")].filter((el) => !el.closest("svg")).map((el) => el.id)
+    );
+    expect(
+      ids.filter((id, index) => ids.indexOf(id) !== index),
+      tab
+    ).toEqual([]);
+  }
+});
+
+test("the Download menu stays on screen on a phone held sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await openTab(page, "apply");
+  await downloadButton(page).click();
+  const box = await page.getByRole("menu", { name: "Download" }).boundingBox();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
 });
 
 test("the page lets readers zoom in", async ({ page }) => {

@@ -89,6 +89,9 @@ export function PromptScaffoldModal({
   const [openPreview, setOpenPreview] = useState<ScaffoldFormat | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  // One timer: closing cancels a pending close, so it can't shut a reopened dialog.
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   // Load saved preference whenever the modal opens; reset preview state
   useEffect(() => {
@@ -111,9 +114,11 @@ export function PromptScaffoldModal({
   }, [open]);
 
   const handleClose = useCallback(() => {
+    clearTimeout(closeTimer.current);
     setIsClosing(true);
-    setTimeout(() => {
+    closeTimer.current = setTimeout(() => {
       setIsClosing(false);
+      setCopiedFormat(null);
       setOpenPreview(null);
       onClose();
     }, 150);
@@ -121,16 +126,18 @@ export function PromptScaffoldModal({
 
   const handleCopy = useCallback(
     async (format: ScaffoldFormat) => {
+      if (copiedFormat) return;
       await onCopy(format);
       saveScaffoldFormat(format);
       setLastUsedFormat(format);
       setCopiedFormat(format);
-      setTimeout(() => {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = setTimeout(() => {
         setCopiedFormat(null);
         handleClose();
       }, 1200);
     },
-    [onCopy, handleClose]
+    [copiedFormat, onCopy, handleClose]
   );
 
   const togglePreview = useCallback((format: ScaffoldFormat, e: React.MouseEvent) => {
@@ -145,11 +152,13 @@ export function PromptScaffoldModal({
       if (e.key !== "Tab") return;
       // Keep Tab in the dialog. The page behind it is covered.
       const controls = dialogControls(dialogRef.current);
-      const index = controls.indexOf(document.activeElement as HTMLElement);
-      const edge = e.shiftKey ? 0 : controls.length - 1;
-      if (index !== -1 && index !== edge) return;
+      const [from, to] = e.shiftKey
+        ? [controls[0], controls.at(-1)]
+        : [controls.at(-1), controls[0]];
+      const active = document.activeElement;
+      if (active !== from && dialogRef.current?.contains(active)) return;
       e.preventDefault();
-      controls[e.shiftKey ? controls.length - 1 : 0]?.focus();
+      to?.focus();
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
@@ -171,7 +180,7 @@ export function PromptScaffoldModal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center transition-opacity duration-150 ${
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 transition-opacity duration-150 ${
         isClosing ? "opacity-0" : "opacity-100"
       }`}
     >
@@ -182,7 +191,7 @@ export function PromptScaffoldModal({
       />
 
       <div
-        className={`relative z-10 w-full max-w-sm mx-4 mb-4 sm:mb-0 bg-card border border-border rounded-xl shadow-2xl transition-transform duration-150 ${
+        className={`relative z-10 w-full max-w-sm max-h-full overflow-y-auto bg-card border border-border rounded-xl shadow-2xl transition-transform duration-150 ${
           isClosing ? "translate-y-2 opacity-0" : "translate-y-0 opacity-100"
         }`}
         ref={dialogRef}
@@ -271,7 +280,8 @@ export function PromptScaffoldModal({
                 {/* Copy button — main card body */}
                 <button
                   onClick={() => handleCopy(opt.format)}
-                  disabled={copiedFormat !== null}
+                  // Not `disabled`: that would drop keyboard focus.
+                  aria-disabled={copiedFormat !== null}
                   className={`w-full text-left p-3 transition-all group ${
                     copied
                       ? "bg-emerald-500/10"
@@ -407,6 +417,8 @@ export function PromptScaffoldModal({
                       <div className="border-t border-border/40">
                         <pre
                           className="overflow-y-auto max-h-48 px-3 py-2.5 text-[10px] leading-relaxed font-mono whitespace-pre bg-[var(--okh-forge-code-bg)] text-[var(--okh-forge-code-fg)] select-text"
+                          role="region"
+                          tabIndex={0}
                           aria-label={`Scaffold preview for ${opt.label}`}
                         >
                           {previewLines.slice(0, PREVIEW_LINES).join("\n")}
@@ -416,11 +428,12 @@ export function PromptScaffoldModal({
                         <div className="flex justify-end px-2 py-1.5 bg-[var(--okh-forge-code-bg)] border-t border-white/10">
                           <button
                             onClick={() => handleCopy(opt.format)}
-                            disabled={copiedFormat !== null}
-                            className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-[10px] font-medium transition-colors disabled:pointer-events-none ${
+                            // Not `disabled`: that would drop keyboard focus.
+                            aria-disabled={copiedFormat !== null}
+                            className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-[10px] font-medium transition-colors aria-disabled:pointer-events-none ${
                               copied
-                                ? "bg-emerald-500/20 text-emerald-300 disabled:opacity-100"
-                                : "bg-white/8 text-[var(--okh-forge-code-fg)] hover:bg-white/14 active:bg-white/20 disabled:opacity-40"
+                                ? "bg-emerald-500/20 text-emerald-300 aria-disabled:opacity-100"
+                                : "bg-white/8 text-[var(--okh-forge-code-fg)] hover:bg-white/14 active:bg-white/20 aria-disabled:opacity-40"
                             }`}
                             aria-label={
                               copied ? `Copied ${opt.badge} scaffold` : `Copy ${opt.badge} scaffold`
@@ -467,6 +480,9 @@ export function PromptScaffoldModal({
         <div className="px-4 pb-4 pt-1">
           <p className="text-[10px] text-muted-foreground text-center leading-snug">
             The scaffold never leaves your browser — all processing is local.
+          </p>
+          <p role="status" className="sr-only">
+            {copiedFormat && "Prompt copied"}
           </p>
         </div>
       </div>

@@ -13,7 +13,7 @@
 - Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
 
 ### Fixed
-- Use the diagram type and Download menus from the keyboard. Focus moves into the menu, arrow keys and typed letters move through it, and Escape or a choice returns to the button. The prompt dialog now takes focus and keeps Tab inside.
+- Use the diagram type and Download menus from the keyboard. Focus moves into the menu, arrow keys and typed letters move through it, and Escape or a choice returns to the button. The prompt dialog now takes focus, keeps Tab inside, scrolls on short screens and says when it has copied.
 - Show keyboard focus in high-contrast mode, and on the Compose preview list in every mode.
 - Allow pinch zoom on phones, and stop cutting off Class Library descriptions when text spacing is widened.
 - Leave out class names that stop a diagram from drawing: `note` in class diagrams, and `actor` and `note` in use case diagrams. The Class Library offered `actor` there.

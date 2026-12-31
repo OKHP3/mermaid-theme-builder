@@ -3,6 +3,13 @@ import { useCallback, useEffect, useRef, type KeyboardEvent as ReactKeyboardEven
 const ITEMS = '[role="menuitem"], [role="menuitemradio"]';
 const TYPE_AHEAD_MS = 600;
 
+/** One long press must not open the menu, pick an item and open it again. */
+const isHeldEnter = (event: ReactKeyboardEvent) => event.key === "Enter" && event.repeat;
+
+/** Reads ".svg" as "svg", so typing works on file types. */
+const label = (item: HTMLElement) =>
+  (item.textContent ?? "").toLowerCase().replace(/^[^\p{L}\p{N}]+/u, "");
+
 /**
  * Keyboard behavior for a button that opens a menu, after the WAI-ARIA menu
  * button pattern: https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/
@@ -32,6 +39,11 @@ export function useMenuKeyboard(open: boolean, setOpen: (open: boolean) => void)
     (startAtLast.current ? all[all.length - 1] : (checked ?? all[0]))?.focus();
     startAtLast.current = false;
 
+    // A menu that opens to the left can start outside a narrow view.
+    const menu = menuRef.current;
+    const hidden = 8 - (menu?.getBoundingClientRect().left ?? 8);
+    if (menu && hidden > 0) menu.style.translate = `${hidden}px`;
+
     // On the document, because a click on the menu's padding takes focus off the items.
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
@@ -41,6 +53,9 @@ export function useMenuKeyboard(open: boolean, setOpen: (open: boolean) => void)
   }, [open, close]);
 
   const onTriggerKeyDown = (event: ReactKeyboardEvent) => {
+    if (isHeldEnter(event)) event.preventDefault();
+    // Saving keeps the button focusable but inactive.
+    if (triggerRef.current?.getAttribute("aria-disabled") === "true") return;
     if (open || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
     event.preventDefault();
     startAtLast.current = event.key === "ArrowUp";
@@ -48,6 +63,7 @@ export function useMenuKeyboard(open: boolean, setOpen: (open: boolean) => void)
   };
 
   const onMenuKeyDown = (event: ReactKeyboardEvent) => {
+    if (isHeldEnter(event)) event.preventDefault();
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === "Tab") {
       // No preventDefault: the browser then moves on from the button.
@@ -70,7 +86,7 @@ export function useMenuKeyboard(open: boolean, setOpen: (open: boolean) => void)
       // A new letter looks past the current item, so repeating it steps through matches.
       const from = text.length === 1 ? index + 1 : Math.max(index, 0);
       next = [...all.slice(from), ...all.slice(0, from)].find((item) =>
-        item.textContent?.trim().toLowerCase().startsWith(text)
+        label(item).startsWith(text)
       );
     } else return;
     event.preventDefault();
