@@ -1,6 +1,6 @@
 # Visual guide
 
-**Last reviewed:** 2026-12-24 for Mermaid Theme Builder 0.16.1 and Mermaid 13.0.0.
+**Last reviewed:** 2026-12-31 for Mermaid Theme Builder 0.17.0 and Mermaid 13.0.0.
 
 In the development build, open **Reference → Visual guide** for the
 [interactive lessons](../public/guide/index.html). In a checkout, open that file

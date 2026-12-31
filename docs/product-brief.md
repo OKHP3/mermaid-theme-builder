@@ -1,9 +1,9 @@
-# Product Brief: Mermaid Theme Builder v0.16.1
+# Product Brief: Mermaid Theme Builder v0.17.0
 
 **Project:** Mermaid Theme Builder
 **Owner:** Jamie Hill / OverKill Hill P³
 **Status:** Active. `main` deploys to GitHub Pages. Release tags are made separately
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-31
 
 ---
 
