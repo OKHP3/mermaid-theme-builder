@@ -13,28 +13,22 @@ and current state.
 - If you need config or secrets, stop and ask. Never invent credentials.
 - Summarize what you changed and why at the end of every session.
 
-> **AGENTS.md sync circuit** -- This file is one of five kept in lockstep.
-> Any structural edit to Sections 1-8 must be propagated to the other four repos
-> before the session closes. Section 9 (app-level governance) and Section 2.2.1
-> (per-app inventory) are intentionally repo-specific and do not need to match
-> line for line. When this file is silent or ambiguous on any governance matter,
-> defer to the primary authority:
-> <https://github.com/OKHP3/OverKill-Hill/blob/main/AGENTS.md>
+> **AGENTS.md sync circuit** -- [OverKill Hill's `AGENTS.md`](https://github.com/OKHP3/OverKill-Hill/blob/main/AGENTS.md)
+> is the primary authority. When this file is silent or ambiguous on any
+> governance matter, follow that one. It also lists the sibling repos and how each
+> carries the shared rules.
 >
-> Static site repos:
-> - **OverKill Hill P3:** <https://github.com/OKHP3/OverKill-Hill/blob/main/AGENTS.md>
-> - **AskJamie:** <https://github.com/OKHP3/AskJamie/blob/main/AGENTS.md>
-> - **Glee-fully Tools:** <https://github.com/OKHP3/Glee-fullyTools/blob/main/AGENTS.md>
->
-> Web application repos:
-> - **BPMN for Mermaid:** <https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/AGENTS.md>
-> - **Mermaid Theme Builder:** <https://github.com/OKHP3/mermaid-theme-builder/blob/main/AGENTS.md>
+> Sections 0, 1, 3, 4, and 7 are universal, and so is the list of forbidden root
+> folders (Section 2.2 here). This file writes them out with examples from this
+> app, so the guides do not have to match line for line. Change a universal rule
+> there first, then here. The rest of Section 2, and Sections 6 and 9, belong to
+> this repo.
 
 ---
 
 ## Repository Hygiene Standard
 
-**Brand:** OverKill Hill P3 (Forge / Rust-orange) **Body scope class:** none -- this is the default brand; pages set no body class **Canonical stylesheet:** <https://raw.githubusercontent.com/OKHP3/OverKill-Hill/main/assets/css/theme.css> **Version:** 2.1
+**Brand:** OverKill Hill P3 (Forge / Rust-orange) **Body scope class:** none -- this is the default brand; pages set no body class **Canonical stylesheet:** <https://raw.githubusercontent.com/OKHP3/OverKill-Hill/main/assets/css/theme.css> **Version:** 2.2
 
 This section governs how files and folders are named, what structure all sibling
 repos share, what counts as detritus, and the brand contract this repo serves.
@@ -364,11 +358,8 @@ the live URL is deployed. Delete them.
 
 #### 3.7 Deprecated GitHub Actions workflows
 
-These workflow files are superseded and safe to delete:
-
-- `.github/workflows/deploy-mermaid-theme-builder.yml` -- noop since v0.3-alpha.
-  Superseded by `deploy-pages.yml`.
-- `.github/workflows/pages.yml` -- same. Superseded by `deploy-pages.yml`.
+Two old Pages workflows, `deploy-mermaid-theme-builder.yml` and `pages.yml`, have
+been deleted. `deploy-pages.yml` replaced them. Do not recreate them.
 
 ---
 
@@ -420,9 +411,9 @@ When the repo accumulates working artifacts, paste this message to Replit Agent:
 > any duplicated sibling-repo content, any file or folder violating the naming
 > rules in Section 1, and any folder name listed as forbidden in Section 2.2.
 > Do NOT delete `artifacts/mermaid-theme-builder/.replit-artifact/artifact.toml`
-> -- that is a required Replit platform file. Delete the two deprecated workflow
-> files listed in Section 3.7. Ensure `.gitignore` covers everything in Section
-> 4 and `git rm -r --cached` anything that became newly-ignored. Output a
+> -- that is a required Replit platform file. Ensure `.gitignore` covers
+> everything in Section 4 and `git rm -r --cached` anything that became
+> newly-ignored. Output a
 > plain-text plan with: each item, category (gitignore-only, delete,
 > triage-then-delete, rename), justification, and risk. Wait for "go" before
 > executing. No em dashes in the plan.
@@ -802,14 +793,8 @@ Notable docs in `docs/`:
 
 #### 9.7 Deprecated files and workflows
 
-The following are safe to delete. They contain no unique content and are not
-referenced by any active workflow:
-
-- `.github/workflows/deploy-mermaid-theme-builder.yml` -- noop since v0.3-alpha.
-- `.github/workflows/pages.yml` -- noop since v0.3-alpha.
-
-When deleting these, confirm that no other workflow references them by name
-before executing the delete.
+Both deprecated Pages workflows named in Section 3.7 are already gone.
+`deploy-pages.yml` is the only one that deploys. Nothing is waiting to be deleted.
 
 ---
 
