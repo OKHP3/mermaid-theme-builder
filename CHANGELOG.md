@@ -24,12 +24,7 @@
 - Name the BPMN for Mermaid plugin, with a link, when Apply or Extract gets a `process-map` or `bpmn-beta` diagram. Apply called the diagram invalid and said to start with a type such as `flowchart LR`. Document review links to the plugin too, and the BPMN-lite example names it.
 - Offer a `process-map` diagram separately when a paste holds several diagrams. It was joined to the one before it, which then failed to draw.
 - Edit individual class colors without rebuilding entire declarations. Preserve widths, dashes, opacity, comments and other properties. Show ambiguous definitions as read-only.
-
----
-
-## [Unreleased]
-
-### Fixed
+- Name BPMN for Mermaid in the BPMN 2.0 entry of Reference, with a link. The entry named only other tools.
 - Send agents that need BPMN to skills that exist. The theme builder skill named `okhp3-bpmn-for-mermaid`, which was never published. It now names `okhp3-visual-process-modeling` and `okhp3-mermaid-bpmn`. A test checks the skill names in every skill.
 - Stop asking for a separate diagram for each audience when one text can serve them all. The core skill says to write one foldable `bpmn-beta` text for a business process, and keeps separate diagrams for everything else.
 - Correct two claims in the BPMN skill. GitHub does make the boxes of a diagram links, and a BPMN tool can open the file that `okhp3-visual-process-modeling` writes. The taxonomy no longer says that no text tool covers BPMN.
