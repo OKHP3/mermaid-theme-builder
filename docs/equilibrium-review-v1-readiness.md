@@ -252,7 +252,7 @@ not change the decision in section 9. The machine-readable record stays frozen.
 | CEX-02, CLM-07 | **Reproduced, then fixed.** Supported, bounded | A font name in a shared theme put a script into an SVG download. The same spec fails without the fix. `src/__tests__/hostile-inputs.test.ts` covers the text formats | Known attack shapes only |
 | CEX-03 | **Reproduced, then fixed** | Damaged imports, links and saved data. One saved preference of the wrong type stopped the app from opening | None known |
 | CEX-04 | Did not reproduce | `e2e/privacy-analytics.spec.ts` reads outside requests during a preview and six downloads | Links that the user clicks are outside the test |
-| CEX-05 | Partly run | `e2e/offline-reliability.spec.ts` reloads offline. A tab left open across a release now says to reload | No test installs one build over another |
+| CEX-05 | Did not reproduce | `e2e/offline-reliability.spec.ts` replaces one release with the next, then opens the new one offline. A tab left open across a release now says to reload | The second release is simulated from the same build |
 | CEX-08, CLM-13 | Built, not proven | `release-gate.yml` runs CI, the browser tests and the link check on the tagged commit. `pnpm check:ci-workflow` fails if one is removed | The first real tag is the first full run |
 
 The tag already exists when the release check runs. A failed check stops the
