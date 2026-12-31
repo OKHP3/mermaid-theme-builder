@@ -18,6 +18,9 @@
 - Let the security scan of the theme builder skill read every file to the end. The skill, now 0.7.4, writes its generated core without template literals, and its tests run scripts in a thread instead of starting a program. Generated diagrams do not change. Import errors for palette files now name fields in single quotes.
 - Keep messages readable in a sequence `rect` with no color. Three themes fell below 4.5:1.
 - Keep the guide and other secondary pages out of the offline app shell cache.
+- Use edits made in the Code view everywhere. The Live Editor button and the SVG and PNG downloads left them out, although Copy and the other downloads kept them.
+- Describe the theme settings correctly in the Markdown export. It named the `%%{init}%%` directive even when the code used front matter.
+- Keep branches with unmerged commits in the `git-decrapify` helper of the Replit repository skill. One answer used to delete every `subrepl-*` and `agent/*` branch, merged or not.
 - Restore the changelog entries for 0.1.0 to 0.5.0, which a merge dropped on August 5. Use the changelog names for early versions in the project charter and the project history example.
 - Check the diagram declaration when planning document themes. Flowchart nodes named `bpmn-beta` stay eligible, and BPMN timers keep their original source.
 - Recognize `process-map`, the first word of BPMN for Mermaid diagrams since plugin version 0.4.0. Document review says that the diagram needs the plugin, as it does for `bpmn-beta`, and leaves its source alone. The guides and two skills name the new word.

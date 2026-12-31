@@ -308,7 +308,7 @@ export function ApplyTab({
   );
 
   // The export, the same export as this app can draw it, and an image on the theme's background.
-  const [exportCode, previewCode, imageCode] = useMemo(() => {
+  const [exportCode, previewCode, themedImageCode] = useMemo(() => {
     const themed = (changes: Partial<ExportOptions>) =>
       activeDiagramCode.trim()
         ? generateThemedCode(activeDiagramCode, { ...exportOptions, ...changes })
@@ -324,6 +324,8 @@ export function ApplyTab({
     exportCode,
     safeDiagramIdx
   );
+  // Edited code is what the visitor wants to keep, so images draw it too.
+  const imageCode = codeEditorOverride ?? themedImageCode;
 
   const warnings = useMemo(() => {
     const w: string[] = [];
@@ -623,7 +625,6 @@ export function ApplyTab({
           hasCustomizations={hasCustomizations}
           onOpenColorEditor={() => setShowColorEditor(true)}
           inputCode={inputCode}
-          exportCode={exportCode}
           effectiveExportCode={effectiveExportCode}
           selectedPalette={selectedPalette}
           exportOptions={exportOptions}

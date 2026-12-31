@@ -137,7 +137,8 @@ function collectTsFiles(dir) {
   return results;
 }
 
-const TOOL_VERSION_LINE_RE = /toolVersion:\s*["']([^"']+)["']/g;
+// The constant in src/lib/palettes.ts counts too, so a file that writes its own copy cannot drift from it.
+const TOOL_VERSION_LINE_RE = /(?:toolVersion:|PALETTE_TOOL_VERSION =)\s*["']([^"']+)["']/g;
 
 /** Returns all toolVersion values found in a source string. */
 function extractAllToolVersions(src) {
