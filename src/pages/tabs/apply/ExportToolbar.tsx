@@ -51,11 +51,10 @@ import { profileToPortableJson, type GovernanceProfile } from "@/lib/governance-
 
 interface ExportToolbarProps {
   completeTheme?: GovernanceProfile;
-  /** @deprecated Pass warnings to PreflightPanel in the parent instead. */
+  /** Detector warnings that stay visible here as well as in PreflightPanel. */
   warnings?: string[];
-  /** @deprecated Pass capability note to PreflightPanel in the parent instead. */
+  /** Shows the capability note, which also stays visible here. */
   showCapabilityNote?: boolean;
-  /** @deprecated Pass capability to PreflightPanel in the parent instead. */
   capability?: DetectionResult["capability"];
   hasCustomizations: boolean;
   onOpenColorEditor: () => void;

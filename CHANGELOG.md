@@ -6,6 +6,8 @@
 - Suggest a class name for a typo only when more than half of its letters match.
 
 ### Added
+- Say what the app does on the welcome screen, and link the related projects from it.
+- Show an install command for every agent skill in Reference, with a copy button. Each command also installs the skills that one needs.
 - Recognize the old class names in saved diagrams. The Class Library shows their class lines and renames the three that have a new name, definition and uses together. Nothing is renamed without a click.
 - Open the visual guide from Reference. Practice with a revision loop, choose a file format and copy a short task for an agent.
 - Start a new theme with neutral colors and default settings, independent of the current palette.
@@ -13,6 +15,7 @@
 - Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
 
 ### Fixed
+- Report a failed copy instead of saying "Copied" beside an install command, and keep keyboard focus where it was when a browser blocks the clipboard.
 - Leave out class names that stop a diagram from drawing: `note` in class diagrams, and `actor` and `note` in use case diagrams. The Class Library offered `actor` there.
 - Keep a centered pie legend readable on its slices. It took the title color, which disappeared on some slices in all seven themes. Code for any Mermaid version gets paler slices, because versions before 11.16 write that legend beside the pie. A donut keeps the page color, because its legend starts in the hole.
 - Let the security scan of the theme builder skill read every file to the end. The skill, now 0.7.4, writes its generated core without template literals, and its tests run scripts in a thread instead of starting a program. Generated diagrams do not change. Import errors for palette files now name fields in single quotes.

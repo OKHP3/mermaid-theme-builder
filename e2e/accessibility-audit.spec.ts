@@ -279,6 +279,25 @@ test.describe("WCAG 2.1 A/AA overlay, expanded, and persisted states", () => {
     });
   }
 
+  for (const theme of ["light", "dark"] as const) {
+    test(`Welcome screen passes in ${theme} desktop and mobile`, async ({ page }) => {
+      await page.addInitScript((value) => {
+        localStorage.clear();
+        localStorage.setItem("mtb.theme", value);
+      }, theme);
+      await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute("data-theme-mode", theme);
+      for (const viewport of [
+        { width: 1280, height: 800 },
+        { width: 390, height: 844 },
+      ]) {
+        await page.setViewportSize(viewport);
+        await expect(page.getByRole("navigation", { name: "Related projects" })).toBeVisible();
+        await expectNoCriticalOrSerious(page, `Welcome screen (${theme}, ${viewport.width} px)`);
+      }
+    });
+  }
+
   for (const mode of [
     { name: "light mobile", theme: "light", viewport: { width: 390, height: 844 } },
     { name: "dark mobile", theme: "dark", viewport: { width: 390, height: 844 } },
