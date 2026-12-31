@@ -1326,7 +1326,7 @@ export function ComposeTab({
                         )}
                         {hasFontFamilyInjectionChars(tier.fontFamily) && (
                           <p className="text-[9px] text-destructive leading-snug mt-0.5">
-                            Contains ; &#123; or &#125; — stripped on export
+                            Characters such as ; &#123; or &lt; are stripped on export
                           </p>
                         )}
                       </div>

@@ -38,6 +38,7 @@ import {
   sanitizeMdCode,
   sanitizeMdText,
   sanitizeSourceUrl,
+  styleColor,
   toFrontmatter,
   toInitDirective,
   TOOL_URL,
@@ -141,8 +142,7 @@ function inkOn(fill: string, inks: string[], opacity: number): string {
 
 /** Six levels of emphasis for flowchart subgraphs. */
 function buildSubgraphTiers(palette: Palette): string {
-  const c = (key: string, fallback: string) =>
-    palette.colors.find((cl) => cl.key === key)?.value ?? fallback;
+  const c = (key: string, fallback: string) => styleColor(palette, key, fallback);
 
   const primary = c("primaryColor", "#111827");
   const secondary = c("secondaryColor", "#1f2937");
@@ -204,7 +204,7 @@ export function generatePromptScaffoldWithFormat(
   );
   const paletteId = sanitizeMdCode(palette.id);
   const color = (key: string, fallback = "n/a") =>
-    palette.colors.find((c) => c.key === key)?.value ?? fallback;
+    sanitizeMdCode(palette.colors.find((c) => c.key === key)?.value ?? fallback);
   const font = color("fontFamily", "system-ui, sans-serif");
 
   // ── Theme directive ────────────────────────────────────────────────────────
@@ -334,7 +334,7 @@ ${buildSubgraphTiers(palette)}
     ...guide.rules,
     ...(family === "sankey"
       ? [
-          `Name every node in \`sankey.nodeColors\` in the theme directive. Take these colors in order: ${nodeColors.map((value) => `\`${value}\``).join(", ")}.`,
+          `Name every node in \`sankey.nodeColors\` in the theme directive. Take these colors in order: ${nodeColors.map((value) => `\`${sanitizeMdCode(value)}\``).join(", ")}.`,
         ]
       : []),
     classUse
@@ -358,7 +358,9 @@ ${buildSubgraphTiers(palette)}
   const sourceUrl = palette.sourceUrls?.[0] ? sanitizeSourceUrl(palette.sourceUrls[0]) : null;
   const colorLines = palette.colors
     .filter((c) => !["fontFamily", "edgeLabelBackground"].includes(c.key))
-    .map((c) => `- ${COLOR_LABELS[c.key] ?? c.label}: \`${c.value}\``)
+    .map(
+      (c) => `- ${COLOR_LABELS[c.key] ?? sanitizeMdText(c.label)}: \`${sanitizeMdCode(c.value)}\``
+    )
     .join("\n");
   const optionalSection = (text: string) => (text ? `${text}\n\n---\n\n` : "");
 
