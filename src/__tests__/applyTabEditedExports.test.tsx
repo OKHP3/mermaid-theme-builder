@@ -26,6 +26,7 @@ vi.mock("@/lib/exporters", async (original) => ({
   downloadTextFile,
 }));
 
+import type { ComponentProps } from "react";
 import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { ApplyTab } from "@/pages/tabs/ApplyTab";
 import { BRAND_PALETTES } from "@/lib/palettes";
@@ -35,7 +36,7 @@ const PALETTE = BRAND_PALETTES[0];
 const EDITED = "flowchart TD\n  A[Edited by hand] --> B[Kept]";
 const noop = () => {};
 
-function mount() {
+function mount(props: Partial<ComponentProps<typeof ApplyTab>> = {}) {
   render(
     <ApplyTab
       selectedPalette={PALETTE}
@@ -68,16 +69,17 @@ function mount() {
       onPreviewModeChange={noop}
       hintResetToken={0}
       onResetSyntaxHints={noop}
+      {...props}
     />
   );
 }
 
-function editCode() {
+function editCode(change: (code: string) => string = () => EDITED) {
   fireEvent.click(screen.getByTitle("Edit the styled code before copying"));
   const editor = Array.from(document.querySelectorAll("textarea")).find((area) =>
     area.value.includes("%%{init")
   );
-  fireEvent.change(editor!, { target: { value: EDITED } });
+  fireEvent.change(editor!, { target: { value: change(editor!.value) } });
 }
 
 async function downloadSvg() {
@@ -102,6 +104,28 @@ describe("exports of edited code", () => {
     editCode();
     await downloadSvg();
     expect(renderToSvg.mock.calls[0][0]).toBe(EDITED);
+  });
+
+  it("keeps the look and leaves out the badge when only the diagram was edited", async () => {
+    mount({ look: "neo", includeBadge: true });
+    editCode((code) => {
+      expect(code).toContain("Styled with");
+      expect(code).not.toContain('"theme": "neo"');
+      return code.replace("First", "Edited by hand");
+    });
+    await downloadSvg();
+    const drawn = renderToSvg.mock.calls[0][0];
+    expect(drawn).toContain('"theme": "neo"');
+    expect(drawn).toContain("A[Edited by hand] --> B[Second]");
+    expect(drawn).not.toContain("Styled with");
+  });
+
+  it("draws edited theme settings as they were written", async () => {
+    mount();
+    let written = "";
+    editCode((code) => (written = code.replace(PALETTE.colors[0].value, "#123456")));
+    await downloadSvg();
+    expect(renderToSvg.mock.calls[0][0]).toBe(written);
   });
 
   it("draws the themed code when nothing was edited", async () => {

@@ -52,21 +52,23 @@ git-decrapify() {
   local current
   current=$(git branch --show-current)
 
-  # The base branch may exist only on the remote.
-  local base_ref="$base"
-  git rev-parse --verify --quiet "$base^{commit}" >/dev/null || base_ref="origin/$base"
+  # Prefer the branch over a tag with the same name. It may exist only on the remote.
+  local base_ref="$base" ref
+  for ref in "refs/heads/$base" "refs/remotes/origin/$base"; do
+    if git rev-parse --verify --quiet "$ref" >/dev/null; then base_ref="$ref"; break; fi
+  done
 
   # ── Tier 1: branches fully merged into base ─────────────────────────────────
   # A Replit-style name is a hint, not proof, so unmerged branches are only listed.
-  local auto_delete="" kept="" b
+  local auto_delete="" kept="" b="" nl=$'\n'
   while IFS= read -r b; do
-    [[ -z "$b" || "$b" == "$base" || "$b" == "$current" || "$b" == "replit-agent" ]] && continue
+    [[ -z "$b" || "$b" == "$base" || "$b" == "${base#origin/}" || "$b" == "$current" || "$b" == "replit-agent" ]] && continue
     if git merge-base --is-ancestor "refs/heads/$b" "$base_ref"; then
-      auto_delete+="${auto_delete:+$'\n'}$b"
+      auto_delete+="${auto_delete:+$nl}$b"
     elif [[ "$b" =~ ^(subrepl-|agent/) ]]; then
-      kept+="${kept:+$'\n'}$b"
+      kept+="${kept:+$nl}$b"
     fi
-  done < <(git for-each-ref --format='%(refname:short)' refs/heads)
+  done < <(git for-each-ref --format='%(refname:lstrip=2)' refs/heads)
 
   # ── Tier 2: replit-agent (ask separately) ────────────────────────────────────
   local has_replit_agent=""
@@ -101,7 +103,7 @@ git-decrapify() {
     echo "  Every commit on these branches is already on $base."
     echo ""
     while IFS= read -r b; do
-      local last
+      local last=""
       last=$(git log -1 --format="%ar  %s" "$b" 2>/dev/null | cut -c1-72)
       printf "  %-42s  %s\n" "$b" "$last"
     done <<< "$auto_delete"
@@ -121,15 +123,16 @@ git-decrapify() {
 
   # ── Execute Tier 1 ──────────────────────────────────────────────────────────
   if [[ -n "$auto_delete" ]]; then
-    read -r -p "Delete $auto_count branch(es) above? [y/N] " go
+    printf "Delete %s branch(es) above? [y/N] " "$auto_count"
+    read -r go
     if [[ "$go" =~ ^[Yy]$ ]]; then
       local deleted=0 failed=0
       while IFS= read -r b; do
         if git branch -D "$b" 2>/dev/null; then
-          ((deleted++))
+          deleted=$((deleted + 1))
         else
           echo "  ⚠️  Could not delete: $b" >&2
-          ((failed++))
+          failed=$((failed + 1))
         fi
       done <<< "$auto_delete"
       echo "✅  $deleted deleted, $failed skipped."
@@ -141,7 +144,8 @@ git-decrapify() {
   # ── Execute Tier 2 ──────────────────────────────────────────────────────────
   if [[ -n "$has_replit_agent" ]]; then
     echo ""
-    read -r -p "Delete replit-agent too? [y/N] " go2
+    printf "Delete replit-agent too? [y/N] "
+    read -r go2
     if [[ "$go2" =~ ^[Yy]$ ]]; then
       git branch -D replit-agent && echo "✅  replit-agent deleted."
     else

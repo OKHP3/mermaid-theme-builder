@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { useCodeEditorOverride } from "@/hooks/useCodeEditorOverride";
+import { editedImageCode } from "@/lib/edited-image";
 import type { Palette, ThemeColor } from "@/lib/palettes";
 import { BRAND_PALETTES, UTILITY_PALETTES } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
@@ -324,8 +325,13 @@ export function ApplyTab({
     exportCode,
     safeDiagramIdx
   );
-  // Edited code is what the visitor wants to keep, so images draw it too.
-  const imageCode = codeEditorOverride ?? themedImageCode;
+  const imageCode = useMemo(
+    () =>
+      codeEditorOverride === null
+        ? themedImageCode
+        : editedImageCode(codeEditorOverride, exportCode, exportOptions),
+    [codeEditorOverride, themedImageCode, exportCode, exportOptions]
+  );
 
   const warnings = useMemo(() => {
     const w: string[] = [];
