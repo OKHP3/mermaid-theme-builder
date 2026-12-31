@@ -301,3 +301,46 @@ describe("Reference tab — Class Library badge with exclusive accordion", () =>
     expect(hasBadgeIn(clDetails)).toBe(true);
   });
 });
+
+describe("Agent Skills install commands", () => {
+  it("copies the command shown for a skill and announces it", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    try {
+      render(createElement(ReferenceTab, BASE_PROPS));
+      const button = screen.getByLabelText("Copy install command for Data Models");
+      const command = button.parentElement?.querySelector("code")?.textContent;
+      await act(async () => {
+        fireEvent.click(button);
+      });
+      expect(writeText).toHaveBeenCalledExactlyOnceWith(command);
+      expect(command).toContain("okhp3-mermaid-core okhp3-mermaid-data");
+      expect(button.textContent).toBe("Copied");
+      expect(screen.getByText("Copied install command for Data Models")).not.toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("says so when the browser refuses to copy, and keeps focus on the button", async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error("blocked"));
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    const original = document.execCommand;
+    document.execCommand = vi.fn().mockReturnValue(false);
+    try {
+      render(createElement(ReferenceTab, BASE_PROPS));
+      const button = screen.getByLabelText("Copy install command for Data Models");
+      button.focus();
+      await act(async () => {
+        fireEvent.click(button);
+      });
+      expect(button.textContent).toBe("Copy failed");
+      expect(screen.getByText(/^Copy failed\. Select the command/)).not.toBeNull();
+      expect(document.activeElement).toBe(button);
+      expect(document.querySelector("body > textarea")).toBeNull();
+    } finally {
+      document.execCommand = original;
+      vi.unstubAllGlobals();
+    }
+  });
+});

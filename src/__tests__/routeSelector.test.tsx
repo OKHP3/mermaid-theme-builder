@@ -82,6 +82,26 @@ describe("RouteSelector", () => {
     expect(heading.textContent).toContain("What would you like to do?");
   });
 
+  it("says what the app is and links the related projects", () => {
+    render(<RouteSelector onSelect={vi.fn()} />);
+    expect(screen.getByText(/gives your Mermaid diagrams one consistent look/)).not.toBeNull();
+    const nav = screen.getByRole("navigation", { name: "Related projects" });
+    const links = Array.from(nav.querySelectorAll("a"));
+    expect(links.map((link) => link.textContent)).toEqual([
+      "BPMN for Mermaid",
+      "Skillz Forge",
+      "Family map",
+    ]);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "https://okhp3.github.io/mermaid-diagram-bpmn/",
+      "https://okhp3.github.io/skillz/",
+      "https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map",
+    ]);
+    for (const link of links) {
+      expect(link.getAttribute("rel")).toContain("noopener");
+    }
+  });
+
   describe("keyboard navigation", () => {
     it("moves focus to the next card with ArrowRight", () => {
       render(<RouteSelector onSelect={vi.fn()} />);

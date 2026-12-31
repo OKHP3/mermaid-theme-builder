@@ -15,6 +15,8 @@
 - Start a new theme with neutral colors and default settings, independent of the current palette.
 - Separate a diagram into content and style files in Extract. Edit hex colors visually, compare the content with the styled result and rejoin a matching pair.
 - Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
+- Say what the app does on the welcome screen, and link the related projects from it.
+- Show an install command for every agent skill in Reference, with a copy button. Each command also installs the skills that one needs.
 
 ### Fixed
 - Install the theme builder skill as a whole folder in Cursor. The README copied `SKILL.md` alone to a rules file, so its script commands had nothing to run. It now lists the skills folder for five agents.
@@ -52,6 +54,7 @@
 - Use the diagram type and Download menus from the keyboard. Focus moves into the menu, arrow keys and typed letters move through it, and Escape or a choice returns to the button. The prompt dialog now takes focus, keeps Tab inside, scrolls on short screens and says when it has copied.
 - Show keyboard focus in high-contrast mode, and on the Compose preview list in every mode.
 - Allow pinch zoom on phones, and stop cutting off Class Library descriptions when text spacing is widened.
+- Say so when **Copy code** in Apply fails, and keep keyboard focus where it was when a browser blocks the clipboard.
 
 ---
 

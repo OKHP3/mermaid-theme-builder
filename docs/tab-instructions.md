@@ -482,6 +482,15 @@ The Diagram Family Inventory and the note in Apply use the same labels:
 - **Stable / Beta:** whether Mermaid may still change the syntax
 - **High / Medium:** how much of the diagram takes the theme
 
+### Install an agent skill
+
+Open **Mermaid Agent Skills** and choose **Copy** beside a command. Run it in your
+project folder. Each command also installs the skills that one needs.
+
+The installer needs Node.js 22.20 or newer and Git, and it asks which agent you
+use. It sends anonymous usage data to its maker. Setting `DISABLE_TELEMETRY=1`
+turns that off, along with its security check.
+
 ---
 
 ## Keyboard and Phone Controls
