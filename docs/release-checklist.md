@@ -23,7 +23,7 @@ Use this checklist before tagging and deploying any release.
 - [ ] `CAPABILITY_GAPS` reviewed — no gap entries have moved to native support
 - [ ] `docs/mermaid-capability-registry.md` table updated to match
 - [ ] Record the review date in the capability registry and its documentation
-- [ ] `pnpm check:older-mermaid` passes. It draws every example with a theme in the last releases of Mermaid 10, 11 and 12, which hosts still run. It needs the network and takes about half a minute
+- [ ] `pnpm check:older-mermaid` passes. It draws every example with a theme in the last releases of Mermaid 10, 11 and 12, and in the versions and settings of Notion and Loop. It needs the network and takes about half a minute
 
 ---
 

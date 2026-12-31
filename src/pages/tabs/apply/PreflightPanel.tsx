@@ -146,6 +146,16 @@ export function buildPreflightReport(opts: {
       hasIssues = true;
     }
 
+    if (rendererProfile.overridesFrontmatterTheme && outputFormat === "frontmatter") {
+      items.push({
+        status: "degraded",
+        feature: `YAML front matter on ${rendererProfile.shortName}`,
+        detail: `${rendererProfile.shortName} replaces some colors of a theme in front matter with its own. An init directive keeps them.`,
+        actionLabel: "Format toggle → %%{init}%%",
+      });
+      hasIssues = true;
+    }
+
     // themeVariable support
     if (rendererProfile.themeVariableSupport !== "full") {
       items.push({

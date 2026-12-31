@@ -380,7 +380,7 @@ export function DocumentThemes({
             </div>
             <p className="doc-note">
               {evidence?.hostVersion && evidence.evidence === "observed"
-                ? `${target} reported Mermaid ${evidence.hostVersion} on ${evidence.checkedOn}. `
+                ? `${target} ran Mermaid ${evidence.hostVersion} on ${evidence.checkedOn}. `
                 : destination === "gitlab"
                   ? "GitLab.com documents Mermaid 12. Self-managed versions vary. "
                   : destination === "obsidian"

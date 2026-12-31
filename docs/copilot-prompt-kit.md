@@ -14,7 +14,7 @@ Rather than using a hardcoded color palette, generate your own using Mermaid The
 
 1. Open the **Compose** tab at the live tool.
 2. Select a starting palette or create a custom one from scratch.
-3. Set **Look** to **Classic** — Neo and Hand-Drawn are not reliably supported in Loop.
+3. Set **Look** to **Classic**. Neo and Hand-Drawn have not been tested in Loop.
 4. In the renderer selector, choose **Microsoft 365 / Loop / Copilot**.
 5. Export via **Prompt Scaffold** — this produces the `%%{init}%%` directive block, classDef set, and rendering rules tailored to your palette and the M365 renderer constraints.
 6. Paste the exported Prompt Scaffold into the thread opener template in Part 2 below, replacing the `[PASTE YOUR THEME BLOCK FROM MERMAID THEME BUILDER HERE]` placeholder.
@@ -25,15 +25,16 @@ Before generating, be aware of what Loop does and does not support:
 
 | Feature | Status | Notes |
 |---|---|---|
-| `%%{init}%%` directive | Partial | Supported; prefer over YAML frontmatter |
+| `%%{init}%%` directive | Yes | Prefer over YAML frontmatter |
+| Lines over 200 characters | No | Loop refuses the whole diagram. The export for this destination keeps the theme under that |
 | YAML frontmatter (`---`) | Partial | May not be processed reliably in all Loop versions |
 | `themeVariables` | Partial | Most apply; some variables may be ignored |
 | `classDef` node styling | Partial | Works for supported diagram families |
 | CSS injection | No | Blocked — do not use `<style>` blocks |
 | Custom fonts | No | Platform applies Segoe UI / Calibri / Arial stack |
-| Neo look | No | Not reliably available — use Classic |
-| Hand-Drawn look | No | Not reliably available — use Classic |
-| Beta diagram families | Partial | Avoid — rendering support varies by Loop version |
+| Neo look | Not tested | Use Classic |
+| Hand-Drawn look | Not tested | Use Classic |
+| Newer diagram families | Partial | Loop ran Mermaid 11.16.1 on 2026-12-31. Types from Mermaid 12 or 13 do not draw |
 | Experimental families | No | Do not use — rendering not guaranteed |
 
 ---
@@ -64,6 +65,7 @@ RENDERING RULES (apply to every diagram you generate in this thread):
 8. When I request changes, regenerate the FULL diagram — never output partial fragments or diffs.
 9. Wrap output in a single fenced code block marked as mermaid.
 10. Use look: classic — do not set look: neo or look: handDrawn.
+11. Keep every line of the code under 200 characters.
 
 The diagram type is: [SPECIFY: flowchart TD / sequenceDiagram / classDiagram / etc.]
 
@@ -90,7 +92,8 @@ MANDATORY RENDERING RULES:
 4. Use double quotes for all string labels.
 5. Output as a single mermaid fenced code block.
 6. Use look: classic — do not set look: neo or look: handDrawn.
-7. Verify before output: every subgraph has an end keyword, no orphan nodes, no duplicate IDs.
+7. Keep every line of the code under 200 characters.
+8. Verify before output: every subgraph has an end keyword, no orphan nodes, no duplicate IDs.
 ```
 
 ### Template C — Init Directive Fallback (If YAML Frontmatter Fails)
@@ -98,9 +101,9 @@ MANDATORY RENDERING RULES:
 If YAML frontmatter fails to render in Loop, use this alternate version in either Template A or B. Replace the block instruction with:
 
 ```
-1. Start the diagram with this exact init directive on the very first line — include it verbatim:
+1. Start the diagram with this exact init directive, with its line breaks. Include it verbatim:
 
-[PASTE THE %%{init}%%  DIRECTIVE LINE FROM YOUR MERMAID THEME BUILDER EXPORT HERE]
+[PASTE THE %%{init}%%  DIRECTIVE FROM YOUR MERMAID THEME BUILDER EXPORT HERE]
 
 2. The diagram type declaration must immediately follow the init directive on the next line.
 3. No blank line between the init directive and the diagram type.

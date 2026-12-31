@@ -221,13 +221,13 @@ describe("a centered pie legend", () => {
   );
 
   it.each(BUILTIN_PALETTES)("follows the version that a named host runs: $name", (theme) => {
-    readsOnSlices(colorsOf(theme, CENTERED, { rendererTarget: "github" }), CONTRAST_AA_NORMAL);
-    const beside = colorsOf(theme, pie("    legendPosition: right"), { rendererTarget: "github" });
-    for (const rendererTarget of ["confluence", "notion", "m365-loop"]) {
-      expect(getRendererById(rendererTarget)?.mermaidVersion, rendererTarget).toBeUndefined();
-      const { pieLegendTextColor } = colorsOf(theme, CENTERED, { rendererTarget });
-      expect(pieLegendTextColor, rendererTarget).toBe(beside.pieLegendTextColor);
+    for (const rendererTarget of ["github", "notion", "m365-loop"]) {
+      readsOnSlices(colorsOf(theme, CENTERED, { rendererTarget }), CONTRAST_AA_NORMAL);
     }
+    const beside = colorsOf(theme, pie("    legendPosition: right"), { rendererTarget: "github" });
+    expect(getRendererById("confluence")?.mermaidVersion).toBeUndefined();
+    const { pieLegendTextColor } = colorsOf(theme, CENTERED, { rendererTarget: "confluence" });
+    expect(pieLegendTextColor).toBe(beside.pieLegendTextColor);
   });
 
   // The preview always runs the bundled Mermaid, which writes this legend on the slices.

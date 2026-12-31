@@ -105,7 +105,7 @@ test.describe("legibility check", () => {
     });
   }
 
-  test("a centered pie legend is readable in the preview for a host of unknown version", async ({
+  test("a centered pie legend is readable in the preview for a host with its own Mermaid", async ({
     page,
   }) => {
     await page.goto("./#apply");

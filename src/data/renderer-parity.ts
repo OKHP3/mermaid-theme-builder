@@ -22,6 +22,10 @@ export interface RendererProfile {
   mermaidVersionApprox: string;
   /** Set only when the version is confirmed. A type that needs a newer one is flagged. */
   mermaidVersion?: string;
+  /** Set only when the host refuses a diagram that has a longer line. */
+  maxLineLength?: number;
+  /** True when the host's own theme changes the colors of a theme in YAML front matter. */
+  overridesFrontmatterTheme?: boolean;
   caveats: string[];
 }
 
@@ -96,21 +100,22 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     url: "https://notion.so",
     sourceUrl: "https://www.notion.so/help/embed-and-connect-other-apps",
     notes:
-      "Notion embeds Mermaid diagrams in pages. The %%{init}%% directive is parsed but only a subset of themeVariables are applied — colors may differ from other renderers. Mermaid version is pinned to an older stable release — neo and handDrawn looks are unavailable. Some diagram families (beta/experimental) may not render.",
-    looksSupported: { classic: "full", neo: "none", handDrawn: "none" },
-    initDirectiveSupport: "partial",
+      "Notion embeds Mermaid diagrams in pages. On 2026-12-31 the Mermaid code that Notion serves was version 12.1.0. Notion puts its own light or dark theme in front of a diagram's code. A theme in an init directive comes after that and keeps its colors. A theme in YAML front matter loses some of them. Neo and Hand-Drawn are not blocked there. No themed diagram has been drawn in Notion for this project yet.",
+    looksSupported: { classic: "full", neo: "unknown", handDrawn: "unknown" },
+    initDirectiveSupport: "full",
     themeVariableSupport: "partial",
     classDefSupport: "full",
     cssInjectionSupport: "none",
     customFontSupport: "none",
-    mermaidVersionApprox: "10.x (pinned, rarely updated)",
+    mermaidVersionApprox: "12.1.0 (seen 2026-12-31)",
+    mermaidVersion: "12.1.0",
+    overridesFrontmatterTheme: true,
     caveats: [
-      "%%{init}%% directive parsed but only a subset of themeVariables are applied",
-      "Pinned to an older Mermaid version — neo and handDrawn unavailable",
+      "Use the init directive. Notion's own theme replaces some colors of a theme in YAML front matter",
+      "How much of a theme shows has not been checked in Notion itself",
+      "Types that need Mermaid 13 do not draw",
       "CSS injection not supported",
       "Custom fonts not supported",
-      "Beta and experimental diagram families may fail to render",
-      "No dark-mode theming passthrough",
     ],
   },
   {
@@ -191,21 +196,22 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     sourceUrl:
       "https://support.microsoft.com/en-us/office/use-mermaid-diagrams-in-microsoft-loop-76f4d4ea-3bfc-40c4-a49c-e6dfb5aee006",
     notes:
-      "Microsoft Loop and M365 Copilot embed Mermaid diagrams in pages. Prefer the %%{init}%% directive over YAML frontmatter — Loop may not process frontmatter reliably in all versions. Avoid beta and experimental diagram families. Use look: classic — Neo and Hand-Drawn are not reliably available. Custom fonts are ignored; the platform applies Segoe UI / Calibri / Arial. Mermaid version is pinned internally and may lag behind the current release.",
-    looksSupported: { classic: "full", neo: "none", handDrawn: "none" },
-    initDirectiveSupport: "partial",
+      "Microsoft Loop and M365 Copilot embed Mermaid diagrams in pages. On 2026-12-31 the Mermaid code that Loop serves was version 11.16.1. Loop refuses a diagram with a line of more than 200 characters, so the theme is written on several lines. Copilot was not checked. Prefer the init directive, which every version reads. Custom fonts are ignored; the platform applies Segoe UI / Calibri / Arial. No themed diagram has been drawn in Loop for this project yet.",
+    looksSupported: { classic: "full", neo: "unknown", handDrawn: "unknown" },
+    initDirectiveSupport: "full",
     themeVariableSupport: "partial",
     classDefSupport: "partial",
     cssInjectionSupport: "none",
     customFontSupport: "none",
-    mermaidVersionApprox: "varies (pinned internally, may lag current release)",
+    mermaidVersionApprox: "11.16.1 in Loop (seen 2026-12-31)",
+    mermaidVersion: "11.16.1",
+    maxLineLength: 200,
     caveats: [
-      "Prefer %%{init}%% directive format — YAML frontmatter may not be processed reliably",
-      "Use look: classic — neo and handDrawn are not reliably available",
-      "Custom fonts ignored — platform applies Segoe UI / Calibri / Arial stack",
+      "Loop refuses a diagram with a line of more than 200 characters. Keep long labels under that",
+      "Types that need Mermaid 12 or 13 do not draw",
+      "How much of a theme shows has not been checked in Loop itself",
+      "Custom fonts ignored. The platform applies Segoe UI / Calibri / Arial",
       "CSS injection not supported",
-      "Avoid beta and experimental diagram families",
-      "Mermaid version may lag behind current release",
     ],
   },
 ];

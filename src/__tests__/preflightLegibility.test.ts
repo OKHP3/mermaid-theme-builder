@@ -52,6 +52,8 @@ describe("preflight legibility items", () => {
   });
 });
 
+const KNOWN_HOSTS = ["github", "gitlab", "obsidian", "cli", "notion", "m365-loop"];
+
 describe("preflight centered legend item", () => {
   const listed = (family: DiagramFamily, renderer?: string) =>
     items("askjamie", family, renderer).some(({ feature }) =>
@@ -59,13 +61,11 @@ describe("preflight centered legend item", () => {
     );
 
   it("names the risk for a pie only where the host's version is not confirmed", () => {
-    for (const host of ["notion", "confluence", "m365-loop"]) {
-      expect(listed("pie", host), host).toBe(true);
-    }
-    for (const host of ["github", "gitlab", "obsidian", "cli", "mermaid-live", undefined]) {
+    expect(listed("pie", "confluence")).toBe(true);
+    for (const host of [...KNOWN_HOSTS, "mermaid-live", undefined]) {
       expect(listed("pie", host), host).toBe(false);
     }
-    expect(listed("flowchart", "notion")).toBe(false);
+    expect(listed("flowchart", "confluence")).toBe(false);
   });
 });
 
@@ -90,6 +90,24 @@ describe("preflight Mermaid version item", () => {
   it("stays quiet for a type the host draws, and for a host whose version is unknown", () => {
     expect(flagged("cynefin", "github")).toBeUndefined();
     expect(flagged("flowchart", "gitlab")).toBeUndefined();
-    expect(flagged("json", "notion")).toBeUndefined();
+    expect(flagged("json", "confluence")).toBeUndefined();
+  });
+});
+
+describe("preflight front matter item", () => {
+  const listed = (renderer: string, outputFormat: "init-directive" | "frontmatter") =>
+    buildPreflightReport({
+      family: "flowchart",
+      capability: null,
+      rendererProfile: getRendererById(renderer),
+      look: "classic",
+      selectedPalette: BUILTIN_PALETTES[0],
+      outputFormat,
+    }).items.some(({ feature }) => feature.startsWith("YAML front matter"));
+
+  it("warns only where the host's own theme changes a theme in front matter", () => {
+    expect(listed("notion", "frontmatter")).toBe(true);
+    expect(listed("notion", "init-directive")).toBe(false);
+    expect(listed("m365-loop", "frontmatter")).toBe(false);
   });
 });

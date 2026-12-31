@@ -105,7 +105,7 @@ Read the current values from `detect-diagram.mjs --list` or `assets/renderer-pro
 
 - Promise a feature only when the profile says `full`. State the caveat for `partial`. Leave it out for `none`, and say why.
 - When a look parameter is requested, check the renderer's Look support first. If unsupported, warn and use Classic.
-- GitHub and GitLab block CSS injection and custom web fonts. Notion, Confluence and Microsoft Loop apply only part of a theme.
+- GitHub and GitLab block CSS injection and custom web fonts. Notion, Confluence and Microsoft Loop may apply only part of a theme. Loop refuses a diagram with a line of more than 200 characters.
 - For families marked beta or experimental, say the diagram may not render everywhere, especially in Notion and Confluence.
 
 ## Enforce a theme in CI

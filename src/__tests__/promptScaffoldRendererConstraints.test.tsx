@@ -17,7 +17,7 @@
  * Renderer profile facts used in section B (from src/data/renderer-parity.ts):
  *   mermaid-live — all "full"                             → 0 constraints
  *   github       — init: full, theme: full, css: none, font: none → 2 constraints
- *   notion       — init: partial, theme: partial, css: none, font: none → 4 constraints
+ *   notion       — init: full, theme: partial, css: none, font: none → 3 constraints
  *   obsidian     — init: full, theme: full, css: partial, font: partial → 2 constraints
  */
 
@@ -262,13 +262,13 @@ describe("PromptScaffoldModal — github renderer constraint callouts", () => {
   });
 });
 
-describe("PromptScaffoldModal — notion renderer: 4 constraints via real profile", () => {
-  it("callout contains all 4 notion constraint strings joined in order", () => {
+describe("PromptScaffoldModal — notion renderer: 3 constraints via real profile", () => {
+  it("callout contains all 3 notion constraint strings joined in order", () => {
     const { container } = render(
       createElement(PromptScaffoldModal, buildProps({ rendererTarget: "notion" }))
     );
     const text = getConstraintCallouts(container)[0].textContent ?? "";
-    expect(text).toContain("%%{init}%% support partial");
+    expect(text).not.toContain("%%{init}%%");
     expect(text).toContain("theme variables partial");
     expect(text).toContain("CSS injection not supported");
     expect(text).toContain("custom fonts blocked");

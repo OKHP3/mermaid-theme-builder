@@ -226,7 +226,7 @@ export function generatePromptScaffoldWithFormat(
       use: isNative
         ? "Use the `%%{init}%%` directive (Format A) if your Mermaid 13 renderer expects a directive."
         : "Use the `%%{init}%%` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.",
-      code: toInitDirective(settings),
+      code: toInitDirective(settings, renderer?.maxLineLength),
       caveat: directiveCaveat,
     },
     formatB: {

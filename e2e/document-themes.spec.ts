@@ -319,7 +319,7 @@ test("retargets a mixed chapter without losing text or approving incompatible di
   await expect(dialog.getByRole("listitem")).toHaveCount(1);
   await dialog.getByRole("button", { name: "Line 7" }).click();
   await expect(source).toBeFocused();
-  await destination.selectOption("notion");
+  await destination.selectOption("confluence");
   await expect(source).toHaveValue(text);
   await expect(save).toBeDisabled();
   await expect(report).toBeDisabled();

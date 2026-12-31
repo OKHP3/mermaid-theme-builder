@@ -131,6 +131,18 @@ describe("Document themes", () => {
       evidence: "documented",
     });
   });
+  it("recognizes its own header when a host's line limit splits it", () => {
+    const loop = { ...options, rendererTarget: "m365-loop" };
+    const [row] = run(example, loop);
+    const lines = row.themed!.split("\n");
+    expect(Math.max(...lines.map((line) => line.length))).toBeLessThanOrEqual(200);
+    expect(row.header!.split("\n").length).toBeGreaterThan(2);
+    const themed = "~~~mermaid\n" + row.themed + "\n~~~";
+    expect(run(themed, loop)[0].status).toBe("current");
+    // Another destination replaces the header instead of adding a second one.
+    const [moved] = run(themed, { ...options, rendererTarget: "github" });
+    expect(moved.themed!.match(/MTB document theme/g)).toHaveLength(1);
+  });
   it("checks a local Mermaid 13 equivalent while exporting legacy settings", async () => {
     const [row] = run(example, { ...options, rendererTarget: "github", look: "handDrawn" });
     expect(row.themed).toContain('"look": "handDrawn"');
