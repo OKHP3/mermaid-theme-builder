@@ -186,10 +186,10 @@ test("two tabs cannot silently overwrite each other's drafts", async ({ page, co
     .toEqual([true, true]);
 });
 
-async function downloadJson(page: Page, button: string) {
+async function downloadJson(page: Page, name: string, role: "button" | "menuitem" = "button") {
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: button, exact: true }).click(),
+    page.getByRole(role, { name, exact: true }).click(),
   ]);
   const stream = await download.createReadStream();
   const chunks: Buffer[] = [];
@@ -206,7 +206,7 @@ test("Apply JSON and Compose share links carry every complete theme field", asyn
   await seed(page);
   await page.getByRole("tab", { name: "Apply", exact: true }).click();
   await page.getByRole("button", { name: "Download", exact: true }).click();
-  const json = JSON.parse(await downloadJson(page, ".theme.json complete theme"));
+  const json = JSON.parse(await downloadJson(page, ".theme.json complete theme", "menuitem"));
   expect(json).toMatchObject(JSON.parse(JSON.stringify(a)));
   expect(json.type).toBe("mtb-governance-profile");
   expect(json).not.toHaveProperty("inputCode");

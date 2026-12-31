@@ -21,8 +21,8 @@ style:
       notes: >
         Canonical raw palette. Declares all --okh-forge-* hex primitives, font
         families, header/footer surface tokens, blueprint grid sizes, and
-        Mermaid render tokens. This file is the upstream source for all
-        OverKill Hill P³ companion apps.
+        Mermaid render tokens. A generated copy of the @forge-tokens
+        block in OKHP3/OverKill-Hill, assets/css/theme.css.
     - type: css
       locator: https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/brand-styles/profiles/okhp3-forge.yaml
       authority: declared
@@ -57,7 +57,7 @@ style:
       source: src/styles/forge-tokens.css — --okh-forge-ink
       authority: declared
       confidence: high
-    - claim: Structural accent and always-dark header/footer is forge teal (#1c3a34)
+    - claim: Structural accent and always-dark header is forge teal (#1c3a34)
       source: src/styles/forge-tokens.css — --okh-forge-teal / --forge-header-bg
       authority: declared
       confidence: high
@@ -107,7 +107,7 @@ style:
         header_muted:  "rgba(229, 231, 235, 0.55)"
         header_border: "rgba(255, 255, 255, 0.07)"
         footer_bg:     "#0f1a17"
-        footer_fg:     "rgba(229, 231, 235, 0.45)"
+        footer_fg:     "rgba(229, 231, 235, 0.65)"
         footer_border: "rgba(255, 255, 255, 0.08)"
       mermaid:
         primary_color:        "#111827"
@@ -141,7 +141,7 @@ style:
     visual_narrative: Warm-industrial workshop — precise, durable, and heat-tempered.
     components:
       - warm paper surfaces for page and cards
-      - always-dark teal header and footer regardless of light/dark mode
+      - always-dark teal header and near-black footer regardless of light/dark mode
       - rust-orange for primary actions and interactive accents
       - dark code panels (always-dark) for workbench and editor surfaces
       - blueprint dot/grid texture on the page background
@@ -165,10 +165,10 @@ style:
       - Font fallback: Georgia/serif activates when Alfa Slab One is unavailable
     target_constraints:
       - Preserve existing SPA behavior and framework conventions
-      - forge-tokens.css is the upstream source — do not edit downstream copies directly
+      - forge-tokens.css is a copy of the @forge-tokens block in OverKill Hill's theme.css. Never edit it directly
       - Always-dark header/footer must not participate in light/dark mode toggling
     acceptance_checks:
-      - --okh-forge-* raw tokens match the upstream forge-tokens.css
+      - --okh-forge-* raw tokens match the @forge-tokens block in OverKill Hill's theme.css
       - Header/footer surfaces are always-dark (teal/near-black) in both modes
       - Rust-orange primary action passes contrast against both light and dark surfaces
       - Blueprint grid visible but subtle on both warm-paper and dark-mode backgrounds

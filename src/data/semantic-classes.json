@@ -75,9 +75,9 @@
     "id": "question",
     "family": "architecture",
     "meaning": "Open question, unknown, or decision-pending node",
-    "paletteToken": "alert",
+    "paletteToken": "question",
     "shape": "diamond",
-    "classDefPattern": "fill:var(--token-alert),stroke:var(--token-alert-stroke),stroke-width:2px,color:var(--token-on-alert)"
+    "classDefPattern": "fill:var(--token-question),stroke:var(--token-question-stroke),stroke-width:2px,color:var(--token-on-question)"
   },
   {
     "id": "scope",

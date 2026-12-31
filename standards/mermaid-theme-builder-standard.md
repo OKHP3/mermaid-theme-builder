@@ -20,7 +20,6 @@ This document defines the technical and design standards that all features, pale
 
 The following may never appear in any file in this repository:
 
-- Builders FirstSource, BFS, BFS Light, Builders Blue, FirstSource
 - Any employer or workplace reference
 - Any major retail/tech company brand theme (Walmart, Starbucks, Apple, Microsoft, Target, Home Depot, etc.)
 
@@ -98,7 +97,7 @@ Generic utility palettes (Ocean Depth, Forest Sage, etc.) must be:
 `src/data/mermaid-capabilities.ts` is the single source of truth for:
 - Which diagram families exist (`DiagramFamily` union type)
 - How each detects its declaration keyword (`declarations` RegExp)
-- What level of theming each supports (`styleStrategy`, `themeConfidence`)
+- What level of theming each supports (`classDef`, `themeConfidence`, `notes`)
 - What support status each family has (`supportStatus`)
 - Which capability gaps are tracked (`CAPABILITY_GAPS`)
 
@@ -106,8 +105,7 @@ No other file may hardcode diagram type lists or assume theming support without 
 
 ### 4.2 Accuracy
 
-- `styleStrategy` values must accurately reflect what Mermaid's themeVariables actually control, tested against `MERMAID_VERSION_VERIFIED`
-- Do not mark any diagram type as `"full"` unless all standard themeVariables apply reliably
+- `classDef` and `supportedLooks` values must match what Mermaid draws in the version named by `MERMAID_VERSION_VERIFIED`. `registry.test.ts` checks them
 - `stability` values must reflect Mermaid's own stability designation for the diagram type
 - `themeConfidence` values must reflect actual rendering test results, not aspirational ratings
 - `notes` must accurately describe the specific limitations
@@ -125,9 +123,8 @@ No other file may hardcode diagram type lists or assume theming support without 
 ### 4.4 Version governance
 
 - `MERMAID_VERSION_VERIFIED` must match the Mermaid version in `package.json`
-- `DEPENDENCY_GOVERNANCE.lastCapabilityRegistryUpdate` must be updated on every registry change
 - The registry must be reviewed after every Mermaid dependency upgrade
-- See `docs/MERMAID_CAPABILITY_REGISTRY.md` for the update process
+- See `docs/mermaid-capability-registry.md` for the update process
 
 ### 4.5 Scope restrictions
 
@@ -137,7 +134,7 @@ The capability registry must never include:
 - Any Mermaid replacement or fork behavior
 - Server-side rendering integrations
 - AI-generated diagram content
-- Employer-related workflows or schema (BFS, Builders FirstSource, or similar)
+- Employer-related workflows or schema
 
 ---
 
@@ -152,7 +149,6 @@ Diagram detection uses the `declarations` regex from the capability registry. De
 `DetectionResult` must include:
 - `family` — the matched `DiagramFamily` or `"unknown"`
 - `label` — human-readable display name from the capability
-- `hasThemeInit` — whether the input contains an existing init block
 - `warnings` — array of user-visible warning strings
 - `capability` — the matched `DiagramCapability` or `null`
 
@@ -180,14 +176,14 @@ Must include:
 - Theme name, ID, version
 - Fenced Mermaid code block
 - Renderer compatibility notes
-- Non-affiliation disclaimer
+- A line that names the tool as a personal OverKill Hill P³ project
 
 ### 6.3 Prompt Scaffold export
 
 Must include:
 - Required `%%{init}%%` block (Format A — universal, Mermaid v9+)
 - YAML frontmatter block (Format B — preferred, Mermaid v10.5+), clearly labeled with renderer guidance
-- Semantic classDef library (one class for each registry role, derived from palette hex values, no BFS or third-party brand values)
+- Semantic classDef library (one class for each registry role, derived from palette hex values, no employer or third-party brand values)
 - Subgraph tier patterns (6 tiers mapped to palette colors)
 - Style preservation rules for the LLM
 - Brand context (when using OKHP3 palettes)
@@ -206,9 +202,9 @@ Must include:
 
 ### 7.1 Semantic classDef library
 
-The class names are the roles of the [ReFolDec semantic class registry](https://github.com/OKHP3/refoldec/blob/main/semantic-class-registry/SEMANTIC-CLASSES.md). `src/data/semantic-classes.json` is an unchanged copy of registry version 1.0.0, taken from commit `b0ba540`. A test fails when the library and the copy disagree. ReFolDec owns the names and meanings. This repository owns the colors.
+The class names are the roles of the [ReFolDec semantic class registry](https://github.com/OKHP3/refoldec/blob/main/semantic-class-registry/SEMANTIC-CLASSES.md). `src/data/semantic-classes.json` is an unchanged copy of registry version 2.0.0, taken from [ReFolDec PR 32](https://github.com/OKHP3/refoldec/pull/32). A test fails when the library and the copy disagree. ReFolDec owns the names and meanings. This repository owns the colors.
 
-All Prompt Scaffold exports must include these classes, derived from the active palette's own hex values. No BFS or third-party brand values may appear in any class. The `alert` class uses a fixed deep red as a warning marker (not a brand color).
+All Prompt Scaffold exports must include these classes, derived from the active palette's own hex values. No employer or third-party brand values may appear in any class. The `alert` class uses a fixed deep red as a warning marker (not a brand color).
 
 | Class | Role | Fill source | Notes |
 |-------|------|-------------|-------|
@@ -252,8 +248,8 @@ All Prompt Scaffold exports must include the following 6-tier subgraph `style` p
 ### 7.3 classDef usage rules
 
 - Nodes are styled exclusively via `:::className` syntax — never via inline `fill:`, `stroke:`, or `color:` attributes on individual nodes
-- classDef blocks are always placed before any node definitions in the diagram
-- Diagram types that do not support classDef (e.g. `sequenceDiagram`, `erDiagram`, `gantt`) must not include classDef statements
+- Keep classDef lines together
+- Diagram types that do not support classDef (e.g. `sequenceDiagram`, `gantt`, `pie`) must not include classDef statements. The registry's `classDef` value says which types support it
 - The `alert` class must only be used for genuinely problematic states — not decorative use
 
 ---
@@ -262,10 +258,7 @@ All Prompt Scaffold exports must include the following 6-tier subgraph `style` p
 
 ### 8.1 Capability note
 
-A blue `CapabilityNote` component must appear when:
-- `detection.capability !== null`
-- `detection.capability.styleStrategy !== "full"`
-- `detection.capability.notes !== null`
+A blue `CapabilityNote` component must appear when the detected type's `themeConfidence` is not `"high"`, or its `stability` is `"beta"`. Its text comes from the registry's `notes`.
 
 It must NOT appear for flowchart diagrams or unknown input.
 
@@ -273,9 +266,9 @@ It must NOT appear for flowchart diagrams or unknown input.
 
 A yellow `WarningBanner` must appear when `detection.warnings.length > 0`.
 
-### 8.3 Header chip
+### 8.3 Detection chip
 
-The detected diagram type label must be visible in the app header whenever a recognized diagram type is detected.
+The detected diagram type label must be visible above the Apply editor whenever a recognized diagram type is detected.
 
 ### 8.4 Export buttons
 
@@ -290,9 +283,9 @@ All three export buttons (Styled Code, Markdown, Prompt Scaffold) must be access
 The following must always be current:
 - `README.md`
 - `AGENTS.md`
-- `docs/ROADMAP.md`
-- `docs/MERMAID_CAPABILITY_REGISTRY.md`
-- `docs/RELEASE_CHECKLIST.md`
+- `docs/roadmap.md`
+- `docs/mermaid-capability-registry.md`
+- `docs/release-checklist.md`
 
 ### 9.2 Disclaimer requirement
 
@@ -308,7 +301,7 @@ When referencing a Mermaid version in docs, always state it as "verified against
 
 Before any release:
 
-1. All 6 e2e test scenarios in `docs/RELEASE_CHECKLIST.md` must pass
+1. The end-to-end suite and every manual scenario in `docs/release-checklist.md` must pass
 2. TypeScript build must complete with zero errors
 3. No console errors on fresh browser load
 4. Preview renders the default flowchart example correctly
@@ -318,6 +311,6 @@ Before any release:
 ## 11. Versioning standard
 
 - App version is tracked in `package.json`
-- `TOOL_VERSION` in `src/lib/themeEngine.ts` must match `package.json` version
+- `TOOL_VERSION` in `src/lib/theme-engine.ts` must match `package.json` version
 - Releases are tagged in git as `v{major}.{minor}.{patch}`
 - Capability registry version is tracked via `MERMAID_VERSION_VERIFIED`

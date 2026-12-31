@@ -1,8 +1,10 @@
 import { useState, useCallback, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { useCodeEditorOverride } from "@/hooks/useCodeEditorOverride";
+import { editedImageCode } from "@/lib/edited-image";
 import type { Palette, ThemeColor } from "@/lib/palettes";
 import { BRAND_PALETTES, UTILITY_PALETTES } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
+import { bpmnPluginNote, bpmnPluginWord } from "@/lib/bpmn-plugin";
 import { detectDiagram, type DetectionResult } from "@/lib/detector";
 import { getCapabilityById, type DiagramFamily } from "@/data/mermaid-capabilities";
 import { splitDiagrams } from "@/lib/diagram-split";
@@ -17,7 +19,7 @@ import { generatePromptScaffoldWithFormat, type ScaffoldFormat } from "@/lib/pro
 import { writeToClipboard } from "@/lib/clipboard";
 import { PromptScaffoldModal } from "@/components/PromptScaffoldModal";
 import { isExtractedPaletteId } from "@/lib/extractor";
-import { getRendererById } from "@/data/renderer-parity";
+import { describeLongLine, findLongLine, getRendererById } from "@/data/renderer-parity";
 import { getFamilySyntaxHint, isHintDismissed } from "@/lib/family-syntax-hints";
 import { type TypographySettings } from "@/lib/typography";
 import type { AppTab } from "@/App";
@@ -27,6 +29,7 @@ import { DiagramDetectHeader } from "./apply/DiagramDetectHeader";
 import { PreflightPanel, buildPreflightReport } from "./apply/PreflightPanel";
 import { DiagramPreviewPanel, type PreviewMode } from "./apply/DiagramPreviewPanel";
 import { ExportToolbar } from "./apply/ExportToolbar";
+import { ProcessMapHeader } from "./apply/ProcessMapHeader";
 import { declaredCanvas } from "@/lib/legibility";
 import { ColorEditorPanel } from "./apply/ColorEditorPanel";
 import { DocumentThemes } from "./apply/DocumentThemes";
@@ -192,7 +195,20 @@ export function ApplyTab({
   const safeDiagramIdx = Math.min(activeDiagramIdx, diagrams.length - 1);
   const activeDiagramCode = diagrams[safeDiagramIdx]?.content ?? inputCode;
 
-  const detection = useMemo(() => detectDiagram(activeDiagramCode), [activeDiagramCode]);
+  const detection = useMemo((): DetectionResult => {
+    const found = detectDiagram(activeDiagramCode);
+    const word = bpmnPluginWord(activeDiagramCode);
+    if (!word) return found;
+    // The detector reads every line, so a step named like a family can hide the plugin's word.
+    // When it finds no family, its first warning asks for a valid diagram, and this is one.
+    const others = found.family === "unknown" ? found.warnings.slice(1) : found.warnings;
+    return {
+      family: "unknown",
+      label: "Unknown",
+      capability: null,
+      warnings: [bpmnPluginNote(word), ...others],
+    };
+  }, [activeDiagramCode]);
 
   // Effective detection — applies the user's manual family override on top of
   // auto-detection. Warnings/hasThemeInit always come from real detection (they
@@ -246,9 +262,7 @@ export function ApplyTab({
       );
     }
     if (r.themeVariableSupport !== "full") {
-      advisories.push(
-        `themeVariables partially applied on ${r.shortName} — only a subset of colors will take effect`
-      );
+      advisories.push(`${r.shortName} may apply only part of a theme, so check the colors there`);
     }
     if (classDefActive && r.classDefSupport !== "full") {
       advisories.push(
@@ -308,7 +322,7 @@ export function ApplyTab({
   );
 
   // The export, the same export as this app can draw it, and an image on the theme's background.
-  const [exportCode, previewCode, imageCode] = useMemo(() => {
+  const [exportCode, previewCode, themedImageCode] = useMemo(() => {
     const themed = (changes: Partial<ExportOptions>) =>
       activeDiagramCode.trim()
         ? generateThemedCode(activeDiagramCode, { ...exportOptions, ...changes })
@@ -323,6 +337,13 @@ export function ApplyTab({
   const { codeEditorOverride, setCodeEditorOverride, effectiveExportCode } = useCodeEditorOverride(
     exportCode,
     safeDiagramIdx
+  );
+  const imageCode = useMemo(
+    () =>
+      codeEditorOverride === null
+        ? themedImageCode
+        : editedImageCode(codeEditorOverride, exportCode, exportOptions),
+    [codeEditorOverride, themedImageCode, exportCode, exportOptions]
   );
 
   const warnings = useMemo(() => {
@@ -371,7 +392,10 @@ export function ApplyTab({
     look,
     selectedPalette,
     outputFormat,
+    exportCode: effectiveExportCode,
   });
+  const longLine = findLongLine(rendererProfile, effectiveExportCode);
+  const codeProblem = rendererProfile && longLine && describeLongLine(rendererProfile, longLine);
   const needsReview =
     warnings.length > 0 ||
     exportAdvisories.length > 0 ||
@@ -450,12 +474,12 @@ export function ApplyTab({
             className="workspace-button workspace-button-primary"
             disabled={!inputCode.trim()}
             onClick={async () => {
-              try {
-                await writeToClipboard(effectiveExportCode);
-                onShowToast("Styled code copied.");
-              } catch {
+              const copied = await writeToClipboard(effectiveExportCode);
+              if (!copied) {
                 onShowToast("Copy failed. Use Download to save the styled code.");
+                return;
               }
+              onShowToast(codeProblem ? `Copied, but ${codeProblem}` : "Styled code copied.");
             }}
           >
             Copy code
@@ -553,6 +577,11 @@ export function ApplyTab({
               }
               onResetSyntaxHints={onResetSyntaxHints}
             />
+            <ProcessMapHeader
+              code={activeDiagramCode}
+              options={exportOptions}
+              onShowToast={onShowToast}
+            />
             <PreflightPanel
               inputWarnings={warnings}
               exportAdvisories={exportAdvisories}
@@ -563,6 +592,7 @@ export function ApplyTab({
               hintResetToken={hintResetToken}
               onFamilyHintDismiss={() => setFamilyHintDismissed(true)}
               rendererProfile={rendererProfile}
+              exportCode={effectiveExportCode}
               rendererLookWarning={rendererLookWarning}
               look={look}
               selectedPalette={selectedPalette}
@@ -623,14 +653,15 @@ export function ApplyTab({
           hasCustomizations={hasCustomizations}
           onOpenColorEditor={() => setShowColorEditor(true)}
           inputCode={inputCode}
-          exportCode={exportCode}
           effectiveExportCode={effectiveExportCode}
           selectedPalette={selectedPalette}
           exportOptions={exportOptions}
           effectiveThemeName={effectiveThemeName}
           imageCode={imageCode}
+          diagramSource={activeDiagramCode}
           typography={typography}
           allPalettes={allPalettes}
+          codeProblem={codeProblem}
           rendererProfile={rendererProfile}
           promptIsThemeOnly={promptIsThemeOnly}
           onShowScaffoldModal={() => setShowScaffoldModal(true)}

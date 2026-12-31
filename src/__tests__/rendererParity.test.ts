@@ -119,14 +119,9 @@ describe("RENDERER_PROFILES", () => {
     expect(live?.themeVariableSupport).toBe("full");
   });
 
-  it("notion renderer does not support neo look", () => {
-    const notion = RENDERER_PROFILES.find((r) => r.id === "notion");
-    expect(notion?.looksSupported.neo).toBe("none");
-  });
-
-  it("notion renderer does not support handDrawn look", () => {
-    const notion = RENDERER_PROFILES.find((r) => r.id === "notion");
-    expect(notion?.looksSupported.handDrawn).toBe("none");
+  it.each(["notion", "m365-loop"])("%s does not claim looks that nobody has seen there", (id) => {
+    const host = RENDERER_PROFILES.find((r) => r.id === id);
+    expect(host?.looksSupported).toMatchObject({ neo: "unknown", handDrawn: "unknown" });
   });
 
   it("knows that GitHub draws every look", () => {

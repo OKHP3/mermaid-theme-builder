@@ -4,7 +4,7 @@
 
 The registry is updated by hand. A Mermaid upgrade lets the app draw a new type, but the app does not recognize or theme it until it is added here.
 
-**Reviewed against:** Mermaid 13.0.0 on 2026-12-23. See [the Mermaid 13 review](mermaid-13-review.md).
+**Reviewed against:** Mermaid 13.0.0 on 2026-12-23. See [the Mermaid 13 review](mermaid-13-review.md) and, for what each host's Mermaid version changes, [the version matrix](mermaid-version-matrix.md).
 
 ---
 

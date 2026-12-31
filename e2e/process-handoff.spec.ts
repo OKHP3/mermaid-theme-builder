@@ -51,7 +51,8 @@ test("keeps the two desks distinct when the destination changes", async ({ page 
   await source.fill(original);
   for (const [profile, flow, message, count] of [
     ["github", "ready", "incompatible", 1],
-    ["notion", "review", "review", 0],
+    ["confluence", "review", "review", 0],
+    ["notion", "ready", "incompatible", 1],
     ["mermaid-13", "ready", "ready", 2],
   ] as const) {
     await target.selectOption(profile);

@@ -96,7 +96,7 @@ Python source files exist under `.agents/skills/` and `skills/`; the prior inven
 | SVG, Canvas 2D, PNG, Blob / object URLs, Clipboard, Web Storage, Service Worker, URL APIs, Web Manifest | Browser APIs and file formats used for rendering, export, persistence, and offline assets | Browser and Playwright updates plus export, clipboard, persistence, and offline regression tests. |
 | JSON, YAML, TOML, Markdown, Mermaid text | Data, configuration, and document formats | Parser package versions are in the lockfile report. Internal schemas evolve with this app. |
 | Google Fonts: Alfa Slab One, DM Sans, JetBrains Mono | Hosted stylesheet request in `index.html`; Open Sans and Inter load on demand from `src/lib/web-fonts.ts`; no exact font release pin | Provider-managed delivery. Inspect typography after browser/build changes. |
-| Forge tokens | Tracked `src/styles/forge-tokens.css`, copied from the canonical OKHP3 source | Existing weekly `sync-forge-tokens.yml` opens a review PR. Do not hand-edit the generated copy. |
+| Forge tokens | Tracked `src/styles/forge-tokens.css`, copied from the `@forge-tokens` block in OverKill Hill's `theme.css` | Weekly `sync-forge-tokens.yml` opens a review PR and fails when the block is missing. Do not hand-edit the generated copy. |
 | Plausible | Local `public/plausible-privacy.js` client and hosted event service; no vendor SDK version pin | Review the local client's privacy and event tests. Hosted service version is not exposed by this repository. |
 | GitHub Pages, Actions runners, Dependabot, Replit | Hosted services; workflows use `ubuntu-latest` | Provider updates, action PRs, workflow tests, deployment checks, and separate Replit smoke tests. No application-controlled SaaS version. |
 | VS Code, browsers used by the owner, Explorer, ChatGPT/Codex | Authoring and inspection clients | Not dependencies of the shipped solution; their desktop application releases are outside this repository's update contract. |
@@ -104,8 +104,8 @@ Python source files exist under `.agents/skills/` and `skills/`; the prior inven
 ## Update process implemented
 
 1. **Detect daily.** `technology-version-audit.yml` runs at 14:17 UTC daily and supports manual dispatch. It reads every tracked `package.json`, the complete pnpm lockfile, workspace catalog, runtime feeds, workflows, and composite actions. It uses Node built-ins, so it can audit even when dependency installation is broken. It publishes Markdown and JSON artifacts plus the actual GitHub job summary.
-2. **Propose updates.** Dependabot now checks npm and Actions daily, with a three-day npm cooldown, ten npm PR slots, and related React, Tailwind, and Vite updates grouped together. It also explicitly includes `.github/actions/setup-pnpm`, whose embedded action references were previously missed. Workspace catalogs and the shared lockfile stay together in the npm update. Mermaid majors remain excluded from automatic PRs under the repository's governance.
-3. **Keep omissions visible.** The audit maintains one GitHub review issue for outdated declarations, runtime changes, ignored majors, lookup failures, and packages with no stable SemVer release. An unchanged backlog causes no issue edit. Lookup failures fail the workflow and cannot close the issue. This issue is the follow-up path when Dependabot cannot update a runtime or package-manager pin, or its PR queue stalls.
+2. **Propose updates.** `foundation-updates.yml` proposes npm, Node, and Python updates in one review PR, with a three-day cooldown. Dependabot proposes GitHub Actions updates and security fixes. Its npm version PRs are turned off. Its Actions check explicitly includes `.github/actions/setup-pnpm`, whose embedded action references were previously missed. Workspace catalogs and the shared lockfile stay together in the npm update. Dependabot ignores Mermaid majors. The foundation workflow can propose one, and its checks fail until the registry review is done.
+3. **Keep omissions visible.** The audit maintains one GitHub review issue for outdated declarations, runtime changes, ignored majors, lookup failures, and packages with no stable SemVer release. An unchanged backlog causes no issue edit. Lookup failures fail the workflow and cannot close the issue. This issue is the follow-up path when neither workflow can update a pin, or a proposal stalls.
 4. **Validate each update.** Require frozen installation, audit regression tests, unit tests, typecheck, formatting, build, skill tests, and Playwright. A resolved dependency graph is not proof that a major migration works. For the separate workbench, run its own build and visual smoke checks whenever its dependencies change; the root app suite does not prove workbench compatibility.
 5. **Review and release.** Keep the repository's PR review and merge protections. No auto-merge or direct push to main is added. After merging, verify CI, Pages deployment, and the live app; update each local/Replit checkout and verify runtime plus lockfile parity separately. Revert the update PR if acceptance fails.
 
@@ -129,7 +129,7 @@ These are proposals. This task builds the inventory and update mechanism; it doe
 ## Reproducing the audit
 
 ```sh
-corepack pnpm run test:technology-versions
+node scripts/run-pnpm.mjs run test:technology-versions
 node scripts/check-technology-versions.mjs --output-dir .local/technology-audit --fail-on-errors
 node scripts/update-technology-issue.mjs .local/technology-audit/technology-version-report.json --dry-run
 ```
@@ -140,7 +140,7 @@ node scripts/update-technology-issue.mjs .local/technology-audit/technology-vers
 
 The live audit completed with zero lookup errors. Its lockfile parser was independently compared with the installed YAML parser: all importer resolutions and all 550 package records matched. All 13 audit/issue regression tests, 22 CI workflow contract tests, and 86 headless skill tests passed. Typecheck, production build, formatting, version/documentation checks, and internal links in 83 Markdown files also passed. The build retains its existing large-chunk warning.
 
-The initial inventory pass reported 3 failures among 3,171 application tests. Two timing failures passed on an unchanged targeted rerun. Subsequent Git reconciliation preserved the empty untracked `skills/okhp3-bpmn-for-mermaid/` skeleton outside the active catalog, fixed Windows line-ending checks, and repaired source discovery to scan all 196 TypeScript files. The affected source and catalog tests passed. Component tests now skip hosted font stylesheets in their simulated browser. Full-suite acceptance, hosted automation, and deployment evidence belong to the integration PR and its exact commit checks; initial local checks alone do not establish release readiness.
+The initial inventory pass reported 3 failures among 3,171 application tests. Two timing failures passed on an unchanged targeted rerun. Subsequent Git reconciliation preserved an empty untracked `okhp3-bpmn-for-mermaid` folder outside the active catalog, fixed Windows line-ending checks, and repaired source discovery to scan all 196 TypeScript files. The affected source and catalog tests passed. Component tests now skip hosted font stylesheets in their simulated browser. Full-suite acceptance, hosted automation, and deployment evidence belong to the integration PR and its exact commit checks; initial local checks alone do not establish release readiness.
 
 ## Limitations and next checks
 

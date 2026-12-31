@@ -100,6 +100,8 @@ async function openTab(
 }
 
 async function scanForWcagViolations(page: Page): Promise<AxeResults> {
+  // axe can't judge the contrast of text on a gradient, so take the grid lines away.
+  await page.addStyleTag({ content: "body { background-image: none !important; }" });
   await page.evaluate(axe.source);
   return page.evaluate(async (tags) => {
     return (window as { axe: typeof axe }).axe.run(document, {
@@ -149,6 +151,24 @@ test.describe("WCAG 2.1 AA audit", () => {
         await expectNoCriticalOrSerious(page, `${tab.name} (${mode.name})`);
       });
     }
+  }
+});
+
+test.describe("WCAG 2.1 AA audit of the welcome screen", () => {
+  for (const mode of AUDIT_MODES) {
+    test(`The welcome screen has no Critical or Serious axe-core violations in ${mode.name}`, async ({
+      page,
+    }) => {
+      if (mode.viewport) await page.setViewportSize(mode.viewport);
+      await page.addInitScript((theme) => {
+        localStorage.clear();
+        localStorage.setItem("mtb.theme", theme);
+      }, mode.theme);
+      await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute("data-theme-mode", mode.theme);
+      await expect(page.getByRole("region", { name: "Choose where to start" })).toBeVisible();
+      await expectNoCriticalOrSerious(page, `the welcome screen (${mode.name})`);
+    });
   }
 });
 

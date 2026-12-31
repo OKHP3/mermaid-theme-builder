@@ -13,8 +13,8 @@ When a question is raised, open a new entry below. When resolved, mark it with t
 
 **Option B — Privacy-respecting pageview analytics.** Plausible can record aggregate pageviews without cookies. The implementation must send only a sanitized origin and pathname, never query strings, hash fragments, diagram content, palette data, or custom properties.
 
-**Outcome: Option A, no analytics, resolved 2026-08-05.**
-Google Analytics (GA4, measurement ID G-VJ1BKXS27H) was removed. On 2026-08-24, the owner reopened this entry and authorized Option B for aggregate pageviews only. The Plausible implementation uses no cookies, sends no user-entered content, and excludes query strings and hash fragments from the reported URL.
+**Outcome: Option B, aggregate pageviews only, authorized by the owner on 2026-08-24.**
+This replaces Option A, no analytics, which was the outcome from 2026-08-05 and removed Google Analytics (GA4, measurement ID G-VJ1BKXS27H). The Plausible implementation uses no cookies, sends no user-entered content, and excludes query strings and hash fragments from the reported URL.
 
 ### Verification record — 2026-09-01
 
