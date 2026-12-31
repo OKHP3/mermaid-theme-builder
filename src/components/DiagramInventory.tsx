@@ -193,11 +193,23 @@ function GapRow({ gap }: { gap: GapEntry }) {
           <td colSpan={7} className="px-4 py-3">
             <div className="rounded-lg border border-amber-300/60 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700/40 px-4 py-3">
               <p className="text-xs font-medium text-amber-800 dark:text-amber-300 mb-1">
-                Capability gap — not implementable in Mermaid
+                {gap.link
+                  ? "Capability gap: not part of Mermaid itself"
+                  : "Capability gap — not implementable in Mermaid"}
               </p>
               <p className="text-xs text-amber-700/80 dark:text-amber-400/80 leading-relaxed">
                 {gap.warning}
               </p>
+              {gap.link && (
+                <a
+                  href={gap.link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block mt-1.5 text-xs font-medium underline text-amber-800 dark:text-amber-300"
+                >
+                  Open {gap.link.label}
+                </a>
+              )}
               {gap.approximatedBy && (
                 <p className="text-[11px] text-sky-600 dark:text-sky-400 mt-1.5">
                   Can be approximated using: {gap.approximatedBy}
