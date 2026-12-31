@@ -186,6 +186,20 @@ for (const [problem, header, rows, comment, message] of [
     /unreadable row/,
   ],
   [
+    "an extra cell",
+    "| Skill | Description | Version | Category |",
+    [`${ROW.replace("1.2.3", "0.1.0")} me |`],
+    "",
+    /unreadable row/,
+  ],
+  [
+    "an unescaped pipe in a description",
+    "| Skill | Description | Version | Category |",
+    [ROW.replace("| A |", "| A | B |")],
+    "",
+    /unreadable row/,
+  ],
+  [
     "another column",
     "| Skill | Description | Version | Category | Owner |",
     [`${ROW} me |`],

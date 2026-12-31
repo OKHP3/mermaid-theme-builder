@@ -346,8 +346,13 @@ function syncReadmeVersions(source, readmePath, skillsDir, skills) {
   const next = lines.map((line) => {
     const text = line.trim();
     if (!text.startsWith("|") || text === TABLE_HEADER || /^[|\s:-]+$/.test(text)) return line;
-    // Name and link, description, version, category.
-    const row = line.match(/^(\| \[[^\]]+\]\(([^)\s]+)\) \|.*\| )([^|]*?)( \| [^|]* \|\s*)$/);
+    // Name and link, description, version, category. Escaped pipes stay in their cell.
+    const cell = String.raw`(?:[^|\\]|\\.)*`;
+    const row = line.match(
+      new RegExp(
+        String.raw`^(\| \[[^\]|]+\]\(([^)\s|]+)\) \|${cell}\| )([^|\\]*?)( \|${cell}\|\s*)$`
+      )
+    );
     if (!row) {
       problems.push(`unreadable row "${text.slice(0, 60)}"`);
       return line;
