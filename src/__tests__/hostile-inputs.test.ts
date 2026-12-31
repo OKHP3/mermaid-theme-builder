@@ -162,7 +162,7 @@ describe.each(Object.entries(HOSTILE_VALUES))("a theme that holds a %s", (_, tex
       expect(settings.replaced.theme).toBe("base");
       expect(settings.replaced).not.toHaveProperty("themeCSS");
       expect(settings.replaced.themeVariables).toMatchObject({ primaryColor: text });
-      expect(code.match(/^MTB_ATTR.*$/m)?.[0] ?? "").not.toMatch(/[<>]/);
+      expect(code.match(/^\s*MTB_ATTR.*$/m)?.[0]).not.toMatch(/[<>]/);
       expect(code).toContain('via Mermaid Theme Builder"])');
       expect(code).not.toMatch(/^\s*click (?!MTB_ATTR )/m);
     }

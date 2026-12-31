@@ -10,6 +10,7 @@ import {
   generateThemedCode,
   rendererToScaffoldSection,
   RENDERER_PROFILES,
+  sanitizeMdText,
 } from "./lib/theme-core.mjs";
 import { exportOptions, toTheme } from "./lib/theme.mjs";
 
@@ -43,9 +44,10 @@ export function generatePromptScaffold(palette, options = {}) {
   const target = renderer ? `\n**Target renderer:** ${renderer.displayName}` : "";
   const notes =
     format === "B" && renderer ? `\n${rendererToScaffoldSection(renderer.id, theme.look)}\n` : "";
-  return `## ${heading} - ${theme.name}
+  const name = sanitizeMdText(theme.name);
+  return `## ${heading} - ${name}
 
-**Palette:** ${theme.name}${target}
+**Palette:** ${name}${target}
 
 \`\`\`
 ${directive}

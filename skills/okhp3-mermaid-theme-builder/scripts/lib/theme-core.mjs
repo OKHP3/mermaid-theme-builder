@@ -5521,4 +5521,4 @@ function parseThemeImport(json) {
 		};
 	}
 }
-export { BUILTIN_PALETTES, DIAGRAM_CAPABILITIES, GOVERNANCE_PROFILE_TYPE, KNOWN_COLOR_KEYS, MERMAID_VERSION_VERIFIED, RENDERER_PROFILES, REQUIRED_COLOR_KEYS, completeThemeToPalette, contrastRatio, createGovernanceProfile, detectDiagram, extractTheme, frontmatterEnd, generatePromptScaffoldWithFormat, generateThemedCode, getRendererDefaultOutputFormat, paletteToCompleteTheme, parseGovernanceProfile, parseThemeImport, profileToPortableJson, readDiagramSource, rendererToScaffoldSection, resolveMermaidConfigTarget };
+export { BUILTIN_PALETTES, DIAGRAM_CAPABILITIES, GOVERNANCE_PROFILE_TYPE, KNOWN_COLOR_KEYS, MERMAID_VERSION_VERIFIED, RENDERER_PROFILES, REQUIRED_COLOR_KEYS, completeThemeToPalette, contrastRatio, createGovernanceProfile, detectDiagram, extractTheme, frontmatterEnd, generatePromptScaffoldWithFormat, generateThemedCode, getRendererDefaultOutputFormat, paletteToCompleteTheme, parseGovernanceProfile, parseThemeImport, profileToPortableJson, readDiagramSource, rendererToScaffoldSection, resolveMermaidConfigTarget, sanitizeMdText };
