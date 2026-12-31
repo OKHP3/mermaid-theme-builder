@@ -11,7 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as prettier from "prettier";
-import { build } from "vite";
+import { build, parseAst } from "vite";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SKILL = join(ROOT, "skills", "okhp3-mermaid-theme-builder");
@@ -43,6 +43,43 @@ const EXPORTS = {
   ],
   "data/mermaid-capabilities": ["DIAGRAM_CAPABILITIES", "MERMAID_VERSION_VERIFIED"],
 };
+
+/**
+ * Write template literals as plain strings joined with concat(), which converts values the same
+ * way. The security scan of the skill cannot follow a template in a file this size, and then
+ * reports the whole file as not inspected.
+ */
+function lowerTemplates(code) {
+  const walk = (node, visit) => {
+    if (!node || typeof node !== "object") return;
+    if (typeof node.type === "string" && visit(node)) return;
+    for (const child of Object.values(node)) walk(child, visit);
+  };
+  const lower = (from, to, root) => {
+    let out = "";
+    let at = from;
+    walk(root, (node) => {
+      const tagged = node.type === "TaggedTemplateExpression";
+      if (!tagged && node.type !== "TemplateLiteral") return false;
+      if (tagged && code.slice(node.tag.start, node.tag.end) !== "String.raw")
+        throw new Error("The skill core may only use the String.raw template tag");
+      const { quasis, expressions } = tagged ? node.quasi : node;
+      const [first, ...rest] = quasis.map(({ value }) =>
+        JSON.stringify(tagged ? value.raw : value.cooked)
+      );
+      const parts = expressions.flatMap((expression, i) => {
+        const value = lower(expression.start, expression.end, expression);
+        return rest[i] === '""' ? [value] : [value, rest[i]];
+      });
+      out +=
+        code.slice(at, node.start) + first + (parts.length ? `.concat(${parts.join(", ")})` : "");
+      at = node.end;
+      return true;
+    });
+    return out + code.slice(at, to);
+  };
+  return lower(0, code.length, parseAst(code));
+}
 
 async function bundle() {
   // A name no file has, so that lib mode hands it to the plugin below.
@@ -87,7 +124,7 @@ async function bundle() {
   // Module path comments are relative to the working directory, which must not matter.
   const code = chunks[0].code.replace(/^\/\/(#region)? (?:.*\/)?(src\/.*)$/gm, "// $2");
   if (/^\s*import[\s(]/m.test(code)) throw new Error("The skill core must not import anything");
-  return HEADER + code;
+  return HEADER + lowerTemplates(code);
 }
 
 function palettesAsset(core) {

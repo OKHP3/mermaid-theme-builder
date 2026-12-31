@@ -64,8 +64,7 @@ export function styleStatements(code: string): StyleStatement[] {
       if (end < 0) return statements;
       index = end;
     } else if (
-      char === '"' ||
-      char === "`" ||
+      /["`]/.test(char) ||
       (char === "'" && /^[\t ]*(?:classDef|style|linkStyle)[\t ]/.test(code.slice(start, index)))
     ) {
       quote = char;
