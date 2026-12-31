@@ -22,7 +22,7 @@
 - Theme a diagram that repeats the opening `---` of its front matter, and one that needs the space at the end of its last line.
 - Leave out class names that stop a diagram from drawing: `note` in class diagrams, and `actor` and `note` in use case diagrams. The Class Library offered `actor` there.
 - Keep a centered pie legend readable on its slices. It took the title color, which disappeared on some slices in all seven themes. Code for any Mermaid version gets paler slices, because versions before 11.16 write that legend beside the pie. A donut keeps the page color, because its legend starts in the hole.
-- Let the security scan of the theme builder skill read every file to the end. The skill, now 0.7.4, writes its generated core without template literals, and its tests run scripts in a thread instead of starting a program. Generated diagrams do not change. Import errors for palette files now name fields in single quotes.
+- Let the security scan of the theme builder skill read every file to the end. Since 0.7.4, the skill writes its generated core without template literals, and its tests run scripts in a thread instead of starting a program. Generated diagrams do not change. Import errors for palette files now name fields in single quotes.
 - Keep messages readable in a sequence `rect` with no color. Three themes fell below 4.5:1.
 - Keep the guide and other secondary pages out of the offline app shell cache.
 - Restore the changelog entries for 0.1.0 to 0.5.0, which a merge dropped on August 5. Use the changelog names for early versions in the project charter and the project history example.

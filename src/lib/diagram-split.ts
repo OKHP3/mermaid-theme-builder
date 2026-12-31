@@ -39,7 +39,6 @@ export function splitDiagrams(code: string): SplitDiagram[] {
 
   const normalized = code.replace(/\r\n?/g, "\n");
   const lines = normalized.split("\n");
-  const blockEnds = new Map(embeddedBlocks(lines).map(({ open, close }) => [open, close]));
   const boundaries: Array<Declaration & { start: number }> = [];
   let seenContent = false;
   let preambleStart: number | undefined;
@@ -62,7 +61,7 @@ export function splitDiagrams(code: string): SplitDiagram[] {
         lines.findIndex((line, index) => index > row && /^---\s*$/.test(line));
       let end = fenceAfter(i);
       // With nothing above it, a second fence can also start the settings.
-      const next = lines.slice(end + 1).find((line) => line.trim());
+      const next = lines.slice(end + 1).find((line) => !/^\s*(?:%%|$)/.test(line));
       if (
         end > i &&
         !lines
@@ -91,10 +90,14 @@ export function splitDiagrams(code: string): SplitDiagram[] {
       continue;
     }
 
-    // A diagram inside this one belongs to it.
-    const end = previousFamily && canEmbed(previousFamily) ? blockEnds.get(i) : undefined;
-    if (end !== undefined && end < lines.length) {
-      i = end;
+    // A diagram inside this one belongs to it. Look from here, so that a block left open above
+    // cannot hide it.
+    const block =
+      previousFamily && canEmbed(previousFamily) && /\bmermaid\s/.test(line)
+        ? embeddedBlocks(lines.slice(i))[0]
+        : undefined;
+    if (block?.open === 0 && i + block.close < lines.length) {
+      i += block.close;
       seenContent = true;
       preambleStart = undefined;
       continue;

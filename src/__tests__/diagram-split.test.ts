@@ -96,6 +96,19 @@ describe("splitDiagrams", () => {
     expect(splitDiagrams(host)).toHaveLength(1);
   });
 
+  it("keeps a block whole below a diagram with an open block", () => {
+    const open = 'flowchart LR\nmermaid y {\npie\n"a": 1';
+    const host = 'flowchart TD\nA --> x\nmermaid x["T"] {\nsequenceDiagram\nA->>B: Hi\n}';
+    expect(splitDiagrams(`${open}\n${host}`).at(-1)?.content).toBe(host);
+  });
+
+  it("splits below empty front matter and a comment", () => {
+    const first = "---\n---\n%% note\nflowchart LR\nA-->B";
+    const second = '---\ntitle: Y\n---\npie\n"a": 1';
+    const parts = splitDiagrams(`${first}\n${second}`).map(({ content }) => content);
+    expect(parts).toEqual([first, second]);
+  });
+
   it("keeps an unindented diagram inside its host", () => {
     const host = 'flowchart LR\nA --> x\nmermaid x["T"] {\nsequenceDiagram\nA->>B: Hi\n}';
     expect(splitDiagrams(host)).toHaveLength(1);
