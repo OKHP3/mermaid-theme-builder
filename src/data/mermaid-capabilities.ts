@@ -796,6 +796,8 @@ export interface GapEntry {
   approximatedBy: DiagramFamily | null;
   exampleFile: null;
   examplePending: boolean;
+  /** Where to go instead, shown as a link under the warning. */
+  link?: { label: string; url: string };
 }
 
 export const CAPABILITY_GAPS: GapEntry[] = [
@@ -810,10 +812,11 @@ export const CAPABILITY_GAPS: GapEntry[] = [
     bestUsedFor:
       "Formal business process documentation, ISO/IEC compliance workflows, enterprise BPM tooling.",
     warning:
-      "Mermaid 12.3 adds BPMN element shapes within flowcharts, not BPMN 2.0 semantics or interchange. Use dedicated BPMN tools (Camunda Modeler, bpmn.io) for formal compliance. Native BPMN remains outside V1 scope.",
+      "Mermaid 12.3 adds BPMN element shapes within flowcharts, not BPMN 2.0 semantics or interchange. BPMN for Mermaid, a sister plugin, draws BPMN-style `process-map` diagrams from text in a host that registers it. Theme Builder leaves those diagrams as they are. For formal compliance, use a dedicated BPMN tool such as Camunda Modeler or bpmn.io.",
     approximatedBy: "flowchart",
     exampleFile: null,
     examplePending: true,
+    link: { label: "BPMN for Mermaid", url: "https://okhp3.github.io/mermaid-diagram-bpmn/" },
   },
   {
     id: "archimate",
