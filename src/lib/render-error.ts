@@ -55,6 +55,13 @@ export function describeRenderError(
       : error instanceof Error
         ? error.message
         : String(error);
+  // A tab left open across a release asks for files that the new release replaced.
+  if (/dynamically imported module|importing a module script failed/i.test(message)) {
+    return {
+      summary:
+        "The app could not load a file that it needs to draw this. It may have been updated, or you may be offline. Reload the page to try again.",
+    };
+  }
   const summary = message
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]*>/g, "")

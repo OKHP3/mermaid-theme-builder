@@ -144,3 +144,71 @@ test("a shared theme cannot put a script into an SVG download", async ({ page })
   expect(await page.locator("svg").first().evaluate(ACTIVE_CONTENT)).toEqual([]);
   expect(await pwned(page)).toBeNull();
 });
+
+const SAVED = JSON.stringify({ inputCode: "flowchart LR\n  A[Recovered] --> B" });
+const PREFERENCES = {
+  recentPaletteIds: [null, 7, { a: 1 }],
+  previewMode: { toString: "x" },
+  lastExampleType: { a: [1], __proto__: null },
+  lastSelectedExampleId: "<img src=x onerror=window.__pwned=1>",
+  activeTab: 42,
+  look: ["neo"],
+};
+const LIBRARY = {
+  schemaVersion: 2,
+  revision: 1,
+  themes: [],
+  drafts: [],
+  editorSession: {
+    inputCode: "flowchart LR\n  A --> B",
+    activeThemeId: "missing",
+    selectedPaletteId: "</style><script>window.__pwned=1</script>",
+    preferences: PREFERENCES,
+  },
+  migration: { legacySource: null, recoveredAt: "", idMap: [], warnings: [] },
+};
+
+for (const [name, key, value] of [
+  ["text that is not JSON", "mtb.state.v2", "{"],
+  ["a newer schema", "mtb.state.v2", '{"schemaVersion":99}'],
+  ["preferences of the wrong type", "mtb.state.v2", JSON.stringify(LIBRARY)],
+  ["a legacy state with wrong types", "mtb.state.v1", '{"schemaVersion":1,"userPalettes":7}'],
+  ["a legacy theme that is not a theme", "mtb.state.v1", '{"myThemeSlots":[null,[],"x"]}'],
+  ["a partial legacy state", "mtb.state.v1", SAVED],
+] as const) {
+  test(`the app opens with saved data that holds ${name}`, async ({ page }) => {
+    await page.addInitScript(
+      ([k, v]) => {
+        localStorage.setItem("mtb.firstVisit", "true");
+        localStorage.setItem(k, v);
+      },
+      [key, value]
+    );
+    for (const tab of ["compose", "apply", "examples"]) {
+      await page.goto(`./#${tab}`);
+      await page.reload();
+      await expect(page.locator(`#tabpanel-${tab}`).first()).toBeVisible();
+    }
+    expect(await pwned(page)).toBeNull();
+  });
+}
+
+test("a tab left open across a release says to reload, and then draws again", async ({
+  page,
+  context,
+}) => {
+  await page.goto("./#apply");
+  await expect(page.locator('[id^="mermaid-preview-"] svg').first()).toBeVisible();
+  // The new release replaced every hashed file that this tab has not loaded yet.
+  await context.route(/\/assets\/[^/]+\.js$/, (route) => route.fulfill({ status: 404, body: "" }));
+  const input = page.getByLabel("Mermaid diagram code input");
+  await input.fill("gantt\n  title Kept\n  section One\n  Task :a, 2026-01-01, 3d");
+  await expect(page.getByText("Reload the page to try again.").first()).toBeVisible();
+  await expect(input).toHaveValue(/title Kept/);
+
+  await page.waitForFunction(() => localStorage.getItem("mtb.state.v2")?.includes("title Kept"));
+  await context.unroute(/\/assets\/[^/]+\.js$/);
+  await page.reload();
+  await expect(input).toHaveValue(/title Kept/);
+  await expect(page.locator('[id^="mermaid-preview-"] svg').first()).toContainText("Kept");
+});

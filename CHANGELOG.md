@@ -13,6 +13,11 @@
 - Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
 
 ### Fixed
+- Keep a script out of the SVG download when a shared or imported theme has a harmful font name. Font names, colors, theme names and descriptions can no longer add lines, tags or Mermaid settings to any export. The theme builder skill, now 0.7.6, has the same fix.
+- Open the app when a saved preference has the wrong type. It stopped on an error page that a reload could not clear.
+- Say to reload the page when a preview needs a file that a newer release replaced.
+- Reject a theme link that is too long before decoding it.
+- Run CI, the browser tests and the link check on every release tag, and check that the tag matches the version. The release check looked at the changelog only.
 - Leave out class names that stop a diagram from drawing: `note` in class diagrams, and `actor` and `note` in use case diagrams. The Class Library offered `actor` there.
 - Keep a centered pie legend readable on its slices. It took the title color, which disappeared on some slices in all seven themes. Code for any Mermaid version gets paler slices, because versions before 11.16 write that legend beside the pie. A donut keeps the page color, because its legend starts in the hole.
 - Let the security scan of the theme builder skill read every file to the end. The skill, now 0.7.4, writes its generated core without template literals, and its tests run scripts in a thread instead of starting a program. Generated diagrams do not change. Import errors for palette files now name fields in single quotes.

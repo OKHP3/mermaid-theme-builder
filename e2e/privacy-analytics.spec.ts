@@ -41,3 +41,39 @@ test("Plausible sends exactly one sanitized pageview", async ({ page }) => {
   expect(JSON.stringify({ payload, headers })).not.toContain("private-query");
   expect(JSON.stringify({ payload, headers })).not.toContain("shared-palette-payload");
 });
+
+test("no request carries diagram text through preview and every download", async ({ page }) => {
+  const SECRET = "Zanzibar";
+  const requests: string[] = [];
+  await page.route(
+    (url) => url.hostname !== "localhost",
+    async (route) => {
+      const request = route.request();
+      const headers = JSON.stringify(await request.allHeaders());
+      requests.push(`${request.url()} ${headers} ${request.postData() ?? ""}`);
+      await route.fulfill({ status: 202, body: "" });
+    }
+  );
+
+  await page.goto("./#apply");
+  await page
+    .getByLabel("Mermaid diagram code input")
+    .fill(`flowchart LR\n  A[${SECRET}] --> B[End]`);
+  await expect(page.locator('#tabpanel-apply [id^="mermaid-preview-"] svg').first()).toContainText(
+    SECRET,
+    { timeout: 30_000 }
+  );
+  for (const format of [".mermaid", ".md", ".svg", ".png", ".css", ".theme.json"]) {
+    await page.getByRole("button", { name: "Download" }).click();
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: format }).first().click();
+    expect((await download).suggestedFilename()).toContain(format.replace(".theme", ""));
+  }
+
+  const encoded = [SECRET, btoa(SECRET).replace(/=+$/, "")];
+  expect(requests.filter((text) => encoded.some((value) => text.includes(value)))).toEqual([]);
+  const hosts = new Set(requests.map((text) => new URL(text.split(" ")[0]).hostname));
+  for (const host of hosts) {
+    expect(["plausible.io", "fonts.googleapis.com", "fonts.gstatic.com"]).toContain(host);
+  }
+});

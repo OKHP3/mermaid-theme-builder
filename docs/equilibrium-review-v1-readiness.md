@@ -7,6 +7,10 @@
 **Machine-readable record:** [`equilibrium-review-v1-readiness.json`](equilibrium-review-v1-readiness.json)  
 **Decision:** `defer-for-evidence` for `v1.0.0`; `approve-with-limits` for continued `v0.6.2` use
 
+> **Status on 2026-12-31:** the review below is frozen at `0.6.2`. Section 10
+> records which safety and release gaps have closed since then. The decision has
+> not changed.
+
 ## Executive decision
 
 Mermaid Theme Builder is a credible browser-only workbench for user-reviewed
@@ -235,3 +239,22 @@ Reopen this review on any of the following:
 
 This record does not replace specialist security, accessibility, legal, or
 renderer-owner review.
+
+## 10. Status addendum, 2026-12-31
+
+This addendum covers gate S and the release claim, CLM-13. It was checked against
+version `0.16.1` with Mermaid 13.0.0. It does not reopen the review, and it does
+not change the decision in section 9. The machine-readable record stays frozen.
+
+| Item | Status now | Evidence | What is left |
+| ---- | ---------- | -------- | ------------ |
+| CEX-01, CLM-06 | Did not reproduce. **Supported**, bounded | Ten hostile diagrams in `e2e/hostile-diagrams.spec.ts`, in the preview and in an SVG download opened as a document | Chromium only. A remote image in a diagram still loads |
+| CEX-02, CLM-07 | **Reproduced, then fixed.** Supported, bounded | A font name in a shared theme put a script into an SVG download. The same spec fails without the fix. `src/__tests__/hostile-inputs.test.ts` covers the text formats | Known attack shapes only |
+| CEX-03 | **Reproduced, then fixed** | Damaged imports, links and saved data. One saved preference of the wrong type stopped the app from opening | None known |
+| CEX-04 | Did not reproduce | `e2e/privacy-analytics.spec.ts` reads outside requests during a preview and six downloads | Links that the user clicks are outside the test |
+| CEX-05 | Partly run | `e2e/offline-reliability.spec.ts` reloads offline. A tab left open across a release now says to reload | No test installs one build over another |
+| CEX-08, CLM-13 | Built, not proven | `release-gate.yml` runs CI, the browser tests and the link check on the tagged commit. `pnpm check:ci-workflow` fails if one is removed | The first real tag is the first full run |
+
+The tag already exists when the release check runs. A failed check stops the
+screenshot step and shows red on the tag. It cannot take the tag back, and the
+site deploys from `main`, not from the tag.

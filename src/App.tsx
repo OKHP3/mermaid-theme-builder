@@ -558,7 +558,7 @@ export function AppShell() {
             .filter((id): id is string => typeof id === "string")
             .slice(0, RECENT_PALETTES_MAX)
         );
-      if (["original", "themed", "diff", "code"].includes(String(preferences.previewMode)))
+      if (["original", "themed", "diff", "code"].includes(preferences.previewMode as string))
         setPreviewMode(preferences.previewMode as typeof previewMode);
       if (typeof preferences.lastSelectedExampleId === "string")
         setLastSelectedExampleId(preferences.lastSelectedExampleId);
