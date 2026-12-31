@@ -51,6 +51,27 @@ describe("splitDiagrams", () => {
     }
   );
 
+  it.each([
+    "process-map --> B",
+    "end",
+    "B --> C",
+    "A o--o B",
+    "class A step",
+    "subgraph S",
+    "%% note\nstyle A fill:#fff",
+    "",
+  ])("keeps a flowchart node named process-map when %j follows", (next) => {
+    expect(splitDiagrams(`${flowchart}\nprocess-map\n${next}`)).toHaveLength(1);
+    expect(splitDiagrams(`${flowchart}\nbpmn-beta\n${next}`)).toHaveLength(1);
+  });
+
+  it.each(['start s "Go"', "\n%% note\n  task:user t1", "accTitle: Name", "title Purchase"])(
+    "starts a process when %j follows",
+    (next) => {
+      expect(splitDiagrams(`${flowchart}\nprocess-map\n${next}`)).toHaveLength(2);
+    }
+  );
+
   it.each(["block --> C", "timeline -.-> D", "xychart ==> E", "sankey --- F", "info <--> G"])(
     "keeps the flowchart edge %s with its diagram",
     (edge) => {
