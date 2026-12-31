@@ -9,7 +9,7 @@ var STRING = /"[^"]*(?:"|$)/g;
 /** An init directive can fill several lines. Mermaid takes it out before it looks at braces. */
 var DIRECTIVE$1 = /%%\{[\s\S]*?\}%%/g;
 /** The lines with nothing where a directive was, so that every row stays where it is. */
-function withoutDirectives(lines) {
+function dropDirectiveLines(lines) {
 	const text = lines.join("\n");
 	if (!text.includes("%%{")) return lines;
 	return text.replace(DIRECTIVE$1, (directive) => directive.replace(/[^\n]/g, " ")).split("\n");
@@ -29,7 +29,7 @@ function closingRow(lines, first) {
 /** The outermost blocks. Blocks inside them are part of their text. */
 function embeddedBlocks(source) {
 	if (!source.some((line) => OPENING.test(line))) return [];
-	const lines = withoutDirectives(source);
+	const lines = dropDirectiveLines(source);
 	const blocks = [];
 	for (let row = 0; row < lines.length; row++) {
 		if (COMMENT.test(lines[row]) || !OPENING.test(lines[row])) continue;

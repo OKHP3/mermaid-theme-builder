@@ -16,7 +16,7 @@ const STRING = /"[^"]*(?:"|$)/g;
 const DIRECTIVE = /%%\{[\s\S]*?\}%%/g;
 
 /** The lines with nothing where a directive was, so that every row stays where it is. */
-function withoutDirectives(lines: string[]): string[] {
+function dropDirectiveLines(lines: string[]): string[] {
   const text = lines.join("\n");
   if (!text.includes("%%{")) return lines;
   return text.replace(DIRECTIVE, (directive) => directive.replace(/[^\n]/g, " ")).split("\n");
@@ -38,7 +38,7 @@ function closingRow(lines: string[], first: number): number {
 /** The outermost blocks. Blocks inside them are part of their text. */
 export function embeddedBlocks(source: string[]): EmbeddedBlock[] {
   if (!source.some((line) => OPENING.test(line))) return [];
-  const lines = withoutDirectives(source);
+  const lines = dropDirectiveLines(source);
   const blocks: EmbeddedBlock[] = [];
   for (let row = 0; row < lines.length; row++) {
     if (COMMENT.test(lines[row]) || !OPENING.test(lines[row])) continue;

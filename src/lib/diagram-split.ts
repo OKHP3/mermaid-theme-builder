@@ -101,7 +101,10 @@ export function splitDiagrams(code: string): SplitDiagram[] {
     // A diagram inside this one belongs to it. Look from here, so that a block left open above
     // cannot hide it.
     const block =
-      previousFamily && canEmbed(previousFamily) && /\bmermaid\s/.test(line)
+      previousFamily &&
+      previousFamily !== "bpmn-plugin" &&
+      canEmbed(previousFamily) &&
+      /\bmermaid\s/.test(line)
         ? embeddedBlocks(lines.slice(i))[0]
         : undefined;
     if (block?.open === 0 && i + block.close < lines.length) {
