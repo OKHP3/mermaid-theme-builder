@@ -143,7 +143,7 @@ This is planned, with no version assigned. It would introduce layout tier tokens
 | `:::lane.human` | Human actor or team lane | User-facing process step |
 | `:::lane.automated` | Automated process or system actor | Background job, API call |
 
-These tokens extend color semantic conventions into structural conventions — letting a reader know what kind of element they are looking at, not just which color tier it belongs to. The [roadmap](roadmap.md) tracks them.
+These tokens extend color semantic conventions into structural conventions, letting a reader know what kind of element they are looking at, not just which color tier it belongs to. The [roadmap](roadmap.md) tracks them.
 
 ---
 

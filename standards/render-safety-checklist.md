@@ -65,7 +65,7 @@ This checklist covers known Mermaid rendering pitfalls and how Mermaid Theme Bui
 **Risk:** Malformed JSON in the `%%{init}%%` block causes Mermaid to fall back to the default theme silently.
 
 **Current mitigation:**
-- `theme-engine.ts` uses `JSON.stringify` to build the init block — no manual string interpolation of the JSON payload
+- `theme-engine.ts` uses `JSON.stringify` to build the init block with no manual string interpolation of the JSON payload
 
 **Checklist:**
 - [ ] Generated `%%{init}%%` block is valid JSON

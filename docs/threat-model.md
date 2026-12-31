@@ -14,10 +14,10 @@ Mermaid Theme Builder is a static React/Vite application that lets users paste M
 ## Trust Boundaries
 
 - **User input to renderer boundary** — pasted Mermaid text crosses from an untrusted textarea into Mermaid parsing/rendering and then into DOM insertion and export generation.
-- **Imported/share data to app state boundary** — palette and theme JSON files, and `?theme=` and `?profile=` share tokens, cross from untrusted external input into local application state and UI rendering.
+- **Imported/share data to app state boundary**: palette and theme JSON files, and `?theme=` and `?profile=` share tokens, cross from untrusted external input into local application state and UI rendering.
 - **App origin to browser persistence boundary** — rendered state crosses into localStorage and the service-worker-controlled cache. Any client-side code execution issue can become persistent within this origin.
-- **App to external site boundary** — exported/opened diagrams may be sent to `mermaid.live`; diagram content should cross this boundary only when the user asks. Known automatic requests are Google Fonts, one sanitized Plausible pageview, and any remote image a diagram names.
-- **Production vs dev-only boundary** — `examples/`, documentation, standards, and `artifacts/` are normally out of production scope unless code paths prove they are bundled or reachable in the static build.
+- **App to external site boundary**: exported/opened diagrams may be sent to `mermaid.live`; diagram content should cross this boundary only when the user asks. Known automatic requests are Google Fonts, one sanitized Plausible pageview, and any remote image a diagram names.
+- **Production vs dev-only boundary**: `examples/`, documentation, standards, and `artifacts/` are normally out of production scope unless code paths prove they are bundled or reachable in the static build.
 
 ## Scan Anchors
 

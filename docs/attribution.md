@@ -67,7 +67,7 @@ The **Markdown Bootstrap** export always includes an attribution footer:
 ```markdown
 Generated with [Mermaid Theme Builder](https://overkillhill.com/projects/mermaid-theme-builder/) · Theme: **OKHP3**
 
-> _Mermaid Theme Builder is a personal [OverKill Hill P³](https://overkillhill.com) project by Jamie Hill. All transformations are local — your diagram code never leaves the browser._
+> _Mermaid Theme Builder is a personal [OverKill Hill P³](https://overkillhill.com) project by Jamie Hill. All transformations are local. Your diagram code never leaves the browser._
 ```
 
 ---

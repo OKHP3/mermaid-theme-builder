@@ -329,6 +329,7 @@ const currentGuidance = [
 
 // Named on purpose although they are not in the repository.
 const ALLOWED_MISSING = new Set([
+  ".github/skills/", // README.md: where GitHub Copilot looks for skills in the reader's own project
   "docs/archive/", // AGENTS.md 3.7: an optional place to file old notes
   // AGENTS.md section 5 lists retired workflows. Both were removed. The section
   // is shared with sister repositories, so it changes in all of them together.

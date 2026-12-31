@@ -123,7 +123,7 @@ Defined in the token file. No app component uses them today.
 | `.forge-btn-primary` | Solid rust-orange | Filled, 6px radius — dense in-app action |
 | `.forge-btn-outline` | Warm paper bg | Outlined |
 | `.forge-btn-accent` | Rust tint | Semi-transparent |
-| `.forge-btn-cta` | Gradient rust to amber | Pill (999px) — for hero and external link surfaces |
+| `.forge-btn-cta` | Gradient rust to amber | Pill (999px): for hero and external link surfaces |
 
 ---
 

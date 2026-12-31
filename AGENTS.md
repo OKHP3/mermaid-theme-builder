@@ -752,12 +752,9 @@ source file and the inlined content in `example-library.ts`.
 Do not hand-edit these files. Regenerate them by running
 `node scripts/generate-icons.mjs` when the icon design changes.
 
-**forge-tokens.css:** Never hand-edit `src/styles/forge-tokens.css`. The weekly
-`sync-forge-tokens.yml` compares it with `assets/css/theme.css` in
-OKHP3/OverKill-Hill. As of 2026-12-31 that upstream file lacks the token names
-this app needs, so the job warns, skips, and still reports success. A green run
-does not mean that the copy is in step. Raise a sync issue or fix the upstream
-file if a token is incorrect.
+**forge-tokens.css:** `src/styles/forge-tokens.css` is synced from upstream and
+must never be hand-edited. Raise a sync issue or fix the upstream file if a
+token is incorrect.
 
 **Styling tokens:** All new React components must use the existing Tailwind
 utility classes and CSS custom properties from `forge-tokens.css`. Do not

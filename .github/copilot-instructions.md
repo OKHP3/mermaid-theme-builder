@@ -1,4 +1,4 @@
-# GitHub Copilot Instructions — Mermaid Theme Builder
+# GitHub Copilot Instructions: Mermaid Theme Builder
 
 This repository is a personal project owned by Jamie Hill / OverKill Hill P³.
 Read these instructions before generating any code, comments, or documentation.
