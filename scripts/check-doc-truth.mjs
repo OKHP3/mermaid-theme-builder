@@ -329,8 +329,7 @@ const currentGuidance = [
 const ALLOWED_MISSING = new Set([
   ".github/skills/", // README.md: where GitHub Copilot looks for skills in the reader's own project
   "docs/archive/", // AGENTS.md 3.7: an optional place to file old notes
-  // AGENTS.md section 5 lists retired workflows. Both were removed. The section
-  // is shared with sister repositories, so it changes in all of them together.
+  // AGENTS.md section 3.7 names two workflows that were removed, so nobody brings them back.
   ".github/workflows/deploy-mermaid-theme-builder.yml",
   ".github/workflows/pages.yml",
   "docs/evidence-log-v061.md", // docs/roadmap.md: a v0.6.1 record that was never committed

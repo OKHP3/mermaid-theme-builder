@@ -65,6 +65,15 @@ describe("splitDiagrams", () => {
     expect(splitDiagrams(`${flowchart}\nbpmn-beta\n${next}`)).toHaveLength(1);
   });
 
+  it("keeps a process with empty front matter apart from the diagram after it", () => {
+    const process = '---\n---\nprocess-map\n  start s "Go"';
+    const next = `---\ntitle: Next\n---\n${flowchart}`;
+    expect(splitDiagrams(`${process}\n${next}`).map(({ content }) => content)).toEqual([
+      process,
+      next,
+    ]);
+  });
+
   it.each(['start s "Go"', "\n%% note\n  task:user t1", "accTitle: Name", "title Purchase"])(
     "starts a process when %j follows",
     (next) => {

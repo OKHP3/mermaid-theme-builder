@@ -86,6 +86,7 @@ export function splitDiagrams(code: string): SplitDiagram[] {
           .join("")
           .trim() &&
         next &&
+        !BPMN_HEADER.test(next) &&
         !declarationAt(next)
       ) {
         end = Math.max(end, fenceAfter(end));
