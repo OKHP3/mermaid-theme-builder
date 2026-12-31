@@ -58,6 +58,10 @@ The module is initialized lazily on first preview render to avoid blocking the
 initial UI paint. ZenUML is registered as a separate module via
 `@mermaid-js/mermaid-zenuml`.
 
+**Update, December 31, 2026:** Mermaid 13 ships ZenUML as
+`@mermaid-js/diagram-zenuml`, which replaced the package named above. The
+decision is unchanged.
+
 The Mermaid version is pinned exactly in the workspace catalog and in
 `pnpm-workspace.yaml`. Every upgrade requires:
 

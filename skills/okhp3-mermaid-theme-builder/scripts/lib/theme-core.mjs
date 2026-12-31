@@ -407,14 +407,18 @@ function splitFrontmatter(text) {
 	const lines = text.split("\n");
 	const open = openingFence(lines);
 	const indent = /^\s*/.exec(lines[open] ?? "")[0];
-	const close = lines.findIndex((line, row) => row > open && line.startsWith(indent) && FENCE.test(line.slice(indent.length)));
+	const fenceAfter = (start) => lines.findIndex((line, row) => row > start && line.startsWith(indent) && FENCE.test(line.slice(indent.length)));
+	const second = fenceAfter(open);
+	const third = second === open + 1 ? fenceAfter(second) : -1;
+	const first = third < 0 ? open : second;
+	const close = third < 0 ? second : third;
 	if (open < 0 || close < 0) return {
 		block: [],
 		before: "",
 		after: text
 	};
 	return {
-		block: lines.slice(open + 1, close).map((line) => line.startsWith(indent) ? line.slice(indent.length) : line),
+		block: lines.slice(first + 1, close).map((line) => line.startsWith(indent) ? line.slice(indent.length) : line),
 		before: lines.slice(0, open).join("\n") + (open > 0 ? "\n" : ""),
 		after: lines.slice(close + 1).join("\n")
 	};
@@ -1430,6 +1434,43 @@ function syntaxWarnings(family, statements) {
 	if (["flowchart", "swimlane"].includes(family) && lines.some((l) => BRACKET_IN_LABEL.test(l))) warnings.push("A label has brackets but no quotes, as in A[Order (new)]. Mermaid cannot read that. Put the label in quotes: A[\"Order (new)\"].");
 	return warnings;
 }
+// src/lib/embedded-diagrams.ts
+var HOSTS = /* @__PURE__ */ new Set(["flowchart", "stateDiagram"]);
+var OPENING = /^\s*mermaid\s.*\{\s*$/;
+var COMMENT = /^\s*%%/;
+/** The row of the `}` that closes a block, found the way Mermaid does: by line, outside strings. */
+function closingRow(lines, first) {
+	let depth = 1;
+	for (let row = first; row < lines.length; row++) {
+		if (COMMENT.test(lines[row])) continue;
+		const line = lines[row].replace(/"[^"]*"/g, "\"\"").trim();
+		if (line.startsWith("}")) depth--;
+		if (depth === 0) return row;
+		if (line.endsWith("{")) depth++;
+	}
+	return lines.length;
+}
+/** Every diagram inside this one, at any depth. */
+function embeddedDiagrams(family, body) {
+	if (!HOSTS.has(family) || !body.includes("mermaid")) return [];
+	const lines = body.split("\n");
+	const found = [];
+	for (let row = 0; row < lines.length; row++) {
+		if (!OPENING.test(lines[row])) continue;
+		const end = closingRow(lines, row + 1);
+		const code = lines.slice(row + 1, end).join("\n");
+		const inner = detectDiagram(code).family;
+		const { settings, body: innerBody } = readDiagramSource(code);
+		found.push({
+			family: inner,
+			body: innerBody,
+			config: settings.config
+		});
+		found.push(...embeddedDiagrams(inner, innerBody));
+		row = end;
+	}
+	return found;
+}
 var CSS_COLOR_NAMES = new Map([..."\naliceblue f0f8ff antiquewhite faebd7 aqua 00ffff aquamarine 7fffd4 azure f0ffff beige f5f5dc\nbisque ffe4c4 black 000000 blanchedalmond ffebcd blue 0000ff blueviolet 8a2be2 brown a52a2a\nburlywood deb887 cadetblue 5f9ea0 chartreuse 7fff00 chocolate d2691e coral ff7f50\ncornflowerblue 6495ed cornsilk fff8dc crimson dc143c cyan 00ffff darkblue 00008b\ndarkcyan 008b8b darkgoldenrod b8860b darkgray a9a9a9 darkgreen 006400 darkgrey a9a9a9\ndarkkhaki bdb76b darkmagenta 8b008b darkolivegreen 556b2f darkorange ff8c00\ndarkorchid 9932cc darkred 8b0000 darksalmon e9967a darkseagreen 8fbc8f darkslateblue 483d8b\ndarkslategray 2f4f4f darkslategrey 2f4f4f darkturquoise 00ced1 darkviolet 9400d3\ndeeppink ff1493 deepskyblue 00bfff dimgray 696969 dimgrey 696969 dodgerblue 1e90ff\nfirebrick b22222 floralwhite fffaf0 forestgreen 228b22 fuchsia ff00ff gainsboro dcdcdc\nghostwhite f8f8ff gold ffd700 goldenrod daa520 gray 808080 green 008000 greenyellow adff2f\ngrey 808080 honeydew f0fff0 hotpink ff69b4 indianred cd5c5c indigo 4b0082 ivory fffff0\nkhaki f0e68c lavender e6e6fa lavenderblush fff0f5 lawngreen 7cfc00 lemonchiffon fffacd\nlightblue add8e6 lightcoral f08080 lightcyan e0ffff lightgoldenrodyellow fafad2\nlightgray d3d3d3 lightgreen 90ee90 lightgrey d3d3d3 lightpink ffb6c1 lightsalmon ffa07a\nlightseagreen 20b2aa lightskyblue 87cefa lightslategray 778899 lightslategrey 778899\nlightsteelblue b0c4de lightyellow ffffe0 lime 00ff00 limegreen 32cd32 linen faf0e6\nmagenta ff00ff maroon 800000 mediumaquamarine 66cdaa mediumblue 0000cd mediumorchid ba55d3\nmediumpurple 9370db mediumseagreen 3cb371 mediumslateblue 7b68ee mediumspringgreen 00fa9a\nmediumturquoise 48d1cc mediumvioletred c71585 midnightblue 191970 mintcream f5fffa\nmistyrose ffe4e1 moccasin ffe4b5 navajowhite ffdead navy 000080 oldlace fdf5e6 olive 808000\nolivedrab 6b8e23 orange ffa500 orangered ff4500 orchid da70d6 palegoldenrod eee8aa\npalegreen 98fb98 paleturquoise afeeee palevioletred db7093 papayawhip ffefd5\npeachpuff ffdab9 peru cd853f pink ffc0cb plum dda0dd powderblue b0e0e6 purple 800080\nrebeccapurple 663399 red ff0000 rosybrown bc8f8f royalblue 4169e1 saddlebrown 8b4513\nsalmon fa8072 sandybrown f4a460 seagreen 2e8b57 seashell fff5ee sienna a0522d silver c0c0c0\nskyblue 87ceeb slateblue 6a5acd slategray 708090 slategrey 708090 snow fffafa\nspringgreen 00ff7f steelblue 4682b4 tan d2b48c teal 008080 thistle d8bfd8 tomato ff6347\nturquoise 40e0d0 violet ee82ee wheat f5deb3 white ffffff whitesmoke f5f5f5 yellow ffff00\nyellowgreen 9acd32\n".matchAll(/([a-z]+) ([0-9a-f]{6})/g)].map(([, name, hex]) => [name, "#".concat(hex)]));
 // src/lib/contrast.ts
 /**
@@ -1878,6 +1919,25 @@ function slots(prefix, count, value, first = 0) {
 var at = (colors, first = 0) => (slot) => colors[slot - first];
 /** The ink that reads on any page reaches 4.35:1 on white. This leaves a fill a little color. */
 var ON_ANY_PAGE = 4;
+/** Mermaid writes the name of a Gantt task with a `click` line in this color, in every theme. */
+var LINK_INK = "#003163";
+/** The kinds of Gantt bar that hold at least one linked task. */
+function linkedBars(diagram) {
+	const linked = new Set([...diagram.matchAll(/^[^\S\n]*click[^\S\n]+(\S+)/gim)].flatMap(([, ids]) => ids.split(",")));
+	const bars = /* @__PURE__ */ new Set();
+	if (linked.size === 0) return bars;
+	for (const [, data] of diagram.matchAll(/^[^:\n]*:(.*)$/gm)) {
+		const parts = data.split(",").map((part) => part.trim());
+		if (!parts.some((part) => linked.has(part))) continue;
+		const state = [
+			"active",
+			"done",
+			"crit"
+		].find((tag) => parts.includes(tag));
+		bars.add(state ?? "task");
+	}
+	return bars;
+}
 /** Figures, databases and other icons in a sequence diagram have their names on the page. */
 var NAMES_ON_PAGE = /^\s*(?:create\s+)?(?:actor\s|participant\s[^\n]*@\{)/im;
 /**
@@ -1919,7 +1979,7 @@ function paletteRoles(palette, anyPage = false) {
 	/** A fill that `ink` can be read on. */
 	const fit = (fill, ink = body) => adjustForContrast(fill, ink);
 	/** A fill for the ink that reads on any page. It stays pale or dark, whichever it was. */
-	const carry = (fill) => adjustForContrast(fill, pageText, ON_ANY_PAGE, isDarkColor(fill) ? 0 : 1);
+	const carry = (fill, ink = pageText) => adjustForContrast(fill, ink, ON_ANY_PAGE, isDarkColor(fill) ? 0 : 1);
 	const nodeText = on(mainBkg, find("textColor") ?? primaryText);
 	/** Every second row of a table, where the text is the same as in the first. */
 	const stripe = fit(tertiary, nodeText);
@@ -2186,12 +2246,15 @@ function overlay(p, family, diagram, pie) {
 			const split = !p.anyPage && [background, ...overPage].some((fill) => !passesContrast(onBands, fill));
 			const sections = split ? bands.map(() => background) : bands;
 			const outside = split ? title : onBands;
-			const [taskInk, task] = sharedInk(p, { taskBkgColor: p.primary });
-			const stateFills = [p.secondary, p.tertiary];
+			const linked = linkedBars(diagram);
+			const bar = (state, fill) => linked.has(state) ? adjustForContrast(fill, LINK_INK, void 0, 1) : fill;
+			const [taskInk, task] = sharedInk(p, { taskBkgColor: bar("task", p.primary) });
+			const stateFills = [bar("active", p.secondary), bar("done", p.tertiary)];
 			const surfaces = [...stateFills, background];
-			const stateInk = p.anyPage ? pageText : [outside, p.shared(stateFills)].find((ink) => surfaces.every((fill) => passesContrast(ink, fill))) ?? body;
-			const [active, done] = stateFills.map((fill) => p.anyPage ? p.carry(fill) : p.fit(fill, stateInk));
-			const crit = "#dc2626";
+			const isBetween = !p.anyPage && isDarkColor(background) && (linked.has("active") || linked.has("done"));
+			const stateInk = p.anyPage ? pageText : isBetween ? p.between(outside, "#ffffff") : [outside, p.shared(stateFills)].find((ink) => surfaces.every((fill) => passesContrast(ink, fill))) ?? body;
+			const [active, done] = stateFills.map((fill) => p.anyPage || isBetween ? p.carry(fill, stateInk) : p.fit(fill, stateInk));
+			const crit = bar("crit", "#dc2626");
 			return {
 				sectionBkgColor: sections[0],
 				altSectionBkgColor: sections[1],
@@ -2358,6 +2421,7 @@ function overlay(p, family, diagram, pie) {
 				...borders,
 				...kinds,
 				c4ElementTextColor: ink,
+				c4ElementAltTextColor: isDarkColor(ink) ? "#ffffff" : "#111827",
 				c4RelationColor: lineColor,
 				c4TitleColor: title,
 				c4BoundaryColor: p.anyPage ? inkForAnyPage(lineColor) : p.accent(lineColor),
@@ -2393,6 +2457,7 @@ function overlay(p, family, diagram, pie) {
 			...slots("cScaleLeafLabel", 12, () => body),
 			treemapSectionFillOpacity: "1",
 			treemapLeafFillOpacity: "1",
+			treemapLeafLabelColor: pageText,
 			treemapTitleColor: title
 		};
 		case "venn": {
@@ -2642,6 +2707,10 @@ function familyThemeOverlay(palette, family, target = "legacy", diagram = "", co
 		...overlay(p, family, diagram, () => pieInks(p, config, target, version)),
 		...target !== "mermaid-13" && olderNames(p, family)
 	};
+}
+/** The type name on a folded diagram block, which Mermaid writes in the color of a faint line. */
+function foldedLabelColor(palette, target) {
+	return paletteRoles(palette, target === "legacy").pageText;
 }
 /** What the Neo look paints in other places than Classic. `isNeoTheme` is for Mermaid 13. */
 function neoColors(palette, family, isNeoTheme) {
@@ -3903,6 +3972,28 @@ function advancedSettings(advanced) {
 		...deterministicIds && deterministicIDSeed && { deterministicIDSeed }
 	};
 }
+/**
+* Diagrams inside another one share its theme variables, and few names mean different things to two
+* types. Those are the category colors. Radar names its series on the page, so it can take any set,
+* and labels in a treemap need the palest one.
+*/
+var CATEGORY_ORDER = [
+	"radar",
+	"timeline",
+	"mindmap",
+	"treemap"
+];
+/** Colors for the diagrams inside this one. Each is on a panel in the theme's own background. */
+function embeddedThemeVariables({ palette, diagramFamily, diagram = "", look }, configTarget, authorConfig) {
+	const diagrams = embeddedDiagrams(diagramFamily, diagram);
+	if (diagrams.length === 0) return {};
+	const rank = ({ family }) => CATEGORY_ORDER.indexOf(family);
+	diagrams.sort((first, second) => rank(first) - rank(second));
+	return Object.assign({ mutedBorder: foldedLabelColor(palette, configTarget) }, ...diagrams.map(({ family, body, config }) => ({
+		...familyThemeOverlay(palette, family, "mermaid-13", body, mergeSettings(authorConfig, config)),
+		...look === "neo" && neoColors(palette, family, true)
+	})));
+}
 function resolveThemeVariables(options, configTarget, authorConfig) {
 	const { palette, diagramFamily: family, look, fontSize, typography, forPreview } = options;
 	const { diagram, rendererTarget } = options;
@@ -3912,8 +4003,11 @@ function resolveThemeVariables(options, configTarget, authorConfig) {
 		...familyThemeOverlay(palette, family, configTarget, diagram, authorConfig, version),
 		...look === "neo" && neoColors(palette, family, forPreview || configTarget === "mermaid-13")
 	};
-	const pageColors = configTarget === "legacy" ? pageTextColors(palette, family) : {};
+	const embedded = embeddedThemeVariables(options, configTarget, authorConfig);
+	const isOnPage = options.hasTitle || Object.keys(embedded).length === 0;
+	const pageColors = configTarget === "legacy" && isOnPage ? pageTextColors(palette, family) : {};
 	const vars = {
+		...embedded,
 		...overlay,
 		...baseVars,
 		...pageColors
@@ -3925,9 +4019,12 @@ function resolveThemeVariables(options, configTarget, authorConfig) {
 /** Sankey takes its colors from config, one per node name. Author colors win. */
 function withSankeyColors({ settings, body }, palette, family) {
 	const config = withoutEarlierExport(settings);
-	const names = family === "sankey" ? sankeyNodeNames(body) : [];
+	const names = [{
+		family,
+		body
+	}, ...embeddedDiagrams(family, body)].flatMap((d) => d.family === "sankey" ? sankeyNodeNames(d.body) : []);
 	if (names.length === 0) return config;
-	return mergeSettings({ sankey: sankeyColors(palette, names) }, config);
+	return mergeSettings({ sankey: sankeyColors(palette, [...new Set(names)]) }, config);
 }
 /** Common fonts that stand in for a generic name with a hyphen. */
 var PLAIN_FONTS = {
@@ -4068,9 +4165,11 @@ function badgeLines(themeName, diagram) {
 }
 /** Use the actual body for family-specific colors without rewriting any document text. */
 function generateThemeHeader(source, options) {
+	const hasTitle = source.settings.frontmatter.some((line) => /^(["']?)title\1\s*:/.test(line));
 	const settings = exportSettings({
 		...options,
-		diagram: source.body
+		diagram: source.body,
+		hasTitle
 	}, resolveMermaidConfigTarget(options), withSankeyColors(source, options.palette, options.diagramFamily));
 	return options.outputFormat === "frontmatter" ? toFrontmatter(settings, source.settings.frontmatter) : toInitDirective(settings);
 }
@@ -4088,7 +4187,8 @@ function generateThemedCode(originalCode, options) {
 	if (!isFrontmatter && author.frontmatter.length > 0) parts.unshift("---\n".concat(author.frontmatter.join("\n"), "\n---"));
 	if (metaComments) parts.push(metaComments);
 	const diagram = configTarget === "mermaid-13" ? normalizeDiagramDeclaration(strippedCode) : declareForOlderMermaid(strippedCode);
-	parts.push(diagram.trimEnd());
+	const lastLine = diagram.indexOf("\n", diagram.trimEnd().length);
+	parts.push(lastLine < 0 ? diagram : diagram.slice(0, lastLine));
 	if (includeBadge && diagramFamily === "flowchart") parts.push(...badgeLines(themeName, diagram).map((line) => "    ".concat(line)));
 	return parts.join("\n");
 }

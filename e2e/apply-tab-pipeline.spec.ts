@@ -410,6 +410,37 @@ test("Live Editor button opens mermaid.live in a new tab", async ({ page }) => {
   expect(popup.url()).toMatch(/^https:\/\/mermaid\.live/);
 });
 
+test("an edit to the styled code reaches the preview, the SVG and the Live Editor", async ({
+  page,
+}) => {
+  await gotoApply(page);
+  await pasteDiagram(page, FLOWCHART);
+  await page.locator('[data-preview-mode="code"]').click();
+  await page.getByTitle("Edit the styled code before copying").click();
+  const editor = page.getByLabel("Styled code output — edit before copying");
+  await editor.fill((await editor.inputValue()).replace("Start", "Edited"));
+
+  await page.locator('[data-preview-mode="themed"]').click();
+  await expect(page.getByText("Edited", { exact: true }).first()).toBeVisible();
+
+  const download = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: /^Download/ })
+    .first()
+    .click();
+  await page.getByRole("button", { name: /\.svg/i }).first().click();
+  expect(readFileSync(await (await download).path(), "utf8")).toContain("Edited");
+
+  // Read the link instead of following it, so this test needs no network.
+  await page.evaluate(() => {
+    window.open = (url) => ((document.body.dataset.opened = String(url)), null);
+  });
+  await page.getByRole("button", { name: "Live Editor" }).click();
+  const link = await page.locator("body").getAttribute("data-opened");
+  const state = link!.split("base64:")[1];
+  expect(Buffer.from(state, "base64url").toString("utf8")).toContain("Edited");
+});
+
 // ---------------------------------------------------------------------------
 // Test 11 — Download .md with a custom theme name: heading and attribution use
 //            the custom name, not the default palette name

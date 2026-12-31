@@ -4,8 +4,10 @@ import {
   normalizeDiagramDeclaration,
   type DiagramFamily,
 } from "./detector";
+import { embeddedDiagrams } from "./embedded-diagrams";
 import {
   familyThemeOverlay,
+  foldedLabelColor,
   neoColors,
   olderC4Colors,
   pageTextColors,
@@ -214,6 +216,38 @@ function advancedSettings(advanced?: AdvancedMermaidConfig): SettingMap {
   };
 }
 
+/**
+ * Diagrams inside another one share its theme variables, and few names mean different things to two
+ * types. Those are the category colors. Radar names its series on the page, so it can take any set,
+ * and labels in a treemap need the palest one.
+ */
+const CATEGORY_ORDER: DiagramFamily[] = ["radar", "timeline", "mindmap", "treemap"];
+
+/** Colors for the diagrams inside this one. Each is on a panel in the theme's own background. */
+function embeddedThemeVariables(
+  { palette, diagramFamily, diagram = "", look }: ThemeOptions,
+  configTarget: MermaidConfigTarget,
+  authorConfig: SettingMap
+): Record<string, ThemeVariableValue> {
+  const diagrams = embeddedDiagrams(diagramFamily, diagram);
+  if (diagrams.length === 0) return {};
+  const rank = ({ family }: { family: DiagramFamily }) => CATEGORY_ORDER.indexOf(family);
+  diagrams.sort((first, second) => rank(first) - rank(second));
+  return Object.assign(
+    { mutedBorder: foldedLabelColor(palette, configTarget) },
+    ...diagrams.map(({ family, body, config }) => ({
+      ...familyThemeOverlay(
+        palette,
+        family,
+        "mermaid-13",
+        body,
+        mergeSettings(authorConfig, config)
+      ),
+      ...(look === "neo" && neoColors(palette, family, true)),
+    }))
+  );
+}
+
 function resolveThemeVariables(
   options: ThemeOptions,
   configTarget: MermaidConfigTarget,
@@ -228,8 +262,11 @@ function resolveThemeVariables(
     ...(look === "neo" && neoColors(palette, family, forPreview || configTarget === "mermaid-13")),
   };
   // Base palette tokens win over family-derived defaults so user edits propagate.
-  const pageColors = configTarget === "legacy" ? pageTextColors(palette, family) : {};
-  const vars = { ...overlay, ...baseVars, ...pageColors };
+  const embedded = embeddedThemeVariables(options, configTarget, authorConfig);
+  // Diagrams inside this one write in the same color, on a panel. Only a title needs the page's.
+  const isOnPage = options.hasTitle || Object.keys(embedded).length === 0;
+  const pageColors = configTarget === "legacy" && isOnPage ? pageTextColors(palette, family) : {};
+  const vars = { ...embedded, ...overlay, ...baseVars, ...pageColors };
 
   // Typography-derived values are applied next (lower priority than explicit fontSize).
   if (typography) {
@@ -248,9 +285,10 @@ function withSankeyColors(
   family: DiagramFamily
 ): SettingMap {
   const config = withoutEarlierExport(settings);
-  const names = family === "sankey" ? sankeyNodeNames(body) : [];
+  const sankeys = [{ family, body }, ...embeddedDiagrams(family, body)];
+  const names = sankeys.flatMap((d) => (d.family === "sankey" ? sankeyNodeNames(d.body) : []));
   if (names.length === 0) return config;
-  return mergeSettings({ sankey: sankeyColors(palette, names) }, config);
+  return mergeSettings({ sankey: sankeyColors(palette, [...new Set(names)]) }, config);
 }
 
 /** Common fonts that stand in for a generic name with a hyphen. */
@@ -296,6 +334,8 @@ type ThemeOptions = Pick<
 > & {
   /** The code to theme. Some colors depend on what it draws. */
   diagram?: string;
+  /** The front matter has a title, which Mermaid writes on the page. */
+  hasTitle?: boolean;
 };
 
 /** Everything an export writes into a diagram's settings, next to what the author set. */
@@ -425,8 +465,9 @@ function badgeLines(themeName: string, diagram: string): string[] {
 
 /** Use the actual body for family-specific colors without rewriting any document text. */
 export function generateThemeHeader(source: DiagramSource, options: ExportOptions): string {
+  const hasTitle = source.settings.frontmatter.some((line) => /^(["']?)title\1\s*:/.test(line));
   const settings = exportSettings(
-    { ...options, diagram: source.body },
+    { ...options, diagram: source.body, hasTitle },
     resolveMermaidConfigTarget(options),
     withSankeyColors(source, options.palette, options.diagramFamily)
   );
@@ -457,7 +498,9 @@ export function generateThemedCode(originalCode: string, options: ExportOptions)
     configTarget === "mermaid-13"
       ? normalizeDiagramDeclaration(strippedCode)
       : declareForOlderMermaid(strippedCode);
-  parts.push(diagram.trimEnd());
+  // Only blank lines go. A space can matter at the end of a line, as after `;` in a Wardley map.
+  const lastLine = diagram.indexOf("\n", diagram.trimEnd().length);
+  parts.push(lastLine < 0 ? diagram : diagram.slice(0, lastLine));
   if (includeBadge && diagramFamily === "flowchart") {
     parts.push(...badgeLines(themeName, diagram).map((line) => `    ${line}`));
   }
@@ -520,7 +563,7 @@ export function generateMarkdownExport(
 
 ## Usage
 
-Paste the code block below into any Mermaid-compatible renderer. The \`%%{init}%%\` directive applies the theme automatically.
+Paste the code block below into any Mermaid-compatible renderer. The ${options.outputFormat === "frontmatter" ? "front matter" : "`%%{init}%%` directive"} applies the theme automatically.
 
 \`\`\`mermaid
 ${themedCode}

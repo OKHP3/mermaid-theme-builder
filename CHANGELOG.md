@@ -13,6 +13,12 @@
 - Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
 
 ### Fixed
+- Color diagrams inside a flowchart or state node. They took only the outer diagram's colors, so labels in 15 types could disappear. The name on a folded block reads too.
+- Keep linked Gantt tasks readable. Mermaid writes them in dark blue, so their bars turn pale. A linked name beside a short bar on a dark page can still be hard to read.
+- Keep C4 text readable on a fill that you chose, and top-level treemap leaves readable on a light or dark page.
+- Use your edits to the styled code in the preview, SVG, PNG and Live Editor. They showed the code from before the edit.
+- Theme a diagram that repeats the opening `---` of its front matter, and one that needs the space at the end of its last line.
+- Say front matter, not an init directive, in a Markdown export that uses it.
 - Leave out class names that stop a diagram from drawing: `note` in class diagrams, and `actor` and `note` in use case diagrams. The Class Library offered `actor` there.
 - Keep a centered pie legend readable on its slices. It took the title color, which disappeared on some slices in all seven themes. Code for any Mermaid version gets paler slices, because versions before 11.16 write that legend beside the pie. A donut keeps the page color, because its legend starts in the hole.
 - Let the security scan of the theme builder skill read every file to the end. The skill, now 0.7.4, writes its generated core without template literals, and its tests run scripts in a thread instead of starting a program. Generated diagrams do not change. Import errors for palette files now name fields in single quotes.

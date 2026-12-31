@@ -100,13 +100,19 @@ function splitFrontmatter(text: string): { block: string[]; before: string; afte
   const lines = text.split("\n");
   const open = openingFence(lines);
   const indent = /^\s*/.exec(lines[open] ?? "")![0];
-  const close = lines.findIndex(
-    (line, row) => row > open && line.startsWith(indent) && FENCE.test(line.slice(indent.length))
-  );
+  const fenceAfter = (start: number) =>
+    lines.findIndex(
+      (line, row) => row > start && line.startsWith(indent) && FENCE.test(line.slice(indent.length))
+    );
+  // A second fence right below the first only marks a YAML document when another one follows.
+  const second = fenceAfter(open);
+  const third = second === open + 1 ? fenceAfter(second) : -1;
+  const first = third < 0 ? open : second;
+  const close = third < 0 ? second : third;
   if (open < 0 || close < 0) return { block: [], before: "", after: text };
   return {
     block: lines
-      .slice(open + 1, close)
+      .slice(first + 1, close)
       .map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line)),
     before: lines.slice(0, open).join("\n") + (open > 0 ? "\n" : ""),
     after: lines.slice(close + 1).join("\n"),

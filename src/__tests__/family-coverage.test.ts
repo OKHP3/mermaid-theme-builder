@@ -109,8 +109,10 @@ Container(c, "C")
 Container_Ext(cx, "CX")
 Component(m, "M")
 Component_Ext(mx, "MX")
+Component(own, "Own fill")
 }
-Rel(p, s, "uses")`,
+Rel(p, s, "uses")
+UpdateElementStyle(own, $bgColor="#fde68a")`,
     `c4-beta
 title t
 person p "P"
@@ -146,7 +148,9 @@ service b(database)[B] in g
 a:R --> L:b`,
   ],
   packet: [`packet\ntitle t\n0-15: "A"\n16-31: "B"`],
-  treemap: [`treemap-beta\ntitle t\n${lines(13, (i) => [`"s${i}"`, `  "l${i}": 10`])}`],
+  treemap: [
+    `treemap-beta\ntitle t\n"alone": 10\n${lines(13, (i) => [`"s${i}"`, `  "l${i}": 10`])}`,
+  ],
   venn: [`venn-beta\ntitle t\n${lines(8, (i) => `set S${i}["Set ${i}"]`)}\nunion S0,S1["both"]`],
   wardley: [
     `---
