@@ -42,5 +42,7 @@ test("dark mode prints its light text on the dark page color", async ({ page }) 
   await expect(page.locator("#tabpanel-reference:not([hidden])")).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await page.evaluate(() => document.documentElement.classList.add("dark"));
-  await expect(page.locator(".forge-shell")).toHaveCSS("background-color", "rgb(14, 18, 27)");
+  const shell = page.locator(".forge-shell");
+  await expect(shell).toHaveCSS("background-color", "rgb(14, 18, 27)");
+  await expect(shell).toHaveCSS("color", "rgb(232, 234, 237)");
 });

@@ -2,6 +2,7 @@
 
 ### Changed
 - Set all footer text at one size, 11 px. It was 9 and 10 px. The links are underlined on hover.
+- Make the header buttons slightly brighter, as in BPMN for Mermaid.
 - Name the classes in the Class Library and the Prompt Scaffold after the roles in the ReFolDec registry, such as `step`, `decision` and `external`. There are 19 instead of 16. `gate` is now `decision`, `outOfScope` is now `external` and `redDash` is now `alert`. The style names `primary`, `secondary`, `tertiary`, `platform`, `accent`, `deepBlue` and `slate` are no longer offered.
 - Use the same role names in the governance skill's profile template. Profiles that already declare other names stay valid. The skill is now 1.2.0, refreshed from its home in OKHP3/skillz, with corrected paths to the other Mermaid skills.
 - Suggest a class name for a typo only when more than half of its letters match.
@@ -15,6 +16,8 @@
 
 ### Fixed
 - Show the blueprint grid behind the page. The app shell and the welcome screen covered it with a background of their own.
+- Make the "Skip" link on the welcome screen readable. It had a contrast of 2.7:1. Its spoken name, and those of the four cards, now match the text on screen.
+- Print dark mode with light text throughout. Headings and buttons came out black on the dark page.
 - Leave out class names that stop a diagram from drawing: `note` in class diagrams, and `actor` and `note` in use case diagrams. The Class Library offered `actor` there.
 - Keep a centered pie legend readable on its slices. It took the title color, which disappeared on some slices in all seven themes. Code for any Mermaid version gets paler slices, because versions before 11.16 write that legend beside the pie. A donut keeps the page color, because its legend starts in the hole.
 - Let the security scan of the theme builder skill read every file to the end. The skill, now 0.7.4, writes its generated core without template literals, and its tests run scripts in a thread instead of starting a program. Generated diagrams do not change. Import errors for palette files now name fields in single quotes.

@@ -627,9 +627,10 @@
     color: #000000 !important;
   }
 
-  /* body turns white on paper, so dark mode needs its own page color behind its light text */
+  /* html and body turn black on white, so dark mode needs its own page and text color here */
   .forge-shell {
     background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
   }
 
   header,
