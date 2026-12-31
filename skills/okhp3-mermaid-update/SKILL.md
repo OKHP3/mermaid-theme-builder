@@ -83,8 +83,8 @@ Make only the changes required to satisfy the stated intent.
 - Do not reformat or reindent unchanged sections
 - Do not alter the `%%{init}%%` block
 - Do not alter existing `classDef` declarations unless the update explicitly targets them
-- Write an arrow between two steps of the same `subgraph` inside it. Write an arrow that crosses subgraphs after the last `end`. A step belongs to the first `subgraph` that mentions it, so a crossing arrow written inside can pull the step into the wrong box
-- If the diagram has `linkStyle` lines, keep every existing style on its own arrow. The numbers count arrows in written order from 0, so adding, removing, or moving an arrow shifts every later number. Count the arrows again after the edit and correct the numbers. Chains, `&`, and invisible links (`~~~`) all count, as `okhp3-mermaid-repair` describes
+- Write an arrow between two steps of the same `subgraph` inside it. Write every other new arrow after the last `end`, including one to a step outside all subgraphs. An arrow written inside a `subgraph` can pull both of its steps into that box
+- If the diagram has `linkStyle` lines, keep every existing style on its own arrow. The numbers count arrows in written order from 0, so adding, removing, or moving an arrow shifts every later number. Write new arrows above the `linkStyle` lines. Number the arrows again in the final source and correct the numbers, counting as `okhp3-mermaid-repair` describes
 
 The goal is a diff that is reviewable. A change that modifies 2 nodes should not produce a 30-line diff.
 
@@ -116,7 +116,7 @@ If the diagram was previously published via Mermaid Chart MCP, note that a re-pu
 ## Resource routing
 
 - Read `okhp3-mermaid-core/references/naming-conventions.md` before naming new nodes or updating the registry.
-- Route to `okhp3-mermaid-repair` if the diagram fails to parse rather than needing a content change.
+- Route to `okhp3-mermaid-repair` if the diagram fails to parse, draws a step in the wrong subgraph, or styles the wrong arrow, rather than needing a content change.
 - Route to `okhp3-mermaid-publish` for re-publishing after an update to a previously published diagram.
 
 ## Evaluation and release
