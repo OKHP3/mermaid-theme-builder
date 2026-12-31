@@ -385,6 +385,8 @@ test("document review for Notion never puts the theme in front matter", async ({
   await expect(dialog.getByText("YAML", { exact: true })).toBeVisible();
   await dialog.getByLabel("Document destination").selectOption("notion");
   await expect(dialog.getByText("Init directive", { exact: true })).toBeVisible();
+  await dialog.getByLabel("Document destination").selectOption("obsidian");
+  await expect(dialog.getByText("YAML", { exact: true })).toBeVisible();
 });
 
 test("Compose copies an example whose own long directive now fits Loop", async ({
