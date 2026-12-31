@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MermaidPreview } from "@/components/MermaidPreview";
 import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
-import { getCopyFormat, getRendererById, RENDERER_PROFILES } from "@/data/renderer-parity";
+import { getRendererById, RENDERER_PROFILES } from "@/data/renderer-parity";
 import {
   buildDocumentReport,
   buildStyleBrief,
@@ -145,12 +145,11 @@ export function DocumentThemes({
   const [attentionOnly, setAttentionOnly] = useState(false);
   const options = useMemo<ExportOptions>(() => {
     const host = getRendererById(destination);
-    const format = initialOptions.outputFormat ?? "init-directive";
     return {
       ...initialOptions,
       rendererTarget: destination === "mermaid-13" ? "" : destination,
       configTarget: destination === "mermaid-13" ? "mermaid-13" : undefined,
-      outputFormat: host ? getCopyFormat(host, format) : format,
+      outputFormat: host?.prefersInitDirective ? "init-directive" : initialOptions.outputFormat,
     };
   }, [initialOptions, destination]);
   const busy = progress !== null;
