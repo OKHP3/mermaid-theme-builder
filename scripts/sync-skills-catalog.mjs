@@ -18,6 +18,7 @@ const DEFAULT_SKILLS_DIR = "skills";
 const DEFAULT_OUTPUT = "src/data/skills-catalog.ts";
 const DEFAULT_READMES = ["README.md", "skills/README.md", ".agents/skills/README.md"];
 const TABLE_START = "<!-- SKILLS_CATALOG_START -->";
+const TABLE_HEADER = "| Skill | Description | Version | Category |";
 const TABLE_END = "<!-- SKILLS_CATALOG_END -->";
 const GENERATED_START = "  // SKILLS_CATALOG_GENERATED_START";
 const GENERATED_END = "  // SKILLS_CATALOG_GENERATED_END";
@@ -318,31 +319,57 @@ function replaceGeneratedArray(source, generated) {
 }
 
 /**
- * Set the version cell of each row that links to a skill in skillsDir.
- * Returns the new text and the rows that were out of date.
+ * Set the version cell of each skill row in a README table.
+ * Returns the new text and the rows that were out of date. Throws when the table
+ * lists other skills than skillsDir has, because only the cataloger can fix that.
+ * A table leaves a skill out on purpose with "<name> excluded" in a comment.
  */
 function syncReadmeVersions(source, readmePath, skillsDir, skills) {
   const start = source.indexOf(TABLE_START);
   const end = source.indexOf(TABLE_END);
   if (start < 0 || end < start) throw new Error(`${readmePath}: skill table markers not found`);
+  const table = source.slice(start, end);
+  const lines = table.split("\n");
+  if (!lines.some((line) => line.trim() === TABLE_HEADER)) {
+    throw new Error(`${readmePath}: skill table header must be ${TABLE_HEADER}`);
+  }
 
   const versions = new Map(
     skills.map((skill) => [resolve(skillsDir, skill.name, "SKILL.md"), skill])
   );
-  const stale = [];
+  const missing = new Set(skills.map((skill) => skill.name));
+  for (const [, name] of table.matchAll(/([\w-]+) excluded\b/g)) missing.delete(name);
+
   const listed = new Set();
-  // Name and link, description, version, category.
-  const row = /^(\| \[[^\]]+\]\(([^)\s]+)\) \|.*\| )([^|]*?)( \| [^|]* \|\r?)$/gm;
-  const table = source.slice(start, end).replace(row, (line, before, link, version, after) => {
+  const stale = [];
+  const problems = [];
+  const next = lines.map((line) => {
+    const text = line.trim();
+    if (!text.startsWith("|") || text === TABLE_HEADER || /^[|\s:-]+$/.test(text)) return line;
+    // Name and link, description, version, category.
+    const row = line.match(/^(\| \[[^\]]+\]\(([^)\s]+)\) \|.*\| )([^|]*?)( \| [^|]* \|\s*)$/);
+    if (!row) {
+      problems.push(`unreadable row "${text.slice(0, 60)}"`);
+      return line;
+    }
+    const [, before, link, version, after] = row;
     const skill = versions.get(resolve(dirname(readmePath), link));
-    if (!skill) return line;
+    if (!skill) {
+      problems.push(`no skill at ${link}`);
+      return line;
+    }
+    if (listed.has(skill.name)) problems.push(`${skill.name} is listed twice`);
     listed.add(skill.name);
+    missing.delete(skill.name);
     if (version === skill.version) return line;
     stale.push(`${skill.name} ${version} -> ${skill.version}`);
     return `${before}${skill.version}${after}`;
   });
-  if (listed.size === 0) throw new Error(`${readmePath}: no skill rows found in the table`);
-  return { next: `${source.slice(0, start)}${table}${source.slice(end)}`, stale };
+  for (const name of missing) problems.push(`${name} is not listed`);
+  if (problems.length > 0) {
+    throw new Error(`${readmePath}: skill table needs a manual fix: ${problems.join("; ")}`);
+  }
+  return { next: `${source.slice(0, start)}${next.join("\n")}${source.slice(end)}`, stale };
 }
 
 async function main() {

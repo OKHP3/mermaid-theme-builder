@@ -140,7 +140,6 @@ test("a stale version in a README skill table fails --check until it is synced",
       "| Skill | Description | Version | Category |",
       "|---|---|---|---|",
       `| [okhp3-mermaid-fixture](skills/okhp3-mermaid-fixture/SKILL.md) | A \\| B 0.9.0 | ${version} | diagramming |`,
-      "| [other](elsewhere/other/SKILL.md) | Not in this folder | 0.1.0 | diagramming |",
       "<!-- SKILLS_CATALOG_END -->",
       "",
     ].join("\r\n");
@@ -161,16 +160,102 @@ test("a stale version in a README skill table fails --check until it is synced",
   }
 });
 
-test("a README table without recognizable skill rows is an error, not a pass", () => {
-  const fixture = createFixture(skillFile());
-  const readme = join(fixture.root, "README.md");
+const ROW = "| [okhp3-mermaid-fixture](skills/okhp3-mermaid-fixture/SKILL.md) | A | 1.2.3 | x |";
+
+for (const [problem, header, rows, comment, message] of [
+  ["no rows", "| Skill | Description | Version | Category |", [], "", /fixture is not listed/],
+  [
+    "a duplicate row",
+    "| Skill | Description | Version | Category |",
+    [ROW, ROW],
+    "",
+    /listed twice/,
+  ],
+  [
+    "a deleted skill",
+    "| Skill | Description | Version | Category |",
+    [ROW, ROW.replaceAll("fixture", "gone")],
+    "",
+    /no skill at skills\/okhp3-mermaid-gone/,
+  ],
+  [
+    "a row it can't read",
+    "| Skill | Description | Version | Category |",
+    [ROW.replaceAll(" | ", "|")],
+    "",
+    /unreadable row/,
+  ],
+  [
+    "another column",
+    "| Skill | Description | Version | Category | Owner |",
+    [`${ROW} me |`],
+    "",
+    /header must be/,
+  ],
+  [
+    "a skill left out on purpose",
+    "| Skill | Description | Version | Category |",
+    [],
+    "<!-- okhp3-mermaid-fixture excluded (utility) -->",
+    null,
+  ],
+]) {
+  test(`README skill table with ${problem} ${message ? "is an error" : "passes"}`, () => {
+    const fixture = createFixture(skillFile());
+    const readme = join(fixture.root, "README.md");
+    const text = [
+      "<!-- SKILLS_CATALOG_START -->",
+      comment,
+      header,
+      "|---|---|---|---|",
+      ...rows,
+      "<!-- SKILLS_CATALOG_END -->",
+      "",
+    ].join("\n");
+    try {
+      assert.equal(run(fixture).status, 0);
+      writeFileSync(readme, text);
+      for (const args of [["--check"], []]) {
+        const result = run(fixture, "--readme", readme, ...args);
+        assert.equal(result.status, message ? 1 : 0);
+        if (message) assert.match(result.stderr, message);
+        assert.equal(readFileSync(readme, "utf8"), text);
+      }
+    } finally {
+      rmSync(fixture.root, { recursive: true, force: true });
+    }
+  });
+}
+
+test("a run without path options covers the three README tables", () => {
+  const root = mkdtempSync(join(tmpdir(), "skills-catalog-"));
+  const runDefault = (...args) =>
+    spawnSync(process.execPath, [SCRIPT, ...args], { cwd: root, encoding: "utf8" });
+  const table = (prefix) =>
+    [
+      "<!-- SKILLS_CATALOG_START -->",
+      "| Skill | Description | Version | Category |",
+      "|---|---|---|---|",
+      `| [okhp3-mermaid-fixture](${prefix}okhp3-mermaid-fixture/SKILL.md) | A | 0.1.0 | x |`,
+      "<!-- SKILLS_CATALOG_END -->",
+    ].join("\n");
   try {
-    assert.equal(run(fixture).status, 0);
-    writeFileSync(readme, "<!-- SKILLS_CATALOG_START -->\n<!-- SKILLS_CATALOG_END -->\n");
-    const result = run(fixture, "--readme", readme, "--check");
-    assert.equal(result.status, 1);
-    assert.match(result.stderr, /no skill rows found/);
+    for (const dir of ["src/data", "skills/okhp3-mermaid-fixture", ".agents/skills"]) {
+      mkdirSync(join(root, dir), { recursive: true });
+    }
+    writeFileSync(join(root, "src/data/skills-catalog.ts"), CATALOG_TEMPLATE);
+    writeFileSync(join(root, "skills/okhp3-mermaid-fixture/SKILL.md"), skillFile());
+    writeFileSync(join(root, "README.md"), table("skills/"));
+    writeFileSync(join(root, "skills/README.md"), table(""));
+    writeFileSync(join(root, ".agents/skills/README.md"), table("../../skills/"));
+
+    const stale = runDefault("--check").stderr;
+    for (const path of ["README.md", "skills/README.md", ".agents/skills/README.md"]) {
+      assert.ok(stale.includes(`in ${path}: okhp3-mermaid-fixture 0.1.0 -> 1.2.3`), stale);
+    }
+    assert.equal(runDefault().status, 0);
+    assert.equal(runDefault("--check").status, 0);
   } finally {
-    rmSync(fixture.root, { recursive: true, force: true });
+    rmSync(root, { recursive: true, force: true });
   }
 });
