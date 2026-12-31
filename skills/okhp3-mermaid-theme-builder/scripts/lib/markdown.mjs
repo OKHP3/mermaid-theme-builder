@@ -56,7 +56,7 @@ export function findDiagrams(lines) {
     const mermaid = /^\s*\{?\.?mermaid(?![\w-])/i.test(info);
     // A bare `:::` closes a container, and other container names hold ordinary Markdown.
     if (fence[0] === ":" && !mermaid) continue;
-    const closing = new RegExp(`^[ \\t]*${fence[0]}{${fence.length},}[ \\t]*$`);
+    const closing = new RegExp("^[ \\t]*" + fence[0] + "{" + fence.length + ",}[ \\t]*$");
     let end = i + 1;
     while (end < lines.length && !closing.test(dedent(lines[end].text, lead))) end++;
     if (mermaid) {

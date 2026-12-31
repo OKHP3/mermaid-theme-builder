@@ -19,7 +19,7 @@ compatibility: >
   Mermaid text.
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "0.7.3"
+  version: "0.7.4"
   category: diagram-governance
   catalog_display_name: "Theme Builder"
   catalog_role: "tooling"
@@ -63,7 +63,7 @@ Visual governance for Mermaid diagram code: apply a palette or team theme, check
 
 1. **Get the code.** `normalize-mermaid.mjs` strips fences and prose. With no code, ask for it or start from `assets/fixtures/`.
 2. **Detect the family.** `detect-diagram.mjs` covers the 35 families in the registry. `--list` prints each with its stability and styling level.
-3. **Pick a theme.** A palette ID, a skill palette object, or the app's `.theme.json`.
+3. **Pick a theme.** A palette ID, a skill palette object, or a theme file exported from the app.
 4. **Pick a renderer.** Omit it for code that works on Mermaid 10 to 13. Name one of the 8 renderer profiles for a specific host.
 5. **Apply.** `apply-theme.mjs`. Do not hand-write theme blocks or hex values.
 6. **Validate and report.** `validate-theme.mjs`, then tell the user about warnings and renderer caveats.
@@ -122,7 +122,7 @@ node scripts/check-drift.mjs --theme team.theme.json [--renderer github] [--fix]
 
 **Keep a team's repository consistent.** Run `check-drift.mjs --theme team.theme.json docs` and report it. Add `--fix` only if asked.
 
-## Output rules
+## Theme rules
 
 1. **Never invent themeVariable names or hex values.** Take them from the scripts.
 2. Never claim a renderer supports what its profile does not.

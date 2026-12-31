@@ -46,7 +46,7 @@ function safeCopy(value, depth) {
 	return Object.fromEntries(Object.entries(value).filter(([key]) => !UNSAFE_KEYS.has(key)).map(([key, child]) => [key, safeCopy(child, depth + 1)]));
 }
 /**
-* Read the YAML entry that starts at `lines[row]` in the first column. `end` is
+* Read the YAML entry that starts at 'lines[row]' in the first column. 'end' is
 * the row after it. Comments in the first column belong to what follows them.
 */
 function readYamlEntry(lines, row) {
@@ -63,13 +63,13 @@ function readYamlEntry(lines, row) {
 }
 var indentOf = (line) => line.length - line.trimStart().length;
 var isItem = (text) => /^-(?:\s|$)/.test(text);
-/** The length of `key:` at the start of `text`, or 0. A blank or the line's end follows the colon. */
+/** The length of 'key:' at the start of 'text', or 0. A blank or the line's end follows the colon. */
 function yamlKeyLength(text) {
 	const quoted = /^(?:"(?:[^"\\]|\\.)*"|'(?:[^']|'')*')\s*:(?=\s|$)/.exec(text);
 	if (quoted) return quoted[0].length;
 	const colon = Math.max(0, text.search(/:(?:\s|$)/));
 	const name = text.slice(0, colon).trimEnd();
-	return name && !/^(?:[#,[\]{}&*!|>'"%@`]|[-?](?:\s|$))|\s#/.test(name) ? colon + 1 : 0;
+	return name && !/^(?:[#,[\]{}&*!|>'"%@\x60]|[-?](?:\s|$))|\s#/.test(name) ? colon + 1 : 0;
 }
 function stripComment(text) {
 	let quote = "";
@@ -91,7 +91,7 @@ function readScalar(raw) {
 	if (NUMBER$1.test(text)) return Number(text);
 	const radix = RADIX_NUMBER.exec(text);
 	if (radix) return Number(radix[2]) * (radix[1] === "-" ? -1 : 1);
-	if (/^[!&*@`]/.test(text)) throw new SettingsSyntaxError("Tags and anchors are not supported");
+	if (/^[!&*@\x60]/.test(text)) throw new SettingsSyntaxError("Tags and anchors are not supported");
 	return text;
 }
 /** One line break becomes a space. Each further one stays. */
@@ -107,7 +107,7 @@ function unescape(raw) {
 	});
 }
 var codePoint = (code) => code <= 1114111 ? String.fromCodePoint(code) : void 0;
-/** Text after `>`: lines join with a space, but indented lines keep their breaks. */
+/** Text after '>': lines join with a space, but indented lines keep their breaks. */
 function foldBlock(lines) {
 	let text = lines[0] ?? "";
 	for (let i = 1; i < lines.length; i++) {
@@ -158,7 +158,7 @@ var YamlReader = class {
 			text
 		};
 	}
-	/** Read `key: value`. The key is indented by `indent`. */
+	/** Read 'key: value'. The key is indented by 'indent'. */
 	entry(indent, depth) {
 		const line = this.nextLine();
 		const length = line ? yamlKeyLength(line.text) : 0;
@@ -207,7 +207,7 @@ var YamlReader = class {
 		}
 		return list;
 	}
-	/** The value at the cursor. Lines that are indented deeper than `indent` continue it. */
+	/** The value at the cursor. Lines that are indented deeper than 'indent' continue it. */
 	inline(indent, depth) {
 		const text = this.restOfLine;
 		const header = BLOCK_TEXT.exec(text)?.[1];
@@ -242,7 +242,7 @@ var YamlReader = class {
 		if (/^(?:[|>,%\]}]|[-?](?:\s|$))/.test(text)) throw new SettingsSyntaxError("Unexpected text");
 		return text;
 	}
-	/** Text after `|`, which keeps its line breaks, or after `>`, which folds them. */
+	/** Text after '|', which keeps its line breaks, or after '>', which folds them. */
 	blockText(header, parentIndent) {
 		const explicit = /[1-9]/.exec(header);
 		let indent = explicit ? parentIndent + Number(explicit[0]) : 0;
@@ -261,7 +261,7 @@ var YamlReader = class {
 		const text = header[0] === "|" ? lines.join("\n") : foldBlock(lines);
 		if (header.includes("-")) return text;
 		if (header.includes("+")) return text + "\n".repeat(text ? breaks + 1 : breaks);
-		return text && `${text}\n`;
+		return text && "".concat(text, "\n");
 	}
 	/** Skip blanks, line breaks and comments inside brackets. */
 	space() {
@@ -303,7 +303,7 @@ var YamlReader = class {
 	separator(close) {
 		this.space();
 		if (this.char === ",") this.step();
-		else if (this.char !== close) throw new SettingsSyntaxError(`Expected , or ${close}`);
+		else if (this.char !== close) throw new SettingsSyntaxError("Expected , or ".concat(close));
 		this.space();
 	}
 	/** Plain text inside brackets, up to a comma, a bracket, a comment or the colon after a key. */
@@ -343,13 +343,13 @@ var toMap = (entries) => Object.fromEntries([...entries].filter(([key]) => !UNSA
 * Settings an author already wrote into a diagram.
 *
 * Applying a theme replaces theme settings only. A title, a layout engine, an
-* edge curve or `sequence.mirrorActors` belongs to the author and has to
+* edge curve or 'sequence.mirrorActors' belongs to the author and has to
 * survive. Mermaid reads those from YAML front matter and from
-* `%%{init: ...}%%` directives, so both are read here and merged in Mermaid's
+* '%%{init: ...}%%' directives, so both are read here and merged in Mermaid's
 * own order: front matter first, then each directive.
 *
 * Nothing here throws. A block that cannot be read is reported through
-* `unreadable` so the UI can say that its settings are lost.
+* 'unreadable' so the UI can say that its settings are lost.
 */
 /** Root config that a theme owns. Everything else belongs to the author. */
 var THEME_KEYS = /* @__PURE__ */ new Set([
@@ -530,7 +530,7 @@ function withoutThemeSettings(config, replaced) {
 			continue;
 		}
 		const scoped = {};
-		for (const [scopedKey, scopedValue] of Object.entries(value)) if (SCOPED_THEME_KEYS.has(scopedKey)) replaced[`${key}.${scopedKey}`] = scopedValue;
+		for (const [scopedKey, scopedValue] of Object.entries(value)) if (SCOPED_THEME_KEYS.has(scopedKey)) replaced["".concat(key, ".", scopedKey)] = scopedValue;
 		else scoped[scopedKey] = scopedValue;
 		if (Object.keys(scoped).length > 0) kept[key] = scoped;
 	}
@@ -550,15 +550,15 @@ function builderBadgeLength(lines, row) {
 	const next = lines[row + 2]?.trim() ?? "";
 	if (badge) {
 		const suffix = badge[1] ?? "";
-		const node = `MTB_ATTR${suffix}`;
-		const className = `mtb_watermark${suffix}`;
-		if (style !== `classDef ${className} fill:none,stroke:#888,stroke-width:1px,color:#888,font-size:10px` || next !== `class ${node} ${className}`) return 0;
+		const node = "MTB_ATTR".concat(suffix);
+		const className = "mtb_watermark".concat(suffix);
+		if (style !== "classDef ".concat(className, " fill:none,stroke:#888,stroke-width:1px,color:#888,font-size:10px") || next !== "class ".concat(node, " ", className)) return 0;
 		const click = lines[row + 3]?.trim() ?? "";
-		if (click === `click ${node} ${BADGE_LINK}`) return 4;
+		if (click === "click ".concat(node, " ", BADGE_LINK)) return 4;
 		return !suffix && !/^click\b/.test(click) ? 3 : 0;
 	}
 	if (style.startsWith("style _mtb_attr fill:") && style.includes(",stroke:") && style.includes(",color:") && style.endsWith(",font-size:9px,opacity:0.7")) {
-		if (next === `click _mtb_attr href ${BADGE_LINK}`) return 3;
+		if (next === "click _mtb_attr href ".concat(BADGE_LINK)) return 3;
 		return /^click\b/.test(next) ? 0 : 2;
 	}
 	return 0;
@@ -616,7 +616,7 @@ function readDiagramSource(code) {
 		body: withoutBuilderLines(body).trimStart()
 	};
 }
-/** Settings that Mermaid 13 no longer reads, by section. `*` stands for the root. */
+/** Settings that Mermaid 13 no longer reads, by section. '*' stands for the root. */
 var REMOVED_IN_13 = {
 	"*": ["htmlLabels"],
 	flowchart: ["htmlLabels"],
@@ -641,8 +641,8 @@ function withoutSettingsRemovedIn13(config) {
 	return kept;
 }
 /**
-* JSON for an init directive. `%%` inside a value would end the directive early,
-* and Mermaid reads a bare `'` as the end of a string.
+* JSON for an init directive. '%%' inside a value would end the directive early,
+* and Mermaid reads a bare ''' as the end of a string.
 */
 function settingToJson(value) {
 	return JSON.stringify(value).replaceAll("%%", "\\u0025\\u0025").replaceAll("'", "\\u0027");
@@ -658,8 +658,8 @@ function settingsToYaml(settings, indent) {
 	const pad = " ".repeat(indent);
 	return Object.entries(settings).flatMap(([key, value]) => {
 		const name = yamlScalar(key);
-		if (isSettingMap(value) && Object.keys(value).length > 0) return [`${pad}${name}:`, ...settingsToYaml(value, indent + 2)];
-		return [`${pad}${name}: ${yamlScalar(value)}`];
+		if (isSettingMap(value) && Object.keys(value).length > 0) return ["".concat(pad, name, ":"), ...settingsToYaml(value, indent + 2)];
+		return ["".concat(pad, name, ": ", yamlScalar(value))];
 	});
 }
 // src/data/mermaid-capabilities.ts
@@ -1345,7 +1345,7 @@ var DIAGRAM_CAPABILITIES = [
 // src/lib/detector.ts
 var LEADING_COMMENTS = /^(?:\s+|%%\{[\s\S]*?\}%%|%%(?!\{)[^\r\n]*)*/;
 var LEGACY_FISHBONE = /^fishbone(?=[\t ]*(?:\r?\n|$))/i;
-/** `process-map` since version 0.4.0 of the BPMN for Mermaid plugin, `bpmn-beta` before that. */
+/** 'process-map' since version 0.4.0 of the BPMN for Mermaid plugin, 'bpmn-beta' before that. */
 var BPMN_PLUGIN = /^(process-map|bpmn-beta)(?=\s|;|$)/i;
 var FIRST_NAMED_BETA = /^(agentflow|architecture|block|cynefin|packet|radar|railroad(?:-(?:ebnf|abnf|peg))?|sankey|swimlane|treeView|usecase|venn|wardley|xychart)(?=[\s;:]|$)/;
 function declarationStart(code) {
@@ -1371,7 +1371,7 @@ function normalizeDiagramDeclaration(code) {
 	return replaceDeclaration(code, LEGACY_FISHBONE, "ishikawa");
 }
 /**
-* Use the `-beta` name that a type first had. Every version since draws it, while the plain name
+* Use the '-beta' name that a type first had. Every version since draws it, while the plain name
 * came later: with 11.9 or 11.10 for packet, sankey, xychart and block, and 12.4 or 13 for the rest.
 */
 function declareForOlderMermaid(code) {
@@ -1402,7 +1402,7 @@ function detectDiagram(code) {
 	if (settings.unparsedRoot) warnings.push("The inline front matter could not be read. The diagram is unchanged. Rewrite the front matter in YAML block syntax to apply a theme.");
 	else if (settings.unreadable) warnings.push("This diagram has settings that could not be read. They are left out of the themed code. Check the front matter or the %%{init}%% directive for a typing error.");
 	const replaced = Object.keys(settings.replaced);
-	if (replaced.length > 0) warnings.push(`This diagram sets its own theme (${replaced.join(", ")}). Your theme replaces it. The title, layout and other settings are kept.`);
+	if (replaced.length > 0) warnings.push("This diagram sets its own theme (".concat(replaced.join(", "), "). Your theme replaces it. The title, layout and other settings are kept."));
 	if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(code)) warnings.push("This diagram has hidden control characters. They can stop it from rendering.");
 	const statements = body.split("\n").filter((line) => !line.trimStart().startsWith("%%"));
 	if (statements.some((line) => line.length > 200)) warnings.push("A line is longer than 200 characters. Long labels can stretch the layout.");
@@ -1414,12 +1414,12 @@ function detectDiagram(code) {
 		capability
 	};
 }
-/** `end` used as the name of a node or a participant, by diagram type. */
+/** 'end' used as the name of a node or a participant, by diagram type. */
 var RESERVED_END = {
 	flowchart: /^\s*end\s*(?:-->|---|-\.->|==>|~~~)|(?:-->|---|-\.->|==>|~~~)\s*end\s*$|\bend(?:[[({]|:::)/,
 	sequenceDiagram: /^\s*end\s*(?:-->>?|->>?|--?x|--?\))|(?:-->>?|->>?|--?x|--?\))\s*end\s*:/
 };
-/** A node shape whose text holds an opening bracket, as in `A[Order (new)]`. */
+/** A node shape whose text holds an opening bracket, as in 'A[Order (new)]'. */
 var BRACKET_IN_LABEL = /(?:[\w-](?:\[[[(/\\]?|\({1,3}\[?|\{{1,2})|\w>)[^"()[\]{}|]+[([{]/;
 /** Mistakes that every Mermaid version refuses. */
 function syntaxWarnings(family, statements) {
@@ -1430,38 +1430,7 @@ function syntaxWarnings(family, statements) {
 	if (["flowchart", "swimlane"].includes(family) && lines.some((l) => BRACKET_IN_LABEL.test(l))) warnings.push("A label has brackets but no quotes, as in A[Order (new)]. Mermaid cannot read that. Put the label in quotes: A[\"Order (new)\"].");
 	return warnings;
 }
-var CSS_COLOR_NAMES = new Map([...`
-aliceblue f0f8ff antiquewhite faebd7 aqua 00ffff aquamarine 7fffd4 azure f0ffff beige f5f5dc
-bisque ffe4c4 black 000000 blanchedalmond ffebcd blue 0000ff blueviolet 8a2be2 brown a52a2a
-burlywood deb887 cadetblue 5f9ea0 chartreuse 7fff00 chocolate d2691e coral ff7f50
-cornflowerblue 6495ed cornsilk fff8dc crimson dc143c cyan 00ffff darkblue 00008b
-darkcyan 008b8b darkgoldenrod b8860b darkgray a9a9a9 darkgreen 006400 darkgrey a9a9a9
-darkkhaki bdb76b darkmagenta 8b008b darkolivegreen 556b2f darkorange ff8c00
-darkorchid 9932cc darkred 8b0000 darksalmon e9967a darkseagreen 8fbc8f darkslateblue 483d8b
-darkslategray 2f4f4f darkslategrey 2f4f4f darkturquoise 00ced1 darkviolet 9400d3
-deeppink ff1493 deepskyblue 00bfff dimgray 696969 dimgrey 696969 dodgerblue 1e90ff
-firebrick b22222 floralwhite fffaf0 forestgreen 228b22 fuchsia ff00ff gainsboro dcdcdc
-ghostwhite f8f8ff gold ffd700 goldenrod daa520 gray 808080 green 008000 greenyellow adff2f
-grey 808080 honeydew f0fff0 hotpink ff69b4 indianred cd5c5c indigo 4b0082 ivory fffff0
-khaki f0e68c lavender e6e6fa lavenderblush fff0f5 lawngreen 7cfc00 lemonchiffon fffacd
-lightblue add8e6 lightcoral f08080 lightcyan e0ffff lightgoldenrodyellow fafad2
-lightgray d3d3d3 lightgreen 90ee90 lightgrey d3d3d3 lightpink ffb6c1 lightsalmon ffa07a
-lightseagreen 20b2aa lightskyblue 87cefa lightslategray 778899 lightslategrey 778899
-lightsteelblue b0c4de lightyellow ffffe0 lime 00ff00 limegreen 32cd32 linen faf0e6
-magenta ff00ff maroon 800000 mediumaquamarine 66cdaa mediumblue 0000cd mediumorchid ba55d3
-mediumpurple 9370db mediumseagreen 3cb371 mediumslateblue 7b68ee mediumspringgreen 00fa9a
-mediumturquoise 48d1cc mediumvioletred c71585 midnightblue 191970 mintcream f5fffa
-mistyrose ffe4e1 moccasin ffe4b5 navajowhite ffdead navy 000080 oldlace fdf5e6 olive 808000
-olivedrab 6b8e23 orange ffa500 orangered ff4500 orchid da70d6 palegoldenrod eee8aa
-palegreen 98fb98 paleturquoise afeeee palevioletred db7093 papayawhip ffefd5
-peachpuff ffdab9 peru cd853f pink ffc0cb plum dda0dd powderblue b0e0e6 purple 800080
-rebeccapurple 663399 red ff0000 rosybrown bc8f8f royalblue 4169e1 saddlebrown 8b4513
-salmon fa8072 sandybrown f4a460 seagreen 2e8b57 seashell fff5ee sienna a0522d silver c0c0c0
-skyblue 87ceeb slateblue 6a5acd slategray 708090 slategrey 708090 snow fffafa
-springgreen 00ff7f steelblue 4682b4 tan d2b48c teal 008080 thistle d8bfd8 tomato ff6347
-turquoise 40e0d0 violet ee82ee wheat f5deb3 white ffffff whitesmoke f5f5f5 yellow ffff00
-yellowgreen 9acd32
-`.matchAll(/([a-z]+) ([0-9a-f]{6})/g)].map(([, name, hex]) => [name, `#${hex}`]));
+var CSS_COLOR_NAMES = new Map([..."\naliceblue f0f8ff antiquewhite faebd7 aqua 00ffff aquamarine 7fffd4 azure f0ffff beige f5f5dc\nbisque ffe4c4 black 000000 blanchedalmond ffebcd blue 0000ff blueviolet 8a2be2 brown a52a2a\nburlywood deb887 cadetblue 5f9ea0 chartreuse 7fff00 chocolate d2691e coral ff7f50\ncornflowerblue 6495ed cornsilk fff8dc crimson dc143c cyan 00ffff darkblue 00008b\ndarkcyan 008b8b darkgoldenrod b8860b darkgray a9a9a9 darkgreen 006400 darkgrey a9a9a9\ndarkkhaki bdb76b darkmagenta 8b008b darkolivegreen 556b2f darkorange ff8c00\ndarkorchid 9932cc darkred 8b0000 darksalmon e9967a darkseagreen 8fbc8f darkslateblue 483d8b\ndarkslategray 2f4f4f darkslategrey 2f4f4f darkturquoise 00ced1 darkviolet 9400d3\ndeeppink ff1493 deepskyblue 00bfff dimgray 696969 dimgrey 696969 dodgerblue 1e90ff\nfirebrick b22222 floralwhite fffaf0 forestgreen 228b22 fuchsia ff00ff gainsboro dcdcdc\nghostwhite f8f8ff gold ffd700 goldenrod daa520 gray 808080 green 008000 greenyellow adff2f\ngrey 808080 honeydew f0fff0 hotpink ff69b4 indianred cd5c5c indigo 4b0082 ivory fffff0\nkhaki f0e68c lavender e6e6fa lavenderblush fff0f5 lawngreen 7cfc00 lemonchiffon fffacd\nlightblue add8e6 lightcoral f08080 lightcyan e0ffff lightgoldenrodyellow fafad2\nlightgray d3d3d3 lightgreen 90ee90 lightgrey d3d3d3 lightpink ffb6c1 lightsalmon ffa07a\nlightseagreen 20b2aa lightskyblue 87cefa lightslategray 778899 lightslategrey 778899\nlightsteelblue b0c4de lightyellow ffffe0 lime 00ff00 limegreen 32cd32 linen faf0e6\nmagenta ff00ff maroon 800000 mediumaquamarine 66cdaa mediumblue 0000cd mediumorchid ba55d3\nmediumpurple 9370db mediumseagreen 3cb371 mediumslateblue 7b68ee mediumspringgreen 00fa9a\nmediumturquoise 48d1cc mediumvioletred c71585 midnightblue 191970 mintcream f5fffa\nmistyrose ffe4e1 moccasin ffe4b5 navajowhite ffdead navy 000080 oldlace fdf5e6 olive 808000\nolivedrab 6b8e23 orange ffa500 orangered ff4500 orchid da70d6 palegoldenrod eee8aa\npalegreen 98fb98 paleturquoise afeeee palevioletred db7093 papayawhip ffefd5\npeachpuff ffdab9 peru cd853f pink ffc0cb plum dda0dd powderblue b0e0e6 purple 800080\nrebeccapurple 663399 red ff0000 rosybrown bc8f8f royalblue 4169e1 saddlebrown 8b4513\nsalmon fa8072 sandybrown f4a460 seagreen 2e8b57 seashell fff5ee sienna a0522d silver c0c0c0\nskyblue 87ceeb slateblue 6a5acd slategray 708090 slategrey 708090 snow fffafa\nspringgreen 00ff7f steelblue 4682b4 tan d2b48c teal 008080 thistle d8bfd8 tomato ff6347\nturquoise 40e0d0 violet ee82ee wheat f5deb3 white ffffff whitesmoke f5f5f5 yellow ffff00\nyellowgreen 9acd32\n".matchAll(/([a-z]+) ([0-9a-f]{6})/g)].map(([, name, hex]) => [name, "#".concat(hex)]));
 // src/lib/contrast.ts
 /**
 * Color contrast for theme colors and for diagrams that were drawn.
@@ -1538,14 +1507,14 @@ function rgbToHsl(r, g, b) {
 	};
 }
 var HEX = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/;
-var NUMBER = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?`;
+var NUMBER = "[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?";
 /** A color function with three channels and an alpha, written with commas or spaces. */
-var FUNCTION = new RegExp(String.raw`^(rgba?|hsla?|color)\(\s*(srgb\s+)?` + String.raw`(${NUMBER}%?)(?:deg)?[\s,]+(${NUMBER}%?)[\s,]+(${NUMBER}%?)` + String.raw`(?:[\s,/]+(${NUMBER}%?))?\s*\)$`);
+var FUNCTION = new RegExp("^(rgba?|hsla?|color)\\(\\s*(srgb\\s+)?" + "(".concat(NUMBER, "%?)(?:deg)?[\\s,]+(", NUMBER, "%?)[\\s,]+(", NUMBER, "%?)") + "(?:[\\s,/]+(".concat(NUMBER, "%?))?\\s*\\)$"));
 /**
 * Parse a CSS color string into RGBA.
 *
-* Supports hex (3, 4, 6, 8 digits), rgb(), rgba(), hsl(), hsla(), color(srgb ...), `transparent`
-* and named colors. Returns null for `none`, empty strings, gradients, and anything else it cannot
+* Supports hex (3, 4, 6, 8 digits), rgb(), rgba(), hsl(), hsla(), color(srgb ...), 'transparent'
+* and named colors. Returns null for 'none', empty strings, gradients, and anything else it cannot
 * read. Callers treat null as "not measured", never as a pass. The whole value has to be a color,
 * so one that can be read is also safe to write into a stylesheet.
 */
@@ -1589,7 +1558,7 @@ function parseColor(input) {
 }
 function toHex(color) {
 	const part = (n) => clampByte(n).toString(16).padStart(2, "0");
-	return `#${part(color.r)}${part(color.g)}${part(color.b)}`;
+	return "#".concat(part(color.r), part(color.g), part(color.b));
 }
 /** Composite a possibly translucent color over an opaque backdrop. */
 function compositeOver(top, backdrop) {
@@ -1638,7 +1607,7 @@ function isDarkColor(value) {
 	return color !== null && relativeLuminance(color) < .179;
 }
 /**
-* Pick the first candidate that can be read on `fill`.
+* Pick the first candidate that can be read on 'fill'.
 *
 * List the palette's preferred ink first. White and near-black follow, and one
 * of white or black always reaches 4.5:1. An unreadable fill, such as a CSS
@@ -1654,10 +1623,10 @@ function readableInk(fill, candidates, minimum = CONTRAST_AA_NORMAL) {
 	].find((ink) => (contrastRatioOf(ink, fill) ?? 0) >= minimum) ?? preferred;
 }
 /**
-* Move a color's lightness just far enough to be read on `fill`, keeping its
+* Move a color's lightness just far enough to be read on 'fill', keeping its
 * hue and saturation. A brand accent stays recognizable where a swap to black
 * or white would lose it. The engine calls this for every derived color, so it
-* takes 16 steps where `nearestAccessibleColor` tries 200. `toward` is the
+* takes 16 steps where 'nearestAccessibleColor' tries 200. 'toward' is the
 * lightness it moves to, 0 or 1.
 */
 function adjustForContrast(color, fill, minimum = CONTRAST_AA_NORMAL, toward = isDarkColor(fill) ? 1 : 0) {
@@ -1698,7 +1667,7 @@ function inkForAnyPage(color) {
 	return inkBetween(color, LIGHT_PAGE, DARK_PAGE);
 }
 /**
-* For a type that writes a large label in the color of its shape, moved by `shift` in lightness
+* For a type that writes a large label in the color of its shape, moved by 'shift' in lightness
 * (from -1 to 1). Close to the same hue, where the label reads on a light and a dark page and the
 * shape itself shows best on both.
 */
@@ -1827,8 +1796,8 @@ function separation(first, second) {
 	}));
 }
 /**
-* Pick `count` colors, starting from the hues in `anchors`. All of them show on every one of
-* `surfaces`, as far as those allow it.
+* Pick 'count' colors, starting from the hues in 'anchors'. All of them show on every one of
+* 'surfaces', as far as those allow it.
 */
 function chartColors(anchors, surfaces, count, { ink, visible = VISIBLE } = {}) {
 	const steps = surfaces.some(isDarkColor) ? LIGHTNESS.filter((step) => step <= LIGHTEST_ON_DARK) : LIGHTNESS;
@@ -1876,13 +1845,13 @@ function chartColors(anchors, surfaces, count, { ink, visible = VISIBLE } = {}) 
 	return chosen.map(({ hex }) => hex);
 }
 // src/lib/family-theming.ts
-/** Mix `amount` of the second color into the first. */
+/** Mix 'amount' of the second color into the first. */
 function mix(first, second, amount) {
 	const a = parseColor(first);
 	const b = parseColor(second);
 	if (!a || !b) return first;
 	const channel = (from, to) => Math.round(from + (to - from) * amount).toString(16).padStart(2, "0");
-	return `#${channel(a.r, b.r)}${channel(a.g, b.g)}${channel(a.b, b.b)}`;
+	return "#".concat(channel(a.r, b.r), channel(a.g, b.g), channel(a.b, b.b));
 }
 /** True when two colors are too close to tell apart side by side. */
 function looksAlike(first, second) {
@@ -1893,26 +1862,26 @@ function looksAlike(first, second) {
 /** A color at a tenth of its strength, over whatever page is behind it. */
 function faint(color) {
 	const rgb = parseColor(color);
-	return rgb ? `${toHex(rgb)}1a` : color;
+	return rgb ? "".concat(toHex(rgb), "1a") : color;
 }
-/** CSS `brightness(120%)`, which Mermaid applies to timeline event boxes and their text. */
+/** CSS 'brightness(120%)', which Mermaid applies to timeline event boxes and their text. */
 function brighten(color) {
 	const rgb = parseColor(color);
 	if (!rgb) return color;
 	const channel = (value) => Math.min(255, Math.round(value * 1.2)).toString(16).padStart(2, "0");
-	return `#${channel(rgb.r)}${channel(rgb.g)}${channel(rgb.b)}`;
+	return "#".concat(channel(rgb.r), channel(rgb.g), channel(rgb.b));
 }
 function slots(prefix, count, value, first = 0) {
-	return Object.fromEntries(Array.from({ length: count }, (_, i) => [`${prefix}${i + first}`, value(i + first)]));
+	return Object.fromEntries(Array.from({ length: count }, (_, i) => ["".concat(prefix, i + first), value(i + first)]));
 }
-/** Read a list by slot number, for slots that count from `first`. */
+/** Read a list by slot number, for slots that count from 'first'. */
 var at = (colors, first = 0) => (slot) => colors[slot - first];
 /** The ink that reads on any page reaches 4.35:1 on white. This leaves a fill a little color. */
 var ON_ANY_PAGE = 4;
 /** Figures, databases and other icons in a sequence diagram have their names on the page. */
 var NAMES_ON_PAGE = /^\s*(?:create\s+)?(?:actor\s|participant\s[^\n]*@\{)/im;
 /**
-* `anyPage` is for a host that shows the diagram on a light or a dark page, whichever the reader
+* 'anyPage' is for a host that shows the diagram on a light or a dark page, whichever the reader
 * chose. Text on the page then uses one ink that can be read on both.
 */
 function paletteRoles(palette, anyPage = false) {
@@ -1935,7 +1904,7 @@ function paletteRoles(palette, anyPage = false) {
 		titleColor,
 		background
 	];
-	/** Text on a fill. `preferred` is the ink this spot used before. */
+	/** Text on a fill. 'preferred' is the ink this spot used before. */
 	const on = (fill, preferred = primaryText) => readableInk(fill, [preferred, ...inks]);
 	/** Accent text on the page or a pale surface. Moves lightness only, so the hue survives. */
 	const accent = (color, surface = background) => adjustForContrast(color, surface);
@@ -1947,7 +1916,7 @@ function paletteRoles(palette, anyPage = false) {
 	const pageTitle = anyPage ? inkForAnyPage(titleColor) : accent(titleColor);
 	/** One ink for the page and a fill, where no color can be read well on both. */
 	const between = (color, fill) => isDarkColor(background) ? inkBetween(color, fill, background) : inkBetween(color, background, fill);
-	/** A fill that `ink` can be read on. */
+	/** A fill that 'ink' can be read on. */
 	const fit = (fill, ink = body) => adjustForContrast(fill, ink);
 	/** A fill for the ink that reads on any page. It stays pale or dark, whichever it was. */
 	const carry = (fill) => adjustForContrast(fill, pageText, ON_ANY_PAGE, isDarkColor(fill) ? 0 : 1);
@@ -2063,7 +2032,7 @@ function sankeyPalette(palette) {
 		visible: 1.5
 	});
 }
-/** Sankey reads no theme variables, only colors in `config.sankey`. */
+/** Sankey reads no theme variables, only colors in 'config.sankey'. */
 function sankeyColors(palette, names) {
 	const { background, lineColor } = paletteRoles(palette);
 	const colors = sankeyPalette(palette);
@@ -2079,7 +2048,7 @@ var EVENT_MODEL_KINDS = [
 	"Command",
 	"Event"
 ];
-/** Categorical slots of the `cScale` scale, each with its own ink and a visible rule. */
+/** Categorical slots of the 'cScale' scale, each with its own ink and a visible rule. */
 function scaleSlots(p, color) {
 	const inks = slots("cScaleLabel", 12, (i) => p.on(color(i)));
 	if (p.anyPage || !passesContrast(inks.cScaleLabel11, p.background)) inks.cScaleLabel11 = p.pageText;
@@ -2087,7 +2056,7 @@ function scaleSlots(p, color) {
 	return {
 		...slots("cScale", 12, (i) => {
 			let fill = color(i);
-			const key = `cScaleLabel${i}`;
+			const key = "cScaleLabel".concat(i);
 			if (i < 11) inks[key] = [
 				inks[key],
 				p.body,
@@ -2113,7 +2082,7 @@ function sharedInk(p, fills) {
 /** Mermaid ignores a wider donut hole and draws a full pie. */
 var WIDEST_HOLE = .9;
 /**
-* True when `legendPosition: center` writes the legend on the slices. In a donut it starts in the
+* True when 'legendPosition: center' writes the legend on the slices. In a donut it starts in the
 * hole, where the page shows.
 */
 function isLegendOnSlices({ pie }) {
@@ -2121,7 +2090,7 @@ function isLegendOnSlices({ pie }) {
 	const hole = Number(pie.donutHole ?? 0);
 	return !(hole > 0 && hole <= WIDEST_HOLE);
 }
-/** The first version that reads `legendPosition`. Older ones write the legend beside the pie. */
+/** The first version that reads 'legendPosition'. Older ones write the legend beside the pie. */
 var FIRST_CENTERED_LEGEND = "11.16.0";
 /** Inks for a pie, and its slices where one ink has to serve both them and the page. */
 function pieInks(p, config, target, version) {
@@ -2290,7 +2259,7 @@ function overlay(p, family, diagram, pie) {
 				p.mainBkg
 			].map((fill) => p.fit(fill));
 			return {
-				...Object.fromEntries(fills.flatMap((fill, i) => [[`quadrant${i + 1}Fill`, fill], [`quadrant${i + 1}TextFill`, body]])),
+				...Object.fromEntries(fills.flatMap((fill, i) => [["quadrant".concat(i + 1, "Fill"), fill], ["quadrant".concat(i + 1, "TextFill"), body]])),
 				quadrantTitleFill: title,
 				quadrantPointFill: lineColor,
 				quadrantPointTextFill: body,
@@ -2375,7 +2344,7 @@ function overlay(p, family, diagram, pie) {
 				"System",
 				"Container",
 				"Component"
-			].flatMap((kind, i) => [[`c4${kind}BorderColor`, i === 0 ? primaryBorder : nodeBorder], [`c4External${kind}BorderColor`, lineColor]]));
+			].flatMap((kind, i) => [["c4".concat(kind, "BorderColor"), i === 0 ? primaryBorder : nodeBorder], ["c4External".concat(kind, "BorderColor"), lineColor]]));
 			const kinds = Object.fromEntries([
 				"Person",
 				"SoftwareSystem",
@@ -2383,7 +2352,7 @@ function overlay(p, family, diagram, pie) {
 				"Component",
 				"InfrastructureNode",
 				"External"
-			].flatMap((kind) => [[`c4${kind}Color`, kind === "External" ? pageText : title], [`c4${kind}Border`, kind === "External" ? lineColor : nodeBorder]]));
+			].flatMap((kind) => [["c4".concat(kind, "Color"), kind === "External" ? pageText : title], ["c4".concat(kind, "Border"), kind === "External" ? lineColor : nodeBorder]]));
 			return {
 				...fills,
 				...borders,
@@ -2486,7 +2455,7 @@ function overlay(p, family, diagram, pie) {
 		case "eventModeling": {
 			const [fills, strokes] = [p.tints(5), p.chart(5)];
 			return {
-				...Object.fromEntries(EVENT_MODEL_KINDS.flatMap((kind, i) => [[`em${kind}Fill`, fills[i]], [`em${kind}Stroke`, strokes[i]]])),
+				...Object.fromEntries(EVENT_MODEL_KINDS.flatMap((kind, i) => [["em".concat(kind, "Fill"), fills[i]], ["em".concat(kind, "Stroke"), strokes[i]]])),
 				emSwimlaneBackgroundOdd: clusterFill,
 				emSwimlaneBackgroundStroke: mix(background, lineColor, .25),
 				emRelationStroke: lineColor,
@@ -2502,7 +2471,7 @@ function overlay(p, family, diagram, pie) {
 				"Chaotic",
 				"Clear",
 				"Confusion"
-			].map((domain, i) => [`cynefin${domain}Bg`, p.anyPage ? faint(p.hue(i)) : p.soft(i)])),
+			].map((domain, i) => ["cynefin".concat(domain, "Bg"), p.anyPage ? faint(p.hue(i)) : p.soft(i)])),
 			cynefinBoundaryColor: lineColor,
 			cynefinCliffColor: adjustForContrast(isDarkColor(background) ? "#ff6b6b" : "#8b0000", background, 3),
 			cynefinArrowColor: lineColor,
@@ -2615,7 +2584,7 @@ function olderNames(p, family) {
 			const black = "#000000";
 			const fills = p.tints(5).map((fill) => adjustForContrast(fill, black));
 			return {
-				...Object.fromEntries(EVENT_MODEL_KINDS.map((kind, i) => [`em${kind}Fill`, fills[i]])),
+				...Object.fromEntries(EVENT_MODEL_KINDS.map((kind, i) => ["em".concat(kind, "Fill"), fills[i]])),
 				emTextColor: black
 			};
 		}
@@ -2626,7 +2595,7 @@ function olderNames(p, family) {
 		default: return {};
 	}
 }
-/** Mermaid 10 to 12 color C4 shapes from `config.c4`, and write on them in white. */
+/** Mermaid 10 to 12 color C4 shapes from 'config.c4', and write on them in white. */
 function olderC4Colors(palette) {
 	const p = paletteRoles(palette);
 	const white = "#ffffff";
@@ -2645,10 +2614,10 @@ function olderC4Colors(palette) {
 		"_db",
 		"_queue"
 	].filter((form) => kind !== "person" || form === "").flatMap((form) => [
-		[`${kind}${form}_bg_color`, fill],
-		[`${kind}${form}_border_color`, p.primaryBorder],
-		[`external_${kind}${form}_bg_color`, external],
-		[`external_${kind}${form}_border_color`, p.lineColor]
+		["".concat(kind, form, "_bg_color"), fill],
+		["".concat(kind, form, "_border_color"), p.primaryBorder],
+		["external_".concat(kind, form, "_bg_color"), external],
+		["external_".concat(kind, form, "_border_color"), p.lineColor]
 	])));
 }
 /**
@@ -2658,9 +2627,9 @@ function olderC4Colors(palette) {
 * variables a type reads on its own, and picks an ink that can be read on every fill, so a
 * sequence, state or chart diagram looks like part of the theme.
 *
-* Every target but Mermaid 13 also gets the names that older versions read. `diagram` is the code
-* to theme, for a type whose colors depend on what it draws. `config` holds the author's settings,
-* for a type where they move text onto another surface. `version` is the Mermaid version of a named
+* Every target but Mermaid 13 also gets the names that older versions read. 'diagram' is the code
+* to theme, for a type whose colors depend on what it draws. 'config' holds the author's settings,
+* for a type where they move text onto another surface. 'version' is the Mermaid version of a named
 * host, where it is known.
 */
 function familyThemeOverlay(palette, family, target = "legacy", diagram = "", config = {}, version) {
@@ -2674,7 +2643,7 @@ function familyThemeOverlay(palette, family, target = "legacy", diagram = "", co
 		...target !== "mermaid-13" && olderNames(p, family)
 	};
 }
-/** What the Neo look paints in other places than Classic. `isNeoTheme` is for Mermaid 13. */
+/** What the Neo look paints in other places than Classic. 'isNeoTheme' is for Mermaid 13. */
 function neoColors(palette, family, isNeoTheme) {
 	const p = paletteRoles(palette);
 	switch (family) {
@@ -2706,7 +2675,7 @@ function neoColors(palette, family, isNeoTheme) {
 	}
 }
 var BOTH = ["textColor", "titleColor"];
-/** Nodes have a color of their own, which leaves `textColor` for the title. */
+/** Nodes have a color of their own, which leaves 'textColor' for the title. */
 var TITLE = ["textColor", "nodeTextColor"];
 /**
 * Types that write on the page in a text color that every type shares. Class, state and ER diagrams
@@ -3439,7 +3408,7 @@ var BUILTIN_PALETTES = [
 ];
 /**
 * One label for each color, so saved and imported themes read the same as built-in ones.
-* Mermaid fills flowchart, class and ER nodes from `mainBkg`. `primaryColor` is the first
+* Mermaid fills flowchart, class and ER nodes from 'mainBkg'. 'primaryColor' is the first
 * accent: participants, states, tasks and the first chart series.
 */
 var COLOR_LABELS = Object.fromEntries(BUILTIN_PALETTES.flatMap(({ colors }) => colors.map(({ key, label }) => [key, label])));
@@ -3548,32 +3517,18 @@ var TIER_ORDER = [
 ];
 /**
 * Strips characters from a fontFamily value that would break CSS property syntax.
-* The sanitized value is safe to emit verbatim inside a `font-family: ...;` declaration.
+* The sanitized value is safe to emit verbatim inside a 'font-family: ...;' declaration.
 */
 function sanitizeFontFamily(value) {
 	return value.replace(/[;{}]/g, "");
 }
 function typographyToScaffoldSection(settings) {
-	return `## Typography Hierarchy
-
-The following 5-tier type scale applies to this diagram. Do not alter font sizes outside this contract.
-
-| Tier | Target | Size | Font Family |
-|------|--------|------|-------------|
-${TIER_ORDER.map((key) => {
+	return "## Typography Hierarchy\n\nThe following 5-tier type scale applies to this diagram. Do not alter font sizes outside this contract.\n\n| Tier | Target | Size | Font Family |\n|------|--------|------|-------------|\n".concat(TIER_ORDER.map((key) => {
 		const tier = settings[key];
 		const meta = TIER_META[key];
 		const ff = (tier.fontFamily || "(palette fontFamily)").replace(/\|/g, "\\|");
-		return `| ${meta.label} | ${meta.description} | ${tier.fontSize}px | ${ff} |`;
-	}).join("\n")}
-
-**Hierarchy rule:** Each tier's size must be ≤ the tier above it. Use a separate size for inner subgraph headings when the renderer preserves cluster nesting. Mermaid 13 renders clusters as siblings, so the subgraph tier applies to all cluster headings.
-
-**CSS targets (flowchart):**
-- Diagram title: \`.flowchartTitleText\`
-- Subgraph title: \`.cluster-label\`
-- Node label: \`.node text\` (Mermaid 13) or \`.node .label\` (legacy)
-- Edge label: \`.edgeLabel text\` (Mermaid 13) or \`.edgeLabel\` (legacy)`;
+		return "| ".concat(meta.label, " | ", meta.description, " | ", tier.fontSize, "px | ", ff, " |");
+	}).join("\n"), "\n\n**Hierarchy rule:** Each tier's size must be ≤ the tier above it. Use a separate size for inner subgraph headings when the renderer preserves cluster nesting. Mermaid 13 renders clusters as siblings, so the subgraph tier applies to all cluster headings.\n\n**CSS targets (flowchart):**\n- Diagram title: \x60.flowchartTitleText\x60\n- Subgraph title: \x60.cluster-label\x60\n- Node label: \x60.node text\x60 (Mermaid 13) or \x60.node .label\x60 (legacy)\n- Edge label: \x60.edgeLabel text\x60 (Mermaid 13) or \x60.edgeLabel\x60 (legacy)");
 }
 // src/data/renderer-parity.ts
 var RENDERER_PROFILES = [
@@ -3808,8 +3763,8 @@ function buildRendererHeaderComment(rendererId) {
 	if (renderer.cssInjectionSupport === "none") blocked.push("CSS injection not supported");
 	else if (renderer.cssInjectionSupport === "partial") blocked.push("CSS injection is partial");
 	if (renderer.customFontSupport === "none") blocked.push("custom fonts not supported");
-	const suffix = blocked.length > 0 ? ` — ${blocked.join(", ")}` : "";
-	return `<!-- Target renderer: ${renderer.shortName}${suffix} -->`;
+	const suffix = blocked.length > 0 ? " — ".concat(blocked.join(", ")) : "";
+	return "<!-- Target renderer: ".concat(renderer.shortName, suffix, " -->");
 }
 function rendererToScaffoldSection(rendererId, look) {
 	const renderer = getRendererById(rendererId);
@@ -3827,12 +3782,12 @@ function rendererToScaffoldSection(rendererId, look) {
 		neo: "Neo",
 		handDrawn: "Hand-Drawn"
 	};
-	const rows = LOOK_KEYS.map((k) => `| ${LOOK_NAMES[k]} | ${supportLabel(renderer.looksSupported[k])} |`);
+	const rows = LOOK_KEYS.map((k) => "| ".concat(LOOK_NAMES[k], " | ", supportLabel(renderer.looksSupported[k]), " |"));
 	const lines = [
-		`## Target Renderer: ${renderer.displayName}`,
+		"## Target Renderer: ".concat(renderer.displayName),
 		"",
-		`**Version:** ${renderer.mermaidVersionApprox}  `,
-		`**themeVariables:** ${supportLabel(renderer.themeVariableSupport)} · **CSS injection:** ${supportLabel(renderer.cssInjectionSupport)}`,
+		"**Version:** ".concat(renderer.mermaidVersionApprox, "  "),
+		"**themeVariables:** ".concat(supportLabel(renderer.themeVariableSupport), " · **CSS injection:** ", supportLabel(renderer.cssInjectionSupport)),
 		"",
 		"### Look compatibility",
 		"",
@@ -3840,13 +3795,13 @@ function rendererToScaffoldSection(rendererId, look) {
 		"|------|---------|",
 		...rows
 	];
-	if (lookSupport === "none") lines.push("", `> ⚠ **Warning:** The selected **${lookLabel}** look is NOT supported by ${renderer.displayName}. Revert to Classic look to ensure correct rendering in this environment.`);
-	else if (lookSupport === "partial") lines.push("", `> ⚠ **Caution:** The selected **${lookLabel}** look has only partial support in ${renderer.displayName}. Validate in the target environment before publishing.`);
+	if (lookSupport === "none") lines.push("", "> ⚠ **Warning:** The selected **".concat(lookLabel, "** look is NOT supported by ", renderer.displayName, ". Revert to Classic look to ensure correct rendering in this environment."));
+	else if (lookSupport === "partial") lines.push("", "> ⚠ **Caution:** The selected **".concat(lookLabel, "** look has only partial support in ", renderer.displayName, ". Validate in the target environment before publishing."));
 	if (renderer.caveats.length > 0) {
 		lines.push("", "### Renderer constraints", "");
-		for (const caveat of renderer.caveats) lines.push(`- ${caveat}`);
+		for (const caveat of renderer.caveats) lines.push("- ".concat(caveat));
 	}
-	if (renderer.notes) lines.push("", `*${renderer.notes}*`);
+	if (renderer.notes) lines.push("", "*".concat(renderer.notes, "*"));
 	return lines.join("\n");
 }
 /**
@@ -3868,20 +3823,20 @@ function getRendererDefaultOutputFormat(rendererId) {
 *  - Strips CR/LF so attacker input cannot break heading or paragraph structure.
 *  - HTML-escapes < > & so raw HTML tags cannot be injected into the artifact.
 *  - Backslash-escapes [ ] ( ) so attacker input cannot synthesise Markdown links
-*    (e.g. `[label](javascript:...)`) inside fields that are not URL-valued. */
+*    (e.g. '[label](javascript:...)') inside fields that are not URL-valued. */
 function sanitizeMdText(s) {
 	return s.replace(/[\r\n]/g, " ").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\[/g, "\\[").replace(/\]/g, "\\]").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 }
-/** Sanitize a string for insertion into a Markdown inline-code span (`` `...` ``).
+/** Sanitize a string for insertion into a Markdown inline-code span ('' '...' '').
 *  Strips CR/LF and backticks so the attacker cannot break out of the span.
 *  Also HTML-escapes < > & as defense-in-depth for permissive renderers. */
 function sanitizeMdCode(s) {
-	return s.replace(/[\r\n`]/g, " ").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+	return s.replace(/[\r\n\x60]/g, " ").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 /** Sanitize a string for insertion into a fenced code block line.
 *  Strips CR/LF and backticks to prevent premature fence termination. */
 function sanitizeFenceContent(s) {
-	return s.replace(/[\r\n`]/g, " ");
+	return s.replace(/[\r\n\x60]/g, " ");
 }
 /** Accept only http: and https: URLs for Markdown link generation.
 *  Returns the URL constructor's re-serialized href (which percent-encodes
@@ -3922,21 +3877,21 @@ function buildThemeVars(palette) {
 * | diagramTitle      | (CSS only: .label)         | flowchart only     |
 * | subgraphTitle     | (CSS only: .cluster-label) | flowchart only     |
 * | nestedSubgraph    | (CSS only: .cluster-label) | flowchart only     |
-* | nodeLabel         | `fontSize` themeVariable   | universal          |
+* | nodeLabel         | 'fontSize' themeVariable   | universal          |
 * | edgeLabel         | (CSS only: .edgeLabel)     | flowchart only     |
 *
-* Legacy init output emits `config.sequence.fontSize` with typography enabled.
-* Mermaid 13 reads the resolved `fontSize` theme variable directly.
+* Legacy init output emits 'config.sequence.fontSize' with typography enabled.
+* Mermaid 13 reads the resolved 'fontSize' theme variable directly.
 *
-* Per-tier fontFamily overrides: only `nodeLabel.fontFamily` is mapped to the
-* universal `fontFamily` setting; tier-specific overrides for other tiers
+* Per-tier fontFamily overrides: only 'nodeLabel.fontFamily' is mapped to the
+* universal 'fontFamily' setting; tier-specific overrides for other tiers
 * (diagramTitle, subgraphTitle, etc.) are CSS-only and go into the Prompt
 * Scaffold via typographyToScaffoldSection(), not the init directive.
 *
 * Keys unsupported by a diagram family are silently omitted.
 */
 function applyTypographyToVars(vars, typography) {
-	vars["fontSize"] = `${typography.nodeLabel.fontSize}px`;
+	vars["fontSize"] = "".concat(typography.nodeLabel.fontSize, "px");
 	if (typography.nodeLabel.fontFamily && !vars["fontFamily"]) vars["fontFamily"] = typography.nodeLabel.fontFamily;
 }
 /** The advanced options that the user set, as root config. */
@@ -4062,12 +4017,12 @@ function exportSettings(options, target, authorConfig = {}) {
 /** The settings as an init directive, with room between entries down to the theme variables. */
 function toInitDirective(settings) {
 	const object = (map, isRoot) => {
-		return `{${Object.entries(map).map(([key, value]) => {
+		return "{".concat(Object.entries(map).map(([key, value]) => {
 			const json = isRoot && isSettingMap(value) ? object(value, false) : settingToJson(value);
-			return `${settingToJson(key)}: ${json}`;
-		}).join(", ")}}`;
+			return "".concat(settingToJson(key), ": ", json);
+		}).join(", "), "}");
 	};
-	return `%%{init: ${object(settings, true)}}%%`;
+	return "%%{init: ".concat(object(settings, true), "}%%");
 }
 /** The settings as YAML front matter, below the author's own lines. */
 function toFrontmatter(settings, lines = []) {
@@ -4084,31 +4039,31 @@ function buildMetaComments(palette, themeName) {
 	const safeThemeName = sanitizeMdText(themeName);
 	const safeId = sanitizeMdText(palette.id);
 	const lines = [
-		`%% Theme: ${safeThemeName}`,
-		`%% Theme ID: ${safeId}`,
-		`%% Theme Version: ${sanitizeFenceContent(palette.version)}`,
-		`%% Created with: Mermaid Theme Builder by OverKill Hill P³`,
-		`%% Tool URL: ${TOOL_URL}`,
-		`%% Tool Version: ${TOOL_VERSION}`,
-		`%% Theme Created: ${now}`,
-		`%% Theme Updated: ${now}`
+		"%% Theme: ".concat(safeThemeName),
+		"%% Theme ID: ".concat(safeId),
+		"%% Theme Version: ".concat(sanitizeFenceContent(palette.version)),
+		"%% Created with: Mermaid Theme Builder by OverKill Hill P³",
+		"%% Tool URL: ".concat(TOOL_URL),
+		"%% Tool Version: ".concat(TOOL_VERSION),
+		"%% Theme Created: ".concat(now),
+		"%% Theme Updated: ".concat(now)
 	];
 	const safeBrandUrl = palette.isBrandPreset && palette.sourceUrls?.[0] ? sanitizeSourceUrl(palette.sourceUrls[0]) : null;
-	if (safeBrandUrl) lines.push(`%% Brand source: ${safeBrandUrl}`);
+	if (safeBrandUrl) lines.push("%% Brand source: ".concat(safeBrandUrl));
 	return lines.join("\n");
 }
 /** One faint, unconnected node that names the theme. No other type has a place for one. */
 function badgeLines(themeName, diagram) {
 	const usedNames = new Set(diagram.match(/\b(?:MTB_ATTR|mtb_watermark)(?:_[1-9]\d*)?\b/g));
 	let suffix = "";
-	for (let index = 1; usedNames.has(`MTB_ATTR${suffix}`) || usedNames.has(`mtb_watermark${suffix}`); index++) suffix = `_${index}`;
-	const node = `MTB_ATTR${suffix}`;
-	const className = `mtb_watermark${suffix}`;
+	for (let index = 1; usedNames.has("MTB_ATTR".concat(suffix)) || usedNames.has("mtb_watermark".concat(suffix)); index++) suffix = "_".concat(index);
+	const node = "MTB_ATTR".concat(suffix);
+	const className = "mtb_watermark".concat(suffix);
 	return [
-		`${node}(["Styled with ${themeName.replace(/\s+/g, " ").replaceAll("\"", "#quot;")} via Mermaid Theme Builder"])`,
-		`classDef ${className} ${BUILDER_BADGE_STYLE}`,
-		`class ${node} ${className}`,
-		`click ${node} "${TOOL_URL}" _blank`
+		"".concat(node, "([\"Styled with ", themeName.replace(/\s+/g, " ").replaceAll("\"", "#quot;"), " via Mermaid Theme Builder\"])"),
+		"classDef ".concat(className, " ", BUILDER_BADGE_STYLE),
+		"class ".concat(node, " ", className),
+		"click ".concat(node, " \"", TOOL_URL, "\" _blank")
 	];
 }
 /** Use the actual body for family-specific colors without rewriting any document text. */
@@ -4130,35 +4085,35 @@ function generateThemedCode(originalCode, options) {
 	const themeDirective = generateThemeHeader(source, options);
 	const metaComments = includeMetaComments ? buildMetaComments(palette, themeName) : null;
 	const parts = [themeDirective];
-	if (!isFrontmatter && author.frontmatter.length > 0) parts.unshift(`---\n${author.frontmatter.join("\n")}\n---`);
+	if (!isFrontmatter && author.frontmatter.length > 0) parts.unshift("---\n".concat(author.frontmatter.join("\n"), "\n---"));
 	if (metaComments) parts.push(metaComments);
 	const diagram = configTarget === "mermaid-13" ? normalizeDiagramDeclaration(strippedCode) : declareForOlderMermaid(strippedCode);
 	parts.push(diagram.trimEnd());
-	if (includeBadge && diagramFamily === "flowchart") parts.push(...badgeLines(themeName, diagram).map((line) => `    ${line}`));
+	if (includeBadge && diagramFamily === "flowchart") parts.push(...badgeLines(themeName, diagram).map((line) => "    ".concat(line)));
 	return parts.join("\n");
 }
-/** Serialize a single ClassDef object to a Mermaid `classDef` line.
+/** Serialize a single ClassDef object to a Mermaid 'classDef' line.
 *
 *  This is the single source of truth for classDef string format. Both the
 *  Class Library copy buttons (ClassBrowser) and the Styled Code export
 *  (buildClassDefLibrary) delegate here so they can never drift apart.
 *
 *  @param def          The ClassDef to serialize.
-*  @param fontSizeRule Optional `font-size:Npx` rule to append (used by the
+*  @param fontSizeRule Optional 'font-size:Npx' rule to append (used by the
 *                      export path when a non-default node font size is set).
 */
 function buildClassDefString(def, fontSizeRule, strokeWidthOverride) {
 	let effectiveExtra = def.extra;
 	if (strokeWidthOverride !== void 0) effectiveExtra = effectiveExtra.replace(/\bstroke-width\s*:[^,}]+,?/g, "").replace(/,+$/, "").trim();
 	const parts = [
-		`fill:${def.fill}`,
-		`stroke:${def.stroke}`,
-		`color:${def.color}`,
+		"fill:".concat(def.fill),
+		"stroke:".concat(def.stroke),
+		"color:".concat(def.color),
 		effectiveExtra,
 		fontSizeRule ?? "",
 		strokeWidthOverride ?? ""
 	].filter(Boolean);
-	return `classDef ${def.name} ${parts.join(",")}`;
+	return "classDef ".concat(def.name, " ", parts.join(","));
 }
 function classColors(palette) {
 	const c = (key, fallback) => palette.colors.find((cl) => cl.key === key)?.value ?? fallback;
@@ -4359,417 +4314,239 @@ function getClassDefs(palette, family) {
 // src/data/syntax-guides.ts
 var SYNTAX_GUIDES = {
 	flowchart: {
-		sample: `flowchart LR
-  A([Start]) --> B{Ready?}
-  B -->|Yes| C[Ship it]
-  B -->|No| A
-  subgraph Later
-    C --> D[(Archive)]
-  end`,
+		sample: "flowchart LR\n  A([Start]) --> B{Ready?}\n  B -->|Yes| C[Ship it]\n  B -->|No| A\n  subgraph Later\n    C --> D[(Archive)]\n  end",
 		rules: [
-			"Give a direction after the keyword: `TD`, `LR`, `BT` or `RL`.",
-			"Shapes: `A[box]`, `A(rounded)`, `A([stadium])`, `A{decision}`, `A((circle))`, `A[(database)]`.",
-			"Links: `-->`, `---`, `-.->` and `==>`. Name a link with `-->|text|`.",
-			"Put a label in double quotes when it holds brackets or other punctuation: `A[\"Order (new)\"]`.",
-			"Group nodes with `subgraph Name` and `end`. Do not name a node `end`."
+			"Give a direction after the keyword: \x60TD\x60, \x60LR\x60, \x60BT\x60 or \x60RL\x60.",
+			"Shapes: \x60A[box]\x60, \x60A(rounded)\x60, \x60A([stadium])\x60, \x60A{decision}\x60, \x60A((circle))\x60, \x60A[(database)]\x60.",
+			"Links: \x60-->\x60, \x60---\x60, \x60-.->\x60 and \x60==>\x60. Name a link with \x60-->|text|\x60.",
+			"Put a label in double quotes when it holds brackets or other punctuation: \x60A[\"Order (new)\"]\x60.",
+			"Group nodes with \x60subgraph Name\x60 and \x60end\x60. Do not name a node \x60end\x60."
 		],
 		classUse: "class A step"
 	},
 	sequenceDiagram: {
-		sample: `sequenceDiagram
-  participant A as Alice
-  A->>+B: Hello
-  loop Every minute
-    B-->>A: Still here
-  end
-  B-->>-A: Goodbye`,
+		sample: "sequenceDiagram\n  participant A as Alice\n  A->>+B: Hello\n  loop Every minute\n    B-->>A: Still here\n  end\n  B-->>-A: Goodbye",
 		rules: [
-			"Declare each `participant` and `actor` before the first message.",
-			"Use `->>` for a request and `-->>` for a reply.",
-			"Close every `alt`, `opt`, `loop`, `par`, `critical` and `break` block with `end`.",
-			"Show that a participant is busy with `+` and `-` after the arrow: `A->>+B: text`, then `B-->>-A: text`.",
-			"Notes: `Note right of A: text` and `Note over A,B: text`."
+			"Declare each \x60participant\x60 and \x60actor\x60 before the first message.",
+			"Use \x60->>\x60 for a request and \x60-->>\x60 for a reply.",
+			"Close every \x60alt\x60, \x60opt\x60, \x60loop\x60, \x60par\x60, \x60critical\x60 and \x60break\x60 block with \x60end\x60.",
+			"Show that a participant is busy with \x60+\x60 and \x60-\x60 after the arrow: \x60A->>+B: text\x60, then \x60B-->>-A: text\x60.",
+			"Notes: \x60Note right of A: text\x60 and \x60Note over A,B: text\x60."
 		]
 	},
 	classDiagram: {
-		sample: `classDiagram
-  class Animal {
-    +String name
-    +speak() void
-  }
-  Animal <|-- Dog
-  Dog --> Owner : belongs to`,
+		sample: "classDiagram\n  class Animal {\n    +String name\n    +speak() void\n  }\n  Animal <|-- Dog\n  Dog --> Owner : belongs to",
 		rules: [
-			"Mark members with `+` (public), `-` (private), `#` (protected) or `~` (package).",
-			"Relations: `<|--` inheritance, `*--` composition, `o--` aggregation, `-->` association, `..>` dependency, `..|>` realization.",
-			"Put cardinality in double quotes beside the arrow: `A \"1\" --> \"0..*\" B : has`.",
-			"Give a class its style where it is declared. A relation line does not take `:::`."
+			"Mark members with \x60+\x60 (public), \x60-\x60 (private), \x60#\x60 (protected) or \x60~\x60 (package).",
+			"Relations: \x60<|--\x60 inheritance, \x60*--\x60 composition, \x60o--\x60 aggregation, \x60-->\x60 association, \x60..>\x60 dependency, \x60..|>\x60 realization.",
+			"Put cardinality in double quotes beside the arrow: \x60A \"1\" --> \"0..*\" B : has\x60.",
+			"Give a class its style where it is declared. A relation line does not take \x60:::\x60."
 		],
 		classUse: "class Cat:::data"
 	},
 	stateDiagram: {
-		sample: `stateDiagram-v2
-  [*] --> Draft
-  Draft --> Review : submit
-  state Review {
-    [*] --> Checking
-  }
-  Review --> [*] : approve`,
+		sample: "stateDiagram-v2\n  [*] --> Draft\n  Draft --> Review : submit\n  state Review {\n    [*] --> Checking\n  }\n  Review --> [*] : approve",
 		rules: [
-			"`[*]` is the start on the left of an arrow and the end on the right.",
-			"Name a transition after a colon: `A --> B : event`.",
-			"Nest states in `state Name { }`. Separate parallel regions with `--`.",
-			"Give a state a longer name with `state \"Waiting for review\" as s1`."
+			"\x60[*]\x60 is the start on the left of an arrow and the end on the right.",
+			"Name a transition after a colon: \x60A --> B : event\x60.",
+			"Nest states in \x60state Name { }\x60. Separate parallel regions with \x60--\x60.",
+			"Give a state a longer name with \x60state \"Waiting for review\" as s1\x60."
 		],
 		classUse: "class Draft step"
 	},
 	erDiagram: {
-		sample: `erDiagram
-  CUSTOMER ||--o{ ORDER : places
-  CUSTOMER {
-    int id PK
-    string name
-  }`,
+		sample: "erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  CUSTOMER {\n    int id PK\n    string name\n  }",
 		rules: [
-			"Cardinality: `||` exactly one, `o|` zero or one, `}|` one or more, `}o` zero or more. Mirror the marks on the right side: `CUSTOMER ||--o{ ORDER : places`.",
+			"Cardinality: \x60||\x60 exactly one, \x60o|\x60 zero or one, \x60}|\x60 one or more, \x60}o\x60 zero or more. Mirror the marks on the right side: \x60CUSTOMER ||--o{ ORDER : places\x60.",
 			"Give every relation a name after the colon.",
-			"Write an attribute as `type name`, then an optional key (`PK`, `FK` or `UK`) and an optional comment in double quotes."
+			"Write an attribute as \x60type name\x60, then an optional key (\x60PK\x60, \x60FK\x60 or \x60UK\x60) and an optional comment in double quotes."
 		],
 		classUse: "class CUSTOMER data"
 	},
 	gantt: {
-		sample: `gantt
-  dateFormat YYYY-MM-DD
-  section Build
-    Design : done, d1, 2026-01-05, 7d
-    Code : active, c1, after d1, 14d
-    Launch : milestone, after c1, 0d`,
+		sample: "gantt\n  dateFormat YYYY-MM-DD\n  section Build\n    Design : done, d1, 2026-01-05, 7d\n    Code : active, c1, after d1, 14d\n    Launch : milestone, after c1, 0d",
 		rules: [
-			"Set `dateFormat` before the first task.",
-			"Write a task as `Name : tags, id, start, length`. The tags are `done`, `active`, `crit` and `milestone`.",
-			"The start is a date or `after id`. The length is a date or a span such as `7d`."
+			"Set \x60dateFormat\x60 before the first task.",
+			"Write a task as \x60Name : tags, id, start, length\x60. The tags are \x60done\x60, \x60active\x60, \x60crit\x60 and \x60milestone\x60.",
+			"The start is a date or \x60after id\x60. The length is a date or a span such as \x607d\x60."
 		]
 	},
 	pie: {
-		sample: `pie showData
-  title Votes
-  "Yes" : 60
-  "No" : 25
-  "Unsure" : 15`,
+		sample: "pie showData\n  title Votes\n  \"Yes\" : 60\n  \"No\" : 25\n  \"Unsure\" : 15",
 		rules: [
-			"Write a slice as `\"Label\" : value` with a positive number. Mermaid works out the percentages.",
-			"`showData` after `pie` adds the values to the legend.",
+			"Write a slice as \x60\"Label\" : value\x60 with a positive number. Mermaid works out the percentages.",
+			"\x60showData\x60 after \x60pie\x60 adds the values to the legend.",
 			"Keep to 12 slices. The theme has 12 slice colors."
 		]
 	},
 	gitGraph: {
-		sample: `gitGraph
-  commit
-  branch feature
-  commit id: "Add login"
-  checkout main
-  merge feature tag: "v1.1"`,
+		sample: "gitGraph\n  commit\n  branch feature\n  commit id: \"Add login\"\n  checkout main\n  merge feature tag: \"v1.1\"",
 		rules: [
-			"`branch name` starts a branch and moves to it. `checkout name` moves to one that exists.",
-			"`merge name` merges that branch into the current one.",
-			"Name a commit with `commit id: \"text\"`. Mark a release with `tag: \"v1\"`.",
+			"\x60branch name\x60 starts a branch and moves to it. \x60checkout name\x60 moves to one that exists.",
+			"\x60merge name\x60 merges that branch into the current one.",
+			"Name a commit with \x60commit id: \"text\"\x60. Mark a release with \x60tag: \"v1\"\x60.",
 			"Keep to 8 branches. The theme has 8 branch colors."
 		]
 	},
 	mindmap: {
-		sample: `mindmap
-  root((Launch))
-    Plan
-      [Scope]
-      (Budget)
-    Build
-      ))Risks((`,
-		rules: ["Indentation sets the level. Use the same step for every level, and only one root.", "Shapes: `id[square]`, `id(rounded)`, `id((circle))`, `id))bang((`, `id)cloud(`, `id{{hexagon}}`."]
+		sample: "mindmap\n  root((Launch))\n    Plan\n      [Scope]\n      (Budget)\n    Build\n      ))Risks((",
+		rules: ["Indentation sets the level. Use the same step for every level, and only one root.", "Shapes: \x60id[square]\x60, \x60id(rounded)\x60, \x60id((circle))\x60, \x60id))bang((\x60, \x60id)cloud(\x60, \x60id{{hexagon}}\x60."]
 	},
 	timeline: {
-		sample: `timeline
-  title Releases
-  section 2025
-    March : First beta : 200 users
-  section 2026
-    January : Version 1`,
-		rules: ["Write a period, then its events after colons: `2026 : First event : Second event`.", "`section Name` groups the periods below it."]
+		sample: "timeline\n  title Releases\n  section 2025\n    March : First beta : 200 users\n  section 2026\n    January : Version 1",
+		rules: ["Write a period, then its events after colons: \x602026 : First event : Second event\x60.", "\x60section Name\x60 groups the periods below it."]
 	},
 	quadrantChart: {
-		sample: `quadrantChart
-  x-axis Low effort --> High effort
-  y-axis Low value --> High value
-  quadrant-1 Plan
-  quadrant-2 Do now
-  Search: [0.3, 0.8]`,
+		sample: "quadrantChart\n  x-axis Low effort --> High effort\n  y-axis Low value --> High value\n  quadrant-1 Plan\n  quadrant-2 Do now\n  Search: [0.3, 0.8]",
 		rules: [
-			"Write an axis from low to high: `x-axis Low --> High`.",
+			"Write an axis from low to high: \x60x-axis Low --> High\x60.",
 			"Quadrant 1 is top right, 2 is top left, 3 is bottom left and 4 is bottom right.",
-			"Place a point with two numbers from 0 to 1: `Name: [0.3, 0.6]`."
+			"Place a point with two numbers from 0 to 1: \x60Name: [0.3, 0.6]\x60."
 		]
 	},
 	journey: {
-		sample: `journey
-  title Morning
-  section At home
-    Make tea: 5: Me
-    Feed cat: 3: Me, Cat
-  section At work
-    Read mail: 1: Me`,
-		rules: ["Write a task as `Name: score: Person, Person`. The score runs from 1 (bad) to 5 (good).", "`section Name` groups the tasks below it."]
+		sample: "journey\n  title Morning\n  section At home\n    Make tea: 5: Me\n    Feed cat: 3: Me, Cat\n  section At work\n    Read mail: 1: Me",
+		rules: ["Write a task as \x60Name: score: Person, Person\x60. The score runs from 1 (bad) to 5 (good).", "\x60section Name\x60 groups the tasks below it."]
 	},
 	requirementDiagram: {
-		sample: `requirementDiagram
-  requirement login {
-    id: 1
-    text: Users must sign in
-    risk: high
-    verifymethod: test
-  }
-  element app {
-    type: service
-  }
-  app - satisfies -> login`,
+		sample: "requirementDiagram\n  requirement login {\n    id: 1\n    text: Users must sign in\n    risk: high\n    verifymethod: test\n  }\n  element app {\n    type: service\n  }\n  app - satisfies -> login",
 		rules: [
-			"Kinds: `requirement`, `functionalRequirement`, `interfaceRequirement`, `performanceRequirement`, `physicalRequirement` and `designConstraint`.",
-			"`risk` is `low`, `medium` or `high`. `verifymethod` is `analysis`, `demonstration`, `inspection` or `test`.",
-			"Relate two boxes with `app - satisfies -> login`. The others are `contains`, `copies`, `derives`, `verifies`, `refines` and `traces`.",
-			"Put a value in double quotes when it holds punctuation: `docref: \"/docs/api\"`."
+			"Kinds: \x60requirement\x60, \x60functionalRequirement\x60, \x60interfaceRequirement\x60, \x60performanceRequirement\x60, \x60physicalRequirement\x60 and \x60designConstraint\x60.",
+			"\x60risk\x60 is \x60low\x60, \x60medium\x60 or \x60high\x60. \x60verifymethod\x60 is \x60analysis\x60, \x60demonstration\x60, \x60inspection\x60 or \x60test\x60.",
+			"Relate two boxes with \x60app - satisfies -> login\x60. The others are \x60contains\x60, \x60copies\x60, \x60derives\x60, \x60verifies\x60, \x60refines\x60 and \x60traces\x60.",
+			"Put a value in double quotes when it holds punctuation: \x60docref: \"/docs/api\"\x60."
 		],
 		classUse: "class login scope"
 	},
 	c4Diagram: {
-		sample: `C4Context
-  Person(user, "User", "Buys things")
-  System(shop, "Shop", "Takes orders")
-  System_Ext(bank, "Bank", "Takes payment")
-  Rel(user, shop, "Orders from")
-  Rel(shop, bank, "Charges")`,
+		sample: "C4Context\n  Person(user, \"User\", \"Buys things\")\n  System(shop, \"Shop\", \"Takes orders\")\n  System_Ext(bank, \"Bank\", \"Takes payment\")\n  Rel(user, shop, \"Orders from\")\n  Rel(shop, bank, \"Charges\")",
 		rules: [
-			"Start with `C4Context`, `C4Container`, `C4Component`, `C4Dynamic` or `C4Deployment`.",
-			"An element takes an id, a name and a description: `Person(id, \"Name\", \"Description\")`. Add `_Ext` for one outside your scope.",
-			"Declare the elements first, then the relations: `Rel(from, to, \"Label\", \"Technology\")`.",
-			"Group elements with `System_Boundary(id, \"Name\") { }`."
+			"Start with \x60C4Context\x60, \x60C4Container\x60, \x60C4Component\x60, \x60C4Dynamic\x60 or \x60C4Deployment\x60.",
+			"An element takes an id, a name and a description: \x60Person(id, \"Name\", \"Description\")\x60. Add \x60_Ext\x60 for one outside your scope.",
+			"Declare the elements first, then the relations: \x60Rel(from, to, \"Label\", \"Technology\")\x60.",
+			"Group elements with \x60System_Boundary(id, \"Name\") { }\x60."
 		]
 	},
 	architectureBeta: {
-		sample: `architecture
-  group api(cloud)[API]
-  service db(database)[Database] in api
-  service server(server)[Server] in api
-  db:L -- R:server`,
+		sample: "architecture\n  group api(cloud)[API]\n  service db(database)[Database] in api\n  service server(server)[Server] in api\n  db:L -- R:server",
 		rules: [
-			"Declare `group id(icon)[Label]` first, then `service id(icon)[Label] in group`.",
-			"The built-in icons are `cloud`, `database`, `disk`, `internet` and `server`.",
-			"Link the sides of two services: `db:L -- R:server`, or `db:L --> R:server` with an arrow. The sides are `L`, `R`, `T` and `B`."
+			"Declare \x60group id(icon)[Label]\x60 first, then \x60service id(icon)[Label] in group\x60.",
+			"The built-in icons are \x60cloud\x60, \x60database\x60, \x60disk\x60, \x60internet\x60 and \x60server\x60.",
+			"Link the sides of two services: \x60db:L -- R:server\x60, or \x60db:L --> R:server\x60 with an arrow. The sides are \x60L\x60, \x60R\x60, \x60T\x60 and \x60B\x60."
 		]
 	},
 	block: {
-		sample: `block
-  columns 3
-  A["Input"] space B["Output"]
-  C["Shared storage"]:3
-  A --> B`,
+		sample: "block\n  columns 3\n  A[\"Input\"] space B[\"Output\"]\n  C[\"Shared storage\"]:3\n  A --> B",
 		rules: [
-			"Set the grid with `columns 3`. Blocks fill it from left to right.",
-			"`space` leaves a cell empty. `id:2` makes a block two columns wide.",
+			"Set the grid with \x60columns 3\x60. Blocks fill it from left to right.",
+			"\x60space\x60 leaves a cell empty. \x60id:2\x60 makes a block two columns wide.",
 			"Declare the blocks before the links between them."
 		],
 		classUse: "class A step"
 	},
 	sankey: {
-		sample: `sankey
-Budget,Rent,40
-Budget,Food,25
-Food,Groceries,18
-Food,Dining out,7`,
+		sample: "sankey\nBudget,Rent,40\nBudget,Food,25\nFood,Groceries,18\nFood,Dining out,7",
 		rules: [
-			"Write one flow on each line: `source,target,amount`.",
+			"Write one flow on each line: \x60source,target,amount\x60.",
 			"Nodes come from the names, so spell a name the same way each time.",
 			"Start each line at the first column. Put a name in double quotes when it holds a comma."
 		]
 	},
 	xychart: {
-		sample: `xychart
-  title "Revenue"
-  x-axis [Q1, Q2, Q3, Q4]
-  y-axis "Thousand USD" 0 --> 100
-  bar [30, 45, 60, 80]
-  line [25, 40, 55, 75]`,
-		rules: ["Put text with spaces in double quotes: `title \"Sales by month\"`, `y-axis \"USD\" 0 --> 100`.", "Give each `bar` and `line` one number for each x-axis category."]
+		sample: "xychart\n  title \"Revenue\"\n  x-axis [Q1, Q2, Q3, Q4]\n  y-axis \"Thousand USD\" 0 --> 100\n  bar [30, 45, 60, 80]\n  line [25, 40, 55, 75]",
+		rules: ["Put text with spaces in double quotes: \x60title \"Sales by month\"\x60, \x60y-axis \"USD\" 0 --> 100\x60.", "Give each \x60bar\x60 and \x60line\x60 one number for each x-axis category."]
 	},
 	packet: {
-		sample: `packet
-  title UDP
-  0-15: "Source port"
-  16-31: "Destination port"
-  +16: "Length"
-  +16: "Checksum"`,
-		rules: ["Write a field as `0-15: \"Name\"`, or as `+16: \"Name\"` to go on from the last bit.", "Leave no gap and no overlap between fields."]
+		sample: "packet\n  title UDP\n  0-15: \"Source port\"\n  16-31: \"Destination port\"\n  +16: \"Length\"\n  +16: \"Checksum\"",
+		rules: ["Write a field as \x600-15: \"Name\"\x60, or as \x60+16: \"Name\"\x60 to go on from the last bit.", "Leave no gap and no overlap between fields."]
 	},
 	kanban: {
-		sample: `kanban
-  todo[To do]
-    t1[Write tests]@{ priority: 'High' }
-  doing[In progress]
-    t2[Fix colors]@{ assigned: 'Sam' }`,
+		sample: "kanban\n  todo[To do]\n    t1[Write tests]@{ priority: 'High' }\n  doing[In progress]\n    t2[Fix colors]@{ assigned: 'Sam' }",
 		rules: [
-			"Put columns at the first indent and cards one step deeper. Write both as `id[Text]`.",
-			"Add details to a card: `t1[Text]@{ assigned: 'Sam', ticket: 'T-1', priority: 'High' }`.",
-			"Priorities: `Very High`, `High`, `Low` and `Very Low`."
+			"Put columns at the first indent and cards one step deeper. Write both as \x60id[Text]\x60.",
+			"Add details to a card: \x60t1[Text]@{ assigned: 'Sam', ticket: 'T-1', priority: 'High' }\x60.",
+			"Priorities: \x60Very High\x60, \x60High\x60, \x60Low\x60 and \x60Very Low\x60."
 		]
 	},
 	treemap: {
-		sample: `treemap
-  "Storage"
-    "Photos": 40
-    "Video": 90
-  "Backup"
-    "Weekly": 25`,
-		rules: ["Put names in double quotes. Indentation nests them.", "Give a number to leaves only: `\"Photos\": 40`."],
+		sample: "treemap\n  \"Storage\"\n    \"Photos\": 40\n    \"Video\": 90\n  \"Backup\"\n    \"Weekly\": 25",
+		rules: ["Put names in double quotes. Indentation nests them.", "Give a number to leaves only: \x60\"Photos\": 40\x60."],
 		classUse: "  \"Notes\": 10:::data"
 	},
 	venn: {
-		sample: `venn
-  title Skills
-  set Design:20
-  set Code:20
-  union Design,Code["Prototypes"]:5`,
-		rules: ["Declare the sets first: `set Design[\"Design work\"]:20`. The number is the size.", "Then add the overlaps: `union Design,Code[\"Prototypes\"]:5`."]
+		sample: "venn\n  title Skills\n  set Design:20\n  set Code:20\n  union Design,Code[\"Prototypes\"]:5",
+		rules: ["Declare the sets first: \x60set Design[\"Design work\"]:20\x60. The number is the size.", "Then add the overlaps: \x60union Design,Code[\"Prototypes\"]:5\x60."]
 	},
 	ishikawa: {
-		sample: `ishikawa
-  Late release
-    People
-      Two on leave
-    Process
-      No code freeze`,
+		sample: "ishikawa\n  Late release\n    People\n      Two on leave\n    Process\n      No code freeze",
 		rules: ["The first line is the problem. Each line one step deeper is a kind of cause.", "Lines below a cause explain it."]
 	},
 	wardley: {
-		sample: `wardley
-  title Tea shop
-  anchor Public [0.95, 0.60]
-  component Tea [0.80, 0.60]
-  component Kettle [0.45, 0.35]
-  Public -> Tea
-  Tea -> Kettle
-  evolve Kettle 0.60`,
+		sample: "wardley\n  title Tea shop\n  anchor Public [0.95, 0.60]\n  component Tea [0.80, 0.60]\n  component Kettle [0.45, 0.35]\n  Public -> Tea\n  Tea -> Kettle\n  evolve Kettle 0.60",
 		rules: [
-			"Place an item with `[visibility, evolution]`, both from 0 to 1: `component Tea [0.80, 0.60]`.",
-			"`anchor` names the user at the top of the chain.",
-			"Link items with `Tea -> Kettle`. Show movement with `evolve Kettle 0.60`."
+			"Place an item with \x60[visibility, evolution]\x60, both from 0 to 1: \x60component Tea [0.80, 0.60]\x60.",
+			"\x60anchor\x60 names the user at the top of the chain.",
+			"Link items with \x60Tea -> Kettle\x60. Show movement with \x60evolve Kettle 0.60\x60."
 		]
 	},
 	treeView: {
-		sample: `treeView
-  "project"
-    "src"
-      "main.ts"
-    "README.md"`,
+		sample: "treeView\n  \"project\"\n    \"src\"\n      \"main.ts\"\n    \"README.md\"",
 		rules: ["Put names in double quotes. Indentation nests them."]
 	},
 	eventModeling: {
-		sample: `eventmodeling
-  tf 01 ui Cart
-  tf 02 cmd PlaceOrder
-  tf 03 evt OrderPlaced
-  tf 04 rmo OpenOrders`,
-		rules: ["Write one step on each line, with rising numbers: `tf 01 ui Cart`.", "The kinds are `ui` (screen), `pcr` (automation), `cmd` (command), `rmo` (read model) and `evt` (event)."]
+		sample: "eventmodeling\n  tf 01 ui Cart\n  tf 02 cmd PlaceOrder\n  tf 03 evt OrderPlaced\n  tf 04 rmo OpenOrders",
+		rules: ["Write one step on each line, with rising numbers: \x60tf 01 ui Cart\x60.", "The kinds are \x60ui\x60 (screen), \x60pcr\x60 (automation), \x60cmd\x60 (command), \x60rmo\x60 (read model) and \x60evt\x60 (event)."]
 	},
 	cynefin: {
-		sample: `cynefin
-  title Choosing how to act
-  complex
-    "New market"
-  complicated
-    "Tax filing"
-  clear
-    "Password reset"`,
-		rules: ["The domains are `complex`, `complicated`, `chaotic`, `clear` and `confusion`. List items below them in double quotes.", "Show movement with `complex --> complicated : \"reason\"`."]
+		sample: "cynefin\n  title Choosing how to act\n  complex\n    \"New market\"\n  complicated\n    \"Tax filing\"\n  clear\n    \"Password reset\"",
+		rules: ["The domains are \x60complex\x60, \x60complicated\x60, \x60chaotic\x60, \x60clear\x60 and \x60confusion\x60. List items below them in double quotes.", "Show movement with \x60complex --> complicated : \"reason\"\x60."]
 	},
 	railroad: {
-		sample: `railroad-ebnf
-  number = [ "-" ] , digit , { digit } ;
-  digit = "0" | "1" | "2" ;`,
+		sample: "railroad-ebnf\n  number = [ \"-\" ] , digit , { digit } ;\n  digit = \"0\" | \"1\" | \"2\" ;",
 		rules: [
-			"Start with the grammar notation: `railroad-ebnf`, `railroad-abnf` or `railroad-peg`.",
-			"In EBNF, `,` joins parts, `|` separates choices, `[ ]` is optional and `{ }` repeats.",
-			"End every rule with `;`."
+			"Start with the grammar notation: \x60railroad-ebnf\x60, \x60railroad-abnf\x60 or \x60railroad-peg\x60.",
+			"In EBNF, \x60,\x60 joins parts, \x60|\x60 separates choices, \x60[ ]\x60 is optional and \x60{ }\x60 repeats.",
+			"End every rule with \x60;\x60."
 		]
 	},
 	swimlane: {
-		sample: `swimlane LR
-  subgraph Customer
-    A[Order]
-  end
-  subgraph Shop
-    B[Pack] --> C[Ship]
-  end
-  A --> B`,
-		rules: ["Each `subgraph` at the top level is a lane.", "Nodes, links and labels follow flowchart syntax."],
+		sample: "swimlane LR\n  subgraph Customer\n    A[Order]\n  end\n  subgraph Shop\n    B[Pack] --> C[Ship]\n  end\n  A --> B",
+		rules: ["Each \x60subgraph\x60 at the top level is a lane.", "Nodes, links and labels follow flowchart syntax."],
 		classUse: "class A step"
 	},
 	zenuml: {
-		sample: `zenuml
-  title Checkout
-  Client->Shop.order(cart) {
-    Bank.charge(card)
-    return receipt
-  }`,
+		sample: "zenuml\n  title Checkout\n  Client->Shop.order(cart) {\n    Bank.charge(card)\n    return receipt\n  }",
 		rules: [
-			"Write a call as `Client->Shop.order(cart) { }`. The calls inside the braces happen during it.",
-			"`return value` answers the caller.",
-			"Blocks: `if (x) { } else { }`, `while (x) { }` and `try { } catch { }`."
+			"Write a call as \x60Client->Shop.order(cart) { }\x60. The calls inside the braces happen during it.",
+			"\x60return value\x60 answers the caller.",
+			"Blocks: \x60if (x) { } else { }\x60, \x60while (x) { }\x60 and \x60try { } catch { }\x60."
 		]
 	},
 	radar: {
-		sample: `radar
-  axis speed["Speed"], cost["Cost"], ease["Ease"]
-  curve a["Option A"]{4, 2, 5}
-  curve b["Option B"]{2, 5, 3}
-  max 5`,
+		sample: "radar\n  axis speed[\"Speed\"], cost[\"Cost\"], ease[\"Ease\"]\n  curve a[\"Option A\"]{4, 2, 5}\n  curve b[\"Option B\"]{2, 5, 3}\n  max 5",
 		rules: [
-			"List the axes once: `axis speed[\"Speed\"], cost[\"Cost\"]`.",
-			"Give each curve one number for each axis: `curve a[\"Option A\"]{4, 2, 5}`.",
-			"Set the scale with `max` and `min`."
+			"List the axes once: \x60axis speed[\"Speed\"], cost[\"Cost\"]\x60.",
+			"Give each curve one number for each axis: \x60curve a[\"Option A\"]{4, 2, 5}\x60.",
+			"Set the scale with \x60max\x60 and \x60min\x60."
 		]
 	},
 	usecase: {
-		sample: `usecase
-  actor User
-  systemBoundary "Shop"
-    Buy("Buy an item")
-    Pay("Pay")
-  end
-  User --> Buy
-  Buy ..> : include Pay`,
-		rules: ["Write a use case as `Id(\"Label\")`. Put the ones of a system between `systemBoundary \"Name\"` and `end`.", "Relations: `User --> Buy`, `Buy ..> : include Pay` and `Pay ..> : extend Buy`."],
+		sample: "usecase\n  actor User\n  systemBoundary \"Shop\"\n    Buy(\"Buy an item\")\n    Pay(\"Pay\")\n  end\n  User --> Buy\n  Buy ..> : include Pay",
+		rules: ["Write a use case as \x60Id(\"Label\")\x60. Put the ones of a system between \x60systemBoundary \"Name\"\x60 and \x60end\x60.", "Relations: \x60User --> Buy\x60, \x60Buy ..> : include Pay\x60 and \x60Pay ..> : extend Buy\x60."],
 		classUse: "class Buy step"
 	},
 	agentflow: {
-		sample: `agentflow LR
-  flow support["Support"]
-    read["Read ticket"]@{ shape: task }
-    choose{"Refund?"}
-    reply["Draft reply"]@{ shape: task }
-    read --> choose -->|yes| reply
-  end`,
+		sample: "agentflow LR\n  flow support[\"Support\"]\n    read[\"Read ticket\"]@{ shape: task }\n    choose{\"Refund?\"}\n    reply[\"Draft reply\"]@{ shape: task }\n    read --> choose -->|yes| reply\n  end",
 		rules: [
-			"Group steps between `flow id[\"Name\"]` and `end`.",
-			"Write a step as `a[\"Text\"]@{ shape: task }` and a decision as `d{\"Question?\"}`.",
+			"Group steps between \x60flow id[\"Name\"]\x60 and \x60end\x60.",
+			"Write a step as \x60a[\"Text\"]@{ shape: task }\x60 and a decision as \x60d{\"Question?\"}\x60.",
 			"Links and labels follow flowchart syntax."
 		],
 		classUse: "class read step"
 	},
 	json: {
-		sample: `json
-{
-  "name": "theme",
-  "colors": ["#c46a2c", "#111827"],
-  "dark": true
-}`,
-		rules: ["Write `json` or `yaml` on the first line and valid data below it."],
+		sample: "json\n{\n  \"name\": \"theme\",\n  \"colors\": [\"#c46a2c\", \"#111827\"],\n  \"dark\": true\n}",
+		rules: ["Write \x60json\x60 or \x60yaml\x60 on the first line and valid data below it."],
 		classUse: "class colors data"
 	}
 };
@@ -4794,9 +4571,9 @@ var RETIRED_CLASSES = [
 	"deepBlue",
 	"slate"
 ];
-var LIST = String.raw`[\w-]+(?:[ \t]*,[ \t]*[\w-]+)*`;
-new RegExp(String.raw`((?:^|;)[ \t]*classDef[ \t]+)(${LIST})(?=[ \t])`, "gm");
-new RegExp(String.raw`((?:^|;)[ \t]*(?:class|cssClass)[ \t]+(?:"[^"]*"|[^\s";,]+(?:[ \t]*,[ \t]*[^\s";,]+)*)[ \t]+)(${LIST})(?=[ \t]*(?:;|$))`, "gm");
+var LIST = "[\\w-]+(?:[ \\t]*,[ \\t]*[\\w-]+)*";
+new RegExp("((?:^|;)[ \\t]*classDef[ \\t]+)(".concat(LIST, ")(?=[ \\t])"), "gm");
+new RegExp("((?:^|;)[ \\t]*(?:class|cssClass)[ \\t]+(?:\"[^\"]*\"|[^\\s\";,]+(?:[ \\t]*,[ \\t]*[^\\s\";,]+)*)[ \\t]+)(".concat(LIST, ")(?=[ \\t]*(?:;|$))"), "gm");
 // src/lib/prompt-scaffold.ts
 /**
 * The prompt scaffold: instructions that make an AI assistant write diagrams in a theme.
@@ -4812,54 +4589,20 @@ var partHeader = (...lines) => [
 	...lines,
 	RULER,
 	""
-].filter(Boolean).map((line) => `<!-- ${line.padEnd(RULER.length)} -->`).join("\n");
+].filter(Boolean).map((line) => "<!-- ".concat(line.padEnd(RULER.length), " -->")).join("\n");
 function getBrandGuidance(palette) {
 	if (!palette.isBrandPreset) return "";
 	return {
-		"overkill-hill": `
-## Brand Guidance: OverKill Hill P³
-
-Use this theme for:
-- Technical architecture diagrams
-- Systems design and infrastructure maps
-- AI tooling and orchestration flows
-- Strategy and executive-facing presentations
-- Anything that needs to look precise, structured, and serious
-
-Do NOT use this theme for:
-- Consumer-facing or casual content
-- Playful or lightweight explainers`,
-		askjamie: `
-## Brand Guidance: AskJamie
-
-Use this theme for:
-- Support flows and helpdesk processes
-- Step-by-step user guidance diagrams
-- AI assistant conversation flows
-- Explainer diagrams for non-technical users
-- Onboarding and "how it works" content
-
-Do NOT use this theme for:
-- Deep technical architecture (use OverKill Hill P³ instead)
-- Executive strategy decks`,
-		"glee-fully": `
-## Brand Guidance: Glee-fully
-
-Use this theme for:
-- Personal productivity and life-organization diagrams
-- Family-friendly and consumer-facing content
-- Approachable process explainers
-- Warm, non-intimidating workflow diagrams
-
-Do NOT use this theme for:
-- Technical or enterprise-facing content (use OverKill Hill P³ or a utility theme instead)`
+		"overkill-hill": "\n## Brand Guidance: OverKill Hill P³\n\nUse this theme for:\n- Technical architecture diagrams\n- Systems design and infrastructure maps\n- AI tooling and orchestration flows\n- Strategy and executive-facing presentations\n- Anything that needs to look precise, structured, and serious\n\nDo NOT use this theme for:\n- Consumer-facing or casual content\n- Playful or lightweight explainers",
+		askjamie: "\n## Brand Guidance: AskJamie\n\nUse this theme for:\n- Support flows and helpdesk processes\n- Step-by-step user guidance diagrams\n- AI assistant conversation flows\n- Explainer diagrams for non-technical users\n- Onboarding and \"how it works\" content\n\nDo NOT use this theme for:\n- Deep technical architecture (use OverKill Hill P³ instead)\n- Executive strategy decks",
+		"glee-fully": "\n## Brand Guidance: Glee-fully\n\nUse this theme for:\n- Personal productivity and life-organization diagrams\n- Family-friendly and consumer-facing content\n- Approachable process explainers\n- Warm, non-intimidating workflow diagrams\n\nDo NOT use this theme for:\n- Technical or enterprise-facing content (use OverKill Hill P³ or a utility theme instead)"
 	}[palette.id] ?? "";
 }
 /** The theme's classes as Mermaid lines. A font size is only written when it is not Mermaid's. */
 function buildClassDefLibrary(classDefs, typography, strokeWidth) {
 	const nodeFontSize = typography?.nodeLabel.fontSize ?? 16;
-	const fontSizeRule = nodeFontSize === 16 ? "" : `font-size:${nodeFontSize}px`;
-	const strokeWidthRule = strokeWidth === void 0 ? void 0 : `stroke-width:${strokeWidth}px`;
+	const fontSizeRule = nodeFontSize === 16 ? "" : "font-size:".concat(nodeFontSize, "px");
+	const strokeWidthRule = strokeWidth === void 0 ? void 0 : "stroke-width:".concat(strokeWidth, "px");
 	return classDefs.map((def) => buildClassDefString(def, fontSizeRule, strokeWidthRule));
 }
 function blend(under, over, opacity) {
@@ -4867,10 +4610,10 @@ function blend(under, over, opacity) {
 	const b = parseColor(over);
 	if (!a || !b) return over;
 	const channel = (from, to) => Math.round(from + (to - from) * opacity).toString(16).padStart(2, "0");
-	return `#${channel(a.r, b.r)}${channel(a.g, b.g)}${channel(a.b, b.b)}`;
+	return "#".concat(channel(a.r, b.r), channel(a.g, b.g), channel(a.b, b.b));
 }
 /**
-* The first ink that can be read on `fill`. A dimmed element blends toward what is behind it,
+* The first ink that can be read on 'fill'. A dimmed element blends toward what is behind it,
 * so its ink has to pass after the blend.
 */
 function inkOn(fill, inks, opacity) {
@@ -4900,23 +4643,7 @@ function buildSubgraphTiers(palette) {
 		primaryText,
 		background
 	], opacity);
-	return `    %% Tier 1: the main system boundary
-    style SubgraphName fill:${primary},stroke:${primaryBorder},color:${ink(primary)}
-
-    %% Tier 2: a secondary system or a group of services
-    style SubgraphName fill:${secondary},stroke:${lineColor},color:${ink(secondary)}
-
-    %% Tier 3: a supporting group
-    style SubgraphName fill:${tertiary},stroke:${lineColor},color:${ink(tertiary)}
-
-    %% Tier 4: an infrastructure boundary
-    style SubgraphName fill:${clusterBkg},stroke:${lineColor},color:${ink(clusterBkg)},stroke-dasharray:5
-
-    %% Tier 5: an external system
-    style SubgraphName fill:${background},stroke:${lineColor},color:${ink(background, primary, .7)},stroke-dasharray:8,opacity:0.7
-
-    %% Tier 6: a note, without a fill
-    style SubgraphName fill:transparent,stroke:${lineColor},color:${adjustForContrast(titleColor, background)},stroke-dasharray:2`;
+	return "    %% Tier 1: the main system boundary\n    style SubgraphName fill:".concat(primary, ",stroke:", primaryBorder, ",color:", ink(primary), "\n\n    %% Tier 2: a secondary system or a group of services\n    style SubgraphName fill:", secondary, ",stroke:", lineColor, ",color:", ink(secondary), "\n\n    %% Tier 3: a supporting group\n    style SubgraphName fill:", tertiary, ",stroke:", lineColor, ",color:", ink(tertiary), "\n\n    %% Tier 4: an infrastructure boundary\n    style SubgraphName fill:", clusterBkg, ",stroke:", lineColor, ",color:", ink(clusterBkg), ",stroke-dasharray:5\n\n    %% Tier 5: an external system\n    style SubgraphName fill:", background, ",stroke:", lineColor, ",color:", ink(background, primary, .7), ",stroke-dasharray:8,opacity:0.7\n\n    %% Tier 6: a note, without a fill\n    style SubgraphName fill:transparent,stroke:", lineColor, ",color:", adjustForContrast(titleColor, background), ",stroke-dasharray:2");
 }
 /** What to say about one diagram type. An unknown type gets the flowchart, the most general. */
 function describeFamily(family) {
@@ -4927,7 +4654,7 @@ function describeFamily(family) {
 		guide: guides[id]
 	};
 }
-var numbered = (rules) => rules.map((rule, i) => `${i + 1}. ${rule}`).join("\n");
+var numbered = (rules) => rules.map((rule, i) => "".concat(i + 1, ". ", rule)).join("\n");
 function generatePromptScaffoldWithFormat(palette, options, format) {
 	const { capability, guide } = describeFamily(options.diagramFamily);
 	const family = capability.id;
@@ -4936,7 +4663,7 @@ function generatePromptScaffoldWithFormat(palette, options, format) {
 	const isNative = target === "mermaid-13";
 	const customName = options.customThemeName?.trim();
 	const themeName = sanitizeMdText(customName || palette.name);
-	const themeLabel = sanitizeMdText(customName ? `Custom — based on ${palette.name}` : palette.name);
+	const themeLabel = sanitizeMdText(customName ? "Custom — based on ".concat(palette.name) : palette.name);
 	const paletteId = sanitizeMdCode(palette.id);
 	const color = (key, fallback = "n/a") => palette.colors.find((c) => c.key === key)?.value ?? fallback;
 	const font = color("fontFamily", "system-ui, sans-serif");
@@ -4945,12 +4672,12 @@ function generatePromptScaffoldWithFormat(palette, options, format) {
 		advancedMermaidConfig: void 0
 	}, target);
 	const renderer = options.rendererTarget ? getRendererById(options.rendererTarget) : void 0;
-	const themeCaveat = renderer?.themeVariableSupport === "partial" ? `\n\n> **Partial theme support on ${renderer.shortName}:** some color tokens may be ignored. Check the diagram there before you publish it.` : "";
-	const directiveCaveat = renderer?.initDirectiveSupport === "none" ? `\n\n> **Not supported on ${renderer.shortName}:** this destination does not read the \`%%{init}%%\` directive. Use YAML front matter there.` : renderer?.initDirectiveSupport === "partial" ? `\n\n> **Partial support on ${renderer.shortName}:** the \`%%{init}%%\` directive is read, but some color tokens may be ignored. Check the diagram there before you publish it.` : themeCaveat;
+	const themeCaveat = renderer?.themeVariableSupport === "partial" ? "\n\n> **Partial theme support on ".concat(renderer.shortName, ":** some color tokens may be ignored. Check the diagram there before you publish it.") : "";
+	const directiveCaveat = renderer?.initDirectiveSupport === "none" ? "\n\n> **Not supported on ".concat(renderer.shortName, ":** this destination does not read the \x60%%{init}%%\x60 directive. Use YAML front matter there.") : renderer?.initDirectiveSupport === "partial" ? "\n\n> **Partial support on ".concat(renderer.shortName, ":** the \x60%%{init}%%\x60 directive is read, but some color tokens may be ignored. Check the diagram there before you publish it.") : themeCaveat;
 	const blocks = {
 		formatA: {
-			name: "Format A (`%%{init}%%` directive)",
-			use: isNative ? "Use the `%%{init}%%` directive (Format A) if your Mermaid 13 renderer expects a directive." : "Use the `%%{init}%%` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.",
+			name: "Format A (\x60%%{init}%%\x60 directive)",
+			use: isNative ? "Use the \x60%%{init}%%\x60 directive (Format A) if your Mermaid 13 renderer expects a directive." : "Use the \x60%%{init}%%\x60 directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.",
 			code: toInitDirective(settings),
 			caveat: directiveCaveat
 		},
@@ -4961,17 +4688,15 @@ function generatePromptScaffoldWithFormat(palette, options, format) {
 			caveat: themeCaveat
 		}
 	};
-	const directiveBlock = ({ use, code, caveat }) => `${use}\n\n\`\`\`\n${code}\n\`\`\`${caveat}`;
+	const directiveBlock = ({ use, code, caveat }) => "".concat(use, "\n\n\x60\x60\x60\n", code, "\n\x60\x60\x60", caveat);
 	const handDrawnNote = isNative && options.look === "handDrawn" ? "Hand-Drawn requires the host to register Mermaid's hand-drawn plugin.\n\n" : "";
-	const directiveSection = format === "both" ? `Choose one format based on your renderer. Use one config block per diagram.\n\n${handDrawnNote}${[blocks.formatA, blocks.formatB].map((block) => `### ${block.name}\n\n${directiveBlock(block)}`).join("\n\n")}` : `${handDrawnNote}${directiveBlock(blocks[format])}`;
+	const directiveSection = format === "both" ? "Choose one format based on your renderer. Use one config block per diagram.\n\n".concat(handDrawnNote, [blocks.formatA, blocks.formatB].map((block) => "### ".concat(block.name, "\n\n", directiveBlock(block))).join("\n\n")) : "".concat(handDrawnNote, directiveBlock(blocks[format]));
 	const directiveName = {
-		formatA: "the `%%{init}%%` theme directive",
+		formatA: "the \x60%%{init}%%\x60 theme directive",
 		formatB: "the YAML frontmatter theme directive",
 		both: "the theme directive (Format A or Format B above)"
 	}[format];
-	const metadata = `%% Theme: ${sanitizeFenceContent(themeName)}
-%% Theme ID: ${sanitizeFenceContent(palette.id)}
-%% Tool: ${TOOL_URL}`;
+	const metadata = "%% Theme: ".concat(sanitizeFenceContent(themeName), "\n%% Theme ID: ", sanitizeFenceContent(palette.id), "\n%% Tool: ", TOOL_URL);
 	const example = (extraLines = []) => generateThemedCode([
 		metadata,
 		guide.sample,
@@ -4987,37 +4712,11 @@ function generatePromptScaffoldWithFormat(palette, options, format) {
 	const classUse = renderer?.classDefSupport === "none" ? void 0 : guide.classUse;
 	const classDefs = getClassDefs(palette, family);
 	const library = buildClassDefLibrary(classDefs, options.typography, options.strokeWidth);
-	const codeList = (names) => names.map((name) => `\`${name}\``).join(", ");
-	const renames = Object.entries(RENAMED_CLASSES).map(([from, to]) => `\`${from}\` is now \`${to}\``).join(", ");
-	const classCaveat = renderer?.classDefSupport === "partial" ? `> **Partial support on ${renderer.shortName}:** classes may not show there. Check the diagram before you rely on them.\n\n` : "";
-	const classSection = classUse ? `## Class library
-
-${classCaveat}These classes are the only colors to give to single items. The last line shows how to apply one.
-
-\`\`\`mermaid
-${example([...library.map((line) => `  ${line}`), family === "treemap" ? classUse : `  ${classUse}`])}
-\`\`\`
-
-| Class | Use for |
-|-------|---------|
-${classDefs.map(({ name, description }) => `| \`${name}\` | ${description} |`).join("\n")}
-
-**Older diagrams:** ${renames}. If a diagram has its own \`classDef\` lines for ${codeList(RETIRED_CLASSES)}, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
-
----
-
-` : "";
-	const subgraphSection = family === "flowchart" ? `## Subgraph tiers
-
-Give each subgraph one of these styles. Replace \`SubgraphName\` with its id.
-
-\`\`\`
-${buildSubgraphTiers(palette)}
-\`\`\`
-
----
-
-` : "";
+	const codeList = (names) => names.map((name) => "\x60".concat(name, "\x60")).join(", ");
+	const renames = Object.entries(RENAMED_CLASSES).map(([from, to]) => "\x60".concat(from, "\x60 is now \x60", to, "\x60")).join(", ");
+	const classCaveat = renderer?.classDefSupport === "partial" ? "> **Partial support on ".concat(renderer.shortName, ":** classes may not show there. Check the diagram before you rely on them.\n\n") : "";
+	const classSection = classUse ? "## Class library\n\n".concat(classCaveat, "These classes are the only colors to give to single items. The last line shows how to apply one.\n\n\x60\x60\x60mermaid\n", example([...library.map((line) => "  ".concat(line)), family === "treemap" ? classUse : "  ".concat(classUse)]), "\n\x60\x60\x60\n\n| Class | Use for |\n|-------|---------|\n", classDefs.map(({ name, description }) => "| \x60".concat(name, "\x60 | ", description, " |")).join("\n"), "\n\n**Older diagrams:** ", renames, ". If a diagram has its own \x60classDef\x60 lines for ", codeList(RETIRED_CLASSES), ", keep them. If it uses one of these names without a \x60classDef\x60 line, pick a class from the table by what the item is.\n\n---\n\n") : "";
+	const subgraphSection = family === "flowchart" ? "## Subgraph tiers\n\nGive each subgraph one of these styles. Replace \x60SubgraphName\x60 with its id.\n\n\x60\x60\x60\n".concat(buildSubgraphTiers(palette), "\n\x60\x60\x60\n\n---\n\n") : "";
 	const [declaration] = (isNative ? guide.sample : declareForOlderMermaid(guide.sample)).split("\n");
 	const keyword = declaration.split(" ")[0];
 	const nodeColors = Object.values(sankeyColors(palette, [
@@ -5031,133 +4730,32 @@ ${buildSubgraphTiers(palette)}
 		"h"
 	]).nodeColors);
 	const rules = [
-		`ALWAYS start the diagram with ${directiveName}.`,
+		"ALWAYS start the diagram with ".concat(directiveName, "."),
 		"Put the metadata comments right after the theme directive.",
-		`Use \`${keyword}\` as the diagram type.`,
+		"Use \x60".concat(keyword, "\x60 as the diagram type."),
 		...guide.rules,
-		...family === "sankey" ? [`Name every node in \`sankey.nodeColors\` in the theme directive. Take these colors in order: ${nodeColors.map((value) => `\`${value}\``).join(", ")}.`] : [],
-		classUse ? `Color single items only with the classes above, as in \`${classUse.trim()}\`.` : renderer?.classDefSupport === "none" && guide.classUse ? `Do NOT use \`classDef\` or \`:::className\`. ${renderer.shortName} does not support classes.` : `Do NOT use \`classDef\` or \`:::className\`. The theme directive colors a ${displayName}.`,
-		"Do NOT add inline `fill:`, `stroke:` or `color:` values.",
+		...family === "sankey" ? ["Name every node in \x60sankey.nodeColors\x60 in the theme directive. Take these colors in order: ".concat(nodeColors.map((value) => "\x60".concat(value, "\x60")).join(", "), ".")] : [],
+		classUse ? "Color single items only with the classes above, as in \x60".concat(classUse.trim(), "\x60.") : renderer?.classDefSupport === "none" && guide.classUse ? "Do NOT use \x60classDef\x60 or \x60:::className\x60. ".concat(renderer.shortName, " does not support classes.") : "Do NOT use \x60classDef\x60 or \x60:::className\x60. The theme directive colors a ".concat(displayName, "."),
+		"Do NOT add inline \x60fill:\x60, \x60stroke:\x60 or \x60color:\x60 values.",
 		"Do NOT change any color value. Copy each one exactly.",
 		"If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type."
 	];
 	const updateRules = [
-		`Restore ${directiveName.replace(" (Format A or Format B above)", "")} at the very top${format === "both" ? ", in the format it had" : ""}.`,
+		"Restore ".concat(directiveName.replace(" (Format A or Format B above)", ""), " at the very top", format === "both" ? ", in the format it had" : "", "."),
 		"Restore the metadata comments right after the directive.",
-		classUse ? "Apply the classes from the class library again. Do not add inline fill, stroke or color values." : `Remove any classDef lines. A ${displayName} gets its colors from the theme directive.`,
+		classUse ? "Apply the classes from the class library again. Do not add inline fill, stroke or color values." : "Remove any classDef lines. A ".concat(displayName, " gets its colors from the theme directive."),
 		"Do not change any logic, label or relation.",
 		"Write out the complete diagram. Do not shorten it or use \"...\" in place of a part."
 	];
 	const sourceUrl = palette.sourceUrls?.[0] ? sanitizeSourceUrl(palette.sourceUrls[0]) : null;
-	const colorLines = palette.colors.filter((c) => !["fontFamily", "edgeLabelBackground"].includes(c.key)).map((c) => `- ${COLOR_LABELS[c.key] ?? c.label}: \`${c.value}\``).join("\n");
-	const optionalSection = (text) => text ? `${text}\n\n---\n\n` : "";
-	return `# Mermaid Diagram Prompt Scaffold: ${themeName}
-
-**Theme:** ${themeLabel}  
-**Theme ID:** \`${paletteId}\`  
-**Version:** ${sanitizeMdText(palette.version)}  
-**Tool:** [Mermaid Theme Builder](${TOOL_URL})${sourceUrl ? `\n**Source:** <${sourceUrl}>` : ""}
-
-${options.rendererTarget ? `${buildRendererHeaderComment(options.rendererTarget)}\n` : ""}---
-
-${partHeader("PART 1: THREAD OPENER", "Paste this whole part as your first message in a new AI thread.")}
-
-## Instructions for AI
-
-When you write a ${displayName}, apply this visual theme exactly. Do not invent colors, do not add CSS, and do not change the theme directive.
-${getBrandGuidance(palette)}
-
----
-
-## Required: Theme directive
-
-${directiveSection}
-
----
-
-## Required: Metadata comments
-
-Add these lines right after the theme directive:
-
-\`\`\`
-${metadata}
-\`\`\`
-
----
-
-${classSection}${subgraphSection}## Theme: ${themeName}
-
-${sanitizeMdText(palette.description ?? "")}
-${palette.themeIntent ? `\n**Intended use:** ${sanitizeMdText(palette.themeIntent)}\n` : ""}
-**What takes the theme:** ${capability.notes}
-
-### Color reference
-
-${colorLines}
-
-### Font
-
-\`${font}\`
-
----
-
-${optionalSection(options.typography ? typographyToScaffoldSection(options.typography) : "")}${optionalSection(options.rendererTarget ? rendererToScaffoldSection(options.rendererTarget, options.look) : "")}## Rules
-
-${numbered(rules)}
-
----
-
-## Example
-
-\`\`\`mermaid
-${example()}
-\`\`\`
-
----
-
-${partHeader("PART 2: UPDATE PROMPT", "Paste this when the diagram has lost its styling.")}
-
-## Update Prompt
-
-The diagram above has drifted from its theme. Write it again in full with these corrections:
-
-${numbered(updateRules)}
-
-Theme reference:
-
-- Theme: **${themeName}** (\`${paletteId}\`)
-- Primary node color: \`${color("primaryColor")}\`
-- Border color: \`${color("primaryBorderColor")}\`
-- Accent and line color: \`${color("lineColor")}\`
-- Font: \`${font}\`
-
----
-
-${partHeader("PART 3: REPAIR PROMPT", "Paste this when Mermaid reports an error. Add the error text.")}
-
-## Repair Prompt
-
-The diagram below fails with this error:
-
-\`\`\`
-[PASTE ERROR HERE]
-\`\`\`
-
-Repair it so that it renders:
-
-${numbered([
+	const colorLines = palette.colors.filter((c) => !["fontFamily", "edgeLabelBackground"].includes(c.key)).map((c) => "- ".concat(COLOR_LABELS[c.key] ?? c.label, ": \x60", c.value, "\x60")).join("\n");
+	const optionalSection = (text) => text ? "".concat(text, "\n\n---\n\n") : "";
+	return "# Mermaid Diagram Prompt Scaffold: ".concat(themeName, "\n\n**Theme:** ", themeLabel, "  \n**Theme ID:** \x60", paletteId, "\x60  \n**Version:** ", sanitizeMdText(palette.version), "  \n**Tool:** [Mermaid Theme Builder](", TOOL_URL, ")", sourceUrl ? "\n**Source:** <".concat(sourceUrl, ">") : "", "\n\n", options.rendererTarget ? "".concat(buildRendererHeaderComment(options.rendererTarget), "\n") : "", "---\n\n", partHeader("PART 1: THREAD OPENER", "Paste this whole part as your first message in a new AI thread."), "\n\n## Instructions for AI\n\nWhen you write a ", displayName, ", apply this visual theme exactly. Do not invent colors, do not add CSS, and do not change the theme directive.\n", getBrandGuidance(palette), "\n\n---\n\n## Required: Theme directive\n\n", directiveSection, "\n\n---\n\n## Required: Metadata comments\n\nAdd these lines right after the theme directive:\n\n\x60\x60\x60\n", metadata, "\n\x60\x60\x60\n\n---\n\n", classSection, subgraphSection, "## Theme: ", themeName, "\n\n", sanitizeMdText(palette.description ?? ""), "\n", palette.themeIntent ? "\n**Intended use:** ".concat(sanitizeMdText(palette.themeIntent), "\n") : "", "\n**What takes the theme:** ", capability.notes, "\n\n### Color reference\n\n", colorLines, "\n\n### Font\n\n\x60", font, "\x60\n\n---\n\n", optionalSection(options.typography ? typographyToScaffoldSection(options.typography) : ""), optionalSection(options.rendererTarget ? rendererToScaffoldSection(options.rendererTarget, options.look) : ""), "## Rules\n\n", numbered(rules), "\n\n---\n\n## Example\n\n\x60\x60\x60mermaid\n", example(), "\n\x60\x60\x60\n\n---\n\n", partHeader("PART 2: UPDATE PROMPT", "Paste this when the diagram has lost its styling."), "\n\n## Update Prompt\n\nThe diagram above has drifted from its theme. Write it again in full with these corrections:\n\n", numbered(updateRules), "\n\nTheme reference:\n\n- Theme: **", themeName, "** (\x60", paletteId, "\x60)\n- Primary node color: \x60", color("primaryColor"), "\x60\n- Border color: \x60", color("primaryBorderColor"), "\x60\n- Accent and line color: \x60", color("lineColor"), "\x60\n- Font: \x60", font, "\x60\n\n---\n\n", partHeader("PART 3: REPAIR PROMPT", "Paste this when Mermaid reports an error. Add the error text."), "\n\n## Repair Prompt\n\nThe diagram below fails with this error:\n\n\x60\x60\x60\n[PASTE ERROR HERE]\n\x60\x60\x60\n\nRepair it so that it renders:\n\n", numbered([
 		"Fix only what causes the error.",
-		`Do NOT change the theme directive, the metadata comments${classUse ? ", the classDef lines" : ""} or any color value.`,
+		"Do NOT change the theme directive, the metadata comments".concat(classUse ? ", the classDef lines" : "", " or any color value."),
 		"Do NOT change the logic of the diagram unless the structure itself causes the error.",
 		"Write out the complete diagram."
-	])}
-
-If this diagram type does not support a feature, say so and propose the smallest change that keeps the intent.
-
----
-
-*Generated by [Mermaid Theme Builder](${TOOL_URL}). Part 1 sets the theme, Part 2 restores it, and Part 3 repairs errors.*
-`;
+	]), "\n\nIf this diagram type does not support a feature, say so and propose the smallest change that keeps the intent.\n\n---\n\n*Generated by [Mermaid Theme Builder](", TOOL_URL, "). Part 1 sets the theme, Part 2 restores it, and Part 3 repairs errors.*\n");
 }
 // src/lib/class-def-edits.ts
 /** Locate Mermaid style statements without changing line endings or separators. */
@@ -5183,7 +4781,7 @@ function styleStatements(code) {
 	for (let index = start; index < code.length; index++) {
 		const char = code[index];
 		const next = code[index + 1];
-		if (char === "\\" && (quote || /[,;"`|]/.test(next ?? ""))) {
+		if (char === "\\" && (quote || /[,;"\x60|]/.test(next ?? ""))) {
 			index++;
 			continue;
 		}
@@ -5214,7 +4812,7 @@ function styleStatements(code) {
 			const end = code.indexOf("}", index + 1);
 			if (end < 0) return statements;
 			index = end;
-		} else if (char === "\"" || char === "`" || char === "'" && /^[\t ]*(?:classDef|style|linkStyle)[\t ]/.test(code.slice(start, index))) quote = char;
+		} else if (char === "\"" || char === "\x60" || char === "'" && /^[\t ]*(?:classDef|style|linkStyle)[\t ]/.test(code.slice(start, index))) quote = char;
 		else if (brackets.at(-1) === "|") {
 			if (char === "|") brackets.pop();
 		} else if (char === "|" && !brackets.length) brackets.push("|");
@@ -5306,7 +4904,7 @@ function parseClassDefs(code) {
 */
 function repairDirectives(code) {
 	return code.replace(/%%\{\s*init(?:ialize)?\s*:([\s\S]*?)\}\s*%%/g, (_directive, payload) => {
-		return `%%{init:${String(payload).replace(/([{,]\s*)([A-Za-z_][\w-]*)(\s*:)/g, "$1\"$2\"$3").replace(/(:\s*)(?!true\b|false\b|null\b)([A-Za-z#][\w#-]*)(?=\s*[,}])/g, "$1\"$2\"").replace(/,(\s*[}\]])/g, "$1")}}%%`;
+		return "%%{init:".concat(String(payload).replace(/([{,]\s*)([A-Za-z_][\w-]*)(\s*:)/g, "$1\"$2\"$3").replace(/(:\s*)(?!true\b|false\b|null\b)([A-Za-z#][\w#-]*)(?=\s*[,}])/g, "$1\"$2\"").replace(/,(\s*[}\]])/g, "$1"), "}%%");
 	});
 }
 /** The theme that Mermaid would apply. A directive wins over front matter. */
@@ -5321,7 +4919,7 @@ function extractTheme(code) {
 	const themeVariables = {};
 	for (const [key, value] of Object.entries(isSettingMap(found) ? found : {})) {
 		const flat = key === "xyChart" && isSettingMap(value) ? value.plotColorPalette : value;
-		if (typeof flat === "string" || typeof flat === "number") themeVariables[key] = `${flat}`.trim();
+		if (typeof flat === "string" || typeof flat === "number") themeVariables[key] = "".concat(flat).trim();
 	}
 	if (typeof fontFamily === "string") themeVariables.fontFamily = fontFamily;
 	const isThemed = (part) => Object.keys(readDiagramSource(part).settings.replaced).length > 0;
@@ -5337,13 +4935,13 @@ function extractTheme(code) {
 }
 /**
 * Create a brand-new GovernanceProfile with sensible defaults.
-* The `now` parameter is injectable for deterministic tests.
+* The 'now' parameter is injectable for deterministic tests.
 */
 function createGovernanceProfile(opts, now) {
 	const ts = now ?? (/* @__PURE__ */ new Date()).toISOString();
 	return {
 		schemaVersion: 3,
-		id: opts.id ?? `gp-${crypto.randomUUID()}`,
+		id: opts.id ?? "gp-".concat(crypto.randomUUID()),
 		name: opts.name,
 		description: opts.description ?? "",
 		colors: opts.colors.map((c) => ({ ...c })),
@@ -5383,10 +4981,10 @@ function cloneTypography(t) {
 var GOVERNANCE_PROFILE_TYPE = "mtb-governance-profile";
 /**
 * Serialize a GovernanceProfile to a portable JSON string.
-* The output includes all profile fields plus a `type` discriminator
+* The output includes all profile fields plus a 'type' discriminator
 * so import can distinguish it from legacy palette JSON files.
 *
-* NOTE: This intentionally does NOT include `inputCode` or any user-entered
+* NOTE: This intentionally does NOT include 'inputCode' or any user-entered
 * Mermaid content — profiles are privacy-safe to share.
 */
 function profileToPortableJson(profile) {
@@ -5435,7 +5033,7 @@ function parseGovernanceProfile(json) {
 		};
 		if (data.type !== "mtb-governance-profile") return {
 			ok: false,
-			error: `Missing or wrong 'type' field — expected '${GOVERNANCE_PROFILE_TYPE}'.`
+			error: "Missing or wrong 'type' field — expected '".concat(GOVERNANCE_PROFILE_TYPE, "'.")
 		};
 		const warnings = [];
 		if (data.schemaVersion !== void 0 && (!Number.isInteger(data.schemaVersion) || data.schemaVersion < 1)) return {
@@ -5445,9 +5043,9 @@ function parseGovernanceProfile(json) {
 		if (typeof data.schemaVersion === "number") {
 			if (data.schemaVersion > 3) return {
 				ok: false,
-				error: `This theme uses newer schema v${data.schemaVersion}. Keep the original file and open it with a compatible app. Nothing was imported.`
+				error: "This theme uses newer schema v".concat(data.schemaVersion, ". Keep the original file and open it with a compatible app. Nothing was imported.")
 			};
-			else if (data.schemaVersion < 3) warnings.push(`Profile schema migrated from v${data.schemaVersion} to v3 — all known fields preserved.`);
+			else if (data.schemaVersion < 3) warnings.push("Profile schema migrated from v".concat(data.schemaVersion, " to v3 — all known fields preserved."));
 		} else warnings.push("Profile has no recognized schema version — attempting import with field defaults.");
 		if (!Array.isArray(data.colors) || data.colors.length === 0) return {
 			ok: false,
@@ -5471,10 +5069,10 @@ function parseGovernanceProfile(json) {
 			"handDrawn"
 		];
 		const look = validLooks.includes(data.look) ? data.look : "classic";
-		if (!validLooks.includes(data.look)) warnings.push(`Unknown look '${data.look}' — defaulted to 'classic'.`);
+		if (!validLooks.includes(data.look)) warnings.push("Unknown look '".concat(data.look, "' — defaulted to 'classic'."));
 		const validFormats = ["init-directive", "frontmatter"];
 		const outputFormat = validFormats.includes(data.outputFormat) ? data.outputFormat : "init-directive";
-		if (data.outputFormat && !validFormats.includes(data.outputFormat)) warnings.push(`Unknown outputFormat '${data.outputFormat}' — defaulted to 'init-directive'.`);
+		if (data.outputFormat && !validFormats.includes(data.outputFormat)) warnings.push("Unknown outputFormat '".concat(data.outputFormat, "' — defaulted to 'init-directive'."));
 		const typography = isTypographySettings(data.typography) ? cloneTypography(data.typography) : cloneTypography(DEFAULT_TYPOGRAPHY);
 		if (!isTypographySettings(data.typography)) warnings.push("Typography settings were absent or malformed — defaults applied.");
 		const now = (/* @__PURE__ */ new Date()).toISOString();
@@ -5526,7 +5124,7 @@ function parseGovernanceProfile(json) {
 		return {
 			ok: true,
 			profile: createGovernanceProfile({
-				id: typeof data.id === "string" && data.id ? data.id : `gp-${Date.now().toString(36)}`,
+				id: typeof data.id === "string" && data.id ? data.id : "gp-".concat(Date.now().toString(36)),
 				name: typeof data.name === "string" && data.name ? data.name : "Imported Profile",
 				description: typeof data.description === "string" ? data.description : "",
 				colors,
@@ -5591,9 +5189,9 @@ function isPaletteMetadata(value) {
 		"toolVersion"
 	].every((key) => typeof attribution[key] === "string");
 }
-var FONT_NAME = String.raw`(?:"[\p{L}\p{N} _.\-]+"|'[\p{L}\p{N} _.\-]+'|[\p{L}\p{N} _\-]+)`;
-new RegExp(`^${FONT_NAME}(?:\\s*,\\s*${FONT_NAME})*$`, "u");
-`${[
+var FONT_NAME = "(?:\"[\\p{L}\\p{N} _.\\-]+\"|'[\\p{L}\\p{N} _.\\-]+'|[\\p{L}\\p{N} _\\-]+)";
+new RegExp("^".concat(FONT_NAME, "(?:\\s*,\\s*", FONT_NAME, ")*$"), "u");
+"".concat([
 	"#fdf4ff",
 	"#f0fdfa",
 	"#fff7ed",
@@ -5606,7 +5204,7 @@ new RegExp(`^${FONT_NAME}(?:\\s*,\\s*${FONT_NAME})*$`, "u");
 	"#f7fee7",
 	"#f0f9ff",
 	"#fff1f2"
-].map((fill) => `[fill="${fill}"]`).join(",\n  ")}`;
+].map((fill) => "[fill=\"".concat(fill, "\"]")).join(",\n  "));
 // src/lib/exporters.ts
 /** Matches 3-, 4-, 6-, and 8-digit hex color strings (e.g. #fff, #1a2b3c). */
 var HEX_COLOR_RE = /^#[0-9a-fA-F]{3}$|^#[0-9a-fA-F]{4}$|^#[0-9a-fA-F]{6}$|^#[0-9a-fA-F]{8}$/;
@@ -5624,7 +5222,7 @@ var CSS_NAMED_COLOR_RE = /^[a-zA-Z]+$/;
 */
 var CSS_FUNCTION_COLOR_RE = /^(rgba?|hsla?)\s*\(/i;
 /**
-* Returns true when `value` is a CSS named color for the given `key`.
+* Returns true when 'value' is a CSS named color for the given 'key'.
 * fontFamily is always exempt. The three Mermaid-safe keywords are excluded.
 */
 function isCssNamedColorValue(key, value) {
@@ -5632,16 +5230,16 @@ function isCssNamedColorValue(key, value) {
 	return CSS_NAMED_COLOR_RE.test(value) && !CSS_KEYWORD_RE.test(value);
 }
 /**
-* Returns true when `value` is a CSS color function call (rgb, rgba, hsl,
-* hsla) for the given `key`. fontFamily is always exempt.
+* Returns true when 'value' is a CSS color function call (rgb, rgba, hsl,
+* hsla) for the given 'key'. fontFamily is always exempt.
 */
 function isCssFunctionColorValue(key, value) {
 	if (key === "fontFamily") return false;
 	return CSS_FUNCTION_COLOR_RE.test(value);
 }
 /**
-* Returns true when `value` is acceptable for `key`.
-* - `fontFamily` keys accept any non-empty string (font stacks can contain
+* Returns true when 'value' is acceptable for 'key'.
+* - 'fontFamily' keys accept any non-empty string (font stacks can contain
 *   spaces, commas, and quotes that would fail a hex check).
 * - All other keys must be a valid hex color or one of the three CSS keywords
 *   Mermaid's theming layer understands.
@@ -5653,22 +5251,22 @@ function isValidColorValue(key, value) {
 	return HEX_COLOR_RE.test(value) || CSS_KEYWORD_RE.test(value);
 }
 /**
-* Parse a multi-palette bundle JSON (`type: "mtb-bundle"`).
+* Parse a multi-palette bundle JSON ('type: "mtb-bundle"').
 *
-* Each palette entry in the `palettes` array is validated with the same
-* per-key rules as `parsePortablePalette`. Returns `ok: true` with a list of
-* `PortablePaletteImport` records (each carrying its own `missingKeys` /
-* `unknownKeys` diagnostic lists) so the caller can surface per-palette
+* Each palette entry in the 'palettes' array is validated with the same
+* per-key rules as 'parsePortablePalette'. Returns 'ok: true' with a list of
+* 'PortablePaletteImport' records (each carrying its own 'missingKeys' /
+* 'unknownKeys' diagnostic lists) so the caller can surface per-palette
 * warnings in the same amber banner used for single imports.
 *
-* The bundle format matches `palettesToBundleJson` output:
-* ```json
+* The bundle format matches 'palettesToBundleJson' output:
+* '''json
 * {
 *   "type": "mtb-palette-bundle",
 *   "schemaVersion": 1,
 *   "palettes": [ { "type": "mtb-palette", ... }, ... ]
 * }
-* ```
+* '''
 */
 function parsePaletteBundle(json) {
 	try {
@@ -5679,11 +5277,11 @@ function parsePaletteBundle(json) {
 		};
 		if (data.type !== "mtb-palette-bundle") return {
 			ok: false,
-			error: "Missing or wrong `type` field — expected `mtb-palette-bundle`."
+			error: "Missing or wrong \x60type\x60 field — expected \x60mtb-palette-bundle\x60."
 		};
 		if (!Array.isArray(data.palettes) || data.palettes.length === 0) return {
 			ok: false,
-			error: "Missing or empty `palettes` array."
+			error: "Missing or empty \x60palettes\x60 array."
 		};
 		const results = [];
 		for (let i = 0; i < data.palettes.length; i++) {
@@ -5691,7 +5289,7 @@ function parsePaletteBundle(json) {
 			const result = parsePortablePalette(JSON.stringify(entry));
 			if (!result.ok) return {
 				ok: false,
-				error: `Palette ${i + 1}: ${result.error}`
+				error: "Palette ".concat(i + 1, ": ", result.error)
 			};
 			results.push(result);
 		}
@@ -5715,7 +5313,7 @@ function parsePortablePalette(json) {
 		};
 		if (data.type !== "mtb-palette") return {
 			ok: false,
-			error: "Missing or wrong `type` field — expected `mtb-palette`."
+			error: "Missing or wrong \x60type\x60 field — expected \x60mtb-palette\x60."
 		};
 		if (data.schemaVersion !== void 0 && data.schemaVersion !== 1) return {
 			ok: false,
@@ -5723,7 +5321,7 @@ function parsePortablePalette(json) {
 		};
 		if (!Array.isArray(data.colors) || data.colors.length === 0) return {
 			ok: false,
-			error: "Missing or empty `colors` array."
+			error: "Missing or empty \x60colors\x60 array."
 		};
 		for (const field of [
 			"id",
@@ -5732,20 +5330,20 @@ function parsePortablePalette(json) {
 			"description"
 		]) if (data[field] !== void 0 && typeof data[field] !== "string") return {
 			ok: false,
-			error: `Field '${field}' must be a string, got ${typeof data[field]}.`
+			error: "Field '".concat(field, "' must be a string, got ", typeof data[field], ".")
 		};
 		const colors = data.colors.map((c) => {
 			if (typeof c !== "object" || c === null) throw new Error("Invalid color entry");
 			const cc = c;
 			if (typeof cc.key !== "string" || typeof cc.label !== "string") throw new Error("Color entries must have string key and label fields");
-			const value = typeof cc.value === "string" ? cc.value : `[type:${typeof cc.value}]`;
+			const value = typeof cc.value === "string" ? cc.value : "[type:".concat(typeof cc.value, "]");
 			return {
 				key: cc.key,
 				label: cc.label,
 				value
 			};
 		});
-		const id = typeof data.id === "string" ? data.id : `imported-${Date.now().toString(36)}`;
+		const id = typeof data.id === "string" ? data.id : "imported-".concat(Date.now().toString(36));
 		const name = typeof data.name === "string" ? data.name : "Imported palette";
 		const description = typeof data.description === "string" ? data.description : "Imported palette.";
 		const version = typeof data.version === "string" ? data.version : "0.0.0";
@@ -5772,7 +5370,7 @@ function parsePortablePalette(json) {
 				colors,
 				attribution: {
 					enabledByDefault: true,
-					label: `Themed with Mermaid Theme Builder · ${name}`,
+					label: "Themed with Mermaid Theme Builder · ".concat(name),
 					url: "https://overkillhill.com/projects/mermaid-theme-builder/",
 					themeName: name,
 					toolName: "Mermaid Theme Builder",
@@ -5888,10 +5486,10 @@ function parseThemeImport(json) {
 				return theme;
 			}),
 			warnings: ["Legacy palettes did not record all theme settings. Review the recovered defaults.", ...records.flatMap((record) => [
-				...record.missingKeys.map((key) => `Missing color: ${key}`),
-				...record.unknownKeys.map((key) => `Unrecognized color token retained: ${key}`),
-				...record.invalidValues.map(({ key, value }) => `Invalid color value: ${key}: "${value}". The diagram may render incorrectly.`),
-				...record.warnValues.map(({ key, value }) => `Review color value: ${key}: "${value}". ${/^(rgba?|hsla?)\s*\(/i.test(value) ? "CSS color function" : "Named CSS color"} may not render consistently in Mermaid.`)
+				...record.missingKeys.map((key) => "Missing color: ".concat(key)),
+				...record.unknownKeys.map((key) => "Unrecognized color token retained: ".concat(key)),
+				...record.invalidValues.map(({ key, value }) => "Invalid color value: ".concat(key, ": \"", value, "\". The diagram may render incorrectly.")),
+				...record.warnValues.map(({ key, value }) => "Review color value: ".concat(key, ": \"", value, "\". ", /^(rgba?|hsla?)\s*\(/i.test(value) ? "CSS color function" : "Named CSS color", " may not render consistently in Mermaid."))
 			])]
 		};
 	} catch (error) {

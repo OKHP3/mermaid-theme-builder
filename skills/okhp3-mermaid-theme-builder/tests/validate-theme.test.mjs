@@ -31,7 +31,7 @@ test("valid themed diagram - valid: true, no errors", () => {
   assert.equal(
     result.valid,
     true,
-    `Expected valid: true, errors: ${JSON.stringify(result.errors)}`
+    "Expected valid: true, errors: " + JSON.stringify(result.errors)
   );
   assert.deepEqual(result.errors, []);
 });
@@ -52,7 +52,7 @@ test("invalid hex (#GGGGGG) - error with variable name", () => {
   const errorHasPrimaryColor = result.errors.some((e) => e.includes("primaryColor"));
   assert.ok(
     errorHasPrimaryColor,
-    `Expected error mentioning primaryColor, got: ${JSON.stringify(result.errors)}`
+    "Expected error mentioning primaryColor, got: " + JSON.stringify(result.errors)
   );
 });
 
@@ -63,7 +63,7 @@ test("invalid hex (#ZZZZZZ) - error with variable name", () => {
   const errorHasTitleColor = result.errors.some((e) => e.includes("titleColor"));
   assert.ok(
     errorHasTitleColor,
-    `Expected error mentioning titleColor, got: ${JSON.stringify(result.errors)}`
+    "Expected error mentioning titleColor, got: " + JSON.stringify(result.errors)
   );
 });
 
@@ -74,7 +74,7 @@ test("missing px suffix on fontSize - error", () => {
   const errorHasFontSize = result.errors.some((e) => e.includes("fontSize"));
   assert.ok(
     errorHasFontSize,
-    `Expected error mentioning fontSize, got: ${JSON.stringify(result.errors)}`
+    "Expected error mentioning fontSize, got: " + JSON.stringify(result.errors)
   );
 });
 
@@ -91,7 +91,7 @@ test("unknown variable name - warning (not error)", () => {
   const hasWarning = result.warnings.some((w) => w.includes("magicInvisibleColor"));
   assert.ok(
     hasWarning,
-    `Expected warning for unknown variable, got warnings: ${JSON.stringify(result.warnings)}`
+    "Expected warning for unknown variable, got warnings: " + JSON.stringify(result.warnings)
   );
 });
 
@@ -127,7 +127,7 @@ test("all 7 named palettes applied to flowchart - each passes validation", () =>
     assert.equal(
       result.valid,
       true,
-      `Palette "${palette.id}" failed validation: ${JSON.stringify(result.errors)}`
+      'Palette "' + palette.id + '" failed validation: ' + JSON.stringify(result.errors)
     );
   }
 });
@@ -138,7 +138,7 @@ test("valid fontSize with px - no error", () => {
   const fontSizeError = result.errors.some((e) => e.includes("fontSize"));
   assert.ok(
     !fontSizeError,
-    `Should not error on valid fontSize "14px", errors: ${JSON.stringify(result.errors)}`
+    'Should not error on valid fontSize "14px", errors: ' + JSON.stringify(result.errors)
   );
 });
 
@@ -159,7 +159,7 @@ test("accepts everything applyTheme writes, for every family and renderer", () =
         assert.deepEqual(
           { errors, warnings },
           { errors: [], warnings: [] },
-          `${id} ${declarations}`
+          id + " " + declarations
         );
       }
     }

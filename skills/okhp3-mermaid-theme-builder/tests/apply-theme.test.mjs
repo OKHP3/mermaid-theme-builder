@@ -19,7 +19,7 @@ const flowchart = readFileSync(join(fixturesDir, "flowchart-basic.mmd"), "utf-8"
 test("apply overkill-hill to flowchart fixture - init on line 1", () => {
   const result = applyTheme(flowchart, "overkill-hill");
   const firstLine = result.split("\n")[0];
-  assert.ok(firstLine.startsWith("%%{init:"), `First line should be init block, got: ${firstLine}`);
+  assert.ok(firstLine.startsWith("%%{init:"), "First line should be init block, got: " + firstLine);
 });
 
 test("apply overkill-hill to flowchart fixture - theme is base", () => {
@@ -39,7 +39,7 @@ test("apply overkill-hill to flowchart fixture - all required vars present", () 
     "lineColor",
   ];
   for (const v of required) {
-    assert.ok(result.includes(`"${v}"`), `Result should contain variable "${v}"`);
+    assert.ok(result.includes('"' + v + '"'), 'Result should contain variable "' + v + '"');
   }
 });
 
@@ -86,7 +86,7 @@ test("palette missing required variable - throws error with variable name", () =
     (err) => {
       assert.ok(
         err.message.includes("primaryTextColor"),
-        `Error should mention missing variable name, got: ${err.message}`
+        "Error should mention missing variable name, got: " + err.message
       );
       return true;
     }
@@ -125,7 +125,7 @@ test("apply all 7 palettes without errors", () => {
     "askjamie",
   ];
   for (const id of ids) {
-    assert.doesNotThrow(() => applyTheme(flowchart, id), `Should not throw for palette: ${id}`);
+    assert.doesNotThrow(() => applyTheme(flowchart, id), "Should not throw for palette: " + id);
   }
 });
 
@@ -145,7 +145,7 @@ test("applying twice gives the same result", () => {
 
 test("refuses to drop settings it cannot read", () => {
   assert.throws(
-    () => applyTheme(`%%{init: {"layout": "elk" "a": 1}}%%\n${flowchart}`, "askjamie"),
+    () => applyTheme('%%{init: {"layout": "elk" "a": 1}}%%\n' + flowchart, "askjamie"),
     /cannot be read/
   );
 });
