@@ -1,4 +1,6 @@
 import { DIAGRAM_CAPABILITIES, type DiagramFamily } from "@/data/mermaid-capabilities";
+import { embeddedBlocks } from "./embedded-blocks";
+import { canEmbed } from "./embedded-diagrams";
 
 export interface SplitDiagram {
   index: number;
@@ -63,7 +65,22 @@ export function splitDiagrams(code: string): SplitDiagram[] {
     if (!trimmed) continue;
 
     if (trimmed === "---" && (!previousFamily || seenContent)) {
-      const end = lines.findIndex((candidate, index) => index > i && /^---\s*$/.test(candidate));
+      const fenceAfter = (row: number) =>
+        lines.findIndex((line, index) => index > row && /^---\s*$/.test(line));
+      let end = fenceAfter(i);
+      // With nothing above it, a second fence can also start the settings.
+      const next = lines.slice(end + 1).find((line) => !/^\s*(?:%%|$)/.test(line));
+      if (
+        end > i &&
+        !lines
+          .slice(i + 1, end)
+          .join("")
+          .trim() &&
+        next &&
+        !declarationAt(next)
+      ) {
+        end = Math.max(end, fenceAfter(end));
+      }
       if (end !== -1) {
         preambleStart ??= i;
         i = end;
@@ -78,6 +95,19 @@ export function splitDiagrams(code: string): SplitDiagram[] {
       } else if (previousFamily) {
         seenContent = true;
       }
+      continue;
+    }
+
+    // A diagram inside this one belongs to it. Look from here, so that a block left open above
+    // cannot hide it.
+    const block =
+      previousFamily && canEmbed(previousFamily) && /\bmermaid\s/.test(line)
+        ? embeddedBlocks(lines.slice(i))[0]
+        : undefined;
+    if (block?.open === 0 && i + block.close < lines.length) {
+      i += block.close;
+      seenContent = true;
+      preambleStart = undefined;
       continue;
     }
 
@@ -103,6 +133,8 @@ export function splitDiagrams(code: string): SplitDiagram[] {
     content: lines
       .slice(start, boundaries[index + 1]?.start)
       .join("\n")
-      .trim(),
+      .trimStart()
+      // A space at the end of the last line can matter, as in a Wardley map.
+      .replace(/\n\s*$/, ""),
   }));
 }

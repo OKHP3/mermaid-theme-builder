@@ -64,6 +64,15 @@ it.each(["\n", "\r\n", "\r"])(
   }
 );
 
+it("keeps the labels of an embedded Sankey out of the brief", () => {
+  const body =
+    'flowchart LR\nA --> x\nmermaid x["T"] {\nsankey-beta\nPrivateProducer,SecretConsumer,5\n}';
+  const [row] = planDocument(scanMarkdownDiagrams("~~~mermaid\n" + body + "\n~~~"), base);
+  expect(row.themed?.split(body)[0]).toContain("PrivateProducer");
+  const selected = [{ ...row, status: "ready" as const, included: true }];
+  expect(buildStyleBrief(selected, base)).not.toMatch(/PrivateProducer|SecretConsumer/);
+});
+
 it.each(["frontmatter", "init-directive"] as const)(
   "derives Sankey colors without leaking node names into the %s brief",
   (outputFormat) => {

@@ -26,7 +26,7 @@
 - Install the theme builder skill as a whole folder in Cursor. The README copied `SKILL.md` alone to a rules file, so its script commands had nothing to run. It now lists the skills folder for five agents.
 - Leave out class names that stop a diagram from drawing: `note` in class diagrams, and `actor` and `note` in use case diagrams. The Class Library offered `actor` there.
 - Keep a centered pie legend readable on its slices. It took the title color, which disappeared on some slices in all seven themes. Code for any Mermaid version gets paler slices, because versions before 11.16 write that legend beside the pie. A donut keeps the page color, because its legend starts in the hole.
-- Let the security scan of the theme builder skill read every file to the end. The skill, now 0.7.4, writes its generated core without template literals, and its tests run scripts in a thread instead of starting a program. Generated diagrams do not change. Import errors for palette files now name fields in single quotes.
+- Let the security scan of the theme builder skill read every file to the end. Since 0.7.4, the skill writes its generated core without template literals, and its tests run scripts in a thread instead of starting a program. Generated diagrams do not change. Import errors for palette files now name fields in single quotes.
 - Write a theme for Microsoft 365 on several lines. Loop refuses a diagram that has a line of more than 200 characters, and the init directive was longer than that in every export. When one of your own lines is too long, the preflight, the copy and download messages and document review name Loop, the line and its length. Document review leaves that diagram unchanged. The skill's scripts give the same warning.
 - Stop the theme builder skill's scripts from hiding a mistake. The skill, now 0.7.6, refuses an unknown renderer, scaffold format or theme color, and says so in one line. `normalize-mermaid.mjs` returns the diagram when other code blocks come before it. `check-drift.mjs` also reads fences in nested lists and quotes, MkDocs containers and MDX components, which it left out without a word. The long-line warning for Loop also appears when the theme file names Loop.
 - Correct the skill's guide on which renderers get front matter, on the `unknown` support level and on what fills a node. The security scan reads every file again, which 0.7.5 had undone.
@@ -64,6 +64,13 @@
 - Say to reload the page when a preview needs a file that a newer release replaced.
 - Reject a theme link that is too long before decoding it.
 - Run CI, the browser tests and the link check on every release tag, and check that the tag matches the version. The release check looked at the changelog only.
+- Color diagrams inside a flowchart, swimlane or state node. They took only the outer diagram's colors, so labels in 15 types could disappear. The theme builder skill, now 0.7.7, does the same. The type name on a folded block reads too.
+- Keep an init directive inside an embedded diagram there. It used to move to the outer diagram and change every other one.
+- Keep a diagram whole when the diagrams inside it are not indented. The app split it into broken pieces.
+- Keep linked Gantt tasks readable. Mermaid writes them in dark blue, so their bars turn pale. A linked name beside a short bar on a dark page can still be hard to read.
+- Keep C4 text readable on a pale or dark fill that you chose. On a mid-tone fill it can fall to about 3.8:1.
+- Keep top-level treemap leaves readable on a light or dark page. In code for a named host they reach about 4.3:1.
+- Theme a diagram that repeats the opening `---` of its front matter, and one that needs the space at the end of its last line.
 
 ---
 
