@@ -1,6 +1,8 @@
 # Roadmap
 
-## Revitalization status (2026-12-23)
+## Revitalization status (2026-12-31)
+
+Version 0.17.0 names diagram classes after the ReFolDec roles and renames old classes in saved diagrams on request. It also adds an interactive visual guide, separate content and style files in Extract, and a preview of the current diagram in Compose. See the [changelog](../CHANGELOG.md).
 
 Version 0.16.1 fills the reference files of the Mermaid skill family, brings the core skill to all 35 diagram types and tests both against Mermaid.
 

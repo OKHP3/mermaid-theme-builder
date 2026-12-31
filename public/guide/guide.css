@@ -614,7 +614,7 @@ footer {
   size: letter;
   margin: 0.52in 0.58in 0.55in;
   @bottom-left {
-    content: "MERMAID THEME BUILDER     /     VISUAL GUIDE     •     0.16 DEVELOPMENT EDITION";
+    content: "MERMAID THEME BUILDER     /     VISUAL GUIDE     •     VERSION 0.17";
     font:
       8pt "JetBrains Mono",
       monospace;

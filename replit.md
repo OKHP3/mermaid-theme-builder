@@ -25,7 +25,7 @@ Flat pnpm workspace. The Mermaid Theme Builder is the root application package, 
 ├── .agents/                       ← Committed agent memory and skill packages
 ├── .canvas/                       ← Replit Canvas asset metadata
 ├── public/                        ← Static assets (favicon, manifest, Open Graph image, etc.)
-├── examples/                      ← 72 .mmd authoring reference files (dev only, not built)
+├── examples/                      ← 75 .mmd authoring reference files (dev only, not built)
 ├── docs/                          ← Project documentation
 ├── standards/                     ← Design and coding standards
 ├── index.html                     ← Vite entry HTML
@@ -140,7 +140,7 @@ and use Replit Free mode only.
 
 **Authoring references (`examples/`):**
 
-- 72 `.mmd` source files - authoring references for diagram content inlined into source data modules
+- 75 `.mmd` source files - authoring references for diagram content inlined into source data modules
 - Not included in the build; dev/authoring use only
 
 ## Key Commands

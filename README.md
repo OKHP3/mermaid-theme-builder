@@ -12,7 +12,7 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 
 **[Live Tool](https://okhp3.github.io/mermaid-theme-builder/)** · **[Project Page](https://overkillhill.com/projects/mermaid-theme-builder/)** · **[Article](https://overkillhill.com/writings/first-diagram-is-a-liar/)**
 
-**New here?** Start with the [illustrated walkthrough](docs/visual-guide.md). In a build with the new guide, choose **Reference → Visual guide** to try three palettes, copy a practice chapter or prepare an agent brief. For a local checkout, open [the interactive guide](public/guide/index.html) in a browser.
+**New here?** Start with the [illustrated walkthrough](docs/visual-guide.md). In the app, choose **Reference → Visual guide** to try three palettes, copy a practice chapter or prepare an agent brief. For a local checkout, open [the interactive guide](public/guide/index.html) in a browser.
 
 **Working with an agent?** Give it [the short instructions](public/llms.txt) or [the agent quickstart](docs/agent-quickstart.md) once. Then try “Ocean Depth for GitHub. Keep the revision loop.” with the [practice chapter](public/guide/review.md).
 
@@ -26,7 +26,7 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 
 - **[Theme a document](docs/document-themes.md)** in Apply. Paste Markdown, compare label contrast and check support at your destination. Switch destinations without repasting. Review flagged diagrams and save only the changes you choose.
 
-- **35 diagram families** detected, with 19 native and 16 partial entries. The registry tracks 10 additional gaps.
+- **35 diagram families** detected. A theme styles 34 of them. The other prints the Mermaid version. The registry tracks 10 additional gaps.
 - **3 rendering looks** include Classic, Neo, and Hand-Drawn. The preview reports settings that Mermaid ignores.
 - **8 renderer profiles** - mermaid.live, GitHub, GitLab, Notion, Obsidian, Confluence, CLI, Microsoft Loop/M365 - with parity matrix and contextual look warnings
 - **5-tier typography hierarchy:** Diagram Title → Subgraph → Nested Subgraph → Node Label → Edge Label, with enforced parent-child sizing constraints
@@ -42,7 +42,9 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 - **Charts you can read:** series, slices, branches and flows get distinct colors built from the theme, checked for contrast and color blindness
 - **Page theme:** a `.css` stylesheet that recolors every Mermaid 13 diagram on a site, with optional dark mode
 - **Stroke/border width control:** per-diagram node border width stepper in Compose (Default, 1–4 px)
-- **Extract mode:** dedicated Extract tab to pull a theme from existing themed Mermaid code
+- **Extract tab:** pull a theme from styled Mermaid code, or separate a diagram into content and style files and rejoin them. See [style files](docs/style-files.md).
+- **Classes named by role:** 19 classes such as `step`, `decision` and `external`. The Class Library recognizes the older names and renames three of them when you ask.
+- **Start fresh or from your own work:** begin a theme with neutral colors, and preview the current Apply diagram in Compose.
 - **100% client-side:** your Mermaid code, palette data, and exports stay in your browser. No backend or login. Privacy-respecting Plausible analytics records one aggregate pageview only, with no cookies and no diagram or palette data. Fonts come from Google Fonts, for the app, for previews and for the fonts inside SVG and PNG downloads. Those requests name a font and never carry any part of a diagram or a palette.
 - **Installable as a PWA:** service worker and web app manifest included; add to home screen or desktop for offline-capable access (app shell is cached; Google Fonts require a network connection)
 
@@ -85,8 +87,8 @@ rollback limits. Release tags and Pages runs provide deployment evidence.
 | **Compose** | Design a theme, configure 5-tier typography and border width, check legibility, export a prompt scaffold or page theme |
 | **Apply** | Paste Mermaid code → select palette → select look → select renderer target → toggle output format → preview live → export |
 | **Examples** | Browse diagram examples by family, preview with current theme, load into Apply |
-| **Reference** | Diagram capability registry, what each color controls, renderer parity matrix, class library |
-| **Extract** | Paste existing themed Mermaid code to import its `%%{init}%%` or YAML frontmatter as a new custom palette |
+| **Reference** | Diagram capability registry, what each color controls, renderer parity matrix, class library, visual guide |
+| **Extract** | Paste existing themed Mermaid code to import its `%%{init}%%` or YAML frontmatter as a new custom palette, or separate its style into a paired file |
 
 ---
 
@@ -125,9 +127,7 @@ Full parity matrix with caveats is available in the **Reference** tab of the liv
 
 ## Supported Diagram Families (35 + 10 gaps)
 
-**Native support (19):** Flowchart, Sequence, Class, State, ER, Gantt, Pie, Git Graph, Mindmap, Timeline, Quadrant Chart, User Journey, Requirement, ZenUML, Kanban, Cynefin, Railroad, Swimlane, Mermaid Version.
-
-**Partial support (16):** C4, Architecture Beta, Block, Sankey, XY Chart, Packet, Radar, Treemap, Venn, Ishikawa, Wardley, Tree View, Event Modeling, Use Case, Agentflow, JSON and YAML (one family).
+**Drawn by Mermaid (35):** Flowchart, Sequence, Class, State, ER, Gantt, Pie, Git Graph, Mindmap, Timeline, Quadrant Chart, User Journey, Requirement, ZenUML, Kanban, Cynefin, Railroad, Swimlane, C4, Architecture, Block, Sankey, XY Chart, Packet, Radar, Treemap, Venn, Ishikawa, Wardley, Tree View, Event Modeling, Use Case, Agentflow, JSON and YAML (one family), Mermaid Version. Mermaid 13 still calls JSON and YAML beta.
 
 **Documented capability gaps (10):** BPMN 2.0, ArchiMate, SysML, Value-Stream Map, Service Blueprint, OKR Alignment Map, DFD, Decision Tree, Org Chart, Threat Model DFD — tracked with "not natively supported" status so users know why they render as generic flowcharts.
 
