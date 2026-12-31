@@ -36,6 +36,14 @@ describe("splitDiagrams", () => {
     expect(parts[1].content).toBe(process);
   });
 
+  it.each(["info ~~> e", "block ..> e", "timeline ==> e"])(
+    "keeps the process edge %s with its diagram",
+    (edge) => {
+      const process = `process-map\ntask info "Inform"\nend e "Done"\n${edge}`;
+      expect(splitDiagrams(process)).toHaveLength(1);
+    }
+  );
+
   it.each(["process-map --> B", "process-map[Map]", "process-map & B --> C"])(
     "keeps the flowchart line %s with its diagram",
     (line) => {

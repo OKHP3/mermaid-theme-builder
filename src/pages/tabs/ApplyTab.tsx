@@ -643,6 +643,7 @@ export function ApplyTab({
           exportOptions={exportOptions}
           effectiveThemeName={effectiveThemeName}
           imageCode={imageCode}
+          diagramSource={activeDiagramCode}
           typography={typography}
           allPalettes={allPalettes}
           rendererProfile={rendererProfile}

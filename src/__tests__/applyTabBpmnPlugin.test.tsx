@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApplyTab } from "@/pages/tabs/ApplyTab";
 import { detectDiagram } from "@/lib/detector";
@@ -12,7 +12,7 @@ afterEach(cleanup);
 
 const palette = BRAND_PALETTES[0];
 
-function openApply(inputCode: string) {
+function openApply(inputCode: string, onShowToast = vi.fn()) {
   render(
     <ApplyTab
       selectedPalette={palette}
@@ -30,7 +30,7 @@ function openApply(inputCode: string) {
       onSwitchTab={vi.fn()}
       onExtractTheme={() => null}
       userPalettes={[]}
-      onShowToast={vi.fn()}
+      onShowToast={onShowToast}
       recentPaletteIds={[]}
       look="classic"
       onLookChange={vi.fn()}
@@ -74,6 +74,18 @@ describe("Apply with a diagram for the BPMN plugin", () => {
     expect(detectDiagram(code).warnings).toHaveLength(2);
     openApply(code);
     expect(screen.getAllByText(/settings that could not be read/).length).toBeGreaterThan(0);
+  });
+
+  it("names the plugin when the image download of a fenced diagram fails", async () => {
+    const onShowToast = vi.fn();
+    openApply('```mermaid\nprocess-map\n  start s "Go"\n```', onShowToast);
+    fireEvent.click(screen.getByRole("button", { name: "Download" }));
+    fireEvent.click(screen.getByText(".svg").closest("button")!);
+    await waitFor(() =>
+      expect(onShowToast).toHaveBeenCalledWith(
+        expect.stringMatching(/^Download failed: .*needs the BPMN for Mermaid plugin/)
+      )
+    );
   });
 
   it("keeps the general warning for text that is not a diagram", () => {

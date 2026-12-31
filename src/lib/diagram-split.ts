@@ -27,7 +27,7 @@ function declarationAt(
   // A declaration keyword can also be the source node of a flowchart or process edge.
   if (
     (previousFamily === "flowchart" || previousFamily === "bpmn-plugin") &&
-    /^\s+(?:[\w-]+@)?(?:[<ox]?(?:--|==|-\.)|~~~)/.test(suffix)
+    /^\s+(?:[\w-]+@)?(?:[<ox]?(?:--|==|-\.)|~~|\.\.)/.test(suffix)
   ) {
     return;
   }
