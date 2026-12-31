@@ -14,3 +14,6 @@ coverage/
 # Written by Vitest file snapshots, which compare them byte for byte
 src/data/color-coverage.json
 src/data/mermaid-css-variables.json
+
+# An unchanged copy of the ReFolDec registry
+src/data/semantic-classes.json

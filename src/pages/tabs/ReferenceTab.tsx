@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Palette, ThemeColor } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
-import { getClassDefs } from "@/lib/theme-engine";
+import {
+  RENAMED_CLASSES,
+  RETIRED_CLASSES,
+  definedClassNames,
+  oldClassNamesIn,
+  renameClass,
+} from "@/lib/class-renames";
+import { detectDiagram } from "@/lib/detector";
+import { getClassDefs, getOldClassDefs } from "@/lib/theme-engine";
 import { extractUsedClasses, applyClassFix } from "@/lib/used-classes";
 import { DiagramInventory } from "@/components/DiagramInventory";
 import { ClassBrowser } from "@/components/ClassBrowser";
@@ -190,11 +198,31 @@ export function ReferenceTab({
   onCopyForRenderer,
   onCopyShareLink,
 }: ReferenceTabProps) {
-  const classDefs = useMemo(() => getClassDefs(selectedPalette), [selectedPalette]);
+  const oldNames = useMemo(() => oldClassNamesIn(inputCode), [inputCode]);
+  const defined = useMemo(() => definedClassNames(inputCode), [inputCode]);
+  const { renames, retiredNames } = useMemo(() => {
+    return {
+      renames: oldNames
+        .filter((from) => from in RENAMED_CLASSES && !defined.has(RENAMED_CLASSES[from]))
+        .map((from) => ({ from, to: RENAMED_CLASSES[from] })),
+      retiredNames: oldNames.filter((name) => RETIRED_CLASSES.includes(name) && !defined.has(name)),
+    };
+  }, [defined, oldNames]);
+
+  // An older diagram also gets the lines of the old names it uses or defines.
+  const classDefs = useMemo(
+    () => [
+      ...getClassDefs(selectedPalette, detectDiagram(inputCode).family),
+      ...getOldClassDefs(selectedPalette).filter(
+        ({ name }) => oldNames.includes(name) || defined.has(name)
+      ),
+    ],
+    [selectedPalette, inputCode, oldNames, defined]
+  );
 
   const usedClassNames = useMemo<ReadonlySet<string>>(
-    () => extractUsedClasses(inputCode),
-    [inputCode]
+    () => new Set([...extractUsedClasses(inputCode), ...oldNames]),
+    [inputCode, oldNames]
   );
 
   // Replace every whole-token occurrence of :::typo with :::suggestion.
@@ -205,6 +233,11 @@ export function ReferenceTab({
       if (!onInputChange) return;
       onInputChange(applyClassFix(inputCode, typo, suggestion));
     },
+    [inputCode, onInputChange]
+  );
+
+  const handleRename = useCallback(
+    (from: string, to: string) => onInputChange?.(renameClass(inputCode, from, to)),
     [inputCode, onInputChange]
   );
 
@@ -365,6 +398,9 @@ export function ReferenceTab({
               supportsClassDef={supportsClassDef}
               usedClassNames={usedClassNames}
               onApplyFix={onInputChange ? handleApplyFix : undefined}
+              renames={renames}
+              onRename={onInputChange ? handleRename : undefined}
+              retiredNames={retiredNames}
             />
           </div>
         </details>

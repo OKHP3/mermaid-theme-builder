@@ -44,7 +44,7 @@ describe.each(FAMILIES)("prompt scaffold for $id", ({ id, classDef }) => {
 
   it("offers classes only where the type takes them, and applies one", async () => {
     const text = scaffold(id);
-    const library = diagrams(text).find((diagram) => diagram.includes("classDef platform "));
+    const library = diagrams(text).find((diagram) => diagram.includes("classDef step "));
     const takesClasses = id === "info" || classDef === "full" || id === "usecase";
     expect(!!library).toBe(takesClasses);
     expect(text.includes("Do NOT use `classDef`")).toBe(!takesClasses);

@@ -15,12 +15,12 @@
 import { test, expect, type Page } from "@playwright/test";
 
 // ---------------------------------------------------------------------------
-// Fixture — a flowchart that uses :::primary so "primary" is in usedClassNames,
-// leaving all other palette classDef names (secondary, tertiary, …) unused.
+// Fixture — a flowchart that uses :::step so "step" is in usedClassNames,
+// leaving all other palette classDef names (control, system, …) unused.
 // ---------------------------------------------------------------------------
 
 const DIAGRAM_WITH_ONE_USED_CLASS = `flowchart TD
-  A[Start]:::primary --> B[Finish]:::primary
+  A[Start]:::step --> B[Finish]:::step
 `;
 
 // ---------------------------------------------------------------------------
@@ -65,8 +65,8 @@ test("unused-styles banner shows Copy buttons for classDef names absent from the
   // The banner should be visible (at least one classDef is unused).
   await expect(page.getByText(/styles not applied/)).toBeVisible({ timeout: 5000 });
 
-  // The "secondary" classDef is never used, so its Copy button must exist.
-  await expect(page.getByRole("button", { name: "Copy :::secondary" })).toBeVisible({
+  // The "control" classDef is never used, so its Copy button must exist.
+  await expect(page.getByRole("button", { name: "Copy :::control" })).toBeVisible({
     timeout: 3000,
   });
 });
@@ -79,7 +79,7 @@ test("clicking a Copy button makes the checkmark SVG appear inside it", async ({
   await loadWithDiagram(page, DIAGRAM_WITH_ONE_USED_CLASS);
   await openClassLibrary(page);
 
-  const copyBtn = page.getByRole("button", { name: "Copy :::secondary" });
+  const copyBtn = page.getByRole("button", { name: "Copy :::control" });
   await expect(copyBtn).toBeVisible({ timeout: 5000 });
 
   // No SVG inside the button before clicking.
@@ -98,7 +98,7 @@ test("checkmark SVG disappears after the 1800 ms flash window", async ({ page })
   await loadWithDiagram(page, DIAGRAM_WITH_ONE_USED_CLASS);
   await openClassLibrary(page);
 
-  const copyBtn = page.getByRole("button", { name: "Copy :::secondary" });
+  const copyBtn = page.getByRole("button", { name: "Copy :::control" });
   await expect(copyBtn).toBeVisible({ timeout: 5000 });
 
   await copyBtn.click();
@@ -108,9 +108,9 @@ test("checkmark SVG disappears after the 1800 ms flash window", async ({ page })
   // Wait for the flash to expire (1800 ms + small buffer).
   await page.waitForTimeout(2100);
 
-  // SVG must be gone; button reverts to plain ":::secondary" text.
+  // SVG must be gone; button reverts to plain ":::control" text.
   await expect(copyBtn.locator("svg")).not.toBeAttached();
-  await expect(copyBtn).toContainText(":::secondary");
+  await expect(copyBtn).toContainText(":::control");
 });
 
 // ---------------------------------------------------------------------------
@@ -123,26 +123,26 @@ test("only the clicked indicator button shows the checkmark — siblings are una
   await loadWithDiagram(page, DIAGRAM_WITH_ONE_USED_CLASS);
   await openClassLibrary(page);
 
-  // Both secondary and tertiary are unused in the fixture diagram.
-  const secondaryBtn = page.getByRole("button", { name: "Copy :::secondary" });
-  const tertiaryBtn = page.getByRole("button", { name: "Copy :::tertiary" });
+  // Both control and system are unused in the fixture diagram.
+  const controlBtn = page.getByRole("button", { name: "Copy :::control" });
+  const systemBtn = page.getByRole("button", { name: "Copy :::system" });
 
-  await expect(secondaryBtn).toBeVisible({ timeout: 5000 });
-  await expect(tertiaryBtn).toBeVisible({ timeout: 3000 });
+  await expect(controlBtn).toBeVisible({ timeout: 5000 });
+  await expect(systemBtn).toBeVisible({ timeout: 3000 });
 
-  // Click secondary only.
-  await secondaryBtn.click();
-  await expect(secondaryBtn.locator("svg")).toBeVisible({ timeout: 2000 });
+  // Click control only.
+  await controlBtn.click();
+  await expect(controlBtn.locator("svg")).toBeVisible({ timeout: 2000 });
 
   // Tertiary button must NOT have an SVG.
-  await expect(tertiaryBtn.locator("svg")).not.toBeAttached();
+  await expect(systemBtn.locator("svg")).not.toBeAttached();
 });
 
 // ---------------------------------------------------------------------------
 // Test 5 — Copy button writes the usage annotation to the clipboard
 // ---------------------------------------------------------------------------
 
-test("clicking Copy :::secondary writes the exact usage annotation to the clipboard", async ({
+test("clicking Copy :::control writes the exact usage annotation to the clipboard", async ({
   page,
   context,
 }) => {
@@ -150,11 +150,11 @@ test("clicking Copy :::secondary writes the exact usage annotation to the clipbo
   await loadWithDiagram(page, DIAGRAM_WITH_ONE_USED_CLASS);
   await openClassLibrary(page);
 
-  const copyBtn = page.getByRole("button", { name: "Copy :::secondary" });
+  const copyBtn = page.getByRole("button", { name: "Copy :::control" });
   await expect(copyBtn).toBeVisible({ timeout: 5000 });
   await copyBtn.click();
   await expect(copyBtn.locator("svg")).toBeVisible({ timeout: 2000 });
 
   const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
-  expect(clipboardText).toBe(":::secondary");
+  expect(clipboardText).toBe(":::control");
 });
