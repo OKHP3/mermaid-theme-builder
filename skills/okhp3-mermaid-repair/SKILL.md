@@ -3,11 +3,11 @@ name: okhp3-mermaid-repair
 description: >
   Syntax repair for broken Mermaid diagrams. Use when a .mmd file or fenced
   Mermaid block fails to parse - mmdc reports errors, Mermaid Live shows red,
-  or the rendered output is visually malformed, such as a missing label, a step
-  in the wrong subgraph or a style on the wrong arrow. Diagnoses the fault,
-  applies the minimum fix, re-runs Gate 1 (syntax validation), and checks the
-  rendered picture. Does not restructure, restyle, relabel, or redesign. Does
-  not change content. Load
+  or the rendered output is visually malformed, such as a missing label, a
+  step in the wrong subgraph or a style on the wrong arrow. Diagnoses the
+  fault, applies the minimum fix, re-runs Gate 1 (syntax validation), and
+  checks the rendered picture. Does not restructure, restyle, relabel, or
+  redesign. Does not change content. Load
   okhp3-mermaid-core first. For intentional content changes to a working
   diagram, use okhp3-mermaid-update instead.
 license: MIT
@@ -39,7 +39,7 @@ Fixes broken Mermaid syntax, and three faults that only show in the picture, usi
 | In scope | Out of scope |
 |---|---|
 | Diagnosing a parse failure and applying the smallest fix that resolves it | Restyling, relabeling, or restructuring a working diagram (`okhp3-mermaid-update`) |
-| Correcting a step drawn in the wrong subgraph, or a `linkStyle` number that points at the wrong arrow | Moving a step to a different phase or choosing new arrow styles (`okhp3-mermaid-update`) |
+| Correcting a node ID used for two steps, a step drawn in the wrong subgraph, or a `linkStyle` number that points at the wrong arrow | Moving a step to a different phase or choosing new arrow styles (`okhp3-mermaid-update`) |
 | Re-running Gate 1 and looking at the picture after the fix | Producing a new diagram from scratch (`okhp3-mermaid-core`) |
 
 ## Operating contract
@@ -78,9 +78,6 @@ Whether one is an error depends on the diagram type. Tested on Mermaid 10.9.8, 1
 **`classDef` or `class` assignment referencing an undefined class.**
 Fix: either define the missing class or remove the undefined assignment. Do not change the class definitions that are already present.
 
-**Same node ID with two different labels.**
-A flowchart draws without an error and keeps only the last label, so the first one is lost. It happens within one subgraph and across subgraphs. Look for it when a label or a step is missing from a drawing that renders. Repeating an ID without a label, or with the same label, is normal. Fix: if the labels mean two different steps, give the second one its own ID and move its links and class with it. If you can't tell which step a link belongs to, say so and ask. Do not guess.
-
 **Mismatched `subgraph` / `end` pairs.**
 Fix: add the missing `end` or remove the orphaned `end`. Do not restructure the swim lane logic.
 
@@ -109,7 +106,7 @@ If the failure mode does not match any of these patterns, describe the error and
 
 ### Faults that parse
 
-These three pass Gate 1. They only show in the picture. Check for the first in every flowchart, and for the other two in every flowchart that has a `subgraph` or a `linkStyle`, even when the reported problem is something else. If you find one that nobody reported, name it and fix it as its own change.
+These three pass Gate 1. They only show in the picture. Check every flowchart for the first one, and every flowchart that has a `subgraph` or a `linkStyle` for the other two, even when the reported problem is something else. If you find one that nobody reported, name it and fix it as its own change.
 
 **Same node ID with two different labels.**
 A flowchart draws without an error and keeps only the last label, so the first one is lost. It happens within one subgraph and across subgraphs. Look for it when a label or a step is missing from a drawing that renders. Repeating an ID without a label, or with the same label, is normal. Fix: if the labels mean two different steps, give the second one its own ID and move its links and class with it. If you can't tell which step a link belongs to, say so and ask. Do not guess.
@@ -158,7 +155,7 @@ If a step has no way out, report it. Do not add an arrow. That is a content chan
 
 If you cannot render, say that the picture was not checked. A clean parse is not evidence for any of these.
 
-Gate 1 and the picture check are enough for a syntax repair, for a step in the wrong phase, or for a style on the wrong arrow. Gate 2 (semantic) and Gate 3 (audience fit) do not apply because the content has not changed. After you repair a node ID used for two steps, run Gate 2 too, because a lost step is back. If in doubt — if the repair changed anything else — run all three gates.
+Gate 1 and the picture check are enough for a syntax repair, for a step drawn in the wrong phase, or for a `linkStyle` number. Gate 2 (semantic) and Gate 3 (audience fit) do not apply because the content has not changed. After you split a node ID that was used for two steps, or if the repair changed anything else, run all three gates.
 
 ## 5. Document the repair
 
@@ -187,7 +184,7 @@ This completes the repair. Do not add style improvements, layout suggestions, or
 
 ## Evaluation and release
 
-The test cases are in `evals/evals.json`, and the results, versions and limits are in `benchmarks/benchmark.json`. The live comparison with and without this skill ran on version 0.6.0, one run per setup, so read it as a small sample, not as proof. Version 0.7.0 adds the check of the picture, and the cases were not run again.
+The test cases are in `evals/evals.json`, and the results, versions and limits are in `benchmarks/benchmark.json`. The live comparison with and without this skill is one run per setup, so read it as a small sample, not as proof. It ran on version 0.6.0. The check for a step in the wrong phase and the check for `linkStyle` numbers came later, and the cases do not cover them.
 
 ---
 
