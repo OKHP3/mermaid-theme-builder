@@ -21,8 +21,8 @@ style:
       notes: >
         Canonical raw palette. Declares all --okh-forge-* hex primitives, font
         families, header/footer surface tokens, blueprint grid sizes, and
-        Mermaid render tokens. This file is the upstream source for all
-        OverKill Hill P³ companion apps.
+        Mermaid render tokens. A generated copy of the @forge-tokens
+        block in OKHP3/OverKill-Hill, assets/css/theme.css.
     - type: css
       locator: https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/brand-styles/profiles/okhp3-forge.yaml
       authority: declared
@@ -165,10 +165,10 @@ style:
       - Font fallback: Georgia/serif activates when Alfa Slab One is unavailable
     target_constraints:
       - Preserve existing SPA behavior and framework conventions
-      - forge-tokens.css is the upstream source — do not edit downstream copies directly
+      - forge-tokens.css is a copy of the @forge-tokens block in OverKill Hill's theme.css. Never edit it directly
       - Always-dark header/footer must not participate in light/dark mode toggling
     acceptance_checks:
-      - --okh-forge-* raw tokens match the upstream forge-tokens.css
+      - --okh-forge-* raw tokens match the @forge-tokens block in OverKill Hill's theme.css
       - Header/footer surfaces are always-dark (teal/near-black) in both modes
       - Rust-orange primary action passes contrast against both light and dark surfaces
       - Blueprint grid visible but subtle on both warm-paper and dark-mode backgrounds

@@ -57,8 +57,8 @@ Tailwind v4 entered release candidate and then stable status during development.
 
 Use **Tailwind CSS v4** with `@tailwindcss/vite`. Version is pinned exactly
 in the workspace catalog. CSS tokens are declared in `src/index.css` using
-`@theme` and in `src/styles/forge-tokens.css` (synced from the upstream
-OverKill Hill brand source).
+`@theme` and in `src/styles/forge-tokens.css` (copied from the
+`@forge-tokens` block in OverKill Hill's `theme.css`).
 
 ## Consequences
 

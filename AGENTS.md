@@ -462,10 +462,12 @@ Forge motif declared values:
 - Builders FirstSource (BFS) references, color systems, or examples of any kind
 
 The forge design tokens for this app live in `src/styles/forge-tokens.css`.
-This file is synced weekly from the upstream canonical at
-`OKHP3/OverKill-Hill/main/assets/css/forge-tokens.css` via
-`workflows/sync-forge-tokens.yml`. Do not hand-edit `src/styles/forge-tokens.css`.
-If a token is wrong, fix it upstream.
+It is a derived copy. The source is the block between `@forge-tokens:start` and
+`@forge-tokens:end` in `OKHP3/OverKill-Hill/main/assets/css/theme.css`.
+`workflows/sync-forge-tokens.yml` runs `scripts/sync-forge-tokens.mjs` every week and
+opens a pull request when the block changed. It fails when the block is missing or
+damaged. Do not hand-edit `src/styles/forge-tokens.css`. If a token is wrong, fix it
+in `theme.css`.
 
 ---
 
@@ -738,8 +740,8 @@ Do not hand-edit these files. Regenerate them by running
 `node scripts/generate-icons.mjs` when the icon design changes.
 
 **forge-tokens.css:** `src/styles/forge-tokens.css` is synced from upstream and
-must never be hand-edited. Raise a sync issue or fix the upstream file if a
-token is incorrect.
+must never be hand-edited. If a token is incorrect, fix the `@forge-tokens` block in
+OverKill Hill's `assets/css/theme.css`. See Section 6.
 
 **Styling tokens:** All new React components must use the existing Tailwind
 utility classes and CSS custom properties from `forge-tokens.css`. Do not
