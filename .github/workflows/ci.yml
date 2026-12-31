@@ -36,6 +36,9 @@ jobs:
       - name: Technology audit regression tests
         run: pnpm run test:technology-versions
 
+      - name: Forge token sync tests
+        run: pnpm run test:forge-tokens-sync
+
       - name: Unit tests (Vitest)
         run: pnpm test
 
