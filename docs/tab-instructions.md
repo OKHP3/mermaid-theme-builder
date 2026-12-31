@@ -7,14 +7,14 @@ The [Compose](../examples/tab-instructions-compose.mmd) and
 [Apply](../examples/tab-instructions-apply.mmd) flowcharts are also available as
 copyable Mermaid examples.
 
-| What you want to do | Where to start |
-|---|---|
-| Apply a theme to Mermaid source | **Apply** |
-| Review several Mermaid blocks in a Markdown chapter | **Apply → Theme a document** |
-| Reuse colors from an already styled diagram | **Extract → Extract theme** |
-| Keep diagram-specific styling in a separate file | **Extract → Separate style** |
-| Build a reusable theme and try it on a sample or your own diagram | **Compose** |
-| Find examples or check what a renderer supports | **Examples** or **Reference** |
+| What you want to do                                               | Where to start                |
+| ----------------------------------------------------------------- | ----------------------------- |
+| Apply a theme to Mermaid source                                   | **Apply**                     |
+| Review several Mermaid blocks in a Markdown chapter               | **Apply → Theme a document**  |
+| Reuse colors from an already styled diagram                       | **Extract → Extract theme**   |
+| Keep diagram-specific styling in a separate file                  | **Extract → Separate style**  |
+| Build a reusable theme and try it on a sample or your own diagram | **Compose**                   |
+| Find examples or check what a renderer supports                   | **Examples** or **Reference** |
 
 ---
 
@@ -62,13 +62,13 @@ Choose the visual rendering style applied to all diagrams:
 
 Use the **Colors** section to set the core palette tokens:
 
-| Token | Controls |
-|---|---|
-| Primary | Node fill, primary text, primary border |
-| Secondary | Secondary node fill, secondary text, secondary border |
-| Tertiary | Tertiary node fill, tertiary text, tertiary border |
-| Neutral | Background, node fill, node border, cluster background |
-| Accent | Lines & arrows, edge label background, title color |
+| Token     | Controls                                               |
+| --------- | ------------------------------------------------------ |
+| Primary   | Node fill, primary text, primary border                |
+| Secondary | Secondary node fill, secondary text, secondary border  |
+| Tertiary  | Tertiary node fill, tertiary text, tertiary border     |
+| Neutral   | Background, node fill, node border, cluster background |
+| Accent    | Lines & arrows, edge label background, title color     |
 
 Flowchart, class, and ER nodes are filled by **Node fill**, not **Primary**. A
 color that does nothing for the sample on screen says so.
@@ -85,13 +85,13 @@ color.
 
 Open the **Typography** section to set fonts and sizes across five tiers:
 
-| Tier | Default size | Controls |
-|---|---|---|
-| Diagram Title | 20px | Font family, size |
-| Subgraph Title | 16px | Font family, size |
-| Nested Subgraph | 14px | Font family, size |
-| Node Label | 14px | Font family, size |
-| Edge Label | 12px | Font family, size |
+| Tier            | Default size | Controls          |
+| --------------- | ------------ | ----------------- |
+| Diagram Title   | 20px         | Font family, size |
+| Subgraph Title  | 16px         | Font family, size |
+| Nested Subgraph | 14px         | Font family, size |
+| Node Label      | 14px         | Font family, size |
+| Edge Label      | 12px         | Font family, size |
 
 Font family presets include DM Sans, Alfa Slab One, JetBrains Mono, Inter, and Georgia.
 Enter any valid CSS font-family value for a custom typeface.
@@ -118,15 +118,15 @@ own diagram.
 
 Review whether the theme will survive the target rendering environment:
 
-| Destination | Known limitations |
-|---|---|
-| GitHub | No CSS injection or custom web fonts; ZenUML and JSON diagrams do not draw |
-| GitLab | No CSS injection or custom web fonts; self-managed versions may be older |
-| Notion | Only some theme variables apply |
-| Obsidian 1.15+ | Takes only series colors from the diagram |
-| Confluence | Depends on the installed plugin |
-| Microsoft 365 / Loop | Partial theme variable support |
-| Mermaid Live / CLI | Theme variables apply; CLI 12.2.0 cannot draw Mermaid 13 types |
+| Destination          | Known limitations                                                          |
+| -------------------- | -------------------------------------------------------------------------- |
+| GitHub               | No CSS injection or custom web fonts; ZenUML and JSON diagrams do not draw |
+| GitLab               | No CSS injection or custom web fonts; self-managed versions may be older   |
+| Notion               | May apply only part of a theme; use the init directive, not front matter   |
+| Obsidian 1.15+       | Takes only series colors from the diagram                                  |
+| Confluence           | Depends on the installed plugin                                            |
+| Microsoft 365 / Loop | May apply only part of a theme; Loop refuses lines over 200 characters     |
+| Mermaid Live / CLI   | Theme variables apply; CLI 12.2.0 cannot draw Mermaid 13 types             |
 
 The preview page menu shows the diagram on a light page, a dark page, or the
 theme's background. If warnings appear, adjust colors, typography, or look.
@@ -230,12 +230,12 @@ controls are available in the bottom-right corner of the preview.
 
 Use the tabs above the preview to compare the source and the styled output.
 
-| Mode | Shows |
-|---|---|
-| **Original** | The diagram with the styling already in the input |
-| **Themed** | Rendered diagram with active theme applied |
-| **Diff** | Line-by-line changes between the source and generated code |
-| **Code** | Styled source with **Edit** and **Reset** controls |
+| Mode         | Shows                                                      |
+| ------------ | ---------------------------------------------------------- |
+| **Original** | The diagram with the styling already in the input          |
+| **Themed**   | Rendered diagram with active theme applied                 |
+| **Diff**     | Line-by-line changes between the source and generated code |
+| **Code**     | Styled source with **Edit** and **Reset** controls         |
 
 ### 8. Compare Original and Themed Output
 
@@ -419,15 +419,15 @@ for all major Mermaid rendering environments.
 
 Matrix columns:
 
-| Column | Meaning |
-|---|---|
-| **Looks** | Whether Classic, Neo, and Hand-Drawn are supported |
-| **init** | Whether `%%{init}%%` directive is honored |
-| **themeVars** | Whether `themeVariables` keys are applied |
-| **classDef** | Whether `classDef` node styling is applied |
-| **CSS** | Whether external CSS injection works |
-| **fonts** | Whether custom `fontFamily` values are respected |
-| **Version** | Approximate minimum Mermaid version for full support |
+| Column        | Meaning                                              |
+| ------------- | ---------------------------------------------------- |
+| **Looks**     | Whether Classic, Neo, and Hand-Drawn are supported   |
+| **init**      | Whether `%%{init}%%` directive is honored            |
+| **themeVars** | Whether `themeVariables` keys are applied            |
+| **classDef**  | Whether `classDef` node styling is applied           |
+| **CSS**       | Whether external CSS injection works                 |
+| **fonts**     | Whether custom `fontFamily` values are respected     |
+| **Version**   | Approximate minimum Mermaid version for full support |
 
 Renderers covered: Mermaid Live, GitHub, GitLab, Notion, Obsidian, Confluence,
 Mermaid CLI (mmdc), and Microsoft 365 / Loop.

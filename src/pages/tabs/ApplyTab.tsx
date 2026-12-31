@@ -17,7 +17,7 @@ import { generatePromptScaffoldWithFormat, type ScaffoldFormat } from "@/lib/pro
 import { writeToClipboard } from "@/lib/clipboard";
 import { PromptScaffoldModal } from "@/components/PromptScaffoldModal";
 import { isExtractedPaletteId } from "@/lib/extractor";
-import { getRendererById } from "@/data/renderer-parity";
+import { describeLongLine, findLongLine, getRendererById } from "@/data/renderer-parity";
 import { getFamilySyntaxHint, isHintDismissed } from "@/lib/family-syntax-hints";
 import { type TypographySettings } from "@/lib/typography";
 import type { AppTab } from "@/App";
@@ -246,9 +246,7 @@ export function ApplyTab({
       );
     }
     if (r.themeVariableSupport !== "full") {
-      advisories.push(
-        `themeVariables partially applied on ${r.shortName} — only a subset of colors will take effect`
-      );
+      advisories.push(`${r.shortName} may apply only part of a theme, so check the colors there`);
     }
     if (classDefActive && r.classDefSupport !== "full") {
       advisories.push(
@@ -371,7 +369,10 @@ export function ApplyTab({
     look,
     selectedPalette,
     outputFormat,
+    exportCode: effectiveExportCode,
   });
+  const longLine = findLongLine(rendererProfile, effectiveExportCode);
+  const codeProblem = rendererProfile && longLine && describeLongLine(rendererProfile, longLine);
   const needsReview =
     warnings.length > 0 ||
     exportAdvisories.length > 0 ||
@@ -452,7 +453,7 @@ export function ApplyTab({
             onClick={async () => {
               try {
                 await writeToClipboard(effectiveExportCode);
-                onShowToast("Styled code copied.");
+                onShowToast(codeProblem ? `Copied, but ${codeProblem}` : "Styled code copied.");
               } catch {
                 onShowToast("Copy failed. Use Download to save the styled code.");
               }
@@ -563,6 +564,7 @@ export function ApplyTab({
               hintResetToken={hintResetToken}
               onFamilyHintDismiss={() => setFamilyHintDismissed(true)}
               rendererProfile={rendererProfile}
+              exportCode={effectiveExportCode}
               rendererLookWarning={rendererLookWarning}
               look={look}
               selectedPalette={selectedPalette}
@@ -631,6 +633,7 @@ export function ApplyTab({
           imageCode={imageCode}
           typography={typography}
           allPalettes={allPalettes}
+          codeProblem={codeProblem}
           rendererProfile={rendererProfile}
           promptIsThemeOnly={promptIsThemeOnly}
           onShowScaffoldModal={() => setShowScaffoldModal(true)}

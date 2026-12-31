@@ -86,7 +86,8 @@ function needsAttention(row: DocumentRow) {
 }
 
 function destinationNote(row: DocumentRow, target: string) {
-  const { status, reason, hostVersion, minimumVersion } = row.destination;
+  const { status, reason, hostVersion, minimumVersion, lineProblem } = row.destination;
+  if (lineProblem) return `${lineProblem} Kept unchanged. Shorten that line and recheck.`;
   if (row.status === "unclosed" || row.status === "empty" || row.status === "unsupported")
     return "";
   if (reason === "needs-beta-declaration")
@@ -380,7 +381,7 @@ export function DocumentThemes({
             </div>
             <p className="doc-note">
               {evidence?.hostVersion && evidence.evidence === "observed"
-                ? `${target} ran Mermaid ${evidence.hostVersion} on ${evidence.checkedOn}. `
+                ? `${getRendererById(destination)?.checkedApp ?? target} ran Mermaid ${evidence.hostVersion} on ${evidence.checkedOn}. `
                 : destination === "gitlab"
                   ? "GitLab.com documents Mermaid 12. Self-managed versions vary. "
                   : destination === "obsidian"

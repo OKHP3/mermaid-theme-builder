@@ -33,12 +33,10 @@ export function generatePromptScaffold(palette, options = {}) {
     return generatePromptScaffoldWithFormat(settings.palette, settings, "formatA");
   }
 
-  const directive = generateThemedCode("flowchart TD", {
-    ...settings,
-    outputFormat: "init-directive",
-  })
-    .split("\n")
-    .find((line) => line.startsWith("%%{init"));
+  // Some hosts get the directive on several lines.
+  const [directive] = /^%%\{init[\s\S]*?\}%%/m.exec(
+    generateThemedCode("flowchart TD", { ...settings, outputFormat: "init-directive" })
+  );
   const heading = format === "A" ? "Mermaid Styling Rules" : "Mermaid Theme";
   const target = renderer ? `\n**Target renderer:** ${renderer.displayName}` : "";
   const notes =

@@ -451,6 +451,23 @@ describe("highlightMermaidCodeBlock — multi-line block with all four line type
   });
 });
 
+describe("highlightMermaidCodeBlock: directive over several lines", () => {
+  it("colors every line of the directive and nothing after it", () => {
+    const block = '%%{init: {\n"theme": "base"\n}}%%\nflowchart TD\n%% note';
+    const colors = [...hl(highlightMermaidCodeBlock(block)).matchAll(/color:([^;"]+)/g)];
+    expect(colors.map((match) => match[1])).toEqual([
+      INIT_HL.bracket,
+      INIT_HL.content,
+      INIT_HL.content,
+      INIT_HL.content,
+      INIT_HL.bracket,
+      COMMENT_HL.text,
+    ]);
+    const text = hl(highlightMermaidCodeBlock(block)).replace(/<[^>]+>/g, "");
+    expect(text.replace(/&quot;/g, '"')).toBe(block);
+  });
+});
+
 describe("highlightMermaidCodeBlock — edge cases", () => {
   it("handles an empty string without throwing", () => {
     expect(() => hl(highlightMermaidCodeBlock(""))).not.toThrow();

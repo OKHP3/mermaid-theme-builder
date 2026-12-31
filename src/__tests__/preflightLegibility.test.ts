@@ -111,3 +111,32 @@ describe("preflight front matter item", () => {
     expect(listed("m365-loop", "frontmatter")).toBe(false);
   });
 });
+
+describe("preflight line length item", () => {
+  const long = `flowchart TD\n  A["${"x".repeat(240)}"]`;
+  const lineItem = (renderer: string, exportCode: string) =>
+    buildPreflightReport({
+      family: "flowchart",
+      capability: null,
+      rendererProfile: getRendererById(renderer),
+      look: "classic",
+      selectedPalette: theme("askjamie"),
+      outputFormat: "init-directive",
+      exportCode,
+    }).items.find(({ feature }) => feature.startsWith("Line length"));
+
+  it("names the host, its limit and the line that is too long", () => {
+    const found = lineItem("m365-loop", long);
+    expect(found?.status).toBe("unsupported");
+    expect(found?.detail).toContain(
+      "Loop refuses a diagram with any line over 200 characters. Line 2 of the styled code has 247"
+    );
+  });
+
+  it("accepts a line at the limit, and any line on other hosts", () => {
+    expect(lineItem("m365-loop", "x".repeat(200))).toBeUndefined();
+    expect(lineItem("m365-loop", "x".repeat(201))).toBeDefined();
+    expect(lineItem("github", long)).toBeUndefined();
+    expect(lineItem("", long)).toBeUndefined();
+  });
+});

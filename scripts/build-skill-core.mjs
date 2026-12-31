@@ -38,6 +38,8 @@ const EXPORTS = {
   "lib/contrast": ["contrastRatio"],
   "data/renderer-parity": [
     "RENDERER_PROFILES",
+    "describeLongLine",
+    "findLongLine",
     "getRendererDefaultOutputFormat",
     "rendererToScaffoldSection",
   ],

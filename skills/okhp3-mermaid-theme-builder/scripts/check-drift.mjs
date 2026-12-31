@@ -18,7 +18,13 @@ import {
 import { extname, join, relative, sep } from "node:path";
 import { isMain } from "./lib/cli.mjs";
 import { dedent, findDiagrams, splitLines } from "./lib/markdown.mjs";
-import { detectDiagram, parseThemeImport, RENDERER_PROFILES } from "./lib/theme-core.mjs";
+import {
+  describeLongLine,
+  detectDiagram,
+  findLongLine,
+  parseThemeImport,
+  RENDERER_PROFILES,
+} from "./lib/theme-core.mjs";
 import { builtinTheme, readThemeSettings, themedCode } from "./lib/theme.mjs";
 
 const USAGE =
@@ -147,6 +153,11 @@ function processFile(path, theme, renderer, fix) {
     if (!code.trim()) continue;
     const result = { line: block.line, ...checkDiagram(code, theme, renderer) };
     results.unshift(result);
+    const host = RENDERER_PROFILES.find(({ id }) => id === renderer);
+    const longLine = findLongLine(host, code);
+    if (longLine) {
+      result.warning = describeLongLine(host, longLine, `Line ${longLine.line} of this diagram`);
+    }
     if (!fix || result.status === "matches") continue;
 
     let reason;
@@ -162,6 +173,10 @@ function processFile(path, theme, renderer, fix) {
       if (verified.status === "matches" && verified.family === result.family) {
         lines = [...lines.slice(0, block.start), ...replacement, ...lines.slice(block.end)];
         result.fixed = true;
+        const left = findLongLine(host, codeOf(replacement));
+        if (left) {
+          result.warning = describeLongLine(host, left, `Line ${left.line} of this diagram`);
+        } else delete result.warning;
         changed = true;
       } else reason = "the themed result could not be verified";
     }
@@ -264,6 +279,7 @@ function report({ results, skipped, summary }) {
     console.log(
       `${printable(result.file)}:${result.line}  ${result.family}  ${STATUS[result.status]}${note}`
     );
+    if (result.warning) console.log(`    Warning: ${printable(result.warning)}`);
     if (result.status !== "different-theme" || result.fixed) continue;
     for (const d of result.differences.slice(0, SHOWN_DIFFERENCES)) {
       console.log(

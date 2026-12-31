@@ -23,19 +23,19 @@ Rather than using a hardcoded color palette, generate your own using Mermaid The
 
 Before generating, be aware of what Loop does and does not support:
 
-| Feature | Status | Notes |
-|---|---|---|
-| `%%{init}%%` directive | Yes | Prefer over YAML frontmatter |
-| Lines over 200 characters | No | Loop refuses the whole diagram. The export for this destination keeps the theme under that |
-| YAML frontmatter (`---`) | Partial | May not be processed reliably in all Loop versions |
-| `themeVariables` | Partial | Most apply; some variables may be ignored |
-| `classDef` node styling | Partial | Works for supported diagram families |
-| CSS injection | No | Blocked — do not use `<style>` blocks |
-| Custom fonts | No | Platform applies Segoe UI / Calibri / Arial stack |
-| Neo look | Not tested | Use Classic |
-| Hand-Drawn look | Not tested | Use Classic |
-| Newer diagram families | Partial | Loop ran Mermaid 11.16.1 on 2026-12-31. Types from Mermaid 12 or 13 do not draw |
-| Experimental families | No | Do not use — rendering not guaranteed |
+| Feature                   | Status      | Notes                                                                                                                                                |
+| ------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `%%{init}%%` directive    | Yes         | Prefer over YAML frontmatter                                                                                                                         |
+| Lines over 200 characters | No          | Loop refuses the whole diagram. The export for this destination splits the theme over several lines, and warns about any line that is still too long |
+| YAML frontmatter (`---`)  | Not advised | Loop's version reads it, but nobody has tested it there. Copilot was not checked                                                                     |
+| `themeVariables`          | Partial     | Most apply; some variables may be ignored                                                                                                            |
+| `classDef` node styling   | Partial     | Works for supported diagram families                                                                                                                 |
+| CSS injection             | No          | Blocked — do not use `<style>` blocks                                                                                                                |
+| Custom fonts              | No          | Platform applies Segoe UI / Calibri / Arial stack                                                                                                    |
+| Neo look                  | Not tested  | Use Classic                                                                                                                                          |
+| Hand-Drawn look           | Not tested  | Use Classic                                                                                                                                          |
+| Newer diagram families    | Partial     | Loop ran Mermaid 11.16.1 on 2026-12-31. Types from Mermaid 12 or 13 do not draw                                                                      |
+| Experimental families     | No          | Do not use — rendering not guaranteed                                                                                                                |
 
 ---
 
@@ -117,59 +117,59 @@ From the official Mermaid v11.13 documentation. Only hex values work — named c
 
 ### General Variables
 
-| Variable | Default | Notes |
-|----------|---------|-------|
-| `darkMode` | false | Set true for dark backgrounds |
-| `background` | #f4f4f4 | Page/canvas background |
-| `fontFamily` | trebuchet ms, verdana, arial | Font stack (ignored in Loop — platform overrides) |
-| `fontSize` | 16px | Base font size |
-| `primaryColor` | #fff4dd | Main node fill — all other colors derive from this |
-| `primaryTextColor` | calculated | Text on primary nodes |
-| `primaryBorderColor` | calculated | Border on primary nodes |
-| `secondaryColor` | calculated | Second-tier node fill |
-| `secondaryTextColor` | calculated | Text on secondary nodes |
-| `secondaryBorderColor` | calculated | Border on secondary nodes |
-| `tertiaryColor` | calculated | Third-tier node fill |
-| `tertiaryTextColor` | calculated | Text on tertiary nodes |
-| `tertiaryBorderColor` | calculated | Border on tertiary nodes |
-| `lineColor` | calculated | Edge/connector lines |
-| `textColor` | calculated | General text over background |
-| `mainBkg` | calculated | Flowchart object backgrounds |
-| `noteBkgColor` | #fff5ad | Note backgrounds |
-| `noteTextColor` | #333 | Note text |
-| `noteBorderColor` | calculated | Note borders |
-| `errorBkgColor` | tertiaryColor | Syntax error background |
-| `errorTextColor` | tertiaryTextColor | Syntax error text |
+| Variable               | Default                      | Notes                                              |
+| ---------------------- | ---------------------------- | -------------------------------------------------- |
+| `darkMode`             | false                        | Set true for dark backgrounds                      |
+| `background`           | #f4f4f4                      | Page/canvas background                             |
+| `fontFamily`           | trebuchet ms, verdana, arial | Font stack (ignored in Loop — platform overrides)  |
+| `fontSize`             | 16px                         | Base font size                                     |
+| `primaryColor`         | #fff4dd                      | Main node fill — all other colors derive from this |
+| `primaryTextColor`     | calculated                   | Text on primary nodes                              |
+| `primaryBorderColor`   | calculated                   | Border on primary nodes                            |
+| `secondaryColor`       | calculated                   | Second-tier node fill                              |
+| `secondaryTextColor`   | calculated                   | Text on secondary nodes                            |
+| `secondaryBorderColor` | calculated                   | Border on secondary nodes                          |
+| `tertiaryColor`        | calculated                   | Third-tier node fill                               |
+| `tertiaryTextColor`    | calculated                   | Text on tertiary nodes                             |
+| `tertiaryBorderColor`  | calculated                   | Border on tertiary nodes                           |
+| `lineColor`            | calculated                   | Edge/connector lines                               |
+| `textColor`            | calculated                   | General text over background                       |
+| `mainBkg`              | calculated                   | Flowchart object backgrounds                       |
+| `noteBkgColor`         | #fff5ad                      | Note backgrounds                                   |
+| `noteTextColor`        | #333                         | Note text                                          |
+| `noteBorderColor`      | calculated                   | Note borders                                       |
+| `errorBkgColor`        | tertiaryColor                | Syntax error background                            |
+| `errorTextColor`       | tertiaryTextColor            | Syntax error text                                  |
 
 ### Flowchart-Specific
 
-| Variable | Default |
-|----------|---------|
-| `nodeBorder` | primaryBorderColor |
-| `clusterBkg` | tertiaryColor |
-| `clusterBorder` | tertiaryBorderColor |
-| `defaultLinkColor` | lineColor |
-| `titleColor` | tertiaryTextColor |
+| Variable              | Default                        |
+| --------------------- | ------------------------------ |
+| `nodeBorder`          | primaryBorderColor             |
+| `clusterBkg`          | tertiaryColor                  |
+| `clusterBorder`       | tertiaryBorderColor            |
+| `defaultLinkColor`    | lineColor                      |
+| `titleColor`          | tertiaryTextColor              |
 | `edgeLabelBackground` | calculated from secondaryColor |
-| `nodeTextColor` | primaryTextColor |
+| `nodeTextColor`       | primaryTextColor               |
 
 ### Sequence Diagram-Specific
 
-| Variable | Default |
-|----------|---------|
-| `actorBkg` | mainBkg |
-| `actorBorder` | primaryBorderColor |
-| `actorTextColor` | primaryTextColor |
-| `actorLineColor` | actorBorder |
-| `signalColor` | textColor |
-| `signalTextColor` | textColor |
-| `labelBoxBkgColor` | actorBkg |
-| `labelBoxBorderColor` | actorBorder |
-| `labelTextColor` | actorTextColor |
-| `loopTextColor` | actorTextColor |
+| Variable                | Default                        |
+| ----------------------- | ------------------------------ |
+| `actorBkg`              | mainBkg                        |
+| `actorBorder`           | primaryBorderColor             |
+| `actorTextColor`        | primaryTextColor               |
+| `actorLineColor`        | actorBorder                    |
+| `signalColor`           | textColor                      |
+| `signalTextColor`       | textColor                      |
+| `labelBoxBkgColor`      | actorBkg                       |
+| `labelBoxBorderColor`   | actorBorder                    |
+| `labelTextColor`        | actorTextColor                 |
+| `loopTextColor`         | actorTextColor                 |
 | `activationBorderColor` | calculated from secondaryColor |
-| `activationBkgColor` | secondaryColor |
-| `sequenceNumberColor` | calculated from lineColor |
+| `activationBkgColor`    | secondaryColor                 |
+| `sequenceNumberColor`   | calculated from lineColor      |
 
 ### Pie Chart-Specific
 
@@ -177,10 +177,10 @@ Variables `pie1` through `pie12` control section fills. `pieTitleTextSize`, `pie
 
 ### State Diagram
 
-| Variable | Default |
-|----------|---------|
-| `labelColor` | primaryTextColor |
-| `altBackground` | tertiaryColor |
+| Variable        | Default          |
+| --------------- | ---------------- |
+| `labelColor`    | primaryTextColor |
+| `altBackground` | tertiaryColor    |
 
 ### User Journey
 
@@ -192,19 +192,19 @@ Variables `fillType0` through `fillType7` control alternating section fills.
 
 When Copilot generates Mermaid code, scan the output for these before pasting into Loop or Mermaid Live:
 
-| Error | What It Looks Like | Fix |
-|-------|-------------------|-----|
-| HTML in labels | `A["Line 1<br>Line 2"]` | Remove `<br>`, use shorter single-line labels |
-| Semicolons | `A --> B;` | Remove the semicolons |
-| Inline style overrides | `style A fill:#ff0000` | Remove — the theme handles this |
-| Single-quoted labels | `A['my label']` | Change to `A["my label"]` |
-| Special characters in IDs | `my-node`, `node.1` | Change to `my_node`, `node_1` |
-| Missing subgraph end | `subgraph Title` without `end` | Add `end` keyword |
-| Duplicate node IDs | Two nodes both named `A` | Make unique: `A1`, `A2` |
-| Empty init + frontmatter | Both `%%{init}%%` and `---` present | Use only one |
-| Backtick labels | `` A[`label`] `` | Change to `A["label"]` |
-| classDef overriding theme | `classDef x fill:#random` | Remove unless intentional accent |
-| Non-Classic look set | `look: neo` or `look: handDrawn` | Remove or change to `look: classic` for Loop |
+| Error                     | What It Looks Like                  | Fix                                           |
+| ------------------------- | ----------------------------------- | --------------------------------------------- |
+| HTML in labels            | `A["Line 1<br>Line 2"]`             | Remove `<br>`, use shorter single-line labels |
+| Semicolons                | `A --> B;`                          | Remove the semicolons                         |
+| Inline style overrides    | `style A fill:#ff0000`              | Remove — the theme handles this               |
+| Single-quoted labels      | `A['my label']`                     | Change to `A["my label"]`                     |
+| Special characters in IDs | `my-node`, `node.1`                 | Change to `my_node`, `node_1`                 |
+| Missing subgraph end      | `subgraph Title` without `end`      | Add `end` keyword                             |
+| Duplicate node IDs        | Two nodes both named `A`            | Make unique: `A1`, `A2`                       |
+| Empty init + frontmatter  | Both `%%{init}%%` and `---` present | Use only one                                  |
+| Backtick labels           | ``A[`label`]``                      | Change to `A["label"]`                        |
+| classDef overriding theme | `classDef x fill:#random`           | Remove unless intentional accent              |
+| Non-Classic look set      | `look: neo` or `look: handDrawn`    | Remove or change to `look: classic` for Loop  |
 
 See `docs/diagram-output-contract.md` for the complete structural rules that govern all AI-generated Mermaid output.
 

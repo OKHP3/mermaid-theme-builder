@@ -26,6 +26,10 @@ export interface RendererProfile {
   maxLineLength?: number;
   /** True when the host's own theme changes the colors of a theme in YAML front matter. */
   overridesFrontmatterTheme?: boolean;
+  /** True when copies for this host always use an init directive, whatever format is chosen. */
+  prefersInitDirective?: boolean;
+  /** The part of a product family that was checked, when the rest was not. */
+  checkedApp?: string;
   caveats: string[];
 }
 
@@ -110,6 +114,7 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     mermaidVersionApprox: "12.1.0 (seen 2026-12-31)",
     mermaidVersion: "12.1.0",
     overridesFrontmatterTheme: true,
+    prefersInitDirective: true,
     caveats: [
       "Use the init directive. Notion's own theme replaces some colors of a theme in YAML front matter",
       "How much of a theme shows has not been checked in Notion itself",
@@ -206,6 +211,8 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     mermaidVersionApprox: "11.16.1 in Loop (seen 2026-12-31)",
     mermaidVersion: "11.16.1",
     maxLineLength: 200,
+    prefersInitDirective: true,
+    checkedApp: "Loop",
     caveats: [
       "Loop refuses a diagram with a line of more than 200 characters. Keep long labels under that",
       "Types that need Mermaid 12 or 13 do not draw",
@@ -220,6 +227,47 @@ export const RENDERER_PROFILES: RendererProfile[] = [
 export function runsOlderMermaid(profile: RendererProfile, needed: string | undefined): boolean {
   if (!profile.mermaidVersion || !needed) return false;
   return profile.mermaidVersion.localeCompare(needed, "en", { numeric: true }) < 0;
+}
+
+export interface LongLine {
+  /** Counted from 1. */
+  line: number;
+  length: number;
+  /** How the line begins, so that it can be found without line numbers. */
+  start: string;
+}
+
+/** The first line that makes a host refuse the whole diagram. */
+export function findLongLine(
+  profile: RendererProfile | undefined,
+  code: string
+): LongLine | undefined {
+  const limit = profile?.maxLineLength;
+  if (!limit) return undefined;
+  const lines = code.split("\n");
+  const index = lines.findIndex((line) => line.length > limit);
+  if (index < 0) return undefined;
+  const start = lines[index].trim().slice(0, 40) + "…";
+  return { line: index + 1, length: lines[index].length, start };
+}
+
+export function describeLongLine(
+  profile: RendererProfile,
+  { line, length, start }: LongLine,
+  where = `Line ${line} of the styled code`
+): string {
+  const app = profile.checkedApp ?? profile.shortName;
+  return `${app} refuses a diagram with any line over ${profile.maxLineLength} characters. ${where} has ${length}: "${start}"`;
+}
+
+/** The format for a copy that is meant for one host. */
+export function getCopyFormat(
+  profile: RendererProfile,
+  chosen: "init-directive" | "frontmatter"
+): "init-directive" | "frontmatter" {
+  return profile.initDirectiveSupport === "partial" || profile.prefersInitDirective
+    ? "init-directive"
+    : chosen;
 }
 
 export function getRendererById(id: string): RendererProfile | undefined {

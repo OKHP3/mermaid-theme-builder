@@ -3621,6 +3621,7 @@ var RENDERER_PROFILES = [
 		mermaidVersionApprox: "12.1.0 (seen 2026-12-31)",
 		mermaidVersion: "12.1.0",
 		overridesFrontmatterTheme: true,
+		prefersInitDirective: true,
 		caveats: [
 			"Use the init directive. Notion's own theme replaces some colors of a theme in YAML front matter",
 			"How much of a theme shows has not been checked in Notion itself",
@@ -3728,6 +3729,8 @@ var RENDERER_PROFILES = [
 		mermaidVersionApprox: "11.16.1 in Loop (seen 2026-12-31)",
 		mermaidVersion: "11.16.1",
 		maxLineLength: 200,
+		prefersInitDirective: true,
+		checkedApp: "Loop",
 		caveats: [
 			"Loop refuses a diagram with a line of more than 200 characters. Keep long labels under that",
 			"Types that need Mermaid 12 or 13 do not draw",
@@ -3737,6 +3740,23 @@ var RENDERER_PROFILES = [
 		]
 	}
 ];
+/** The first line that makes a host refuse the whole diagram. */
+function findLongLine(profile, code) {
+	const limit = profile?.maxLineLength;
+	if (!limit) return void 0;
+	const lines = code.split("\n");
+	const index = lines.findIndex((line) => line.length > limit);
+	if (index < 0) return void 0;
+	const start = lines[index].trim().slice(0, 40) + "…";
+	return {
+		line: index + 1,
+		length: lines[index].length,
+		start
+	};
+}
+function describeLongLine(profile, { line, length, start }, where = "Line ".concat(line, " of the styled code")) {
+	return "".concat(profile.checkedApp ?? profile.shortName, " refuses a diagram with any line over ", profile.maxLineLength, " characters. ", where, " has ", length, ": \"", start, "\"");
+}
 function getRendererById(id) {
 	return RENDERER_PROFILES.find((r) => r.id === id);
 }
@@ -4691,6 +4711,7 @@ function generatePromptScaffoldWithFormat(palette, options, format) {
 	}, target);
 	const renderer = options.rendererTarget ? getRendererById(options.rendererTarget) : void 0;
 	const themeCaveat = renderer?.themeVariableSupport === "partial" ? "\n\n> **Partial theme support on ".concat(renderer.shortName, ":** some color tokens may be ignored. Check the diagram there before you publish it.") : "";
+	const frontmatterCaveat = renderer?.overridesFrontmatterTheme ? "\n\n> **Not advised on ".concat(renderer.shortName, ":** it replaces some colors of a theme in front matter with its own. Use the `%%{init}%%` directive there.") : themeCaveat;
 	const directiveCaveat = renderer?.initDirectiveSupport === "none" ? "\n\n> **Not supported on ".concat(renderer.shortName, ":** this destination does not read the `%%{init}%%` directive. Use YAML front matter there.") : renderer?.initDirectiveSupport === "partial" ? "\n\n> **Partial support on ".concat(renderer.shortName, ":** the `%%{init}%%` directive is read, but some color tokens may be ignored. Check the diagram there before you publish it.") : themeCaveat;
 	const blocks = {
 		formatA: {
@@ -4703,7 +4724,7 @@ function generatePromptScaffoldWithFormat(palette, options, format) {
 			name: "Format B (YAML frontmatter)",
 			use: isNative ? "Use YAML frontmatter (Format B), the preferred format for Mermaid 13." : "Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.",
 			code: toFrontmatter(settings),
-			caveat: themeCaveat
+			caveat: frontmatterCaveat
 		}
 	};
 	const directiveBlock = ({ use, code, caveat }) => "".concat(use, "\n\n```\n", code, "\n```", caveat);
@@ -5516,4 +5537,4 @@ function parseThemeImport(json) {
 		};
 	}
 }
-export { BUILTIN_PALETTES, DIAGRAM_CAPABILITIES, GOVERNANCE_PROFILE_TYPE, KNOWN_COLOR_KEYS, MERMAID_VERSION_VERIFIED, RENDERER_PROFILES, REQUIRED_COLOR_KEYS, completeThemeToPalette, contrastRatio, createGovernanceProfile, detectDiagram, extractTheme, frontmatterEnd, generatePromptScaffoldWithFormat, generateThemedCode, getRendererDefaultOutputFormat, paletteToCompleteTheme, parseGovernanceProfile, parseThemeImport, profileToPortableJson, readDiagramSource, rendererToScaffoldSection, resolveMermaidConfigTarget };
+export { BUILTIN_PALETTES, DIAGRAM_CAPABILITIES, GOVERNANCE_PROFILE_TYPE, KNOWN_COLOR_KEYS, MERMAID_VERSION_VERIFIED, RENDERER_PROFILES, REQUIRED_COLOR_KEYS, completeThemeToPalette, contrastRatio, createGovernanceProfile, describeLongLine, detectDiagram, extractTheme, findLongLine, frontmatterEnd, generatePromptScaffoldWithFormat, generateThemedCode, getRendererDefaultOutputFormat, paletteToCompleteTheme, parseGovernanceProfile, parseThemeImport, profileToPortableJson, readDiagramSource, rendererToScaffoldSection, resolveMermaidConfigTarget };

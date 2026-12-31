@@ -31,6 +31,44 @@ const signal = new AbortController().signal;
 const run = (doc: string, opts = options) => planDocument(scanMarkdownDiagrams(doc), opts);
 const json = '~~~mermaid\njson\n{"Private label": "Private content"}\n~~~';
 
+describe("Lines that Loop refuses", () => {
+  const loop = { ...options, rendererTarget: "m365-loop" };
+  const label = "Long label ".repeat(25);
+  const doc = (code: string) => "~~~mermaid\n" + code + "\n~~~";
+
+  it("leaves out only the diagram with a long line, and says which line", async () => {
+    const text = [doc("flowchart TD\n  A --> B"), doc(`flowchart TD\n  A --> B\n  C["${label}"]`)];
+    const rows = await Promise.all(
+      run(text.join("\n"), loop).map((row) =>
+        checkDiagram(row, signal, vi.fn().mockResolvedValue(measure))
+      )
+    );
+    expect(rows.map(({ status, included }) => [status, included])).toEqual([
+      ["ready", true],
+      ["incompatible", false],
+    ]);
+    expect(rows[1].destination).toMatchObject({ status: "unsupported", reason: "line-too-long" });
+    expect(rows[1].destination.lineProblem).toContain("Line 3 of this diagram has 282");
+    expect(
+      run(text.join("\n"), { ...options, rendererTarget: "github" })[1].destination.status
+    ).toBe("version-compatible");
+  });
+
+  it("also says so for a diagram that keeps its own settings", () => {
+    const [row] = run(doc(`%%{init: {"theme": "dark"}}%%\nflowchart TD\n  C["${label}"]`), loop);
+    expect(row.status).toBe("protected");
+    expect(row.destination.lineProblem).toContain("Line 3 of this diagram");
+  });
+
+  it("blames the theme when one of its settings is too long", () => {
+    const value = Array.from({ length: 30 }, (_, i) => `Font ${i}`).join(", ");
+    const font = { key: "fontFamily", label: "Font", value };
+    const palette = { ...options.palette, colors: [...options.palette.colors, font] };
+    const [row] = run(doc("flowchart TD\n  A --> B"), { ...loop, palette });
+    expect(row.destination.lineProblem).toContain("A line of the theme settings has");
+  });
+});
+
 describe("Document themes", () => {
   it("keeps a diagram that GitHub cannot draw out of the saved changes and style brief", async () => {
     const opts = { ...options, rendererTarget: "github" };

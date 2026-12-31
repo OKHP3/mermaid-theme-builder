@@ -214,6 +214,9 @@ export function generatePromptScaffoldWithFormat(
     renderer?.themeVariableSupport === "partial"
       ? `\n\n> **Partial theme support on ${renderer.shortName}:** some color tokens may be ignored. Check the diagram there before you publish it.`
       : "";
+  const frontmatterCaveat = renderer?.overridesFrontmatterTheme
+    ? `\n\n> **Not advised on ${renderer.shortName}:** it replaces some colors of a theme in front matter with its own. Use the \`%%{init}%%\` directive there.`
+    : themeCaveat;
   const directiveCaveat =
     renderer?.initDirectiveSupport === "none"
       ? `\n\n> **Not supported on ${renderer.shortName}:** this destination does not read the \`%%{init}%%\` directive. Use YAML front matter there.`
@@ -235,7 +238,7 @@ export function generatePromptScaffoldWithFormat(
         ? "Use YAML frontmatter (Format B), the preferred format for Mermaid 13."
         : "Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.",
       code: toFrontmatter(settings),
-      caveat: themeCaveat,
+      caveat: frontmatterCaveat,
     },
   };
   const directiveBlock = ({ use, code, caveat }: (typeof blocks)["formatA"]) =>

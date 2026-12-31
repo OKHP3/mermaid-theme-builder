@@ -6,7 +6,13 @@
 
 import { readFileSync } from "node:fs";
 import { isMain } from "./lib/cli.mjs";
-import { detectDiagram, parseThemeImport } from "./lib/theme-core.mjs";
+import {
+  describeLongLine,
+  detectDiagram,
+  findLongLine,
+  parseThemeImport,
+  RENDERER_PROFILES,
+} from "./lib/theme-core.mjs";
 import { builtinTheme, readThemeSettings, themedCode, toTheme } from "./lib/theme.mjs";
 
 const REQUIRED_VARS = [
@@ -64,5 +70,9 @@ if (isMain(import.meta.url)) {
     }
     theme = parsed.themes[0];
   }
-  console.log(applyTheme(readFileSync(file, "utf8"), theme, { renderer }));
+  const themed = applyTheme(readFileSync(file, "utf8"), theme, { renderer });
+  const host = RENDERER_PROFILES.find(({ id }) => id === renderer);
+  const longLine = findLongLine(host, themed);
+  if (longLine) console.error(`Warning: ${describeLongLine(host, longLine)}`);
+  console.log(themed);
 }
