@@ -830,7 +830,7 @@ Tag a new version after every sprint that ships at least one user-visible featur
 **Rules:**
 - `v0.x.y` patch: bug fixes and internal refactors with no user-visible behavior change.
 - `v0.x.0` minor: any shipped user-visible feature or capability.
-- `v1.0.0`: earned only when all v1.0.0 gates in `docs/roadmap.md` pass explicitly (currently: analytics + WCAG 2.1 AA + full keyboard navigation). Do not tag v1.0.0 until every gate is checked and passes.
+- `v1.0.0`: earned only when every box under "v1.0.0" in `docs/roadmap.md` is checked. That list is the only copy of the gates. Do not tag v1.0.0 before then.
 
 **Workflow for agents:** Before marking a task that touches user-visible behavior as complete, check whether a version bump is warranted. If yes: update `package.json`, add a `CHANGELOG.md` entry under a new dated version header (never fold into [Unreleased] if you're shipping a tag), commit, create the annotated tag (`git tag -a vX.Y.Z -m "..."`), and push the tag to GitHub (`git push origin vX.Y.Z`). Create a GitHub release for any new minor version, using the CHANGELOG entry as the release body.
 
