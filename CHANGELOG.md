@@ -8,6 +8,7 @@
 - Copy version 2.0.0 of the ReFolDec role registry, where `question` has a palette token of its own. Role names and the colors in this app stay the same.
 - Set all footer text at one size, 11 px. It was 9 and 10 px. The links are underlined on hover.
 - Make the header buttons slightly brighter, as in BPMN for Mermaid.
+- Correct the Mermaid skills where a live test showed a fault. The repair skill (0.6.0) delivers a repair apart from content changes. The BPMN skill (0.5.0) no longer writes a BPMN file by hand. The publish skill (0.4.1) says that a mermaid.live link holds the whole diagram. The governance skill (1.3.0) does not fail a diagram on a rule that the team's standard lacks. The architecture skill (0.4.1) asks for a protocol only when the source states one. The core skill (0.5.0) lists more reserved words that fail as a node ID, and says which fail only without a label.
 
 ### Added
 - Check the picture, not only the syntax, in the Mermaid repair skill. It now finds a step drawn in the wrong subgraph and a `linkStyle` number that points at the wrong arrow. Both parse without an error. The skill is now 0.5.0, with a worked example.
@@ -19,6 +20,7 @@
 - Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
 - Say what the app does on the welcome screen, and link the related projects from it.
 - Show an install command for every agent skill in Reference, with a copy button. Each command also installs the skills that one needs.
+- Test the nine Mermaid skills with 30 requests, each answered with and without the skill. The requests, results and limits ship in each skill's `evals/` and `benchmarks/` folders, and `docs/skill-maturity-review.md` sums them up.
 
 ### Fixed
 - Install the theme builder skill as a whole folder in Cursor. The README copied `SKILL.md` alone to a rules file, so its script commands had nothing to run. It now lists the skills folder for five agents.
