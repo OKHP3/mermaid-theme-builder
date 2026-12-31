@@ -67,7 +67,6 @@ Versions 0.15.0 to 0.16.1 were published without tags, so the comparison link st
 - Show keyboard focus in high-contrast mode, and on the Compose preview list in every mode.
 - Allow pinch zoom on phones, and stop cutting off Class Library descriptions when text spacing is widened.
 - Say so when **Copy code** in Apply fails, and keep keyboard focus where it was when a browser blocks the clipboard.
-- Keep a script out of the SVG download when a shared or imported theme has a harmful font name. Font names, colors, theme names and descriptions can no longer add lines, tags or Mermaid settings to any export. The theme builder skill has the same fix.
 - Open the app when a saved preference has the wrong type. It stopped on an error page that a reload could not clear.
 - Say to reload the page when a preview needs a file that a newer release replaced.
 - Reject a theme link that is too long before decoding it.
@@ -79,6 +78,9 @@ Versions 0.15.0 to 0.16.1 were published without tags, so the comparison link st
 - Keep C4 text readable on a pale or dark fill that you chose. On a mid-tone fill it can fall to about 3.8:1.
 - Keep top-level treemap leaves readable on a light or dark page. In code for a named host they reach about 4.3:1.
 - Theme a diagram that repeats the opening `---` of its front matter, and one that needs the space at the end of its last line.
+
+### Security
+- Keep a script out of the SVG download when a shared or imported theme has a harmful font name. Font names, colors, theme names and descriptions can no longer add lines, tags or Mermaid settings to any export. The theme builder skill has the same fix.
 
 ---
 
