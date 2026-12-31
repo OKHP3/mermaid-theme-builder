@@ -120,7 +120,7 @@ export function RouteSelector({ onSelect }: RouteSelectorProps) {
 
   return (
     <div
-      className="flex flex-col items-center justify-center min-h-full px-4 py-10 md:py-16 bg-background"
+      className="flex flex-col items-center justify-center min-h-full px-4 py-10 md:py-16"
       role="region"
       aria-label="Choose where to start"
     >
@@ -153,8 +153,7 @@ export function RouteSelector({ onSelect }: RouteSelectorProps) {
             data-tab={opt.tab}
             type="button"
             onClick={() => onSelect(opt.tab)}
-            className="group flex flex-col items-start gap-3 rounded-lg border border-border bg-card/50 hover:bg-card hover:border-primary/40 p-4 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:border-primary/60"
-            aria-label={`${opt.title}. ${opt.description}`}
+            className="group flex flex-col items-start gap-3 rounded-lg border border-border bg-card hover:border-primary/40 p-4 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:border-primary/60"
           >
             <div className="text-primary/70 group-hover:text-primary group-focus-visible:text-primary transition-colors">
               {opt.icon}
@@ -173,10 +172,9 @@ export function RouteSelector({ onSelect }: RouteSelectorProps) {
       <button
         type="button"
         onClick={() => onSelect("apply")}
-        className="mt-8 text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors focus:outline-none focus-visible:underline"
-        aria-label="Skip the welcome screen and go straight to Apply"
+        className="mt-8 text-xs text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:underline"
       >
-        Skip — go straight to Apply →
+        Skip and go straight to Apply
       </button>
     </div>
   );

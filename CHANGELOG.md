@@ -6,6 +6,8 @@
 - Suggest a class name for a typo only when more than half of its letters match.
 - Repair skill 0.5.0: find a flowchart node ID that has two labels, which draws without an error and loses the first label. Remove semicolons only where they break a diagram or show up in it. In flowcharts and between sequence statements they are harmless.
 - Copy version 2.0.0 of the ReFolDec role registry, where `question` has a palette token of its own. Role names and the colors in this app stay the same.
+- Set all footer text at one size, 11 px. It was 9 and 10 px. The links are underlined on hover.
+- Make the header buttons slightly brighter, as in BPMN for Mermaid.
 
 ### Added
 - Recognize the old class names in saved diagrams. The Class Library shows their class lines and renames the three that have a new name, definition and uses together. Nothing is renamed without a click.
@@ -44,6 +46,9 @@
 - Stop asking for a separate diagram for each audience when one text can serve them all. The core skill says to write one foldable `bpmn-beta` text for a business process, and keeps separate diagrams for everything else.
 - Correct two claims in the BPMN skill. GitHub does make the boxes of a diagram links, and a BPMN tool can open the file that `okhp3-visual-process-modeling` writes. The taxonomy no longer says that no text tool covers BPMN.
 - Sync the shared design tokens again. The weekly workflow looked for markers that did not exist, skipped its work and still reported success. It now copies the marked block from OverKill Hill's `theme.css`, and fails when the block is missing or damaged. No token value changes.
+- Show the blueprint grid behind the page. The app shell and the welcome screen covered it with a background of their own.
+- Make the "Skip" link on the welcome screen readable. It had a contrast of 2.7:1. Its spoken name, and those of the four cards, now match the text on screen.
+- Print dark mode with light text throughout. Headings and buttons came out black on the dark page.
 
 ---
 

@@ -82,7 +82,7 @@ and use Replit Free mode only.
 - Header: always-dark `#1c3a34` (`.forge-header`) — persists across light/dark mode
 - Background: warm paper token `33 18% 94%` + subtle 28px crosshatch grid
 - Code panels: dark teal `.forge-code-panel` (`#0f1f1c` bg, `#d4c9b5` cream text, JetBrains Mono)
-- OKHP³ identity: rust-orange `#c46a2c` for accents, version badge, footer brand name
+- OKHP³ identity: rust-orange `#c46a2c` for accents, amber `#e6a03c` for the header badge and footer brand name
 - Footer: always-dark `#0f1a17` rail (desktop only), mirrors header tonality
 - Mobile nav: always-dark `#1c3a34/97`, active tab rust-orange
 - Section labels: `.forge-eyebrow` (11px, 600, uppercase, 0.07em tracking)
