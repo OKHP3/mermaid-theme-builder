@@ -1,4 +1,9 @@
-import { useCallback, useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 
 const ITEMS = '[role="menuitem"], [role="menuitemradio"]';
 const TYPE_AHEAD_MS = 600;
@@ -31,7 +36,8 @@ export function useMenuKeyboard(open: boolean, setOpen: (open: boolean) => void)
     triggerRef.current?.focus();
   }, [setOpen]);
 
-  useEffect(() => {
+  // Before paint, so the menu never shows in the wrong place or without focus.
+  useLayoutEffect(() => {
     if (!open) return;
     typed.current = { text: "", at: 0 };
     const all = items();
@@ -44,12 +50,22 @@ export function useMenuKeyboard(open: boolean, setOpen: (open: boolean) => void)
     const hidden = 8 - (menu?.getBoundingClientRect().left ?? 8);
     if (menu && hidden > 0) menu.style.translate = `${hidden}px`;
 
+    // Turning a phone moves the button away from the menu. Scrolling only changes the height.
+    const width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth !== width) close();
+    };
+    window.addEventListener("resize", onResize);
+
     // On the document, because a click on the menu's padding takes focus off the items.
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
     };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [open, close]);
 
   const onTriggerKeyDown = (event: ReactKeyboardEvent) => {

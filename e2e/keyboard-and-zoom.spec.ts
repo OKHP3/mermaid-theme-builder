@@ -23,6 +23,27 @@ async function openTab(page: Page, tab: (typeof TABS)[number]): Promise<void> {
   await expect(page.locator(`#tabpanel-${tab}:not([hidden])`)).toBeVisible();
 }
 
+/** Wait for the preview, because its controls arrive after the page does. */
+async function waitForPreview(page: Page, tab: (typeof TABS)[number]): Promise<void> {
+  const zoom = page.locator(`#tabpanel-${tab}`).getByRole("button", { name: "Zoom out" });
+  if (tab === "examples") await expect(zoom.first()).toBeVisible();
+  if (tab !== "apply" && tab !== "compose") return;
+  const badge = page.locator(`#tabpanel-${tab}`).getByRole("button", { name: /^Contrast: all/ });
+  await expect(badge.first()).toBeVisible();
+}
+
+/** Text that its own box cuts off. */
+const clippedText = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("button, a, label, h1, h2, h3, p, summary")]
+      .filter((el) => {
+        if (!el.offsetParent || el.closest(".sr-only, svg")) return false;
+        if (getComputedStyle(el).overflow === "visible") return false;
+        return el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2;
+      })
+      .map((el) => `${el.tagName} ${el.textContent?.trim().slice(0, 60)}`)
+  );
+
 /** Open every collapsed section of the tab, so its controls are on the page too. */
 async function expandSections(page: Page, tab: (typeof TABS)[number]): Promise<void> {
   const panel = page.locator(`#tabpanel-${tab}`);
@@ -234,8 +255,13 @@ test.describe("Every Tab stop shows where focus is", () => {
         await page.emulateMedia({ forcedColors, reducedMotion: "reduce" });
         await openTab(page, tab);
         await expandSections(page, tab);
+        await waitForPreview(page, tab);
         // Start from the top. After a click, Tab would go on from the clicked place.
         await page.evaluate(() => {
+          // A style read during a transition would still show the old value.
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync("* { transition: none !important; }");
+          document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
           document.body.tabIndex = -1;
           document.body.focus();
         });
@@ -329,6 +355,7 @@ test.describe("400% zoom (a 320 pixel wide view)", () => {
       expect(await cutOff(page)).toEqual([]);
       await expandSections(page, tab);
       expect(await cutOff(page)).toEqual([]);
+      expect(await clippedText(page)).toEqual([]);
     });
   }
 
@@ -358,6 +385,37 @@ test.describe("400% zoom (a 320 pixel wide view)", () => {
   });
 });
 
+test("a slow copy does not touch a prompt dialog that was closed and reopened", async ({
+  page,
+}) => {
+  await openTab(page, "apply");
+  await page.evaluate(() => {
+    const writes = { count: 0 };
+    Object.assign(window, { writes });
+    navigator.clipboard.writeText = () => {
+      writes.count++;
+      return new Promise((resolve) => setTimeout(resolve, 600));
+    };
+  });
+  const opener = page.getByRole("button", { name: "Prompt Scaffold", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Generate Prompt Pattern" });
+  await opener.click();
+  const card = dialog.getByRole("button", { name: /Format A .*directive/ });
+  await card.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeVisible();
+  // Longer than the slow copy plus the 1.2 seconds after which a copy closes the dialog.
+  await page.waitForTimeout(2200);
+  await expect(dialog).toBeVisible();
+  expect(
+    await page.evaluate(() => (window as unknown as { writes: { count: number } }).writes.count)
+  ).toBe(1);
+});
+
 test("no id is used twice", async ({ page }) => {
   for (const tab of TABS) {
     await openTab(page, tab);
@@ -374,9 +432,14 @@ test("no id is used twice", async ({ page }) => {
 test("the Download menu stays on screen on a phone held sideways", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await openTab(page, "apply");
+  await waitForPreview(page, "apply"); // The button moves when it arrives.
   await downloadButton(page).click();
   const box = await page.getByRole("menu", { name: "Download" }).boundingBox();
   expect(box!.x).toBeGreaterThanOrEqual(0);
+
+  // Turning the phone moves the button, so the menu closes.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("menu", { name: "Download" })).toBeHidden();
 });
 
 test("the page lets readers zoom in", async ({ page }) => {
@@ -392,21 +455,23 @@ test.describe("Wider text spacing", () => {
     test(`${tab} does not cut text off`, async ({ page }) => {
       await openTab(page, tab);
       await expandSections(page, tab);
-      // The values of WCAG 1.4.12.
-      await page.addStyleTag({
-        content: `* { line-height: 1.5 !important; letter-spacing: 0.12em !important;
-          word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }`,
+      // The values of WCAG 1.4.12. The app removes style tags that appear while it draws a
+      // diagram, so this uses a sheet that it can't remove.
+      await page.evaluate(() => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(`* { line-height: 1.5 !important; letter-spacing: 0.12em !important;
+          word-spacing: 0.16em !important; transition: none !important; }
+          p { margin-bottom: 2em !important; }`);
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
       });
-      const cut = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>("button, a, label, h1, h2, h3, p, summary")]
-          .filter((el) => {
-            if (!el.offsetParent || el.closest(".sr-only, svg")) return false;
-            if (getComputedStyle(el).overflow === "visible") return false;
-            return el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2;
-          })
-          .map((el) => `${el.tagName} ${el.textContent?.trim().slice(0, 60)}`)
-      );
-      expect(cut).toEqual([]);
+      const heading = page.locator(`#tabpanel-${tab}`).locator("button, h2").first();
+      const spacing = () =>
+        heading.evaluate((el) => {
+          const style = getComputedStyle(el);
+          return parseFloat(style.letterSpacing) / parseFloat(style.fontSize);
+        });
+      expect(await spacing()).toBeCloseTo(0.12, 2);
+      expect(await clippedText(page)).toEqual([]);
     });
   }
 });

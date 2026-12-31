@@ -113,7 +113,12 @@ export function PromptScaffoldModal({
     };
   }, [open]);
 
+  // Copying can take a while. A copy that ends after the dialog closed must not touch it.
+  const copying = useRef(false);
+  const session = useRef(0);
+
   const handleClose = useCallback(() => {
+    session.current++;
     clearTimeout(closeTimer.current);
     setIsClosing(true);
     closeTimer.current = setTimeout(() => {
@@ -126,9 +131,16 @@ export function PromptScaffoldModal({
 
   const handleCopy = useCallback(
     async (format: ScaffoldFormat) => {
-      if (copiedFormat) return;
-      await onCopy(format);
+      if (copiedFormat || isClosing || copying.current) return;
+      const startedIn = session.current;
+      copying.current = true;
+      try {
+        await onCopy(format);
+      } finally {
+        copying.current = false;
+      }
       saveScaffoldFormat(format);
+      if (startedIn !== session.current) return;
       setLastUsedFormat(format);
       setCopiedFormat(format);
       clearTimeout(closeTimer.current);
@@ -137,7 +149,7 @@ export function PromptScaffoldModal({
         handleClose();
       }, 1200);
     },
-    [copiedFormat, onCopy, handleClose]
+    [copiedFormat, isClosing, onCopy, handleClose]
   );
 
   const togglePreview = useCallback((format: ScaffoldFormat, e: React.MouseEvent) => {
