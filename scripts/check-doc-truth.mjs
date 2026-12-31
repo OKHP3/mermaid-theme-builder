@@ -166,6 +166,9 @@ if (actualFamilyCount === null) {
 //    contain a SKILL.md file.
 // ---------------------------------------------------------------------------
 
+const REGENERATE_SKILLS_TABLE =
+  "Regenerate the skills table: python3 .agents/skills/okhp3-skill-cataloger/scripts/gen-skills-readme.py --skills-dir skills --mode project --output README.md";
+
 // Extract "Skills: 10" from the generated catalog comment
 const readmeSkillMatch = readme.match(/Skills:\s*(\d+)\s*[|\s]/i);
 const readmeSkillCount = readmeSkillMatch ? parseInt(readmeSkillMatch[1], 10) : null;
@@ -193,14 +196,14 @@ if (readmeSkillCount === null) {
     "README skill count",
     `${actualSkillCount}  (SKILL.md files under skills/)`,
     "(no 'Skills: N' pattern found in README catalog comment)",
-    ["Regenerate the skills catalog section: python scripts/gen-skills-readme.py"]
+    [REGENERATE_SKILLS_TABLE]
   );
 } else if (readmeSkillCount !== actualSkillCount) {
   fail(
     "README skill count",
     `${actualSkillCount}  (SKILL.md files under skills/)`,
     `${readmeSkillCount}  (README catalog comment 'Skills: N')`,
-    ["Regenerate the skills catalog section: python scripts/gen-skills-readme.py"]
+    [REGENERATE_SKILLS_TABLE]
   );
 } else {
   pass("README skill count", `${actualSkillCount} skills`);
