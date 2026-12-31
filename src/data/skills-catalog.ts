@@ -114,16 +114,16 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-repair",
     displayName: "Repair",
-    version: "0.5.0",
+    version: "0.7.0",
     role: "workflow",
     description:
-      "Syntax repair for broken Mermaid diagrams — diagnoses parse failures and two faults that only show in the picture, then applies the minimum fix without changing content, style, or labels.",
+      "Syntax repair for broken Mermaid diagrams — diagnoses parse failures and three faults that only show in the picture, then applies the minimum fix without changing content, style, or labels.",
     githubUrl: `${SKILLS_BASE_URL}/okhp3-mermaid-repair/SKILL.md`,
   },
   {
     name: "okhp3-mermaid-update",
     displayName: "Update",
-    version: "0.5.0",
+    version: "0.5.1",
     role: "workflow",
     description:
       "Style-preserving update of an existing diagram — applies the minimum diff for new nodes, revised labels, or restructured flow without touching classDef or theme config.",
