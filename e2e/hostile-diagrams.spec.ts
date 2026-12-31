@@ -91,7 +91,7 @@ async function draw(page: Page, code: string) {
 async function downloadSvg(page: Page): Promise<string> {
   await page.getByRole("button", { name: "Download" }).click();
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: ".svg" }).click();
+  await page.getByRole("menuitem", { name: ".svg" }).click();
   return readFileSync((await (await download).path())!, "utf8");
 }
 

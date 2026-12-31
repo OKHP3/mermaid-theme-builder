@@ -84,7 +84,7 @@ function editCode(change: (code: string) => string = () => EDITED) {
 
 async function downloadSvg() {
   fireEvent.click(screen.getByRole("button", { name: /^download/i }));
-  fireEvent.click(await screen.findByRole("button", { name: /svg/i }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: /svg/i }));
   await waitFor(() => expect(renderToSvg).toHaveBeenCalledOnce());
 }
 

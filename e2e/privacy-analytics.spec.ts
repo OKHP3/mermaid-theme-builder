@@ -66,7 +66,7 @@ test("no request carries diagram text through preview and every download", async
   for (const format of [".mermaid", ".md", ".svg", ".png", ".css", ".theme.json"]) {
     await page.getByRole("button", { name: "Download" }).click();
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: format }).first().click();
+    await page.getByRole("menuitem", { name: format }).first().click();
     expect((await download).suggestedFilename()).toContain(format.replace(".theme", ""));
   }
 
