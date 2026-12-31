@@ -631,8 +631,9 @@ function overlay(p: Roles, family: DiagramFamily, diagram: string, pie: () => Pi
         ...borders,
         ...kinds,
         c4ElementTextColor: ink,
-        // For a shape whose fill the author chose. Mermaid takes the one that reads better.
-        c4ElementAltTextColor: isDarkColor(ink) ? "#ffffff" : "#111827",
+        // For a fill that the author chose or that Mermaid mixed. It takes the ink that reads better.
+        // Pure black and white leave no fill between them that neither can be read on.
+        c4ElementAltTextColor: isDarkColor(ink) ? "#ffffff" : "#000000",
         c4RelationColor: lineColor,
         c4TitleColor: title,
         c4BoundaryColor: p.anyPage ? inkForAnyPage(lineColor) : p.accent(lineColor),

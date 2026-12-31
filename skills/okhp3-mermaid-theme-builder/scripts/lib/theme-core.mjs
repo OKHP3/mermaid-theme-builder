@@ -2421,7 +2421,7 @@ function overlay(p, family, diagram, pie) {
 				...borders,
 				...kinds,
 				c4ElementTextColor: ink,
-				c4ElementAltTextColor: isDarkColor(ink) ? "#ffffff" : "#111827",
+				c4ElementAltTextColor: isDarkColor(ink) ? "#ffffff" : "#000000",
 				c4RelationColor: lineColor,
 				c4TitleColor: title,
 				c4BoundaryColor: p.anyPage ? inkForAnyPage(lineColor) : p.accent(lineColor),

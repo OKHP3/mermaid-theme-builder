@@ -176,6 +176,8 @@ never stored and never applied to copied code or downloads.
   host uses the mid-tone for the title and for some inner text, at about 4:1 or
   below. The `?` that Mermaid draws for an unknown architecture icon is 4.42:1 in
   every theme.
+- **Point labels on an XY chart line.** They share the line's color, so a label that
+  crosses a bar can fail. Mermaid has no separate color for them.
 - **Long legend labels in a donut.** A centered legend can run from the hole onto
   the slices. No single color reads on both, so the part on the slices can fail.
 - **Some text on a host page keeps its color.** Titles of class, state, and ER
