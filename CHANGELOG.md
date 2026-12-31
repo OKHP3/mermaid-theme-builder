@@ -2,7 +2,7 @@
 
 ### Changed
 - Name the classes in the Class Library and the Prompt Scaffold after the roles in the ReFolDec registry, such as `step`, `decision` and `external`. There are 19 instead of 16. `gate` is now `decision`, `outOfScope` is now `external` and `redDash` is now `alert`. The style names `primary`, `secondary`, `tertiary`, `platform`, `accent`, `deepBlue` and `slate` are no longer offered.
-- Use the same role names in the governance skill's profile template. Profiles that already declare other names stay valid.
+- Use the same role names in the governance skill's profile template. Profiles that already declare other names stay valid. The skill is now 1.2.0, refreshed from its home in OKHP3/skillz, with corrected paths to the other Mermaid skills.
 - Suggest a class name for a typo only when more than half of its letters match.
 
 ### Added

@@ -96,7 +96,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-governance",
     displayName: "Governance",
-    version: "1.1.0",
+    version: "1.2.0",
     role: "governance",
     description:
       "Establish visual and behavioral standards for a diagram family — conformance profiles, style rules, and governance checks for consistent team output.",
