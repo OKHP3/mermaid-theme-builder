@@ -1,4 +1,6 @@
 import { DIAGRAM_CAPABILITIES, type DiagramFamily } from "@/data/mermaid-capabilities";
+import { embeddedBlockAt } from "./embedded-blocks";
+import { canEmbed } from "./embedded-diagrams";
 
 export interface SplitDiagram {
   index: number;
@@ -70,6 +72,15 @@ export function splitDiagrams(code: string): SplitDiagram[] {
       } else if (previousFamily) {
         seenContent = true;
       }
+      continue;
+    }
+
+    // A diagram inside this one belongs to it.
+    const block = previousFamily && canEmbed(previousFamily) && embeddedBlockAt(lines, i);
+    if (block && block.close < lines.length) {
+      i = block.close;
+      seenContent = true;
+      preambleStart = undefined;
       continue;
     }
 

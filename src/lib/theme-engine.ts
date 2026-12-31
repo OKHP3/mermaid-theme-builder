@@ -8,6 +8,7 @@ import { embeddedDiagrams } from "./embedded-diagrams";
 import {
   familyThemeOverlay,
   foldedLabelColor,
+  isLegendOnSlices,
   neoColors,
   olderC4Colors,
   pageTextColors,
@@ -225,27 +226,36 @@ const CATEGORY_ORDER: DiagramFamily[] = ["radar", "timeline", "mindmap", "treema
 
 /** Colors for the diagrams inside this one. Each is on a panel in the theme's own background. */
 function embeddedThemeVariables(
-  { palette, diagramFamily, diagram = "", look }: ThemeOptions,
+  { palette, diagramFamily, diagram = "", look, forPreview }: ThemeOptions,
   configTarget: MermaidConfigTarget,
   authorConfig: SettingMap
 ): Record<string, ThemeVariableValue> {
-  const diagrams = embeddedDiagrams(diagramFamily, diagram);
-  if (diagrams.length === 0) return {};
-  const rank = ({ family }: { family: DiagramFamily }) => CATEGORY_ORDER.indexOf(family);
-  diagrams.sort((first, second) => rank(first) - rank(second));
-  return Object.assign(
-    { mutedBorder: foldedLabelColor(palette, configTarget) },
-    ...diagrams.map(({ family, body, config }) => ({
-      ...familyThemeOverlay(
-        palette,
-        family,
-        "mermaid-13",
-        body,
-        mergeSettings(authorConfig, config)
-      ),
-      ...(look === "neo" && neoColors(palette, family, true)),
-    }))
-  );
+  // Two diagrams of one type get one set of colors, so it has to suit both.
+  const byFamily = new Map<DiagramFamily, { bodies: string[]; configs: SettingMap[] }>();
+  for (const { family, body, config } of embeddedDiagrams(diagramFamily, diagram)) {
+    const group = byFamily.get(family) ?? { bodies: [], configs: [] };
+    group.bodies.push(body);
+    group.configs.push(mergeSettings(authorConfig, config));
+    byFamily.set(family, group);
+  }
+  if (byFamily.size === 0) return {};
+
+  const rank = (family: DiagramFamily) => CATEGORY_ORDER.indexOf(family);
+  const isNeoTheme = forPreview || configTarget === "mermaid-13";
+  const overlays = [...byFamily]
+    .sort(([first], [second]) => rank(first) - rank(second))
+    .map(([family, { bodies, configs }]) => {
+      const centered = family === "pie" ? configs.filter(isLegendOnSlices) : [];
+      // Code for any version has a legend that reads both on the slices and beside them.
+      const isMixed = centered.length > 0 && centered.length < configs.length;
+      const target = isMixed ? "any-version" : "mermaid-13";
+      const config = centered[0] ?? configs[0];
+      return {
+        ...familyThemeOverlay(palette, family, target, bodies.join("\n"), config),
+        ...(look === "neo" && neoColors(palette, family, isNeoTheme)),
+      };
+    });
+  return Object.assign({ mutedBorder: foldedLabelColor(palette, configTarget) }, ...overlays);
 }
 
 function resolveThemeVariables(
@@ -563,7 +573,7 @@ export function generateMarkdownExport(
 
 ## Usage
 
-Paste the code block below into any Mermaid-compatible renderer. The ${options.outputFormat === "frontmatter" ? "front matter" : "`%%{init}%%` directive"} applies the theme automatically.
+Paste the code block below into any Mermaid-compatible renderer. The \`%%{init}%%\` directive applies the theme automatically.
 
 \`\`\`mermaid
 ${themedCode}

@@ -288,6 +288,7 @@ const TOOLBAR_BASE_PROPS = {
   hasCustomizations: false,
   onOpenColorEditor: noop,
   inputCode: DIAGRAM,
+  exportCode: DIAGRAM,
   effectiveExportCode: DIAGRAM,
   selectedPalette: PALETTE,
   exportOptions: {

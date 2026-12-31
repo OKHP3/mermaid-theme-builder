@@ -60,6 +60,7 @@ interface ExportToolbarProps {
   hasCustomizations: boolean;
   onOpenColorEditor: () => void;
   inputCode: string;
+  exportCode: string;
   effectiveExportCode: string;
   selectedPalette: Palette;
   exportOptions: ExportOptions;
@@ -96,6 +97,7 @@ export function ExportToolbar({
   hasCustomizations,
   onOpenColorEditor,
   inputCode,
+  exportCode,
   effectiveExportCode,
   selectedPalette,
   exportOptions,
@@ -467,7 +469,7 @@ export function ExportToolbar({
         </button>
 
         <button
-          onClick={() => openInLiveEditor(effectiveExportCode)}
+          onClick={() => openInLiveEditor(exportCode)}
           disabled={!inputCode.trim()}
           title="Open themed diagram in Mermaid Live Editor (mermaid.live)"
           className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-border bg-background hover:bg-muted hover:border-primary/40 font-medium transition-all disabled:opacity-40 disabled:cursor-not-allowed"

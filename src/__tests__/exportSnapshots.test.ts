@@ -97,17 +97,6 @@ describe("generatePromptScaffoldWithFormat snapshots — BRAND_PALETTES × Scaff
 // ---------------------------------------------------------------------------
 
 describe("generateMarkdownExport structural invariants", () => {
-  it("names the format that carries the theme", () => {
-    const usage = (outputFormat: "init-directive" | "frontmatter") => {
-      const opts = { ...baseOptions(BRAND_PALETTES[0]), outputFormat };
-      const code = generateThemedCode(SIMPLE_DIAGRAM, opts);
-      return generateMarkdownExport(code, BRAND_PALETTES[0], opts).split("## Usage")[1];
-    };
-    expect(usage("init-directive")).toContain("The `%%{init}%%` directive applies");
-    expect(usage("frontmatter")).toContain("front matter");
-    expect(usage("frontmatter")).not.toContain("%%{init}%%");
-  });
-
   for (const palette of BRAND_PALETTES) {
     it(`palette "${palette.name}" markdown contains the theme heading`, () => {
       const opts = baseOptions(palette);

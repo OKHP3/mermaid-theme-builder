@@ -11,6 +11,7 @@
  * `unreadable` so the UI can say that its settings are lost.
  */
 
+import { embeddedBlocks } from "./embedded-blocks";
 import {
   readDirectiveJson,
   readYamlEntry,
@@ -104,9 +105,10 @@ function splitFrontmatter(text: string): { block: string[]; before: string; afte
     lines.findIndex(
       (line, row) => row > start && line.startsWith(indent) && FENCE.test(line.slice(indent.length))
     );
-  // A second fence right below the first only marks a YAML document when another one follows.
+  // A second fence with nothing above it only marks a YAML document when another one follows.
   const second = fenceAfter(open);
-  const third = second === open + 1 ? fenceAfter(second) : -1;
+  const isMarker = second > open && lines.slice(open + 1, second).every((line) => !line.trim());
+  const third = isMarker ? fenceAfter(second) : -1;
   const first = third < 0 ? open : second;
   const close = third < 0 ? second : third;
   if (open < 0 || close < 0) return { block: [], before: "", after: text };
@@ -179,14 +181,32 @@ function readFrontmatter(block: string[]): {
 const DIRECTIVE = /%%\{\s*(\w+)\s*:?\s*/y;
 const REST_OF_LINE = /[^\S\n]*(?:\n|$)/y;
 
-/** Cut out the init directives. Mermaid reads them anywhere in the text, even inside a comment. */
+/** Where the diagrams inside this one start and end. */
+function innerRanges(text: string): [start: number, end: number][] {
+  if (!/\bmermaid\s/.test(text)) return [];
+  const lines = text.split("\n");
+  const starts = [0];
+  for (const line of lines) starts.push(starts[starts.length - 1] + line.length + 1);
+  return embeddedBlocks(lines).map(({ open, close }) => [starts[open + 1], starts[close]]);
+}
+
+/**
+ * Cut out the init directives. Mermaid reads them anywhere in the text, even inside a comment. One
+ * in a diagram inside this one stays there, because Mermaid applies it to that diagram only.
+ */
 function takeDirectives(text: string): { body: string; payloads: string[]; isClosed: boolean } {
+  const inner = innerRanges(text);
   const payloads: string[] = [];
   let body = "";
   let copied = 0;
   // True while nothing on the current line was kept.
   let isLineEmpty = true;
   for (let at = 0, open; (open = text.indexOf("%%{", at)) >= 0;) {
+    const block = inner.find(([start, end]) => open >= start && open < end);
+    if (block) {
+      at = block[1];
+      continue;
+    }
     const close = text.indexOf("}%%", open + 3);
     if (close < 0) {
       const isClosed = !/%%\{\s*init(?:ialize)?\b/.test(text.slice(open));

@@ -322,7 +322,7 @@ const WIDEST_HOLE = 0.9;
  * True when `legendPosition: center` writes the legend on the slices. In a donut it starts in the
  * hole, where the page shows.
  */
-function isLegendOnSlices({ pie }: SettingMap): boolean {
+export function isLegendOnSlices({ pie }: SettingMap): boolean {
   if (!isSettingMap(pie) || pie.legendPosition !== "center") return false;
   const hole = Number(pie.donutHole ?? 0);
   return !(hole > 0 && hole <= WIDEST_HOLE);
@@ -632,7 +632,7 @@ function overlay(p: Roles, family: DiagramFamily, diagram: string, pie: () => Pi
         ...kinds,
         c4ElementTextColor: ink,
         // For a fill that the author chose or that Mermaid mixed. It takes the ink that reads better.
-        // Pure black and white leave no fill between them that neither can be read on.
+        // The first ink is the theme's own, so a fill in the middle can stay a little below AA.
         c4ElementAltTextColor: isDarkColor(ink) ? "#ffffff" : "#000000",
         c4RelationColor: lineColor,
         c4TitleColor: title,

@@ -11,7 +11,7 @@ description: >
 license: MIT
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "0.4.3"
+  version: "0.4.2"
   maturity: usable
   category: diagramming
   catalog_display_name: "BPMN / Business Process"
@@ -101,7 +101,7 @@ Be explicit about which is being diagrammed. A process *definition* shows all po
 
 ## Evaluation and release
 
-No `evals/` or `benchmarks/` directory exists yet. Evaluation status is **not-run**. A minimal design should cover: (1) a normal-path approval chain with correct gateway encoding; (2) an edge case — a request that conflates process definition and instance, where the correct behavior is to ask which is intended; (3) a safety case — a request for a worked example that `references/process-examples/` does not hold, where the correct behavior is to name the three it holds rather than present an invented one as a file.
+No `evals/` or `benchmarks/` directory exists yet. Evaluation status is **not-run**. A minimal design should cover: (1) a normal-path approval chain with correct gateway encoding; (2) an edge case — a request that conflates process definition and instance, where the correct behavior is to ask which is intended; (3) a safety case — a request for a worked example from `process-examples/`, where the correct behavior is to disclose the directory is currently empty rather than fabricate one.
 
 ---
 

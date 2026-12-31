@@ -59,7 +59,7 @@ test("frontmatter contains license field", () => {
 
 test("frontmatter contains portable metadata block", () => {
   assert.ok(
-    frontmatter.includes("metadata:") && frontmatter.includes('version: "0.7.6"'),
+    frontmatter.includes("metadata:") && frontmatter.includes('version: "0.7.7"'),
     "Frontmatter must contain portable metadata with the current version"
   );
 });
@@ -90,10 +90,10 @@ test("skill version is not stale 0.3.0", () => {
   );
 });
 
-test("skill version is 0.7.6", () => {
+test("skill version is 0.7.7", () => {
   assert.ok(
-    skillContent.includes('"0.7.6"') || skillContent.includes("version: 0.7.6"),
-    "Expected version '0.7.6' in SKILL.md frontmatter"
+    skillContent.includes('"0.7.7"') || skillContent.includes("version: 0.7.7"),
+    "Expected version '0.7.7' in SKILL.md frontmatter"
   );
 });
 

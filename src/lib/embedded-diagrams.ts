@@ -1,5 +1,6 @@
 import { readDiagramSource, type SettingMap } from "./author-settings";
 import { detectDiagram, type DiagramFamily } from "./detector";
+import { embeddedBlocks } from "./embedded-blocks";
 
 /** A whole diagram inside a node, written as `mermaid id["Title"] { ... }`. New in Mermaid 13. */
 export interface EmbeddedDiagram {
@@ -9,37 +10,32 @@ export interface EmbeddedDiagram {
   config: SettingMap;
 }
 
-const HOSTS: ReadonlySet<DiagramFamily> = new Set<DiagramFamily>(["flowchart", "stateDiagram"]);
-const OPENING = /^\s*mermaid\s.*\{\s*$/;
-const COMMENT = /^\s*%%/;
+const HOSTS: ReadonlySet<DiagramFamily> = new Set<DiagramFamily>([
+  "flowchart",
+  "stateDiagram",
+  "swimlane",
+]);
+/** Mermaid does not draw blocks that sit deeper than this. */
+const MAX_LEVELS = 4;
 
-/** The row of the `}` that closes a block, found the way Mermaid does: by line, outside strings. */
-function closingRow(lines: string[], first: number): number {
-  let depth = 1;
-  for (let row = first; row < lines.length; row++) {
-    if (COMMENT.test(lines[row])) continue;
-    const line = lines[row].replace(/"[^"]*"/g, '""').trim();
-    if (line.startsWith("}")) depth--;
-    if (depth === 0) return row;
-    if (line.endsWith("{")) depth++;
-  }
-  return lines.length;
-}
+/** True for a type that can hold other diagrams. */
+export const canEmbed = (family: DiagramFamily): boolean => HOSTS.has(family);
 
-/** Every diagram inside this one, at any depth. */
-export function embeddedDiagrams(family: DiagramFamily, body: string): EmbeddedDiagram[] {
-  if (!HOSTS.has(family) || !body.includes("mermaid")) return [];
+/** Every diagram inside this one, at any depth that Mermaid draws. */
+export function embeddedDiagrams(
+  family: DiagramFamily,
+  body: string,
+  levels = MAX_LEVELS
+): EmbeddedDiagram[] {
+  if (levels === 0 || !canEmbed(family) || !body.includes("mermaid")) return [];
   const lines = body.split("\n");
-  const found: EmbeddedDiagram[] = [];
-  for (let row = 0; row < lines.length; row++) {
-    if (!OPENING.test(lines[row])) continue;
-    const end = closingRow(lines, row + 1);
-    const code = lines.slice(row + 1, end).join("\n");
+  return embeddedBlocks(lines).flatMap(({ open, close }) => {
+    const code = lines.slice(open + 1, close).join("\n");
     const inner = detectDiagram(code).family;
     const { settings, body: innerBody } = readDiagramSource(code);
-    found.push({ family: inner, body: innerBody, config: settings.config });
-    found.push(...embeddedDiagrams(inner, innerBody));
-    row = end;
-  }
-  return found;
+    return [
+      { family: inner, body: innerBody, config: settings.config },
+      ...embeddedDiagrams(inner, innerBody, levels - 1),
+    ];
+  });
 }

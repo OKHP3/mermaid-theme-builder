@@ -111,7 +111,7 @@ The guard is in `src/lib/family-theming.ts`. It takes its contrast helpers from
 | Node text that cannot be read on the page | Writes node text and page text in two colors. |
 | A centered pie legend | Uses the slice text color on a full pie. Mermaid before 11.16 writes the legend beside the pie, so code for any version tints the slices until one ink reads on both. A named host whose version is unknown keeps the page color, and so does a donut, where the legend starts in the hole. |
 | A sequence `rect` with no color | Sets a fill that message text can be read on. |
-| Diagrams inside a flowchart or state node | Adds the colors of each inner type. They share one set of theme variables, so where two types use a name differently, the treemap's palest set wins. |
+| Diagrams inside a flowchart, swimlane or state node | Adds the colors of each inner type. They share one set of theme variables, so where two types use a name differently, the treemap's palest set wins. |
 | The type name on a folded diagram block | Uses the page's text color instead of a faint line color. |
 | Gantt tasks with a `click` line | Mermaid writes their names in dark blue. Bars of the same kind turn pale enough to carry it. |
 | A C4 shape whose fill the author chose | Offers Mermaid a dark and a light ink. |
@@ -171,10 +171,12 @@ never stored and never applied to copied code or downloads.
   on a light page gets the best compromise there, not AA.
 - **Linked Gantt tasks.** On a dark page, pale active or done bars leave their other
   labels at about 4:1. A linked name that does not fit its bar stays dark blue on
-  the page, which no theme can change.
+  the page, unless the task is done. No theme can change that.
+- **C4 fills in the middle.** On a mid-tone fill that the author chose, neither ink
+  may reach AA. The lowest of the fills tried was 3.76:1.
 - **Diagrams inside a node.** With a title on the outer diagram, code for a named
-  host uses the mid-tone for the title and for some inner text, at about 4:1 or
-  below. The `?` that Mermaid draws for an unknown architecture icon is 4.42:1 in
+  host uses the mid-tone for the title and for some inner text. The title is at
+  about 4:1, and labels in an embedded journey can fall to 1.7:1. The `?` that Mermaid draws for an unknown architecture icon is 4.42:1 in
   every theme.
 - **Point labels on an XY chart line.** They share the line's color, so a label that
   crosses a bar can fail. Mermaid has no separate color for them.

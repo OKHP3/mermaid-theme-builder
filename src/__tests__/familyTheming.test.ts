@@ -185,6 +185,12 @@ describe("a Gantt task with a link", () => {
   });
 });
 
+it.each(BUILTIN_PALETTES)("writes a leaf without a section in the page's ink: $name", (theme) => {
+  const page = theme.colors.find(({ key }) => key === "background")!.value;
+  const ink = familyThemeOverlay(theme, "treemap", "mermaid-13").treemapLeafLabelColor as string;
+  expect(contrastRatioOf(ink, page)).toBeGreaterThanOrEqual(CONTRAST_AA_NORMAL);
+});
+
 it("gives C4 a dark and a light ink, for fills that the author chose", () => {
   for (const theme of BUILTIN_PALETTES) {
     const { c4ElementTextColor, c4ElementAltTextColor } = familyThemeOverlay(theme, "c4Diagram");

@@ -82,4 +82,13 @@ describe("splitDiagrams", () => {
       { index: 1, label: "2. sequenceDiagram", content: second },
     ]);
   });
+
+  it("keeps an unindented diagram inside its host", () => {
+    const host = 'flowchart LR\nA --> x\nmermaid x["T"] {\nsequenceDiagram\nA->>B: Hi\n}';
+    expect(splitDiagrams(host)).toHaveLength(1);
+    expect(splitDiagrams(`${host}\npie\n"A": 1`).map(({ label }) => label)).toEqual([
+      "1. flowchart",
+      "2. pie",
+    ]);
+  });
 });
