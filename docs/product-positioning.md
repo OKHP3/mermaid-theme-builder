@@ -29,7 +29,7 @@ The one-sentence version:
 | **Renderer compatibility checker** | Warns when a chosen style won't survive GitHub, GitLab, Notion, or other target renderers |
 | **LLM prompt scaffold generator** | Exports a system-prompt fragment that instructs an LLM to use the current palette, classDef set, and supported `look` + theme combination |
 | **Portable theme export** | `%%{init}%%` directive block, Markdown bootstrap, and JSON — all renderer-ready |
-| **Static, browser-only** | No backend, no login. Diagram content leaves the browser only if you open it in Mermaid Live |
+| **Static, browser-only** | No backend, no login. The app sends no diagram code unless you open it in Mermaid Live. An image that a diagram links to is fetched from its host |
 
 ## What the Product IS NOT
 

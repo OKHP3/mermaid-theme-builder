@@ -79,7 +79,7 @@ Run the following manual test scenarios:
 ### Test H — ZenUML detection
 - [ ] Paste `zenuml\n  title Test\n  A.method()`
 - [ ] The detection chip in Apply shows "ZenUML"
-- [ ] Support badge shows "Native"
+- [ ] No capability note appears
 
 ### Test E — Brand presets
 - [ ] OverKill Hill P³ preset loads and renders visually
@@ -185,7 +185,7 @@ updates merge automatically after required checks and approvals pass.
 ## Pre-release: build
 
 - [ ] `pnpm typecheck` passes, and `PORT=4173 BASE_PATH=/mermaid-theme-builder/ pnpm run build` succeeds. The build alone does not check types
-- [ ] Offline: load the production build once, go offline and reload. The app opens. `e2e/offline-reliability.spec.ts` covers this automatically
+- [ ] Offline: load the production build, reload it once online, then go offline and reload. The app opens. `e2e/offline-reliability.spec.ts` covers this automatically
 - [ ] No console errors in browser on fresh load
 - [ ] Production build renders the default example correctly
 

@@ -16,7 +16,7 @@ Rather than using a hardcoded color palette, generate your own using Mermaid The
 2. Select a starting palette or create a custom one from scratch.
 3. Set **Look** to **Classic** — Neo and Hand-Drawn are not reliably supported in Loop.
 4. Open **Generate Prompt Pattern** and choose **Microsoft 365 / Loop / Copilot** in its renderer selector.
-5. Copy the scaffold. It contains the `%%{init}%%` directive block, classDef set, and rendering rules tailored to your palette and the M365 renderer constraints.
+5. Copy **Format A**, the `%%{init}%%` version. It contains the `%%{init}%%` directive block, classDef set, and rendering rules tailored to your palette and the M365 renderer constraints.
 6. Paste the exported Prompt Scaffold into the thread opener template in Part 2 below, replacing the `[PASTE YOUR THEME BLOCK FROM MERMAID THEME BUILDER HERE]` placeholder.
 
 ### M365 / Loop Renderer Constraints
@@ -216,7 +216,7 @@ To build a palette for Loop using Mermaid Theme Builder:
 3. Adjust color tokens using the swatch editor: primary, secondary, tertiary, neutral, and accent.
 4. Leave `fontFamily` at its default. Loop ignores custom fonts.
 5. Preview across Flowchart, Sequence, and Class diagram families to validate the palette reads well.
-6. Open **Generate Prompt Pattern**, choose **Microsoft 365 / Loop / Copilot** as the renderer, and copy the scaffold to get the `%%{init}%%` block.
+6. Open **Generate Prompt Pattern**, choose **Microsoft 365 / Loop / Copilot** as the renderer, and copy **Format A** to get the `%%{init}%%` block.
 
 The `base` theme auto-calculates any variables you leave unset, deriving them from `primaryColor`. At minimum, set `primaryColor`, `primaryTextColor`, and `lineColor` — but explicitly setting more gives tighter control and prevents the engine from generating colors that clash.
 

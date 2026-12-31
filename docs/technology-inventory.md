@@ -129,7 +129,7 @@ These are proposals. This task builds the inventory and update mechanism; it doe
 ## Reproducing the audit
 
 ```sh
-corepack pnpm run test:technology-versions
+node scripts/run-pnpm.mjs run test:technology-versions
 node scripts/check-technology-versions.mjs --output-dir .local/technology-audit --fail-on-errors
 node scripts/update-technology-issue.mjs .local/technology-audit/technology-version-report.json --dry-run
 ```

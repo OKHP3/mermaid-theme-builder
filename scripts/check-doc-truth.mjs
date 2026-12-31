@@ -24,10 +24,18 @@
  *   pnpm run check:doc-truth
  */
 
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findPnpmScripts, findRepoPaths, findUnlisted } from "./lib/doc-references.mjs";
+import {
+  findInventoryPaths,
+  findPnpmScripts,
+  findRepoPaths,
+  findStackVersions,
+  findTreeWorkflows,
+  readStackPins,
+} from "./lib/doc-references.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
@@ -258,42 +266,20 @@ if (pkgTsVersion === null) {
 // 5. Stack versions in README.md and replit.md vs the pins
 // ---------------------------------------------------------------------------
 
-const workspaceYaml = read("pnpm-workspace.yaml");
-const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
-
-/** The pinned version of a package, following "catalog:" into pnpm-workspace.yaml. */
-function pinned(name) {
-  const direct = allDeps[name];
-  if (direct && !direct.startsWith("catalog:")) return direct;
-  const key = name.replace(/[/\\^$*+?.()|[\]{}]/g, "\\$&");
-  return (
-    workspaceYaml.match(new RegExp(`^\\s+["']?${key}["']?:\\s*["']?([^"'\\s]+)`, "m"))?.[1] ?? null
-  );
-}
-
-const pnpmPin = pkg.packageManager?.match(/^pnpm@([\d.]+)/)?.[1] ?? null;
-const stackClaims = [
-  ["React", pinned("react"), ["README.md", "replit.md"]],
-  ["Vite", pinned("vite"), ["README.md", "replit.md"]],
-  ["Tailwind CSS", pinned("tailwindcss"), ["README.md", "replit.md"]],
-  ["Mermaid.js", pinned("mermaid"), ["README.md", "replit.md"]],
-  ["Vitest", pinned("vitest"), ["README.md"]],
-  ["Playwright", pinned("@playwright/test"), ["README.md"]],
-  ["pnpm", pnpmPin, ["README.md"]],
-];
-
-for (const [label, version, files] of stackClaims) {
-  for (const file of files) {
-    const claim = read(file).match(
-      new RegExp(`${label.replace(".", "\\.")} (\\d+\\.\\d+\\.\\d+)`)
-    )?.[1];
-    if (!version || claim !== version) {
-      fail(`${file} ${label} version`, version ?? "(no pin found)", claim ?? "(no version found)", [
-        `Write "${label} ${version}" in ${file}`,
-      ]);
-    } else {
-      pass(`${file} ${label} version`, version);
-    }
+const pins = readStackPins(pkg, read("pnpm-workspace.yaml"));
+for (const file of ["README.md", "replit.md"]) {
+  const claims = findStackVersions(read(file));
+  const wrong = claims.filter(([label, version]) => pins.get(label) !== version);
+  if (claims.length === 0) {
+    fail(`${file} stack versions`, 'versions written as "React X.Y.Z"', "(none found)");
+  }
+  for (const [label, version] of wrong) {
+    fail(`${file} ${label} version`, pins.get(label) ?? "(no pin found)", version, [
+      `Write "${label} ${pins.get(label)}" in ${file}`,
+    ]);
+  }
+  if (claims.length > 0 && wrong.length === 0) {
+    pass(`${file} stack versions`, `${claims.length} match the pins`);
   }
 }
 
@@ -338,11 +324,29 @@ const ALLOWED_MISSING = new Set([
   "docs/evidence-log-v061.md", // docs/roadmap.md: a v0.6.1 record that was never committed
 ]);
 
+// Ask git, not the disk: names keep their exact case, and ignored files don't count.
+const gitFiles = (...args) =>
+  execFileSync("git", ["ls-files", "-z", ...args], { cwd: root, encoding: "utf8" })
+    .split("\0")
+    .filter(Boolean);
+const repoPaths = new Set();
+for (const file of gitFiles("--cached", "--others", "--exclude-standard")) {
+  if (!existsSync(resolve(root, file))) continue;
+  repoPaths.add(file);
+  for (let at = file.lastIndexOf("/"); at > 0; at = file.lastIndexOf("/", at - 1)) {
+    repoPaths.add(file.slice(0, at));
+  }
+}
+const inRepo = (path) => repoPaths.has(path.replace(/\/$/, ""));
+// docs/agent-quickstart.md gives commands to run inside the skill's own folder.
+const inSkill = (file, path) =>
+  file === "docs/agent-quickstart.md" && inRepo(`skills/okhp3-mermaid-theme-builder/${path}`);
+
 let referenceErrors = 0;
 for (const file of currentGuidance) {
   const text = read(file);
   for (const path of findRepoPaths(text)) {
-    if (ALLOWED_MISSING.has(path) || existsSync(resolve(root, path))) continue;
+    if (ALLOWED_MISSING.has(path) || inRepo(path) || inSkill(file, path)) continue;
     referenceErrors++;
     fail(`${file} names a path that does not exist`, "an existing file or folder", path, [
       "Correct the path, or remove the sentence if the file is gone",
@@ -366,35 +370,43 @@ const agents = read("AGENTS.md");
 const inventory = agents.match(/#### 2\.2\.1[\s\S]*?\n---\n/)?.[0] ?? "";
 const tree = agents.match(/```\n<repo-root>\/[\s\S]*?```/)?.[0] ?? "";
 
-// Folders that git ignores or owns. Any other top-level folder needs a row.
-const UNLISTED_OK = new Set([".git", ".local", ".pnpm-store", "dist", "node_modules"]);
-const ignored = new Set(
-  read(".gitignore")
-    .split(/\r?\n/)
-    .map((line) => line.trim().replace(/^\/|\/$/g, ""))
-);
-const topFolders = readdirSync(root, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
-  .filter((name) => !UNLISTED_OK.has(name) && !ignored.has(name));
+const listedPaths = findInventoryPaths(inventory);
+const listedWorkflows = findTreeWorkflows(tree);
 
-const missingRows = findUnlisted(
-  inventory,
-  topFolders.map((name) => `| \`${name}/`)
+const topFolders = [
+  ...new Set(
+    gitFiles()
+      .filter((file) => file.includes("/"))
+      .map((file) => file.split("/")[0])
+  ),
+];
+const workflows = readdirSync(resolve(root, ".github/workflows")).filter((name) =>
+  /\.ya?ml$/.test(name)
 );
-const missingWorkflows = findUnlisted(
-  tree,
-  readdirSync(resolve(root, ".github/workflows")).filter((name) => /\.ya?ml$/.test(name))
-);
-if (missingRows.length > 0 || missingWorkflows.length > 0) {
+const inventoryProblems = [
+  ...topFolders
+    .filter((name) => !listedPaths.some((path) => path.startsWith(`${name}/`)))
+    .map((name) => `${name}/ has no row`),
+  ...workflows
+    .filter((name) => !listedWorkflows.includes(name))
+    .map((name) => `${name} is not in the tree`),
+  ...listedPaths.filter((path) => !inRepo(path)).map((path) => `${path} does not exist`),
+  ...listedWorkflows
+    .filter((name) => !workflows.includes(name))
+    .map((name) => `${name} does not exist`),
+];
+if (inventoryProblems.length > 0) {
   fail(
     "AGENTS.md inventory",
-    "every top-level folder in Section 2.2.1 and every workflow in the Section 2 tree",
-    `missing ${[...missingRows.map((row) => row.replace("| `", "")), ...missingWorkflows].join(", ")}`,
-    ["Add a row or a tree line that says what it is for"]
+    "Section 2.2.1 and the Section 2 tree match the top-level folders and workflows",
+    inventoryProblems.join("; "),
+    ["Add a line that says what it is for, or remove the line of something that is gone"]
   );
 } else {
-  pass("AGENTS.md inventory", `${topFolders.length} folders and every workflow listed`);
+  pass(
+    "AGENTS.md inventory",
+    `${topFolders.length} folders and ${workflows.length} workflows listed`
+  );
 }
 
 // ---------------------------------------------------------------------------

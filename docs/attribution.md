@@ -62,7 +62,7 @@ The badge node is disconnected from the diagram flow. Most Mermaid renderers wil
 
 ## Markdown Bootstrap Attribution
 
-The **Markdown Bootstrap** export always includes an attribution footer:
+The **Markdown Bootstrap** export always includes an attribution footer like this one, after a note about renderers:
 
 ```markdown
 Generated with [Mermaid Theme Builder](https://overkillhill.com/projects/mermaid-theme-builder/) · Theme: **OKHP3**

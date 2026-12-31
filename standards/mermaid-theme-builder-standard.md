@@ -250,7 +250,7 @@ All Prompt Scaffold exports must include the following 6-tier subgraph `style` p
 
 - Nodes are styled exclusively via `:::className` syntax — never via inline `fill:`, `stroke:`, or `color:` attributes on individual nodes
 - Keep classDef lines together
-- Diagram types that do not support classDef (e.g. `sequenceDiagram`, `gantt`, `pie`). The registry's `classDef` value says which ones do. They must not include classDef statements
+- Diagram types that do not support classDef (e.g. `sequenceDiagram`, `gantt`, `pie`) must not include classDef statements. The registry's `classDef` value says which types support it
 - The `alert` class must only be used for genuinely problematic states — not decorative use
 
 ---
