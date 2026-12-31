@@ -20,7 +20,6 @@ This document defines the technical and design standards that all features, pale
 
 The following may never appear in any file in this repository:
 
-- Builders FirstSource, BFS, BFS Light, Builders Blue, FirstSource
 - Any employer or workplace reference
 - Any major retail/tech company brand theme (Walmart, Starbucks, Apple, Microsoft, Target, Home Depot, etc.)
 
@@ -137,7 +136,7 @@ The capability registry must never include:
 - Any Mermaid replacement or fork behavior
 - Server-side rendering integrations
 - AI-generated diagram content
-- Employer-related workflows or schema (BFS, Builders FirstSource, or similar)
+- Employer-related workflows or schema
 
 ---
 
@@ -187,7 +186,7 @@ Must include:
 Must include:
 - Required `%%{init}%%` block (Format A — universal, Mermaid v9+)
 - YAML frontmatter block (Format B — preferred, Mermaid v10.5+), clearly labeled with renderer guidance
-- Semantic classDef library (one class for each registry role, derived from palette hex values, no BFS or third-party brand values)
+- Semantic classDef library (one class for each registry role, derived from palette hex values, no employer or third-party brand values)
 - Subgraph tier patterns (6 tiers mapped to palette colors)
 - Style preservation rules for the LLM
 - Brand context (when using OKHP3 palettes)
@@ -208,7 +207,7 @@ Must include:
 
 The class names are the roles of the [ReFolDec semantic class registry](https://github.com/OKHP3/refoldec/blob/main/semantic-class-registry/SEMANTIC-CLASSES.md). `src/data/semantic-classes.json` is an unchanged copy of registry version 2.0.0, taken from [ReFolDec PR 32](https://github.com/OKHP3/refoldec/pull/32). A test fails when the library and the copy disagree. ReFolDec owns the names and meanings. This repository owns the colors.
 
-All Prompt Scaffold exports must include these classes, derived from the active palette's own hex values. No BFS or third-party brand values may appear in any class. The `alert` class uses a fixed deep red as a warning marker (not a brand color).
+All Prompt Scaffold exports must include these classes, derived from the active palette's own hex values. No employer or third-party brand values may appear in any class. The `alert` class uses a fixed deep red as a warning marker (not a brand color).
 
 | Class | Role | Fill source | Notes |
 |-------|------|-------------|-------|

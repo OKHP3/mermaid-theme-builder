@@ -570,7 +570,7 @@ const MINDMAP_OKH_SYSTEM = `mindmap
         12 Emulatable
     Protocol
       Brand Separation
-        No employer bleed
+        No third-party brands
         Personal IP only
       Visual Governance
         Reusable themes
@@ -1184,7 +1184,7 @@ direction TB
   M1@{ shape: curv-trap, label: "OverKill Hill P3" }
   M2@{ shape: stadium, label: "AskJamie" }
   M3@{ shape: stadium, label: "Glee-fully" }
-  M4@{ shape: comment, label: "No BFS. No employer bleed." }
+  M4@{ shape: comment, label: "No third-party brands." }
   M0 --> M1
   M0 --> M2
   M0 --> M3

@@ -132,7 +132,7 @@ Gaps are tracked for honest reference only. **Mermaid Theme Builder does not imp
 
 ## Success criteria (v0.5.0 — completed)
 
-- [x] Full BFS/employer brand firewall in place
+- [x] Full employer brand firewall in place
 - [x] Three OKHP3 brand presets with accurate colors
 - [x] 27-type capability registry (10 gap entries)
 - [x] Capability note shown for non-full diagram types

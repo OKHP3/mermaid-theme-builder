@@ -7,7 +7,7 @@ This is a fully static, browser-only visual governance utility. No pull request 
 - A backend server, API, or database
 - User login or authentication
 - AI API calls or LLM inference
-- Third-party brand themes (BFS, Walmart, Apple, Microsoft, etc.)
+- Third-party brand themes (Walmart, Apple, Microsoft, etc.)
 - Any reference to an employer, workplace, or client project
 
 Built-in palettes must be original generic palettes or OverKill Hill P³ ecosystem palettes only. See `AGENTS.md` for the full brand firewall and `src/lib/palettes.ts` for approved palette definitions.

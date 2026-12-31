@@ -52,7 +52,7 @@ Run the zero-cost, passive items now (awesome-mermaid submission, skill-director
 |---|---|
 | Naming collision with Mermaid Chart's "Theme Selector" surfaces right when search traffic starts arriving | Tighten the tagline before wide launch copy goes out; resolve the rename question from market-research.md (e.g. "Theme Forge for Mermaid") ahead of the blitz, not after |
 | LinkedIn activity reads as promotional/bot-like to the existing network | Weekly-max cadence; vary content type (problem post, build-in-public post, launch post, retro post — not four launch-flavored posts in a row); reply to comments personally, since dwell time and comment depth are the ranking signals that matter, not post count |
-| BFS/employer conflation | Existing personal-account framing and non-affiliation disclaimer already cover this; hold the line once posts start getting traction |
+| Mistaken for employer work | Existing personal-account framing and non-affiliation disclaimer already cover this; hold the line once posts start getting traction |
 | First-party (Mermaid Chart, $7.5M funded) catches up | Get the renderer parity matrix and prompt-scaffold export publicly dated and citable before the blitz, so there's prior art on record regardless of what ships later |
 | Spending the concentrated-launch lever too early | Hold it for the v1.0.0 tag per Option A — it's a single-use tactic per the growth research reviewed |
 
