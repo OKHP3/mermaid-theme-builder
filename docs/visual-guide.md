@@ -2,10 +2,9 @@
 
 **Last reviewed:** 2026-12-31 for Mermaid Theme Builder 0.17.0 and Mermaid 13.0.0.
 
-In the development build, open **Reference → Visual guide** for the
+In the app, open **Reference → Visual guide** for the
 [interactive lessons](../public/guide/index.html). In a checkout, open that file
-in a browser. Choose **Print / PDF** for an eight-page field guide. The public
-app can be on an earlier build. Check the version in its header.
+in a browser. Choose **Print / PDF** for an eight-page field guide.
 
 For automation, see the [agent quickstart](agent-quickstart.md) and
 [short instructions](../public/llms.txt).

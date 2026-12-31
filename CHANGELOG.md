@@ -4,6 +4,8 @@
 
 ## [0.17.0] - 2026-12-31
 
+Versions 0.15.0 to 0.16.1 were published without tags, so the comparison link starts at 0.14.0.
+
 ### Changed
 - Name the classes in the Class Library and the Prompt Scaffold after the roles in the ReFolDec registry, such as `step`, `decision` and `external`. There are 19 instead of 16. `gate` is now `decision`, `outOfScope` is now `external` and `redDash` is now `alert`. The style names `primary`, `secondary`, `tertiary`, `platform`, `accent`, `deepBlue` and `slate` are no longer offered.
 - Use the same role names in the governance skill's profile template. Profiles that already declare other names stay valid. The skill is now 1.2.0, refreshed from its home in OKHP3/skillz, with corrected paths to the other Mermaid skills.
@@ -25,9 +27,10 @@
 - Restore the changelog entries for 0.1.0 to 0.5.0, which a merge dropped on August 5. Use the changelog names for early versions in the project charter and the project history example.
 - Check the diagram declaration when planning document themes. Flowchart nodes named `bpmn-beta` stay eligible, and BPMN timers keep their original source.
 - Recognize `process-map`, the first word of BPMN for Mermaid diagrams since plugin version 0.4.0. Document review says that the diagram needs the plugin, as it does for `bpmn-beta`, and leaves its source alone. The guides and two skills name the new word.
+- Keep a flowchart in one piece when an edge starts at a node named after a diagram type, such as `timeline --> B`. Apply took that line for a second diagram.
 - Edit individual class colors without rebuilding entire declarations. Preserve widths, dashes, opacity, comments and other properties. Show ambiguous definitions as read-only.
 - Send agents that need BPMN to skills that exist. The theme builder skill named `okhp3-bpmn-for-mermaid`, which was never published. It now names `okhp3-visual-process-modeling` and `okhp3-mermaid-bpmn`. A test checks the skill names in every skill.
-- Stop asking for a separate diagram for each audience when one text can serve them all. The core skill says to write one foldable `bpmn-beta` text for a business process, and keeps separate diagrams for everything else.
+- Stop asking for a separate diagram for each audience when one text can serve them all. The core skill says to write one foldable `process-map` text for a business process, and keeps separate diagrams for everything else.
 - Correct two claims in the BPMN skill. GitHub does make the boxes of a diagram links, and a BPMN tool can open the file that `okhp3-visual-process-modeling` writes. The taxonomy no longer says that no text tool covers BPMN.
 
 ---

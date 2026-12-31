@@ -91,8 +91,8 @@ See `docs/governance-profiles.md` for the full lifecycle mode definitions.
 
 Mermaid Theme Builder includes a full Diagram Inventory accessible from the Reference tab. The registry answers four questions for every tracked diagram type:
 
-1. **Does Mermaid support it?:** Support Status: Native, Partial, Emulatable, Gap, or External
-2. **How safely can Theme Builder theme it?:** Theme Confidence: High, Medium, Generic Only, Low, or N/A
+1. **Does Mermaid support it?:** Support Status: Native, Emulatable, Gap, or External
+2. **How safely can Theme Builder theme it?:** Theme Confidence: High, Medium, or N/A
 3. **Is the notation formally compliant?:** Notation Compliance: Mermaid-native, Approximation only, Not supported, or External tool recommended
 4. **What example should I start from?:** Each entry links to the OverKill Mermaid Example Pack
 
