@@ -6,6 +6,17 @@ export const REQUIRED_CHECKS = [
   "check:source-refs",
 ];
 
+/** Commands that a green CI run has to stand for. */
+export const REQUIRED_COMMANDS = [
+  "pnpm test",
+  "pnpm run typecheck",
+  "pnpm run build",
+  ...REQUIRED_CHECKS.map((check) => `pnpm run ${check}`),
+];
+
+/** Workflows that the release gate runs on the tagged commit. */
+export const RELEASE_WORKFLOWS = ["ci", "e2e", "link-check"];
+
 function indentation(line) {
   return line.match(/^ */)?.[0].length ?? 0;
 }
@@ -138,14 +149,81 @@ export function validateCiWorkflow(workflow, packageJson) {
 
   const commands = activeCiCommands(lines, errors);
   for (const check of REQUIRED_CHECKS) {
-    const command = `pnpm run ${check}`;
     if (typeof packageJson.scripts?.[check] !== "string") {
       errors.push(`package.json is missing the "${check}" script`);
     }
-    if (!commands.has(command)) {
-      errors.push(`active ci job is missing "${command}"`);
-    }
+  }
+  for (const command of REQUIRED_COMMANDS) {
+    if (!commands.has(command)) errors.push(`active ci job is missing "${command}"`);
   }
 
+  return errors;
+}
+
+/** Each job of a workflow, with its lines. */
+function jobBlocks(lines) {
+  const jobsStart = findKey(lines, "jobs", 0);
+  if (jobsStart === -1) return new Map();
+  const jobsEnd = blockEnd(lines, jobsStart, 0);
+  const jobs = new Map();
+  for (let index = jobsStart + 1; index < jobsEnd; index += 1) {
+    const name = lines[index].match(/^ {2}([\w-]+):\s*$/)?.[1];
+    if (name) jobs.set(name, lines.slice(index + 1, blockEnd(lines, index, 2, jobsEnd)));
+  }
+  return jobs;
+}
+
+/** The job names in `needs`, written inline or as a list. */
+function neededJobs(job) {
+  const row = job.findIndex((line) => /^ {4}needs:/.test(line));
+  if (row === -1) return [];
+  const inline = job[row].replace(/^ {4}needs:\s*/, "").replace(/[[\]\s"']/g, "");
+  if (inline) return inline.split(",");
+  return job
+    .slice(row + 1, blockEnd(job, row, 4))
+    .map((line) => line.replace(/^\s*-\s*/, "").trim())
+    .filter(Boolean);
+}
+
+/**
+ * A version tag has to pass the checks that guard main, on the commit it names. Every other job
+ * waits for them, so nothing is published from a commit that fails.
+ *
+ * @param releaseGate text of release-gate.yml
+ * @param called text of each workflow in RELEASE_WORKFLOWS, by name
+ */
+export function validateReleaseGate(releaseGate, called) {
+  const errors = [];
+  const lines = activeLines(releaseGate);
+  const jobs = jobBlocks(lines);
+  const gates = ["changelog-check"];
+
+  if (!/^ {4}tags:/m.test(lines.join("\n"))) errors.push("release gate does not run on tags");
+  if (!jobs.has("changelog-check")) errors.push('release gate is missing the "changelog-check" job');
+  for (const name of RELEASE_WORKFLOWS) {
+    const uses = `    uses: ./.github/workflows/${name}.yml`;
+    const gate = [...jobs].find(([, job]) => job.includes(uses))?.[0];
+    if (gate) gates.push(gate);
+    else errors.push(`release gate does not run ${name}.yml`);
+    if (!activeLines(called[name] ?? "").some((line) => /^ {2}workflow_call:/.test(line))) {
+      errors.push(`${name}.yml cannot be called by the release gate`);
+    }
+  }
+  for (const gate of gates) {
+    const job = jobs.get(gate) ?? [];
+    if (job.some((line) => /^ {4}(?:if|continue-on-error):/.test(line))) {
+      errors.push(`release gate job "${gate}" can be skipped or ignored`);
+    }
+  }
+  for (const [name, job] of jobs) {
+    if (gates.includes(name)) continue;
+    const missing = gates.filter((gate) => !neededJobs(job).includes(gate));
+    if (missing.length > 0) {
+      errors.push(`release job "${name}" does not wait for ${missing.join(", ")}`);
+    }
+    if (job.some((line) => /^ {4}if:/.test(line))) {
+      errors.push(`release job "${name}" has a condition that can run it after a failed check`);
+    }
+  }
   return errors;
 }

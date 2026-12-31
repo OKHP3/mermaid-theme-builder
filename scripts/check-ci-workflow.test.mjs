@@ -3,7 +3,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { REQUIRED_CHECKS, validateCiWorkflow } from "./lib/ci-workflow-contract.mjs";
+import {
+  RELEASE_WORKFLOWS,
+  REQUIRED_COMMANDS,
+  validateCiWorkflow,
+  validateReleaseGate,
+} from "./lib/ci-workflow-contract.mjs";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const workflow = readFileSync(resolve(root, ".github/workflows/ci.yml"), "utf8").replace(
@@ -34,25 +39,24 @@ test("push and pull requests must target main", () => {
   assert.match(errorsFor(withoutPullRequestMain).join("\n"), /pull_request.*does not target main/);
 });
 
-for (const check of REQUIRED_CHECKS) {
-  const command = `pnpm run ${check}`;
+for (const command of REQUIRED_COMMANDS) {
   const runLine = `        run: ${command}`;
 
-  test(`${check} cannot be removed`, () => {
+  test(`${command} cannot be removed`, () => {
     assert.match(
       errorsFor(workflow.replace(runLine, "")).join("\n"),
       new RegExp(`active ci job is missing "${command}"`)
     );
   });
 
-  test(`${check} cannot be hidden in a comment`, () => {
+  test(`${command} cannot be hidden in a comment`, () => {
     assert.match(
       errorsFor(workflow.replace(runLine, `        # run: ${command}`)).join("\n"),
       new RegExp(`active ci job is missing "${command}"`)
     );
   });
 
-  test(`${check} cannot be placed in a disabled step`, () => {
+  test(`${command} cannot be placed in a disabled step`, () => {
     const disabled = workflow.replace(runLine, `        if: false\n${runLine}`);
     assert.match(
       errorsFor(disabled).join("\n"),
@@ -60,7 +64,7 @@ for (const check of REQUIRED_CHECKS) {
     );
   });
 
-  test(`${check} cannot be satisfied by another job`, () => {
+  test(`${command} cannot be satisfied by another job`, () => {
     const moved = `${workflow.replace(runLine, "")}
   decoy:
     runs-on: ubuntu-latest
@@ -71,8 +75,48 @@ for (const check of REQUIRED_CHECKS) {
   });
 }
 
+const readWorkflow = (name) =>
+  readFileSync(resolve(root, `.github/workflows/${name}.yml`), "utf8").replace(/\r\n/g, "\n");
+const release = readWorkflow("release-gate");
+const called = Object.fromEntries(RELEASE_WORKFLOWS.map((name) => [name, readWorkflow(name)]));
+const gateErrors = (candidate, workflows = called) =>
+  validateReleaseGate(candidate, workflows).join("\n");
+
+test("the release gate runs every check on the tagged commit", () => {
+  assert.equal(gateErrors(release), "");
+});
+
+for (const name of RELEASE_WORKFLOWS) {
+  test(`the release gate cannot drop ${name}.yml`, () => {
+    const uses = `    uses: ./.github/workflows/${name}.yml`;
+    assert.ok(release.includes(uses));
+    for (const candidate of [release.replace(uses, ""), release.replace(uses, `    #${uses}`)]) {
+      assert.match(gateErrors(candidate), new RegExp(`does not run ${name}\\.yml`));
+    }
+    const disabled = release.replace(uses, `    if: false\n${uses}`);
+    assert.match(gateErrors(disabled), /can be skipped or ignored/);
+    const uncallable = { ...called, [name]: called[name].replace("  workflow_call:\n", "") };
+    assert.match(gateErrors(release, uncallable), new RegExp(`${name}\\.yml cannot be called`));
+  });
+}
+
+test("no release job can run before the checks pass", () => {
+  const needs = "    needs: [changelog-check, ci, e2e, links]\n";
+  assert.ok(release.includes(needs));
+  const withNeeds = (text) => gateErrors(release.replace(needs, text));
+  assert.match(
+    withNeeds(""),
+    /"capture-screenshot" does not wait for changelog-check, ci, e2e, links/
+  );
+  assert.match(withNeeds("    needs: [ci, e2e, links]\n"), /does not wait for changelog-check/);
+  assert.match(
+    withNeeds(`${needs}    if: always()\n`),
+    /condition that can run it after a failed check/
+  );
+  const list = "    needs:\n      - changelog-check\n      - ci\n      - e2e\n      - links\n";
+  assert.equal(withNeeds(list), "");
+});
 
 test("release screenshot commits cannot suppress post-merge validation", () => {
-  const release = readFileSync(resolve(root, ".github/workflows/release-gate.yml"), "utf8");
   assert.doesNotMatch(release, /\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks:\s*true/i);
 });
