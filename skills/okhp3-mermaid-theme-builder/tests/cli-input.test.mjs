@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyTheme } from "../scripts/apply-theme.mjs";
 import { generatePromptScaffold } from "../scripts/generate-prompt-scaffold.mjs";
-import { findDiagrams, splitLines } from "../scripts/lib/markdown.mjs";
+import { dedent, findDiagrams, splitLines } from "../scripts/lib/markdown.mjs";
 import { profileToPortableJson } from "../scripts/lib/theme-core.mjs";
 import { builtinTheme } from "../scripts/lib/theme.mjs";
 import { normalizeMermaid } from "../scripts/normalize-mermaid.mjs";
@@ -86,6 +86,15 @@ test("a theme file with a color that is none is refused", async () => {
   assert.match(stderr, /primaryColor/);
 });
 
+test("a theme file may hold any CSS color, and keys that are no color", async () => {
+  const colors = builtinTheme("overkill-hill").colors.map((color) =>
+    color.key === "primaryColor" ? { ...color, value: "hsl(-120, 50%, 50%)" } : color
+  );
+  colors.push({ key: "pieOpacity", label: "Opacity", value: "0.7" });
+  const { status, stderr } = await run("apply-theme", themeFile("css.json", { colors }), flow);
+  assert.equal(status, 0, stderr);
+});
+
 test("the renderer that a theme file records gets its warnings too", async () => {
   const theme = themeFile("loop.theme.json", { rendererTarget: "m365-loop" });
   const wide = file("wide.mmd", 'flowchart TD\n  A["' + "word ".repeat(50) + '"]\n');
@@ -108,6 +117,34 @@ test("normalize finds the diagram among other code blocks", () => {
   }
 });
 
+test("normalize returns a whole block, and the right one", () => {
+  const wrap = (code, label = "") => "```" + label + "\n" + code + "\n```\n";
+  const around = (code) => "Here you go:\n\n" + wrap(code) + "\nLet me know!\n";
+  for (const code of [
+    "graph TD; A-->B\n%% second part\nB-->C",
+    "---\nid: x\ntitle: T\n---\ngraph TD\n  A-->B",
+    "---\n# note\nconfig:\n  look: neo\n---\ngraph TD\n  A-->B",
+  ]) {
+    assert.equal(normalizeMermaid(around(code)), code);
+  }
+  const diagram = "flowchart TD\n  A-->B";
+  for (const other of [
+    wrap("%%time\nx = 1", "python"),
+    wrap("---\ntitle: Foo", "yaml"),
+    "---\ntitle: Docs page\n---\n\n",
+  ]) {
+    assert.equal(normalizeMermaid(other + "\nThen:\n\n" + wrap(diagram)), diagram, other);
+  }
+  const indented = "Text\n\n    ```\n    flowchart TD\n      A-->B\n    ```\n\nBye";
+  assert.equal(normalizeMermaid(indented), diagram);
+});
+
+test("a quoted diagram keeps the indentation of its settings", () => {
+  const lines = splitLines("> ```mermaid\n> config:\n>  flowchart:\n> ```");
+  const [{ lead }] = findDiagrams(lines);
+  assert.equal(dedent(lines[2].text, lead), " flowchart:");
+});
+
 test("fences are found inside nested lists and quotes", () => {
   const nested = "- > ```mermaid\n  > pie\n  > ```\n\nNext\n\n```mermaid\npie\n```\n";
   assert.deepEqual(
@@ -122,7 +159,14 @@ test("an indented fence counts in MDX and in MkDocs containers, not in plain Mar
   const count = (text, options) => findDiagrams(splitLines(text), options).length;
   assert.equal(count("Text" + block), 0);
   assert.equal(count("Text" + block, { mdx: true }), 1);
-  for (const holder of ['!!! note "Read"', "??? tip", "???+ tip", '=== "Tab"']) {
+  for (const holder of [
+    '!!! note "Read"',
+    "!!!note",
+    '??? "Title"',
+    "??? tip",
+    "???+ tip",
+    '=== "Tab"',
+  ]) {
     assert.equal(count(holder + block), 1, holder);
   }
 });

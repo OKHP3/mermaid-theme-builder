@@ -6,7 +6,7 @@
 
 import { isMain, readText, runScript } from "./lib/cli.mjs";
 import { dedent, findFences, splitLines } from "./lib/markdown.mjs";
-import { DIAGRAM_CAPABILITIES } from "./lib/theme-core.mjs";
+import { detectDiagram, DIAGRAM_CAPABILITIES } from "./lib/theme-core.mjs";
 
 // What may follow the keyword on a declaration line. Prose goes on differently.
 const DECLARATION_TAIL =
@@ -41,7 +41,7 @@ export function normalizeMermaid(input) {
   const code = input.replace(/\r\n?/g, "\n").trim();
 
   const lines = splitLines(code);
-  const fences = findFences(lines).map((fence) => ({
+  const fences = findFences(lines, { mdx: true }).map((fence) => ({
     ...fence,
     text: lines
       .slice(fence.start, fence.end)
@@ -49,13 +49,16 @@ export function normalizeMermaid(input) {
       .join("\n")
       .trim(),
   }));
+  // Notebook cells and YAML files can begin like a diagram, so the type must be known too.
+  const isDiagram = ({ label, text }) =>
+    (!label || findStart(text) === 0) && detectDiagram(text).family !== "unknown";
+  const start = findStart(code);
   const fence =
     fences.find(({ mermaid }) => mermaid) ??
-    fences.find(({ text }) => findStart(text) === 0) ??
-    (findStart(code) === -1 ? fences.find(({ label }) => !label) : undefined);
+    fences.find(isDiagram) ??
+    fences.find(({ label, text }) => !label && (start === -1 || findStart(text) !== -1));
   if (fence) return fence.text;
 
-  const start = findStart(code);
   return start > 0 ? code.split("\n").slice(start).join("\n").trim() : code;
 }
 

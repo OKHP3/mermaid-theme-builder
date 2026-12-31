@@ -2,7 +2,7 @@
 
 const OPENING = /^((?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t])))*[ \t]*)(`{3,}|~{3,}|:{3,})(.*)$/;
 // What can hold an indented fence: a list item, or an MkDocs admonition or tab.
-const HOLDER = /^\s*(?:(?:[-*+]|\d{1,9}[.)])\s|(?:!!!|\?\?\?\+?)\s+\w|===[!+]?\s+")/;
+const HOLDER = /^\s*(?:(?:[-*+]|\d{1,9}[.)])\s|!!! ?[\w-]|\?\?\?\+? ?["\w]|===[!+]?\s+")/;
 
 export function splitLines(text) {
   const parts = text.split(/(\r\n|\n|\r)/);
@@ -30,7 +30,8 @@ export function dedent(text, lead) {
   for (let i = (lead.match(/>/g) ?? []).length; i > 0; i--) {
     rest = rest.replace(/^[ \t]*>[ \t]?/, "");
   }
-  const indent = lead.slice(lead.lastIndexOf(">") + 1).replace(/^ (?=.*>)/, "").length;
+  // The space after a quote marker went with the marker.
+  const indent = lead.replace(/^.*>[ \t]?/, "").length;
   let cut = 0;
   while (cut < indent && (rest[cut] === " " || rest[cut] === "\t")) cut++;
   return rest.slice(cut);

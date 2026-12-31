@@ -35,7 +35,7 @@ docs/new.mmd:1  erDiagram  no theme
 - `--fix` rewrites drifted diagrams only. It leaves unreadable settings, unclosed fences and unknown families for a person.
 - Give the same `--renderer` in CI as you used to theme the files. Text outside shapes has a color that reads on light and dark pages with `--renderer github`, and the theme's own color without a renderer. `--renderer mermaid-live` leaves out what only older Mermaid versions read.
 - A `mermaid` block that is only a fragment is reported as family `unknown`. Tag it `text` to leave it out.
-- Fences inside lists, quotes, MkDocs admonitions and MDX components are read. Any other fence indented by four spaces is plain code in Markdown, so it is left out.
+- Fences inside lists, quotes, MkDocs admonitions and tabs, and MDX components are read. Any other fence indented by four spaces is left out, because Markdown reads it as plain code.
 - `.git`, other dot folders and `node_modules` are skipped unless named. Symlinks inside a folder are not followed.
 
 ### GitHub Actions

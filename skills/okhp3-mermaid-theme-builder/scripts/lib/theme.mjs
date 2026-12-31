@@ -10,6 +10,7 @@ import {
   generateThemedCode,
   getCopyFormat,
   getRendererDefaultOutputFormat,
+  KNOWN_COLOR_KEYS,
   paletteToCompleteTheme,
   parseThemeImport,
   readDiagramSource,
@@ -18,7 +19,8 @@ import {
 
 const METADATA = /^%% Created with: Mermaid Theme Builder/m;
 // Hex, a CSS function or a name: what the app imports, with or without a warning.
-const COLOR = /^(?:#[0-9a-f]{3,8}|(?:rgb|hsl)a?\([\d\s.,%/a-z]+\)|[a-z]+)$/i;
+const COLOR =
+  /^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\([\d\s.,%/a-z+-]+\)|[a-z]+)$/i;
 const BADGE = /^\s*(?:MTB_ATTR|_mtb_attr)\s*[([]/m;
 
 export function builtinTheme(id) {
@@ -44,12 +46,12 @@ export function loadTheme(source) {
     );
   }
   const [theme] = parsed.themes;
-  const invalid = [
-    ...(parsed.diagnostics?.invalidValues ?? []),
-    ...theme.colors.filter(({ key, value }) => key !== "fontFamily" && !COLOR.test(value)),
-  ];
-  if (invalid.length > 0) {
-    throw new UsageError("theme: invalid color value for " + invalid.map((c) => c.key).join(", "));
+  const invalid = new Set(parsed.diagnostics?.invalidValues?.map(({ key }) => key));
+  for (const { key, value } of theme.colors) {
+    if (KNOWN_COLOR_KEYS.has(key) && key !== "fontFamily" && !COLOR.test(value)) invalid.add(key);
+  }
+  if (invalid.size > 0) {
+    throw new UsageError("theme: invalid color value for " + [...invalid].join(", "));
   }
   return theme;
 }

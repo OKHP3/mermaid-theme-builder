@@ -59,7 +59,7 @@ function main() {
       "Usage: node generate-prompt-scaffold.mjs <theme id or .theme.json> [renderer] [A|B|C]"
     );
   }
-  const options = { targetRenderer: renderer, format: format?.toUpperCase() };
+  const options = { targetRenderer: renderer, format: format?.toUpperCase() || undefined };
   console.log(generatePromptScaffold(loadTheme(palette), options));
 }
 
