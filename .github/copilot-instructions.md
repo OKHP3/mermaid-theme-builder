@@ -1,6 +1,6 @@
-# GitHub Copilot Instructions — OverKill Hill P³ Monorepo
+# GitHub Copilot Instructions: Mermaid Theme Builder
 
-This workspace contains personal projects owned by Jamie Hill / OverKill Hill P³.
+This repository is a personal project owned by Jamie Hill / OverKill Hill P³.
 Read these instructions before generating any code, comments, or documentation.
 
 ---

@@ -21,14 +21,22 @@ Built-in palettes must be original generic palettes or OverKill Hill P³ ecosyst
    pnpm install
    ```
 
-2. Start the dev server (requires `PORT` and `BASE_PATH` env vars — the Replit workflow sets these automatically):
+2. Start the dev server. It stops if `PORT` or `BASE_PATH` is missing. Replit sets both for you.
    ```bash
-   pnpm dev
+   PORT=18624 BASE_PATH=/mermaid-theme-builder/ pnpm dev
    ```
 
-3. Run the TypeScript check:
+   In Windows PowerShell:
+   ```powershell
+   $env:PORT="18624"; $env:BASE_PATH="/mermaid-theme-builder/"; pnpm dev
+   ```
+
+3. Run the checks before you open a pull request:
    ```bash
-   pnpm run typecheck
+   pnpm typecheck
+   pnpm test
+   pnpm check:doc-truth
+   bash scripts/check-links.sh
    ```
 
 ## How to Add a Palette
@@ -44,8 +52,8 @@ Built-in palettes must be original generic palettes or OverKill Hill P³ ecosyst
 
 1. Author your `.mmd` file in the `examples/` directory as a human-readable reference.
 2. Open `src/data/example-library.ts`.
-3. Add an entry to `EXAMPLE_CATALOG` with `id`, `title`, `family`, `content` (inline the `.mmd` text), and `paletteId`.
-4. Place it in the appropriate `EXAMPLE_GROUPS` group, or create a new group if needed.
+3. Add an entry to `EXAMPLE_CATALOG` with `id`, `label`, `family`, `category`, and `content` (inline the `.mmd` text). `badge`, `description`, and `tags` are optional.
+4. `category` puts the entry in its group. A new group needs a new `ExampleCategory` value and an entry in `EXAMPLE_GROUPS`.
 5. The example will appear in the Examples tab automatically.
 
 ## AI Contributor Rules

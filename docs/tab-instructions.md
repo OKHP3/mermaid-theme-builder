@@ -289,7 +289,7 @@ Paste this directly into GitHub README files, Notion pages, or any Markdown doc.
 Use **Prompt Scaffold** or **Download → .txt** for instructions you can give
 an assistant. The scaffold can include the following material.
 
-- Active theme directive in the format chosen (Canonical, Markdown, Minified, or JSON)
+- Active theme as an `%%{init}%%` directive, as YAML front matter, or both
 - Diagram family and renderer context
 - `classDef` block if the family supports it
 - Renderer-specific constraint notes when a target is selected
@@ -364,13 +364,12 @@ See [style files](style-files.md) for the round trip and its limits.
 
 The left sidebar organizes all examples into groups:
 
-- **Showcase:** advanced multi-feature examples (Overkill Rube Goldberg, etc.)
-- **Core Families:** Flowchart, Sequence, Class, ER, State, Gantt, Pie
-- **Specialized:** Timeline, Quadrant, XY Chart, Sankey, Block
-- **Visual Strategy:** Mindmap, Wardley Map, Event Modeling
-- **Project Management:** Gantt, User Journey, Git Graph
-- **C4 Architecture:** C4 Context, Container, Component, Dynamic
-- **Overkill & Edge Cases:** stress-test diagrams and renderer-edge examples
+- **OKHP3 Brand & Showcase:** flowchart and sequence examples in the brand palettes, and the Rube Goldberg showcase
+- **Flowchart & Sequence**
+- **Structure & Models**
+- **Data & Planning**
+- **Timeline & Journeys**
+- **Specialty**
 
 Click **Browse all supported families** to open the full Diagram Family Inventory,
 which lists every Mermaid type that the app knows, with its stability, how much of it
@@ -392,10 +391,8 @@ Click any example in the sidebar to render it immediately in the preview panel
 using the currently active palette. Switch palettes in the top bar to see the
 same diagram restyled in a different theme without reloading the example.
 
-Two badges can appear on an example:
-
-- **Beta:** Mermaid itself still calls this diagram type beta, so its syntax may change
-- **BPMN approx. only:** it looks like BPMN, but Mermaid has no BPMN diagram type
+One badge can appear on an example. **Beta** means that Mermaid itself still calls
+this diagram type beta, so its syntax may change.
 
 ### 4. Load into Apply Tab
 

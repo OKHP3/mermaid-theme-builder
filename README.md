@@ -133,7 +133,7 @@ Full parity matrix with caveats is available in the **Reference** tab of the liv
 
 > See the **Reference** tab for the current capability notes and known gaps.
 
-Capabilities documented per family: stability, look support, themeVariable confidence, classDef support, linkStyle support, subgraph support, `minMermaidVersion`.
+Capabilities documented per family: stability, supported looks, theme confidence, classDef support, notes, `minMermaidVersion`.
 
 ---
 
@@ -166,9 +166,10 @@ Capabilities documented per family: stability, look support, themeVariable confi
 
 ```bash
 pnpm install
-# PORT and BASE_PATH are required at runtime (set by workflow)
-pnpm dev  # Use the workflow runner, not bare pnpm dev
+PORT=18624 BASE_PATH=/mermaid-theme-builder/ pnpm dev
 ```
+
+Then open <http://localhost:18624/mermaid-theme-builder/>. The dev server and the build both stop if `PORT` or `BASE_PATH` is missing. On Replit, the workflow sets them.
 
 See `replit.md` for the full project overview and `AGENTS.md` for contributing rules.
 
@@ -176,11 +177,11 @@ See `replit.md` for the full project overview and `AGENTS.md` for contributing r
 
 All scripts in this repo are cross-platform. No WSL or bash is required.
 
-**Prerequisites:** Node.js ≥ 24, pnpm ≥ 10, Git.
+**Prerequisites:** Node.js ≥ 24 and Git. If your pnpm is older than the version in `package.json`, use `node scripts/run-pnpm.mjs` in place of `pnpm`.
 
 ```powershell
 pnpm install
-pnpm dev
+$env:PORT="18624"; $env:BASE_PATH="/mermaid-theme-builder/"; pnpm dev
 ```
 
 **Running E2E tests on Windows:**
@@ -200,12 +201,12 @@ pnpm test:e2e
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | React 19.3.1 + Vite 8.4.5 |
+| Framework | React 19.3.1 + Vite 8.4.6 |
 | Styling | Tailwind CSS 4.3.5 |
 | Rendering | Mermaid.js 13.0.0 |
 | Type checking | TypeScript 7.1.2 (strict) |
 | Testing | Vitest 5.1.2 + Playwright 1.66.1 |
-| Package manager | pnpm 12.30.1 (workspaces) |
+| Package manager | pnpm 12.31.0 (workspaces) |
 | Hosting | GitHub Pages (static) |
 
 See [stable foundation maintenance](docs/foundation-maintenance.md) for the daily

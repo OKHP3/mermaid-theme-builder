@@ -9,7 +9,7 @@
 
 The Diagram Output Contract is the set of structural rules that every Mermaid diagram produced by an AI assistant or human author must satisfy to be compatible with Mermaid Theme Builder's governance workflow.
 
-When an AI assistant is given a Prompt Scaffold export from Mermaid Theme Builder, this contract is embedded in that scaffold as the Rules section. Referencing this document by name in a system prompt is equivalent to embedding the full rules inline.
+When an AI assistant is given a Prompt Scaffold export from Mermaid Theme Builder, the scaffold carries a shorter list of rules for the diagram type at hand, not this whole document. An assistant that cannot open this file needs the rules pasted in. Option B below has a short version.
 
 ---
 
@@ -100,7 +100,7 @@ When a renderer target is specified in the Prompt Scaffold, the following additi
 
 ### Option A — Include via Prompt Scaffold
 
-Export a Prompt Scaffold from Mermaid Theme Builder (Apply tab or Compose tab). The scaffold embeds this contract's rules in the Rules section automatically, keyed to the active palette, look, and renderer target.
+Export a Prompt Scaffold from Mermaid Theme Builder (Apply tab or Compose tab). The scaffold has its own rule list, matched to the active palette, look, renderer and diagram type. It is shorter than this contract.
 
 ### Option B — Reference directly
 
@@ -126,4 +126,4 @@ The contract governs _structure_. The governance profile governs _appearance_. T
 - **Governance profile** — colors, typography, look, renderer constraints, classDef palette
 - **Diagram output contract** — block structure, node IDs, label syntax, styling discipline, update/repair rules
 
-A diagram that satisfies both is safe to paste directly into any supported renderer without further modification.
+A diagram that satisfies both is ready to test in the renderer you publish to. Hosts run different Mermaid versions, so check it there.
