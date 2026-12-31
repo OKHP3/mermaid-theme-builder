@@ -116,24 +116,25 @@ Fifteen diagrams, seven palettes, three header formats and two plugin versions w
 
 On December 31, 2026 the test was repeated with plugin 0.4.0 from npm, whose diagrams start with `process-map`. All sixteen examples rendered with every palette and header. On each palette's own background no label fell below 4.5:1, and the lowest was again 9.36:1. On a page of the opposite brightness 112 of 243 labels fell below it, with or without a theme. F1 and F2 therefore hold for the published plugin and the new first word.
 
-Since that date Apply, Extract and document review name the plugin and link to it. Theme Builder still doesn't draw or theme these diagrams, so the choice under Decisions stays open. Publishing plugin 0.3.0 is no longer needed, because npm has 0.4.0.
+Since that date Apply, Extract and document review name the plugin and link to it. On the same day the owner chose to offer palettes for these diagrams as a header to copy, which Apply now does. Theme Builder still doesn't draw them, and document review still leaves them alone. Publishing plugin 0.3.0 is no longer needed, because npm has 0.4.0.
 
 ## Decisions and rationale
 
-- **Record the result and leave the app alone.** The current exclusion is deliberate and tested. Lifting it is a product choice for the owner.
+- **Offer the palette as a header, decided December 31, 2026.** Apply writes the header alone, and the plugin's own hosts draw the result. Before that the exclusion was deliberate.
+- **No correction for a page of the other brightness.** The plugin uses one ink for labels inside and outside the shapes, so a middle tone for both pages would weaken the labels inside. Apply says which page the theme is made for instead.
 - **Keep the claim narrow.** Color and label contrast passed. That says nothing about notation quality or process accuracy.
 - **Correct only two stale lines here.** The skill text needs a version bump and a mirror. The ADRs are historical records. Tags and packages are releases.
 
 ## Actionable handoff
 
 - **Current state:** the test is done and the results are saved. App behavior is unchanged.
-- **Resume point:** decide whether Theme Builder should offer palettes for `bpmn-beta`.
+- **Resume point:** nothing is open here about palettes.
 - **Required context:** this file and [document themes](../document-themes.md)
 
 | Action | Owner | Status | Dependencies | Evidence or acceptance condition |
 |---|---|---|---|---|
-| Decide on `bpmn-beta` support in Apply and document review | user | proposed | None | A recorded yes or no |
-| If yes, add the light and dark page correction for BPMN labels | agent | blocked | The decision above | No label under 4.5:1 on either page where the family can meet it |
+| Decide on palettes for `process-map` in Apply | user | done | None | Yes, as a header to copy, December 31, 2026 |
+| Say which page a theme is made for | agent | done | The decision above | Apply shows it beside the header |
 | Name the sister plugin in the BPMN 2.0 entry | agent | ready | None | The entry links to BPMN for Mermaid and still says it is outside Mermaid core |
 | Fix the empty folder sentence in `okhp3-mermaid-bpmn` | agent | ready | Version bump, then the Skillz mirror | Both copies match |
 | Merge the two `[Unreleased]` headings | agent | ready | Open pull requests that edit the change log | One heading, no lost entries |

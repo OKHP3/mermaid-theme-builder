@@ -7,6 +7,7 @@
 
 ### Added
 - Recognize the old class names in saved diagrams. The Class Library shows their class lines and renames the three that have a new name, definition and uses together. Nothing is renamed without a click.
+- Copy a theme's colors for a `process-map` or `bpmn-beta` diagram. Apply shows them as a header to paste above the diagram, says which page the theme is made for and links to BPMN for Mermaid, which draws it.
 - Open the visual guide from Reference. Practice with a revision loop, choose a file format and copy a short task for an agent.
 - Start a new theme with neutral colors and default settings, independent of the current palette.
 - Separate a diagram into content and style files in Extract. Edit hex colors visually, compare the content with the styled result and rejoin a matching pair.

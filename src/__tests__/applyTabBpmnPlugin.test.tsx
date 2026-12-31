@@ -88,6 +88,26 @@ describe("Apply with a diagram for the BPMN plugin", () => {
     );
   });
 
+  it("copies the theme on its own, for the plugin", async () => {
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const onShowToast = vi.fn();
+    openApply('process-map\n  start s "Go"', onShowToast);
+    const header = screen.getByLabelText("Header with the theme's colors").textContent;
+    fireEvent.click(screen.getByRole("button", { name: "Copy header" }));
+    await waitFor(() => expect(onShowToast).toHaveBeenCalledWith("Header copied."));
+    expect(writeText).toHaveBeenCalledWith(header);
+    expect(header).toMatch(/^%%\{init: .*"mainBkg": .*\}%%$/);
+    expect(screen.getByText(/made for a dark page/)).toBeTruthy();
+  });
+
+  it.each([
+    ["a flowchart", "flowchart LR\n  a --> b"],
+    ["settings that could not be read", '%%{init: {"theme": }}%%\nprocess-map\n  start s "Go"'],
+  ])("offers no header for %s", (_, code) => {
+    openApply(code);
+    expect(screen.queryByRole("button", { name: "Copy header" })).toBeNull();
+  });
+
   it("keeps the general warning for text that is not a diagram", () => {
     openApply("not a diagram");
     expect(screen.getAllByText(/Could not detect diagram type/).length).toBeGreaterThan(0);

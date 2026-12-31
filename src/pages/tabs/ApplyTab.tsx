@@ -28,6 +28,7 @@ import { DiagramDetectHeader } from "./apply/DiagramDetectHeader";
 import { PreflightPanel, buildPreflightReport } from "./apply/PreflightPanel";
 import { DiagramPreviewPanel, type PreviewMode } from "./apply/DiagramPreviewPanel";
 import { ExportToolbar } from "./apply/ExportToolbar";
+import { ProcessMapHeader } from "./apply/ProcessMapHeader";
 import { declaredCanvas } from "@/lib/legibility";
 import { ColorEditorPanel } from "./apply/ColorEditorPanel";
 import { DocumentThemes } from "./apply/DocumentThemes";
@@ -566,6 +567,11 @@ export function ApplyTab({
                 familyHintDismissed && !!getFamilySyntaxHint(effectiveDetection.family)
               }
               onResetSyntaxHints={onResetSyntaxHints}
+            />
+            <ProcessMapHeader
+              code={activeDiagramCode}
+              options={exportOptions}
+              onShowToast={onShowToast}
             />
             <PreflightPanel
               inputWarnings={warnings}
