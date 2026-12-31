@@ -12,12 +12,14 @@ Update this file whenever a new submission is made or a status changes.
 | Field | Value |
 |-------|-------|
 | **Directory** | [Mermaid Community Integrations](https://mermaid.js.org/ecosystem/integrations-community.html) |
-| **Target file** | `docs/ecosystem/integrations-community.md` in [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid) |
-| **PR** | [#8034](https://github.com/mermaid-js/mermaid/pull/8034) |
-| **Submitted** | 2026-08-06 |
-| **Status** | ⏳ Pending review — checked 2026-08-27; PR remains open and unmerged |
+| **Target file** | `packages/docs/ecosystem/integrations-community.md` in [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid) |
+| **PR** | [#9633](https://github.com/mermaid-js/mermaid/pull/9633) |
+| **Submitted** | 2026-12-30 |
+| **Status** | ⏳ Pending review, checked 2026-12-30 |
+| **Earlier PR** | [#8034](https://github.com/mermaid-js/mermaid/pull/8034), submitted 2026-08-06. It closed on 2026-11-25 when the fork was deleted, before anyone had reviewed it. |
 | **Entry added** | `### Other` section, alphabetically after `mermaid-server` |
-| **Entry text** | `- [Mermaid Theme Builder: Visual governance workbench for Mermaid — brand palette enforcement, renderer-aware export, and SKILL.md agent skill for Claude Code, Cursor, and GitHub Copilot](https://github.com/OKHP3/mermaid-theme-builder)` |
+| **Entry text** | `- [Mermaid Theme Builder: Apply and check color themes for Mermaid diagrams](https://github.com/OKHP3/mermaid-theme-builder)` |
+| **Also in this PR** | A line for [BPMN for Mermaid](https://github.com/OKHP3/mermaid-diagram-bpmn) |
 
 ---
 
