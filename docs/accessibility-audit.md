@@ -1,7 +1,7 @@
 # Accessibility audit
 
-**Audit date:** 2026-10-26
-**Status:** WCAG 2.1 A/AA automated release-blocker gate passing
+**Audit date:** 2026-12-31 (keyboard, zoom and high contrast), 2026-10-26 (axe scans)
+**Status:** All automatic checks pass. The [screen reader script](#screen-reader-script) still needs a person.
 
 ## Automated scope
 
@@ -21,7 +21,7 @@ Each tab is audited in four rendered modes:
 - Light mobile at 390 × 844
 - Dark mobile at 390 × 844
 
-Each scan injects axe-core 4.13.0 and evaluates the `wcag2a`, `wcag2aa`, `wcag21a`,
+Each scan injects axe-core 4.14.1 and evaluates the `wcag2a`, `wcag2aa`, `wcag21a`,
 and `wcag21aa` rule sets. Critical and Serious axe findings fail the test.
 
 ## Opened and customized states
@@ -54,6 +54,62 @@ Run it with:
 ./scripts/run-e2e.sh e2e/accessibility-audit.spec.ts
 ```
 
+## Keyboard, zoom and high contrast
+
+axe-core reads the page. It does not press keys, zoom, or notice where focus
+goes. `e2e/keyboard-and-zoom.spec.ts` does, in Chromium:
+
+| Check          | What it covers                                                                                                             | WCAG 2.1        |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Menus          | The diagram type and Download menus open, move, choose and close from the keyboard. Focus returns to the button            | 2.1.1, 2.4.3    |
+| Dialogs        | The prompt, color editor and save dialogs take focus, keep Tab inside and give focus back                                  | 2.1.2, 2.4.3    |
+| Focus          | Every Tab stop on all five tabs, with sections open, looks different when focused. In high-contrast mode it has an outline | 2.4.7           |
+| 400% zoom      | At 320 pixels wide, no text or control is cut off on any tab, in the Apply menus or in the prompt dialog                   | 1.4.10          |
+| Pinch zoom     | The page does not limit zoom                                                                                               | 1.4.4           |
+| Text spacing   | Text keeps its full height and width on every tab when a reader widens the spacing                                         | 1.4.12          |
+| Reduced motion | Transitions and animations stop when the system asks for less motion                                                       | None at A or AA |
+
+Other suites cover the theme picker, the settings menu, the tabs and the skip link.
+
+```sh
+./scripts/run-e2e.sh e2e/keyboard-and-zoom.spec.ts
+```
+
+### What the first run found on 2026-12-31
+
+Version 0.16.1 failed 14 of the first 23 checks. A few of those were mistakes in
+the new tests. These were real, and are fixed:
+
+- The diagram type menu did not take focus or answer the arrow keys, and Escape from inside it lost the reader's place.
+- The Download menu did not say that it was a menu or whether it was open.
+- The prompt dialog left focus on the page behind it.
+- In high-contrast mode the skip link, code fields, search box and some lists showed no focus at all. The Compose preview list showed none in any mode.
+- The page blocked pinch zoom on phones that honor that setting.
+- Class Library descriptions were cut off when text spacing was widened on a narrow screen.
+- While Apply was open, a hidden panel used the same id as the visible one.
+
+## Screen reader script
+
+Nobody has done this yet. It takes about 15 minutes. On a Mac, Cmd+F5 starts and
+stops VoiceOver. On Windows, use NVDA with Chrome or Firefox. Leave the mouse alone.
+
+1. Open the live site. The page title and the main heading are read.
+2. Press Tab once and Enter. The skip link moves past the header.
+3. On Apply, reach the theme picker. Each theme is read with its name and whether it is selected. An arrow key changes the theme.
+4. Open the diagram type menu. The current choice is read as checked. Type `seq`, press Enter, and hear the new type on the button.
+5. Paste a diagram with a typing mistake. The error is read, or is easy to find after the editor.
+6. Open Download, move through the list, and press Escape. You are back on the Download button.
+7. Open Prompt Scaffold. The dialog title is read. Copy a format and hear that it was copied.
+8. On Compose, save a theme under a new name. The name field, the buttons and the result are read.
+9. On Extract, paste a themed diagram. The number of colors found is read or easy to find.
+10. On Reference, open one section and read one table. Column headings are read with the cells.
+
+Record the date, the screen reader, the browser and any step that failed here.
+
+| Date     | Screen reader and browser | Result |
+| -------- | ------------------------- | ------ |
+| Not done |                           |        |
+
 ## 2026-10-26 result
 
 All 36 Playwright cases passed, covering 66 axe scans with no Critical or Serious
@@ -67,8 +123,8 @@ findings in every covered theme/layout combination.
 ## Boundaries and follow-up
 
 This automated gate is a release-blocker check, not a complete accessibility
-certification. It does not replace manual keyboard, screen-reader, zoom/reflow,
-high-contrast, or reduced-motion review. Moderate and Minor axe findings do not fail
+certification. The keyboard and zoom checks above run in Chromium only, and none
+of this replaces a person using a screen reader. Moderate and Minor axe findings do not fail
 this gate and should be triaged when they appear. The dark and mobile modes covered
 here are the app's explicit theme and viewport states; arbitrary viewport sizes and
 unrepresented imported/custom palette combinations remain outside this automated

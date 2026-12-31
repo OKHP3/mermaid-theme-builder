@@ -13,6 +13,9 @@
 - Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
 
 ### Fixed
+- Use the diagram type and Download menus from the keyboard. Focus moves into the menu, arrow keys and typed letters move through it, and Escape or a choice returns to the button. The prompt dialog now takes focus and keeps Tab inside.
+- Show keyboard focus in high-contrast mode, and on the Compose preview list in every mode.
+- Allow pinch zoom on phones, and stop cutting off Class Library descriptions when text spacing is widened.
 - Leave out class names that stop a diagram from drawing: `note` in class diagrams, and `actor` and `note` in use case diagrams. The Class Library offered `actor` there.
 - Keep a centered pie legend readable on its slices. It took the title color, which disappeared on some slices in all seven themes. Code for any Mermaid version gets paler slices, because versions before 11.16 write that legend beside the pie. A donut keeps the page color, because its legend starts in the hole.
 - Let the security scan of the theme builder skill read every file to the end. The skill, now 0.7.4, writes its generated core without template literals, and its tests run scripts in a thread instead of starting a program. Generated diagrams do not change. Import errors for palette files now name fields in single quotes.

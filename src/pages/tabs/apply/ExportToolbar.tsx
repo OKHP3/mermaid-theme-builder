@@ -21,6 +21,7 @@ import {
   palettesToBundleJson,
 } from "@/lib/exporters";
 import { openInLiveEditor } from "@/lib/live-editor";
+import { useMenuKeyboard } from "@/hooks/useMenuKeyboard";
 import { writeToClipboard } from "@/lib/clipboard";
 import type { RendererProfile } from "@/data/renderer-parity";
 import { getRendererDefaultOutputFormat } from "@/data/renderer-parity";
@@ -144,14 +145,8 @@ export function ExportToolbar({
     setTimeout(() => setPreviewCopied(false), 1800);
   }, [effectiveExportCode]);
 
-  useEffect(() => {
-    if (!showDownloadMenu) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowDownloadMenu(false);
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [showDownloadMenu]);
+  const downloadMenu = useMenuKeyboard(showDownloadMenu, setShowDownloadMenu);
+  const closeDownloadMenu = downloadMenu.close;
 
   const handleCopy = useCallback(
     async (type: ExportType) => {
@@ -188,7 +183,7 @@ export function ExportToolbar({
   const handleDownload = useCallback(
     async (type: DownloadType) => {
       if (downloadingType) return;
-      setShowDownloadMenu(false);
+      closeDownloadMenu();
       setDownloadingType(type);
       const svgOptions = {
         target: resolveMermaidConfigTarget(exportOptions),
@@ -263,6 +258,7 @@ export function ExportToolbar({
     },
     [
       downloadingType,
+      closeDownloadMenu,
       completeTheme,
       effectiveExportCode,
       imageCode,
@@ -555,9 +551,18 @@ export function ExportToolbar({
 
         <div className="relative">
           <button
-            onClick={() => setShowDownloadMenu((v) => !v)}
-            disabled={!inputCode.trim() || !!downloadingType}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-border bg-background hover:bg-muted hover:border-primary/40 font-medium transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            type="button"
+            ref={downloadMenu.triggerRef}
+            onClick={() => {
+              if (!downloadingType) setShowDownloadMenu((v) => !v);
+            }}
+            onKeyDown={downloadMenu.onTriggerKeyDown}
+            disabled={!inputCode.trim()}
+            // Not `disabled` while saving: that would drop keyboard focus.
+            aria-disabled={!!downloadingType}
+            aria-haspopup="menu"
+            aria-expanded={showDownloadMenu}
+            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-border bg-background hover:bg-muted hover:border-primary/40 font-medium transition-all disabled:opacity-40 disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:cursor-not-allowed"
           >
             <svg
               viewBox="0 0 20 20"
@@ -578,8 +583,14 @@ export function ExportToolbar({
           </button>
           {showDownloadMenu && (
             <>
-              <div className="fixed inset-0 z-30" onClick={() => setShowDownloadMenu(false)} />
-              <div className="absolute right-0 bottom-full mb-1 z-40 min-w-[180px] rounded-md border border-border bg-popover shadow-lg overflow-hidden">
+              <div className="fixed inset-0 z-30" onClick={downloadMenu.close} aria-hidden="true" />
+              <div
+                ref={downloadMenu.menuRef}
+                onKeyDown={downloadMenu.onMenuKeyDown}
+                role="menu"
+                aria-label="Download"
+                className="absolute right-0 bottom-full mb-1 z-40 min-w-[180px] rounded-md border border-border bg-popover shadow-lg overflow-hidden"
+              >
                 {(
                   [
                     "mermaid",
@@ -594,6 +605,9 @@ export function ExportToolbar({
                 ).map((t) => (
                   <button
                     key={t}
+                    type="button"
+                    role="menuitem"
+                    tabIndex={-1}
                     onClick={() => handleDownload(t)}
                     className="w-full text-left px-3 py-2 text-xs hover:bg-muted transition-colors flex items-center justify-between"
                   >

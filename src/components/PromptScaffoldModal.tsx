@@ -68,6 +68,13 @@ interface PromptScaffoldModalProps {
   onRendererTargetChange: (v: string) => void;
 }
 
+const dialogControls = (dialog: HTMLElement | null) =>
+  Array.from(
+    dialog?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex="0"]'
+    ) ?? []
+  );
+
 export function PromptScaffoldModal({
   open,
   onClose,
@@ -81,6 +88,7 @@ export function PromptScaffoldModal({
   const [lastUsedFormat, setLastUsedFormat] = useState<ScaffoldFormat | null>(null);
   const [openPreview, setOpenPreview] = useState<ScaffoldFormat | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   // Load saved preference whenever the modal opens; reset preview state
   useEffect(() => {
@@ -90,11 +98,12 @@ export function PromptScaffoldModal({
     }
   }, [open]);
 
-  // Restore focus to the control that opened the modal after it closes.
+  // Move focus into the dialog, and back to the control that opened it on close.
   useEffect(() => {
     if (!open) return;
     openerRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogControls(dialogRef.current)[0]?.focus();
     return () => {
       openerRef.current?.focus();
       openerRef.current = null;
@@ -133,6 +142,14 @@ export function PromptScaffoldModal({
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") handleClose();
+      if (e.key !== "Tab") return;
+      // Keep Tab in the dialog. The page behind it is covered.
+      const controls = dialogControls(dialogRef.current);
+      const index = controls.indexOf(document.activeElement as HTMLElement);
+      const edge = e.shiftKey ? 0 : controls.length - 1;
+      if (index !== -1 && index !== edge) return;
+      e.preventDefault();
+      controls[e.shiftKey ? controls.length - 1 : 0]?.focus();
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
@@ -168,6 +185,7 @@ export function PromptScaffoldModal({
         className={`relative z-10 w-full max-w-sm mx-4 mb-4 sm:mb-0 bg-card border border-border rounded-xl shadow-2xl transition-transform duration-150 ${
           isClosing ? "translate-y-2 opacity-0" : "translate-y-0 opacity-100"
         }`}
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="scaffold-modal-title"

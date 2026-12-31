@@ -1868,7 +1868,7 @@ export function ComposeTab({
                 setShowWorkingSource(selectWorkingSource);
                 if (!selectWorkingSource) handleSampleIdChange(id);
               }}
-              className="text-xs text-muted-foreground bg-transparent border-0 outline-none cursor-pointer min-w-0 truncate flex-1"
+              className="text-xs text-muted-foreground bg-transparent border-0 cursor-pointer min-w-0 truncate flex-1"
               aria-label="Preview diagram"
             >
               {workingSource !== undefined && (
