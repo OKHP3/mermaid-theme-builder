@@ -580,11 +580,7 @@ export interface ClassDef {
   description: string;
 }
 
-/**
- * Returns all 16 semantic class definitions for the given palette as structured objects.
- * Useful for building UI previews or custom renderers.
- */
-export function getClassDefs(palette: Palette): ClassDef[] {
+function classColors(palette: Palette) {
   const c = (key: string, fallback: string) =>
     palette.colors.find((cl) => cl.key === key)?.value ?? fallback;
 
@@ -600,38 +596,112 @@ export function getClassDefs(palette: Palette): ClassDef[] {
   const titleColor = c("titleColor", "#e0e0e0");
   const lineColor = c("lineColor", "#888888");
 
+  return {
+    primary,
+    primaryText,
+    primaryBorder,
+    secondary,
+    tertiary,
+    background,
+    mainBkg,
+    nodeBorder,
+    clusterBkg,
+    titleColor,
+    lineColor,
+  };
+}
+
+function withReadableInk(def: ClassDef, palette: Palette): ClassDef {
+  const { primaryText, titleColor, background } = classColors(palette);
+  return {
+    ...def,
+    color: readableInk(def.fill, [def.color, primaryText, titleColor, background]),
+  };
+}
+
+/** Role names that a diagram type keeps for itself. One such line stops the whole diagram. */
+const RESERVED_CLASS_NAMES: Partial<Record<DiagramFamily, readonly string[]>> = {
+  classDiagram: ["note"],
+  usecase: ["actor", "note"],
+};
+
+/**
+ * Returns the semantic class definitions for the given palette as structured objects.
+ * The names are the roles of the ReFolDec registry, copied in src/data/semantic-classes.json.
+ * The colors are this app's own. With a family, leaves out the names it cannot take.
+ */
+export function getClassDefs(palette: Palette, family?: DiagramFamily): ClassDef[] {
+  const {
+    primary,
+    primaryText,
+    primaryBorder,
+    secondary,
+    tertiary,
+    background,
+    mainBkg,
+    nodeBorder,
+    clusterBkg,
+    titleColor,
+    lineColor,
+  } = classColors(palette);
+  const reserved = (family && RESERVED_CLASS_NAMES[family]) ?? [];
+
   const defs: ClassDef[] = [
     {
-      name: "primary",
+      name: "actor",
       fill: primary,
       stroke: primaryBorder,
       color: primaryText,
-      extra: "",
-      description: "Main action / entity",
+      extra: "font-weight:bold",
+      description: "Person or role",
     },
     {
-      name: "secondary",
-      fill: secondary,
-      stroke: primaryBorder,
-      color: primaryText,
-      extra: "",
-      description: "Supporting entity",
-    },
-    {
-      name: "tertiary",
-      fill: tertiary,
-      stroke: nodeBorder,
-      color: primaryText,
-      extra: "",
-      description: "Background / context",
-    },
-    {
-      name: "platform",
+      name: "channel",
       fill: mainBkg,
       stroke: lineColor,
       color: primaryText,
       extra: "",
-      description: "Infrastructure layer",
+      description: "Interface or path between parts",
+    },
+    {
+      name: "app",
+      fill: lineColor,
+      stroke: nodeBorder,
+      color: background,
+      extra: "",
+      description: "Application or service",
+    },
+    {
+      name: "ai",
+      fill: tertiary,
+      stroke: lineColor,
+      color: primaryText,
+      extra: "stroke-width:2px",
+      description: "AI model or agent",
+    },
+    {
+      name: "data",
+      fill: mainBkg,
+      stroke: nodeBorder,
+      color: primaryText,
+      extra: "",
+      description: "Data, record or store",
+    },
+    {
+      name: "external",
+      fill: background,
+      stroke: nodeBorder,
+      color: primaryText,
+      extra: "stroke-dasharray:8",
+      description: "Outside the scope",
+    },
+    {
+      name: "control",
+      fill: tertiary,
+      stroke: nodeBorder,
+      color: primaryText,
+      extra: "",
+      description: "Orchestration, timer or signal",
     },
     {
       name: "boundary",
@@ -640,30 +710,6 @@ export function getClassDefs(palette: Palette): ClassDef[] {
       color: titleColor,
       extra: "stroke-dasharray:5",
       description: "System limits",
-    },
-    {
-      name: "actor",
-      fill: primary,
-      stroke: primaryBorder,
-      color: primaryText,
-      extra: "font-weight:bold",
-      description: "Human roles",
-    },
-    {
-      name: "gate",
-      fill: primaryBorder,
-      stroke: nodeBorder,
-      color: background,
-      extra: "",
-      description: "Decision / gateway",
-    },
-    {
-      name: "control",
-      fill: tertiary,
-      stroke: nodeBorder,
-      color: primaryText,
-      extra: "",
-      description: "Management / orchestration",
     },
     {
       name: "log",
@@ -682,30 +728,6 @@ export function getClassDefs(palette: Palette): ClassDef[] {
       description: "Unknowns / TBD",
     },
     {
-      name: "accent",
-      fill: lineColor,
-      stroke: nodeBorder,
-      color: background,
-      extra: "",
-      description: "Highlighted results",
-    },
-    {
-      name: "deepBlue",
-      fill: primary,
-      stroke: nodeBorder,
-      color: primaryText,
-      extra: "stroke-width:2px",
-      description: "Emphasis variant",
-    },
-    {
-      name: "slate",
-      fill: background,
-      stroke: lineColor,
-      color: primary,
-      extra: "",
-      description: "Neutral / muted details",
-    },
-    {
       name: "scope",
       fill: clusterBkg,
       stroke: primaryBorder,
@@ -714,12 +736,106 @@ export function getClassDefs(palette: Palette): ClassDef[] {
       description: "Items in scope",
     },
     {
+      name: "alert",
+      fill: "#3b0e0e",
+      stroke: "#b91c1c",
+      color: "#fecaca",
+      extra: "stroke-dasharray:4",
+      description: "Warning / error",
+    },
+    {
+      name: "startend",
+      fill: primary,
+      stroke: primaryBorder,
+      color: primaryText,
+      extra: "stroke-width:2px",
+      description: "Start or end of a process",
+    },
+    {
+      name: "step",
+      fill: mainBkg,
+      stroke: primaryBorder,
+      color: primaryText,
+      extra: "",
+      description: "Action or task",
+    },
+    {
+      name: "system",
+      fill: lineColor,
+      stroke: primaryBorder,
+      color: background,
+      extra: "",
+      description: "Automated action",
+    },
+    {
+      name: "decision",
+      fill: primaryBorder,
+      stroke: nodeBorder,
+      color: background,
+      extra: "",
+      description: "Decision / gateway",
+    },
+    {
+      name: "approval",
+      fill: primary,
+      stroke: lineColor,
+      color: primaryText,
+      extra: "stroke-width:2px",
+      description: "Approval or sign-off",
+    },
+    {
+      name: "handoff",
+      fill: secondary,
+      stroke: primaryBorder,
+      color: primaryText,
+      extra: "",
+      description: "Work passes to someone else",
+    },
+    {
+      name: "note",
+      fill: background,
+      stroke: lineColor,
+      color: primary,
+      extra: "stroke-dasharray:2",
+      description: "Side remark",
+    },
+  ];
+
+  return defs
+    .filter(({ name }) => !reserved.includes(name))
+    .map((def) => withReadableInk(def, palette));
+}
+
+/** The classes this app offered before it took the registry's names, with the look they had. */
+export function getOldClassDefs(palette: Palette): ClassDef[] {
+  const {
+    primary,
+    primaryText,
+    primaryBorder,
+    secondary,
+    tertiary,
+    background,
+    mainBkg,
+    nodeBorder,
+    lineColor,
+  } = classColors(palette);
+
+  const defs: ClassDef[] = [
+    {
+      name: "gate",
+      fill: primaryBorder,
+      stroke: nodeBorder,
+      color: background,
+      extra: "",
+      description: "Now decision",
+    },
+    {
       name: "outOfScope",
       fill: background,
       stroke: nodeBorder,
       color: primaryText,
       extra: "stroke-dasharray:8",
-      description: "Excluded items",
+      description: "Now external",
     },
     {
       name: "redDash",
@@ -727,12 +843,64 @@ export function getClassDefs(palette: Palette): ClassDef[] {
       stroke: "#b91c1c",
       color: "#fecaca",
       extra: "stroke-dasharray:4",
-      description: "Warning / error",
+      description: "Now alert",
+    },
+    {
+      name: "primary",
+      fill: primary,
+      stroke: primaryBorder,
+      color: primaryText,
+      extra: "",
+      description: "Older style name",
+    },
+    {
+      name: "secondary",
+      fill: secondary,
+      stroke: primaryBorder,
+      color: primaryText,
+      extra: "",
+      description: "Older style name",
+    },
+    {
+      name: "tertiary",
+      fill: tertiary,
+      stroke: nodeBorder,
+      color: primaryText,
+      extra: "",
+      description: "Older style name",
+    },
+    {
+      name: "platform",
+      fill: mainBkg,
+      stroke: lineColor,
+      color: primaryText,
+      extra: "",
+      description: "Older style name",
+    },
+    {
+      name: "accent",
+      fill: lineColor,
+      stroke: nodeBorder,
+      color: background,
+      extra: "",
+      description: "Older style name",
+    },
+    {
+      name: "deepBlue",
+      fill: primary,
+      stroke: nodeBorder,
+      color: primaryText,
+      extra: "stroke-width:2px",
+      description: "Older style name",
+    },
+    {
+      name: "slate",
+      fill: background,
+      stroke: lineColor,
+      color: primary,
+      extra: "",
+      description: "Older style name",
     },
   ];
-
-  return defs.map((def) => ({
-    ...def,
-    color: readableInk(def.fill, [def.color, primaryText, titleColor, background]),
-  }));
+  return defs.map((def) => withReadableInk(def, palette));
 }

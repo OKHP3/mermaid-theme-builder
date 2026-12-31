@@ -320,43 +320,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
-  classDef secondary fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
-  classDef tertiary fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29
-  classDef platform fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
-  classDef boundary fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
   classDef actor fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,font-weight:bold
-  classDef gate fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef channel fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef app fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef ai fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef data fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef external fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8
   classDef control fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29
+  classDef boundary fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
   classDef log fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,font-style:italic
   classDef question fill:#fdfbf7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:3
-  classDef accent fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
-  classDef deepBlue fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
-  classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
   classDef scope fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-width:2px
-  classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef step fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef system fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef decision fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef approval fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef handoff fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
+  classDef note fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -429,7 +437,7 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -580,43 +588,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
-  classDef secondary fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
-  classDef tertiary fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29
-  classDef platform fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
-  classDef boundary fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
   classDef actor fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,font-weight:bold
-  classDef gate fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef channel fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef app fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef ai fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef data fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef external fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8
   classDef control fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29
+  classDef boundary fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
   classDef log fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,font-style:italic
   classDef question fill:#fdfbf7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:3
-  classDef accent fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
-  classDef deepBlue fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
-  classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
   classDef scope fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-width:2px
-  classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef step fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef system fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef decision fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef approval fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef handoff fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
+  classDef note fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -689,7 +705,7 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -890,43 +906,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
-  classDef secondary fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
-  classDef tertiary fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29
-  classDef platform fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
-  classDef boundary fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
   classDef actor fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,font-weight:bold
-  classDef gate fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef channel fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef app fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef ai fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef data fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef external fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8
   classDef control fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29
+  classDef boundary fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
   classDef log fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,font-style:italic
   classDef question fill:#fdfbf7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:3
-  classDef accent fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
-  classDef deepBlue fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
-  classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
   classDef scope fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-width:2px
-  classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef step fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef system fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef decision fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef approval fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef handoff fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
+  classDef note fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -999,7 +1023,7 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -1210,43 +1234,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
-  classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
-  classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
-  classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef channel fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef app fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef ai fill:#e5d9ce,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef data fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef external fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
   classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
+  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
   classDef question fill:#fffdfa,stroke:#d94f63,color:#d02d44,stroke-dasharray:3
-  classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
-  classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
-  classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
   classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-width:2px
-  classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef step fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef system fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef decision fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef approval fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef handoff fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
+  classDef note fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -1319,7 +1351,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -1468,43 +1500,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
-  classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
-  classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
-  classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef channel fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef app fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef ai fill:#e5d9ce,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef data fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef external fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
   classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
+  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
   classDef question fill:#fffdfa,stroke:#d94f63,color:#d02d44,stroke-dasharray:3
-  classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
-  classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
-  classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
   classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-width:2px
-  classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef step fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef system fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef decision fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef approval fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef handoff fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
+  classDef note fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -1577,7 +1617,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -1776,43 +1816,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
-  classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
-  classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
-  classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef channel fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef app fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef ai fill:#e5d9ce,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef data fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef external fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
   classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
+  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
   classDef question fill:#fffdfa,stroke:#d94f63,color:#d02d44,stroke-dasharray:3
-  classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
-  classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
-  classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
   classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-width:2px
-  classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef step fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef system fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef decision fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef approval fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef handoff fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
+  classDef note fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -1885,7 +1933,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -2098,43 +2146,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#111827,stroke:#c46a2c,color:#e5e7eb
-  classDef secondary fill:#181f26,stroke:#c46a2c,color:#e5e7eb
-  classDef tertiary fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
-  classDef platform fill:#111827,stroke:#c46a2c,color:#e5e7eb
-  classDef boundary fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
   classDef actor fill:#111827,stroke:#c46a2c,color:#e5e7eb,font-weight:bold
-  classDef gate fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef channel fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef app fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef ai fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef data fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef external fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8
   classDef control fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
+  classDef boundary fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
   classDef log fill:#181f26,stroke:#c46a2c,color:#e5e7eb,font-style:italic
   classDef question fill:#111827,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:3
-  classDef accent fill:#c46a2c,stroke:#c46a2c,color:#111827
-  classDef deepBlue fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
-  classDef slate fill:#111827,stroke:#c46a2c,color:#e5e7eb
   classDef scope fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-width:2px
-  classDef outOfScope fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef step fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef system fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef decision fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef approval fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef handoff fill:#181f26,stroke:#c46a2c,color:#e5e7eb
+  classDef note fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -2207,7 +2263,7 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -2358,43 +2414,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#111827,stroke:#c46a2c,color:#e5e7eb
-  classDef secondary fill:#181f26,stroke:#c46a2c,color:#e5e7eb
-  classDef tertiary fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
-  classDef platform fill:#111827,stroke:#c46a2c,color:#e5e7eb
-  classDef boundary fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
   classDef actor fill:#111827,stroke:#c46a2c,color:#e5e7eb,font-weight:bold
-  classDef gate fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef channel fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef app fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef ai fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef data fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef external fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8
   classDef control fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
+  classDef boundary fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
   classDef log fill:#181f26,stroke:#c46a2c,color:#e5e7eb,font-style:italic
   classDef question fill:#111827,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:3
-  classDef accent fill:#c46a2c,stroke:#c46a2c,color:#111827
-  classDef deepBlue fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
-  classDef slate fill:#111827,stroke:#c46a2c,color:#e5e7eb
   classDef scope fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-width:2px
-  classDef outOfScope fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef step fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef system fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef decision fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef approval fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef handoff fill:#181f26,stroke:#c46a2c,color:#e5e7eb
+  classDef note fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -2467,7 +2531,7 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -2668,43 +2732,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#111827,stroke:#c46a2c,color:#e5e7eb
-  classDef secondary fill:#181f26,stroke:#c46a2c,color:#e5e7eb
-  classDef tertiary fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
-  classDef platform fill:#111827,stroke:#c46a2c,color:#e5e7eb
-  classDef boundary fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
   classDef actor fill:#111827,stroke:#c46a2c,color:#e5e7eb,font-weight:bold
-  classDef gate fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef channel fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef app fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef ai fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef data fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef external fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8
   classDef control fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
+  classDef boundary fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
   classDef log fill:#181f26,stroke:#c46a2c,color:#e5e7eb,font-style:italic
   classDef question fill:#111827,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:3
-  classDef accent fill:#c46a2c,stroke:#c46a2c,color:#111827
-  classDef deepBlue fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
-  classDef slate fill:#111827,stroke:#c46a2c,color:#e5e7eb
   classDef scope fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-width:2px
-  classDef outOfScope fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef step fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef system fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef decision fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef approval fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef handoff fill:#181f26,stroke:#c46a2c,color:#e5e7eb
+  classDef note fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -2777,7 +2849,7 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -2990,43 +3062,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
-  classDef secondary fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
-  classDef tertiary fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29
-  classDef platform fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
-  classDef boundary fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
   classDef actor fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,font-weight:bold
-  classDef gate fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef channel fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef app fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef ai fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef data fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef external fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8
   classDef control fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29
+  classDef boundary fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
   classDef log fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,font-style:italic
   classDef question fill:#fdfbf7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:3
-  classDef accent fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
-  classDef deepBlue fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
-  classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
   classDef scope fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-width:2px
-  classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef step fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef system fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef decision fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef approval fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef handoff fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
+  classDef note fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -3099,7 +3179,7 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -3250,43 +3330,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
-  classDef secondary fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
-  classDef tertiary fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29
-  classDef platform fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
-  classDef boundary fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
   classDef actor fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,font-weight:bold
-  classDef gate fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef channel fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef app fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef ai fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef data fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef external fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8
   classDef control fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29
+  classDef boundary fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
   classDef log fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,font-style:italic
   classDef question fill:#fdfbf7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:3
-  classDef accent fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
-  classDef deepBlue fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
-  classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
   classDef scope fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-width:2px
-  classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef step fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef system fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef decision fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef approval fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef handoff fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
+  classDef note fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -3359,7 +3447,7 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -3560,43 +3648,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
-  classDef secondary fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
-  classDef tertiary fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29
-  classDef platform fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
-  classDef boundary fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
   classDef actor fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,font-weight:bold
-  classDef gate fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef channel fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef app fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef ai fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef data fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef external fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8
   classDef control fill:#e1ecef,stroke:#2d6f7e,color:#2e2b29
+  classDef boundary fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:5
   classDef log fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,font-style:italic
   classDef question fill:#fdfbf7,stroke:#2d6f7e,color:#2d6f7e,stroke-dasharray:3
-  classDef accent fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
-  classDef deepBlue fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
-  classDef slate fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
   classDef scope fill:#e8f4f7,stroke:#2d6f7e,color:#2d6f7e,stroke-width:2px
-  classDef outOfScope fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef step fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29
+  classDef system fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef decision fill:#2d6f7e,stroke:#2d6f7e,color:#f6f2ee
+  classDef approval fill:#fdfbf7,stroke:#2d6f7e,color:#2e2b29,stroke-width:2px
+  classDef handoff fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29
+  classDef note fill:#f6f2ee,stroke:#2d6f7e,color:#2e2b29,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -3669,7 +3765,7 @@ Calm mid-century tones with muted aquas and beige — clean, readable, ideal for
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -3880,43 +3976,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
-  classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
-  classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
-  classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef channel fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef app fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef ai fill:#e5d9ce,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef data fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef external fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
   classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
+  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
   classDef question fill:#fffdfa,stroke:#d94f63,color:#d02d44,stroke-dasharray:3
-  classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
-  classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
-  classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
   classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-width:2px
-  classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef step fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef system fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef decision fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef approval fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef handoff fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
+  classDef note fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -3989,7 +4093,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -4138,43 +4242,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
-  classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
-  classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
-  classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef channel fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef app fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef ai fill:#e5d9ce,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef data fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef external fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
   classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
+  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
   classDef question fill:#fffdfa,stroke:#d94f63,color:#d02d44,stroke-dasharray:3
-  classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
-  classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
-  classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
   classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-width:2px
-  classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef step fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef system fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef decision fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef approval fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef handoff fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
+  classDef note fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -4247,7 +4359,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -4446,43 +4558,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef secondary fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
-  classDef tertiary fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
-  classDef platform fill:#fffdfa,stroke:#d94f63,color:#2e2b29
-  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef actor fill:#fffdfa,stroke:#d94f63,color:#2e2b29,font-weight:bold
-  classDef gate fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef channel fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef app fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef ai fill:#e5d9ce,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef data fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef external fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
   classDef control fill:#e5d9ce,stroke:#d94f63,color:#2e2b29
+  classDef boundary fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-dasharray:5
   classDef log fill:#f6f2ee,stroke:#d94f63,color:#2e2b29,font-style:italic
   classDef question fill:#fffdfa,stroke:#d94f63,color:#d02d44,stroke-dasharray:3
-  classDef accent fill:#d94f63,stroke:#d94f63,color:#000000
-  classDef deepBlue fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
-  classDef slate fill:#fff7f1,stroke:#d94f63,color:#2e2b29
   classDef scope fill:#f9f3ef,stroke:#d94f63,color:#d02d44,stroke-width:2px
-  classDef outOfScope fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef step fill:#fffdfa,stroke:#d94f63,color:#2e2b29
+  classDef system fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef decision fill:#d94f63,stroke:#d94f63,color:#000000
+  classDef approval fill:#fffdfa,stroke:#d94f63,color:#2e2b29,stroke-width:2px
+  classDef handoff fill:#f6f2ee,stroke:#d94f63,color:#2e2b29
+  classDef note fill:#fff7f1,stroke:#d94f63,color:#2e2b29,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -4555,7 +4675,7 @@ Warm and playful with coral and cream — approachable, energetic, great for how
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -4768,43 +4888,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#111827,stroke:#c46a2c,color:#e5e7eb
-  classDef secondary fill:#181f26,stroke:#c46a2c,color:#e5e7eb
-  classDef tertiary fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
-  classDef platform fill:#111827,stroke:#c46a2c,color:#e5e7eb
-  classDef boundary fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
   classDef actor fill:#111827,stroke:#c46a2c,color:#e5e7eb,font-weight:bold
-  classDef gate fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef channel fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef app fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef ai fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef data fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef external fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8
   classDef control fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
+  classDef boundary fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
   classDef log fill:#181f26,stroke:#c46a2c,color:#e5e7eb,font-style:italic
   classDef question fill:#111827,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:3
-  classDef accent fill:#c46a2c,stroke:#c46a2c,color:#111827
-  classDef deepBlue fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
-  classDef slate fill:#111827,stroke:#c46a2c,color:#e5e7eb
   classDef scope fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-width:2px
-  classDef outOfScope fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef step fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef system fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef decision fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef approval fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef handoff fill:#181f26,stroke:#c46a2c,color:#e5e7eb
+  classDef note fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -4877,7 +5005,7 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -5028,43 +5156,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#111827,stroke:#c46a2c,color:#e5e7eb
-  classDef secondary fill:#181f26,stroke:#c46a2c,color:#e5e7eb
-  classDef tertiary fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
-  classDef platform fill:#111827,stroke:#c46a2c,color:#e5e7eb
-  classDef boundary fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
   classDef actor fill:#111827,stroke:#c46a2c,color:#e5e7eb,font-weight:bold
-  classDef gate fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef channel fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef app fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef ai fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef data fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef external fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8
   classDef control fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
+  classDef boundary fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
   classDef log fill:#181f26,stroke:#c46a2c,color:#e5e7eb,font-style:italic
   classDef question fill:#111827,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:3
-  classDef accent fill:#c46a2c,stroke:#c46a2c,color:#111827
-  classDef deepBlue fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
-  classDef slate fill:#111827,stroke:#c46a2c,color:#e5e7eb
   classDef scope fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-width:2px
-  classDef outOfScope fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef step fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef system fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef decision fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef approval fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef handoff fill:#181f26,stroke:#c46a2c,color:#e5e7eb
+  classDef note fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -5137,7 +5273,7 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.
@@ -5338,43 +5474,51 @@ flowchart LR
   subgraph Later
     C --> D[(Archive)]
   end
-  classDef primary fill:#111827,stroke:#c46a2c,color:#e5e7eb
-  classDef secondary fill:#181f26,stroke:#c46a2c,color:#e5e7eb
-  classDef tertiary fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
-  classDef platform fill:#111827,stroke:#c46a2c,color:#e5e7eb
-  classDef boundary fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
   classDef actor fill:#111827,stroke:#c46a2c,color:#e5e7eb,font-weight:bold
-  classDef gate fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef channel fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef app fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef ai fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef data fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef external fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8
   classDef control fill:#1c3a34,stroke:#c46a2c,color:#e5e7eb
+  classDef boundary fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:5
   classDef log fill:#181f26,stroke:#c46a2c,color:#e5e7eb,font-style:italic
   classDef question fill:#111827,stroke:#c46a2c,color:#c46a2c,stroke-dasharray:3
-  classDef accent fill:#c46a2c,stroke:#c46a2c,color:#111827
-  classDef deepBlue fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
-  classDef slate fill:#111827,stroke:#c46a2c,color:#e5e7eb
   classDef scope fill:#0d1117,stroke:#c46a2c,color:#c46a2c,stroke-width:2px
-  classDef outOfScope fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:8
-  classDef redDash fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
-  class A primary
+  classDef alert fill:#3b0e0e,stroke:#b91c1c,color:#fecaca,stroke-dasharray:4
+  classDef startend fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef step fill:#111827,stroke:#c46a2c,color:#e5e7eb
+  classDef system fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef decision fill:#c46a2c,stroke:#c46a2c,color:#111827
+  classDef approval fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef handoff fill:#181f26,stroke:#c46a2c,color:#e5e7eb
+  classDef note fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-dasharray:2
+  class A step
 \`\`\`
 
 | Class | Use for |
 |-------|---------|
-| \`primary\` | Main action / entity |
-| \`secondary\` | Supporting entity |
-| \`tertiary\` | Background / context |
-| \`platform\` | Infrastructure layer |
+| \`actor\` | Person or role |
+| \`channel\` | Interface or path between parts |
+| \`app\` | Application or service |
+| \`ai\` | AI model or agent |
+| \`data\` | Data, record or store |
+| \`external\` | Outside the scope |
+| \`control\` | Orchestration, timer or signal |
 | \`boundary\` | System limits |
-| \`actor\` | Human roles |
-| \`gate\` | Decision / gateway |
-| \`control\` | Management / orchestration |
 | \`log\` | Audit records |
 | \`question\` | Unknowns / TBD |
-| \`accent\` | Highlighted results |
-| \`deepBlue\` | Emphasis variant |
-| \`slate\` | Neutral / muted details |
 | \`scope\` | Items in scope |
-| \`outOfScope\` | Excluded items |
-| \`redDash\` | Warning / error |
+| \`alert\` | Warning / error |
+| \`startend\` | Start or end of a process |
+| \`step\` | Action or task |
+| \`system\` | Automated action |
+| \`decision\` | Decision / gateway |
+| \`approval\` | Approval or sign-off |
+| \`handoff\` | Work passes to someone else |
+| \`note\` | Side remark |
+
+**Older diagrams:** \`gate\` is now \`decision\`, \`outOfScope\` is now \`external\`, \`redDash\` is now \`alert\`. If a diagram has its own \`classDef\` lines for \`primary\`, \`secondary\`, \`tertiary\`, \`platform\`, \`accent\`, \`deepBlue\`, \`slate\`, keep them. If it uses one of these names without a \`classDef\` line, pick a class from the table by what the item is.
 
 ---
 
@@ -5447,7 +5591,7 @@ Industrial dark mode with teal and amber forge accents — bold, high-contrast, 
 6. Links: \`-->\`, \`---\`, \`-.->\` and \`==>\`. Name a link with \`-->|text|\`.
 7. Put a label in double quotes when it holds brackets or other punctuation: \`A["Order (new)"]\`.
 8. Group nodes with \`subgraph Name\` and \`end\`. Do not name a node \`end\`.
-9. Color single items only with the classes above, as in \`class A primary\`.
+9. Color single items only with the classes above, as in \`class A step\`.
 10. Do NOT add inline \`fill:\`, \`stroke:\` or \`color:\` values.
 11. Do NOT change any color value. Copy each one exactly.
 12. If the diagram type changes, keep this theme directive and say that a new scaffold would hold the colors for that type.

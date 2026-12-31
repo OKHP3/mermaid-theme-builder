@@ -140,12 +140,11 @@ describe("DIAGRAM_CAPABILITIES agrees with what Mermaid draws", () => {
   it.each(DIAGRAM_CAPABILITIES.filter(({ id }) => guides[id]))(
     "$id: whether it takes classes",
     async ({ id, classDef }) => {
-      const { sample, classUse = "class X primary" } = guides[id]!;
-      const library = getClassDefs(palette)
-        .filter(({ name }) => classDef !== "limited" || name !== "actor")
-        .map((def) => `  ${buildClassDefString(def)}`);
+      const { sample, classUse = "class X step" } = guides[id]!;
+      const classDefs = getClassDefs(palette, id);
+      const library = classDefs.map((def) => `  ${buildClassDefString(def)}`);
       const withUse = [sample, ...library, `  ${classUse}`.replace(/^ {4}/, "  ")].join("\n");
-      const { fill } = getClassDefs(palette)[0];
+      const { fill } = classDefs.find(({ name }) => classUse.endsWith(name))!;
       const isColored = await draw(withUse).then(
         // Some types read a class line as one more label.
         (svg) =>

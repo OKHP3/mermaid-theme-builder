@@ -5,32 +5,31 @@
 %% Personal OverKill Hill P³ project by Jamie Hill — overkillhill.com
 %% Not affiliated with Builders FirstSource, Mermaid, Mermaid Chart, or Mermaid.ai
 flowchart TD
-    classDef primary fill:#1c3a34,stroke:#2d6a4f,color:#f6f2ee
-    classDef secondary fill:#52b788,stroke:#2d6a4f,color:#1c3a34
-    classDef tertiary fill:#d8f3e6,stroke:#2d6a4f,color:#1c3a34
-    classDef gate fill:#e6a03c,stroke:#2d6a4f,color:#1c3a34,font-weight:bold
-    classDef accent fill:#2d6a4f,stroke:#1c3a34,color:#f6f2ee
+    classDef startend fill:#1c3a34,stroke:#2d6a4f,color:#f6f2ee
+    classDef step fill:#52b788,stroke:#2d6a4f,color:#1c3a34
+    classDef decision fill:#e6a03c,stroke:#2d6a4f,color:#1c3a34,font-weight:bold
+    classDef data fill:#2d6a4f,stroke:#1c3a34,color:#f6f2ee
 
     subgraph Morning [Morning Routine]
-        A([Wake up]):::primary
-        B[Drink water]:::secondary
-        C{Workout today?}:::gate
-        D[30-min workout]:::accent
-        E[Stretch 10 min]:::tertiary
+        A([Wake up]):::startend
+        B[Drink water]:::step
+        C{Workout today?}:::decision
+        D[30-min workout]:::step
+        E[Stretch 10 min]:::step
     end
 
     subgraph Planning [Daily Planning]
-        F[Review today's goals]:::primary
-        G{Goals clear?}:::gate
-        H[Clarify one goal]:::secondary
-        I[Write top 3 tasks]:::accent
+        F[Review today's goals]:::step
+        G{Goals clear?}:::decision
+        H[Clarify one goal]:::step
+        I[Write top 3 tasks]:::data
     end
 
     subgraph Focus [Focus Block]
-        J[Work on task 1]:::primary
-        K{Done in session?}:::gate
-        L[Take a break]:::tertiary
-        M([Start next task]):::secondary
+        J[Work on task 1]:::step
+        K{Done in session?}:::decision
+        L[Take a break]:::step
+        M([Start next task]):::startend
     end
 
     A --> B --> C

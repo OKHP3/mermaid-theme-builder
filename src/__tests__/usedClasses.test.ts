@@ -74,24 +74,27 @@ describe("extractUsedClasses", () => {
     expect(result).toContain("gate");
   });
 
-  it("returns all 16 known semantic class names when all are present", () => {
+  it("returns every semantic class name when all are present", () => {
     const classes = [
-      "primary",
-      "secondary",
-      "tertiary",
-      "platform",
-      "boundary",
       "actor",
-      "gate",
+      "channel",
+      "app",
+      "ai",
+      "data",
+      "external",
       "control",
+      "boundary",
       "log",
       "question",
-      "accent",
-      "deepBlue",
-      "slate",
       "scope",
-      "outOfScope",
-      "redDash",
+      "alert",
+      "startend",
+      "step",
+      "system",
+      "decision",
+      "approval",
+      "handoff",
+      "note",
     ];
     const code = classes.map((c) => `  Node:::${c}`).join("\n");
     const result = extractUsedClasses(code);

@@ -53,7 +53,7 @@ When an AI assistant is given a Prompt Scaffold export from Mermaid Theme Builde
 ### Styling
 
 21. Do not add `style`, `classDef`, or `linkStyle` directives that are not part of the active governance profile. The profile handles all color and style decisions.
-22. Do not invent `classDef` class names. Use only the named classes provided by the active governance profile: `:::primary`, `:::secondary`, `:::tertiary`, `:::accent`, `:::neutral`, and any family-specific additions defined in the Prompt Scaffold.
+22. Do not invent `classDef` class names. Use only the named classes provided by the active governance profile: `:::step`, `:::decision`, `:::data`, `:::system`, `:::external`, `:::alert`, the other registry roles, and any family-specific additions defined in the Prompt Scaffold.
 23. Do not add inline style overrides (`style A fill:#ff0000`) except when explicitly instructed.
 
 ### Update and Repair rules

@@ -86,9 +86,9 @@ Mermaid's own list of variables is in its [theme documentation](https://mermaid.
 
 ```mermaid
 flowchart LR
-  A[Start]:::primary --> B{Ready?}:::gate
-  classDef primary fill:#111827,stroke:#c46a2c,color:#e5e7eb
-  classDef gate fill:#c46a2c,stroke:#c46a2c,color:#0d1117,stroke-width:2px
+  A[Start]:::startend --> B{Ready?}:::decision
+  classDef startend fill:#111827,stroke:#c46a2c,color:#e5e7eb,stroke-width:2px
+  classDef decision fill:#c46a2c,stroke:#c46a2c,color:#111827
 ```
 
 A `style` line colors one item by its ID, which is also how to color a single subgraph:
