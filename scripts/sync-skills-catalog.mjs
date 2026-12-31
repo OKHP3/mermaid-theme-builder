@@ -2,19 +2,23 @@
 /**
  * Rebuild the Reference-tab skill array from the publishable skills directory.
  *
- * The README catalog and the app catalog are separate generated surfaces.
+ * It also keeps the version column of the README skill tables current. The rest
+ * of those tables comes from the skill cataloger.
  * Keep this script dependency-free so it can run locally and in CI whenever a
  * skill package is added or its metadata changes.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
-import { resolve, join } from "node:path";
+import { dirname, resolve, join } from "node:path";
 import process from "node:process";
 
 const ROOT = process.cwd();
 const DEFAULT_SKILLS_DIR = "skills";
 const DEFAULT_OUTPUT = "src/data/skills-catalog.ts";
+const DEFAULT_READMES = ["README.md", "skills/README.md", ".agents/skills/README.md"];
+const TABLE_START = "<!-- SKILLS_CATALOG_START -->";
+const TABLE_END = "<!-- SKILLS_CATALOG_END -->";
 const GENERATED_START = "  // SKILLS_CATALOG_GENERATED_START";
 const GENERATED_END = "  // SKILLS_CATALOG_GENERATED_END";
 const ROLE_ORDER = ["foundation", "domain", "tooling", "governance", "workflow"];
@@ -77,16 +81,29 @@ function usage() {
 Options:
   --skills-dir <path>  Skills directory to scan (default: skills)
   --output <path>      TypeScript catalog to update (default: src/data/skills-catalog.ts)
+  --readme <path>      README whose skill table versions to update; repeatable
+                       (default: the three README tables, unless another
+                       option names different paths)
   --check              Validate and report drift without writing
 `);
 }
 
 function parseArgs(argv) {
-  const args = { skillsDir: DEFAULT_SKILLS_DIR, output: DEFAULT_OUTPUT, check: false };
+  const args = {
+    skillsDir: DEFAULT_SKILLS_DIR,
+    output: DEFAULT_OUTPUT,
+    readmes: null,
+    check: false,
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--check") {
       args.check = true;
+    } else if (arg === "--readme") {
+      const value = argv[i + 1];
+      if (!value) throw new Error("--readme requires a path");
+      args.readmes = [...(args.readmes ?? []), value];
+      i += 1;
     } else if (arg === "--skills-dir" || arg === "--output") {
       const value = argv[i + 1];
       if (!value) throw new Error(`${arg} requires a path`);
@@ -98,6 +115,10 @@ function parseArgs(argv) {
     } else {
       throw new Error(`Unknown option: ${arg}`);
     }
+  }
+  if (!args.readmes) {
+    const usesDefaults = args.skillsDir === DEFAULT_SKILLS_DIR && args.output === DEFAULT_OUTPUT;
+    args.readmes = usesDefaults ? DEFAULT_READMES : [];
   }
   return args;
 }
@@ -296,6 +317,34 @@ function replaceGeneratedArray(source, generated) {
   return `${source.slice(0, start)}${generated.replace(/\r?\n/g, lineEnding)}${source.slice(endOffset)}`;
 }
 
+/**
+ * Set the version cell of each row that links to a skill in skillsDir.
+ * Returns the new text and the rows that were out of date.
+ */
+function syncReadmeVersions(source, readmePath, skillsDir, skills) {
+  const start = source.indexOf(TABLE_START);
+  const end = source.indexOf(TABLE_END);
+  if (start < 0 || end < start) throw new Error(`${readmePath}: skill table markers not found`);
+
+  const versions = new Map(
+    skills.map((skill) => [resolve(skillsDir, skill.name, "SKILL.md"), skill])
+  );
+  const stale = [];
+  const listed = new Set();
+  // Name and link, description, version, category.
+  const row = /^(\| \[[^\]]+\]\(([^)\s]+)\) \|.*\| )([^|]*?)( \| [^|]* \|\r?)$/gm;
+  const table = source.slice(start, end).replace(row, (line, before, link, version, after) => {
+    const skill = versions.get(resolve(dirname(readmePath), link));
+    if (!skill) return line;
+    listed.add(skill.name);
+    if (version === skill.version) return line;
+    stale.push(`${skill.name} ${version} -> ${skill.version}`);
+    return `${before}${skill.version}${after}`;
+  });
+  if (listed.size === 0) throw new Error(`${readmePath}: no skill rows found in the table`);
+  return { next: `${source.slice(0, start)}${table}${source.slice(end)}`, stale };
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const skillsDir = resolve(ROOT, args.skillsDir);
@@ -304,24 +353,40 @@ async function main() {
   const source = readFileSync(outputPath, "utf8");
   const next = replaceGeneratedArray(source, renderGeneratedArray(skills));
 
+  const readmes = args.readmes.map((path) => {
+    const readmePath = resolve(ROOT, path);
+    const text = readFileSync(readmePath, "utf8");
+    return { path, readmePath, ...syncReadmeVersions(text, readmePath, skillsDir, skills) };
+  });
+  const staleReadmes = readmes.filter((readme) => readme.stale.length > 0);
+
+  if (next === source && staleReadmes.length === 0) {
+    console.log(`Skill catalog is current: ${skills.length} skills.`);
+    return;
+  }
+
   if (args.check) {
     if (next !== source) {
       console.error(
         `Skill catalog drift detected: ${args.output} does not match ${args.skillsDir}.`
       );
-      process.exitCode = 1;
-      return;
     }
-    console.log(`Skill catalog is current: ${skills.length} skills.`);
+    for (const { path, stale } of staleReadmes) {
+      console.error(`Skill table drift detected in ${path}: ${stale.join(", ")}.`);
+    }
+    console.error("Run pnpm run sync:skills-catalog to update them.");
+    process.exitCode = 1;
     return;
   }
 
-  if (next === source) {
-    console.log(`Skill catalog is current: ${skills.length} skills.`);
-    return;
+  if (next !== source) {
+    writeFileSync(outputPath, next, "utf8");
+    console.log(`Updated ${args.output} from ${skillsDir}: ${skills.length} skills.`);
   }
-  writeFileSync(outputPath, next, "utf8");
-  console.log(`Updated ${args.output} from ${skillsDir}: ${skills.length} skills.`);
+  for (const readme of staleReadmes) {
+    writeFileSync(readme.readmePath, readme.next, "utf8");
+    console.log(`Updated ${readme.path}: ${readme.stale.join(", ")}.`);
+  }
 }
 
 try {
