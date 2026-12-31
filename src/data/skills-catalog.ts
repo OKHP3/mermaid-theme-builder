@@ -123,7 +123,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-update",
     displayName: "Update",
-    version: "0.4.0",
+    version: "0.5.0",
     role: "workflow",
     description:
       "Style-preserving update of an existing diagram — applies the minimum diff for new nodes, revised labels, or restructured flow without touching classDef or theme config.",

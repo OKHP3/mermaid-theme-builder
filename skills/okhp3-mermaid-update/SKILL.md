@@ -12,7 +12,7 @@ description: >
 license: MIT
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "0.4.0"
+  version: "0.5.0"
   maturity: usable
   category: diagramming
   catalog_display_name: "Update"
@@ -83,6 +83,8 @@ Make only the changes required to satisfy the stated intent.
 - Do not reformat or reindent unchanged sections
 - Do not alter the `%%{init}%%` block
 - Do not alter existing `classDef` declarations unless the update explicitly targets them
+- Write an arrow between two steps of the same `subgraph` inside it. Write an arrow that crosses subgraphs after the last `end`. A step belongs to the first `subgraph` that mentions it, so a crossing arrow written inside can pull the step into the wrong box
+- If the diagram has `linkStyle` lines, keep every existing style on its own arrow. The numbers count arrows in written order from 0, so adding, removing, or moving an arrow shifts every later number. Count the arrows again after the edit and correct the numbers. Chains, `&`, and invisible links (`~~~`) all count, as `okhp3-mermaid-repair` describes
 
 The goal is a diff that is reviewable. A change that modifies 2 nodes should not produce a 30-line diff.
 
@@ -92,7 +94,7 @@ Per `okhp3-mermaid-core` — all gates apply to updates, not just to new diagram
 
 **Gate 1 – Syntax.** The updated `.mmd` must parse without error via `okhp3-mermaid-publish`'s render pipeline. If unavailable, flag manual Mermaid Live validation explicitly.
 
-**Gate 2 – Semantic.** The updated diagram correctly represents the post-change intent. Verify: are all new entities present, are all removed entities absent, are arrow directions correct, do gateway conditions still account for all stated paths?
+**Gate 2 – Semantic.** The updated diagram correctly represents the post-change intent. Verify: are all new entities present, are all removed entities absent, are arrow directions correct, do gateway conditions still account for all stated paths? Look at the rendered picture for two faults that parse: a step drawn in the wrong subgraph, and a `linkStyle` that moved to another arrow.
 
 **Gate 3 – Audience fit.** The update has not changed the diagram's audience fit. Adding 6 new nodes to an Executive-tier diagram fails this gate regardless of syntactic correctness.
 
