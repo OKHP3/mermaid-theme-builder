@@ -121,7 +121,7 @@ Mermaid Theme Builder uses Plausible Analytics for aggregate pageview measuremen
 - send no Mermaid code, palette data, localStorage values, form input, custom properties, or referrer;
 - use no cookies or advertising identifiers.
 
-The app's hash fragments can contain shared palette payloads, so they are intentionally excluded from the analytics URL. A first-party Plausible transport sends a null referrer with a `no-referrer` request policy. The tool remains browser-only with no application backend.
+Share links carry theme data in the `?theme=` or `?profile=` query parameter, so the analytics URL leaves out both query strings and hash fragments. A first-party Plausible transport sends a null referrer with a `no-referrer` request policy. The tool remains browser-only with no application backend.
 
 ---
 

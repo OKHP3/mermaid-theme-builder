@@ -32,7 +32,8 @@ coverage checks real keyboard deletion of active, inactive, and final saved
 themes, cancellation, unchanged legacy data, surviving saved themes, and diagram
 source preservation. Existing application and accessibility suites remain gates.
 
-These checks do not establish full WCAG compliance. Broader screen-reader,
-zoom, high-contrast, and manual accessibility review remain open. Historical
+These checks do not establish full WCAG compliance. Later checks cover the
+menus, dialogs, zoom and high contrast. The [accessibility audit](accessibility-audit.md)
+lists them and what still needs a person, such as a screen reader pass. Historical
 roadmap items and held Replit task statuses are not automatically completed by
 this repair.

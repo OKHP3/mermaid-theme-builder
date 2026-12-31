@@ -1,37 +1,23 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   OKH FORGE UI SYSTEM  ·  forge-tokens.css  ·  v0.1.0
-   CANONICAL DESIGN TOKENS  ·  SOURCE OF TRUTH
+/* OKH FORGE UI SYSTEM: forge-tokens.css v0.2.0
+   Shared design tokens for the OverKill Hill P3 companion apps.
 
-   Shared token layer for all OverKill Hill P3 companion apps.
-   Mirrors overkillhill.com/assets/css/theme.css.
+   SOURCE: the @forge-tokens block in assets/css/theme.css of
+   https://github.com/OKHP3/OverKill-Hill. Edit it there and nowhere else.
+   In an app, src/styles/forge-tokens.css is a derived copy of that block,
+   written by scripts/sync-forge-tokens.mjs. Never hand-edit the copy.
 
-   Default mode is LIGHT. Dark mode activates only via the .dark class on the
-   document root. Do not auto-apply .dark on load and do not follow the system
+   Default mode is LIGHT. Dark mode activates only through the .dark class on
+   the document root. Do not apply .dark on load and do not follow the system
    color scheme by default.
 
-   GOVERNANCE
-   This file is the single definition. Do not edit downstream copies.
-   Edit here, then re-sync into each consuming app. Each app imports this file
-   first, then layers its own component utility classes on top.
+   Apps embedded in an iframe need their own copy, because CSS does not cross
+   the iframe boundary.
 
-   These apps are separate Replit projects, not a monorepo. Re-sync via a
-   GitHub Action that pulls this upstream file and opens a PR on diff, or by
-   manual copy gated against the brand-conformance checklist. One upstream,
-   every downstream copy regenerated, never hand-edited.
-
-   EMBEDDED SURFACES
-   When a consuming app is embedded via an iframe (e.g. the Mermaid Theme
-   Builder on its overkillhill.com project page), CSS does not cross the iframe
-   boundary. The host page cannot style the embedded app and vice versa. The
-   embedded app must ship its own copy of this file. Visual harmony comes from
-   both sides importing the same tokens, not from inheritance.
-
-   Tailwind v4: this file feeds the @theme inline bridge at the bottom, so the
-   semantic tokens are available as Tailwind color/font/radius utilities.
-   ═══════════════════════════════════════════════════════════════════════════ */
+   The @theme inline block at the end is for Tailwind v4. Browsers skip it on
+   the static sites, which load this block inside theme.css. */
 
 /* ─────────────────────────────────────────────────────────────────────────
-   SECTION A — RAW PALETTE TOKENS
+   SECTION A: RAW PALETTE TOKENS
    Canonical brand hex values. Fixed across light and dark. Read, do not
    override in component scope.
    ───────────────────────────────────────────────────────────────────────── */
@@ -80,7 +66,7 @@
      palette emitted by the Mermaid Theme Builder). Used for diagram output. */
   --mermaid-primary-color: #111827;
   --mermaid-primary-text-color: #e5e7eb;
-  --mermaid-text-color: #e5e7eb; /* alias — matches okhp3-forge.yaml naming */
+  --mermaid-text-color: #e5e7eb; /* alias: matches okhp3-forge.yaml naming */
   --mermaid-primary-border-color: #c46a2c;
   --mermaid-line-color: #c46a2c;
   --mermaid-secondary-color: #181f26;
@@ -89,7 +75,7 @@
   --mermaid-edge-label-bg: #181f26;
 
   /* Header-specific text tones (warm cream family for always-dark header) */
-  --forge-header-title: #e8dcc8; /* warm cream app title — warmer than header-fg */
+  --forge-header-title: #e8dcc8; /* warm cream app title: warmer than header-fg */
   --forge-header-slug: #b8aa96; /* muted warm cream for slug/code badge */
 
   /* Legacy shorthand aliases (backward compat; prefer --okh-forge-*) */
@@ -108,7 +94,7 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   SECTION B — SEMANTIC DESIGN TOKENS  (LIGHT MODE, default)
+   SECTION B: SEMANTIC DESIGN TOKENS (LIGHT MODE, default)
    All HSL channel values. Derived from the raw forge palette above.
    ───────────────────────────────────────────────────────────────────────── */
 
@@ -126,7 +112,7 @@
   --popover-foreground: 222 47% 11%;
   --popover-border: 30 20% 88%;
 
-  /* Primary — rust-orange #c46a2c */
+  /* Primary: rust-orange #c46a2c */
   --primary: 25 63% 47%;
   --primary-foreground: 222 47% 11%;
 
@@ -207,7 +193,7 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   SECTION C — SEMANTIC DESIGN TOKENS  (DARK MODE)
+   SECTION C: SEMANTIC DESIGN TOKENS (DARK MODE)
    Espresso / blueprint palette (slate-blue family, hue ~224).
    Header and footer surfaces stay always-dark via Section A.
    ───────────────────────────────────────────────────────────────────────── */
@@ -288,7 +274,7 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   SECTION D — TAILWIND @THEME BRIDGE
+   SECTION D: TAILWIND @THEME BRIDGE
    Maps the CSS variables above into Tailwind's color/font/radius utilities.
    ───────────────────────────────────────────────────────────────────────── */
 

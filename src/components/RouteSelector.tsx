@@ -85,6 +85,24 @@ const ROUTE_OPTIONS: RouteOption[] = [
   },
 ];
 
+const SIBLING_PROJECTS = [
+  {
+    name: "BPMN for Mermaid",
+    purpose: "draws business processes",
+    url: "https://okhp3.github.io/mermaid-diagram-bpmn/",
+  },
+  {
+    name: "Skillz Forge",
+    purpose: "lists skills for AI agents",
+    url: "https://okhp3.github.io/skillz/",
+  },
+  {
+    name: "Family map",
+    purpose: "shows how the projects fit together",
+    url: "https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map",
+  },
+];
+
 export function RouteSelector({ onSelect }: RouteSelectorProps) {
   const gridRef = useRef<HTMLDivElement>(null);
   const firstCardRef = useRef<HTMLButtonElement>(null);
@@ -120,14 +138,18 @@ export function RouteSelector({ onSelect }: RouteSelectorProps) {
 
   return (
     <div
-      className="flex flex-col items-center justify-center min-h-full px-4 py-10 md:py-16 bg-background"
+      className="flex flex-col items-center justify-center min-h-full px-4 py-10 md:py-16"
       role="region"
       aria-label="Choose where to start"
     >
       {/* Heading */}
-      <div className="text-center mb-10 max-w-sm">
-        <p className="forge-eyebrow text-primary/70 mb-2 tracking-widest text-[10px] uppercase">
-          Welcome
+      <div className="text-center mb-8 max-w-md">
+        <p
+          id="welcome-purpose"
+          className="text-sm text-foreground text-balance mb-5 leading-relaxed"
+        >
+          Mermaid Theme Builder gives your Mermaid diagrams one consistent look and shows what each
+          publishing tool supports. It runs in your browser, with no account.
         </p>
         <h1 className="text-xl font-semibold text-foreground mb-2 leading-snug">
           What would you like to do?
@@ -144,6 +166,7 @@ export function RouteSelector({ onSelect }: RouteSelectorProps) {
         onKeyDown={handleKeyDown}
         role="group"
         aria-label="Starting point options"
+        aria-describedby="welcome-purpose"
       >
         {ROUTE_OPTIONS.map((opt, i) => (
           <button
@@ -153,8 +176,7 @@ export function RouteSelector({ onSelect }: RouteSelectorProps) {
             data-tab={opt.tab}
             type="button"
             onClick={() => onSelect(opt.tab)}
-            className="group flex flex-col items-start gap-3 rounded-lg border border-border bg-card/50 hover:bg-card hover:border-primary/40 p-4 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:border-primary/60"
-            aria-label={`${opt.title}. ${opt.description}`}
+            className="group flex flex-col items-start gap-3 rounded-lg border border-border bg-card hover:border-primary/40 p-4 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:border-primary/60"
           >
             <div className="text-primary/70 group-hover:text-primary group-focus-visible:text-primary transition-colors">
               {opt.icon}
@@ -173,11 +195,32 @@ export function RouteSelector({ onSelect }: RouteSelectorProps) {
       <button
         type="button"
         onClick={() => onSelect("apply")}
-        className="mt-8 text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors focus:outline-none focus-visible:underline"
-        aria-label="Skip the welcome screen and go straight to Apply"
+        className="mt-8 text-xs text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:underline"
       >
-        Skip — go straight to Apply →
+        Skip and go straight to Apply
       </button>
+
+      <nav
+        aria-label="Related projects"
+        className="mt-8 w-full max-w-lg border-t border-border pt-4 text-xs text-muted-foreground"
+      >
+        <p className="mb-2">Related projects, each in a new tab:</p>
+        <ul className="space-y-1.5">
+          {SIBLING_PROJECTS.map(({ name, purpose, url }) => (
+            <li key={name}>
+              <a
+                href={url}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="text-accent-foreground underline underline-offset-2"
+              >
+                {name}
+              </a>{" "}
+              {purpose}.
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }

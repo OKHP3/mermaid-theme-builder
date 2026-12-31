@@ -13,6 +13,7 @@ import {
   type DocumentRow,
   type DocumentStatus,
 } from "@/lib/document-themes";
+import { BPMN_PLUGIN_LINK } from "@/lib/bpmn-plugin";
 import { scanMarkdownDiagrams } from "@/lib/markdown-diagrams";
 import { type DocumentMeasurement } from "@/lib/document-render";
 import { downloadTextFile } from "@/lib/exporters";
@@ -86,7 +87,8 @@ function needsAttention(row: DocumentRow) {
 }
 
 function destinationNote(row: DocumentRow, target: string) {
-  const { status, reason, hostVersion, minimumVersion } = row.destination;
+  const { status, reason, hostVersion, minimumVersion, lineProblem } = row.destination;
+  if (lineProblem) return `${lineProblem} Kept unchanged. Shorten that line and recheck.`;
   if (row.status === "unclosed" || row.status === "empty" || row.status === "unsupported")
     return "";
   if (reason === "needs-beta-declaration")
@@ -97,7 +99,7 @@ function destinationNote(row: DocumentRow, target: string) {
     const why =
       reason === "host-family-unavailable"
         ? `The tested ${target} renderer did not draw this family.`
-        : `This syntax needs Mermaid ${minimumVersion} or later. ${target} uses ${hostVersion}.`;
+        : `This syntax needs Mermaid ${minimumVersion} or later. ${getRendererById(row.destination.targetId ?? "")?.checkedApp ?? target} uses ${hostVersion}.`;
     return why + " Kept unchanged. Use an image or a newer renderer for this diagram.";
   }
   if (status === "unverified") {
@@ -142,14 +144,15 @@ export function DocumentThemes({
       (initialOptions.configTarget === "mermaid-13" ? "mermaid-13" : "")
   );
   const [attentionOnly, setAttentionOnly] = useState(false);
-  const options = useMemo<ExportOptions>(
-    () => ({
+  const options = useMemo<ExportOptions>(() => {
+    const host = getRendererById(destination);
+    return {
       ...initialOptions,
       rendererTarget: destination === "mermaid-13" ? "" : destination,
       configTarget: destination === "mermaid-13" ? "mermaid-13" : undefined,
-    }),
-    [initialOptions, destination]
-  );
+      outputFormat: host?.prefersInitDirective ? "init-directive" : initialOptions.outputFormat,
+    };
+  }, [initialOptions, destination]);
   const busy = progress !== null;
   const diagrams = useMemo(() => scanMarkdownDiagrams(source), [source]);
   const plan = useMemo(() => planDocument(diagrams, options), [diagrams, options]);
@@ -380,7 +383,7 @@ export function DocumentThemes({
             </div>
             <p className="doc-note">
               {evidence?.hostVersion && evidence.evidence === "observed"
-                ? `${target} reported Mermaid ${evidence.hostVersion} on ${evidence.checkedOn}. `
+                ? `${getRendererById(destination)?.checkedApp ?? target} ran Mermaid ${evidence.hostVersion} on ${evidence.checkedOn}. `
                 : destination === "gitlab"
                   ? "GitLab.com documents Mermaid 12. Self-managed versions vary. "
                   : destination === "obsidian"
@@ -475,11 +478,21 @@ export function DocumentThemes({
                       )}
                     </div>
                     <h4>{row.heading || "Diagram " + (row.index + 1)}</h4>
-                    <p>
-                      {row.family === "process-map" || row.family === "bpmn-beta"
-                        ? "This diagram needs the BPMN for Mermaid plugin. Source preserved."
-                        : descriptions[row.status]}
-                    </p>
+                    {row.family === "process-map" || row.family === "bpmn-beta" ? (
+                      <>
+                        <p>This diagram needs the BPMN for Mermaid plugin. Source preserved.</p>
+                        <a
+                          href={BPMN_PLUGIN_LINK.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="doc-link"
+                        >
+                          Open {BPMN_PLUGIN_LINK.label}
+                        </a>
+                      </>
+                    ) : (
+                      <p>{descriptions[row.status]}</p>
+                    )}
                     {destinationNote(row, target) && (
                       <p className="doc-advice">{destinationNote(row, target)}</p>
                     )}

@@ -1,11 +1,10 @@
 # Visual guide
 
-**Last reviewed:** 2026-12-24 for Mermaid Theme Builder 0.16.1 and Mermaid 13.0.0.
+**Last reviewed:** 2026-12-31 for Mermaid Theme Builder 0.17.0 and Mermaid 13.0.0.
 
-In the development build, open **Reference → Visual guide** for the
+In the app, open **Reference → Visual guide** for the
 [interactive lessons](../public/guide/index.html). In a checkout, open that file
-in a browser. Choose **Print / PDF** for an eight-page field guide. The public
-app can be on an earlier build. Check the version in its header.
+in a browser. Choose **Print / PDF** for an eight-page field guide.
 
 For automation, see the [agent quickstart](agent-quickstart.md) and
 [short instructions](../public/llms.txt).
@@ -274,11 +273,11 @@ the label measurements without sharing the diagram text.
 | mermaid.live | YAML frontmatter | Classic, Neo, Hand-Drawn |
 | GitHub | YAML frontmatter | Classic, Neo, Hand-Drawn |
 | GitLab | `%%{init}%%` directive | Classic. The others are not tested |
-| Notion | `%%{init}%%` directive | Classic |
+| Notion | `%%{init}%%` directive | Classic. The others are not tested |
 | Obsidian | YAML frontmatter | Classic. The others are not tested |
 | Confluence with a Mermaid plugin | `%%{init}%%` directive | Partly Classic |
 | Mermaid CLI | `%%{init}%%` directive | Classic, Neo, Hand-Drawn |
-| Microsoft Loop and M365 | `%%{init}%%` directive | Classic |
+| Microsoft Loop and M365 | `%%{init}%%` directive | Classic. The others are not tested |
 
 How each row was checked is in [`renderer-compatibility.md`](renderer-compatibility.md).
 

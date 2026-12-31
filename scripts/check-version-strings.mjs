@@ -98,10 +98,10 @@ check(
 // ---------------------------------------------------------------------------
 
 check(
-  `docs/attribution.md sample line references "v${version}"`,
+  `docs/attribution.md sample says "Tool Version: ${version}"`,
   "docs/attribution.md",
-  new RegExp(`v${version.replace(/\./g, "\\.")}`),
-  `Update the example "%% Created with: Mermaid Theme Builder v${version}" line`
+  new RegExp(`%% Tool Version: ${version.replace(/\./g, "\\.")}\\n`),
+  `Update the example "%% Tool Version: ${version}" line`
 );
 
 // ---------------------------------------------------------------------------
@@ -137,7 +137,8 @@ function collectTsFiles(dir) {
   return results;
 }
 
-const TOOL_VERSION_LINE_RE = /toolVersion:\s*["']([^"']+)["']/g;
+// The constant in src/lib/palettes.ts counts too, so a file that writes its own copy cannot drift from it.
+const TOOL_VERSION_LINE_RE = /(?:toolVersion:|PALETTE_TOOL_VERSION =)\s*["']([^"']+)["']/g;
 
 /** Returns all toolVersion values found in a source string. */
 function extractAllToolVersions(src) {

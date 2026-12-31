@@ -26,7 +26,7 @@ export interface Palette {
   id: string;               // Canonical slug (e.g. "overkill-hill")
   name: string;             // Display name (e.g. "OKHP3")
   brandFamily?: "okhp3";    // "okhp3" for OKHP3 ecosystem presets
-  isBrandPreset?: boolean;  // true = shown in Brand Presets section
+  isBrandPreset?: boolean;  // true = OKHP3 brand preset
   description: string;      // Short description shown in color editor
   themeIntent?: string;     // Comma-separated use-case guidance
   sourceUrls?: string[];    // Brand source URLs (sites + GitHub CSS)
@@ -50,13 +50,13 @@ The human-readable display name shown in the UI and exports. Brand preset names 
 Optional. Set to `"okhp3"` for all palettes that belong to the OverKill Hill P³ design ecosystem. Absent for generic/community palettes.
 
 ### `isBrandPreset`
-If `true`, the palette appears in the **Brand Presets** section of the UI, separated from generic **Theme Presets**.
+If `true`, the palette is an OKHP³ brand preset, and its first source URL is written into the metadata comments.
 
 ### `description`
 A one-to-two sentence description of the palette's visual character, sourcing, and intended use. Shown in the color editor below the section header.
 
 ### `themeIntent`
-A comma-separated list of diagram use cases this palette is optimized for. Shown in the Theme Details panel and included in Prompt Scaffold exports.
+A comma-separated list of diagram use cases this palette is optimized for. Included in Markdown and Prompt Scaffold exports.
 
 ### `sourceUrls`
 An array of URLs where the brand's CSS/design source is publicly available. The first URL is used as the primary brand source in exports. Should include both the live site URL and the GitHub CSS source URL.
@@ -107,8 +107,7 @@ Attribution metadata for the palette. The `label`, `url`, `themeName`, `toolName
 When a user modifies a palette's colors via the Color Editor, the UI treats it as a customized palette. Custom palettes:
 
 - Retain their base palette's `id`, `version`, and `attribution` metadata
-- Show a blue dot indicator in the palette picker
-- Can be given a custom name via the **Theme name** input in Export Settings
+- Can be given a custom name in the theme name field in Compose
 - If no custom name is set, exports use `Custom — based on [Base Palette Name]`
 - The "Reset" button in the Color Editor reverts all color overrides and clears the custom name
 
@@ -121,7 +120,5 @@ Custom themes are saved in this browser and stay there between visits. See [comp
 The app applies safe defaults for any palette missing optional fields:
 
 - `isBrandPreset` absent → treated as `false` (utility preset)
-- `brandFamily` absent → not displayed in Theme Details
-- `themeIntent` absent → Theme Details panel is not shown
-- `sourceUrls` absent → source link is not shown
+- `themeIntent` or `sourceUrls` absent → exports leave that line out
 - `attribution` absent → attribution defaults to tool name + URL only

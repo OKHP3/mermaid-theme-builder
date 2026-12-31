@@ -23,7 +23,7 @@ describe("RouteSelector", () => {
     render(<RouteSelector onSelect={vi.fn()} />);
     const cards = getCards();
     expect(cards).toHaveLength(4);
-    const labels = cards.map((c) => c.getAttribute("aria-label") ?? "");
+    const labels = cards.map((c) => c.textContent ?? "");
     expect(labels.some((l) => l.includes("Apply a Theme"))).toBe(true);
     expect(labels.some((l) => l.includes("Create a Theme"))).toBe(true);
     expect(labels.some((l) => l.includes("Explore Examples"))).toBe(true);
@@ -33,9 +33,7 @@ describe("RouteSelector", () => {
   it("calls onSelect with 'apply' when the Apply card is clicked", () => {
     const onSelect = vi.fn();
     render(<RouteSelector onSelect={onSelect} />);
-    const applyCard = getCards().find((c) =>
-      (c.getAttribute("aria-label") ?? "").includes("Apply a Theme")
-    );
+    const applyCard = getCards().find((c) => (c.textContent ?? "").includes("Apply a Theme"));
     expect(applyCard).not.toBeNull();
     fireEvent.click(applyCard!);
     expect(onSelect).toHaveBeenCalledOnce();
@@ -45,9 +43,7 @@ describe("RouteSelector", () => {
   it("calls onSelect with 'compose' when the Create card is clicked", () => {
     const onSelect = vi.fn();
     render(<RouteSelector onSelect={onSelect} />);
-    const card = getCards().find((c) =>
-      (c.getAttribute("aria-label") ?? "").includes("Create a Theme")
-    );
+    const card = getCards().find((c) => (c.textContent ?? "").includes("Create a Theme"));
     expect(card).not.toBeNull();
     fireEvent.click(card!);
     expect(onSelect).toHaveBeenCalledWith("compose" satisfies AppTab);
@@ -56,9 +52,7 @@ describe("RouteSelector", () => {
   it("calls onSelect with 'examples' when the Explore card is clicked", () => {
     const onSelect = vi.fn();
     render(<RouteSelector onSelect={onSelect} />);
-    const card = getCards().find((c) =>
-      (c.getAttribute("aria-label") ?? "").includes("Explore Examples")
-    );
+    const card = getCards().find((c) => (c.textContent ?? "").includes("Explore Examples"));
     expect(card).not.toBeNull();
     fireEvent.click(card!);
     expect(onSelect).toHaveBeenCalledWith("examples" satisfies AppTab);
@@ -67,9 +61,7 @@ describe("RouteSelector", () => {
   it("calls onSelect with 'extract' when the Extract card is clicked", () => {
     const onSelect = vi.fn();
     render(<RouteSelector onSelect={onSelect} />);
-    const card = getCards().find((c) =>
-      (c.getAttribute("aria-label") ?? "").includes("Extract from a Diagram")
-    );
+    const card = getCards().find((c) => (c.textContent ?? "").includes("Extract from a Diagram"));
     expect(card).not.toBeNull();
     fireEvent.click(card!);
     expect(onSelect).toHaveBeenCalledWith("extract" satisfies AppTab);
@@ -88,6 +80,26 @@ describe("RouteSelector", () => {
     render(<RouteSelector onSelect={vi.fn()} />);
     const heading = screen.getByRole("heading");
     expect(heading.textContent).toContain("What would you like to do?");
+  });
+
+  it("says what the app is and links the related projects", () => {
+    render(<RouteSelector onSelect={vi.fn()} />);
+    expect(screen.getByText(/gives your Mermaid diagrams one consistent look/)).not.toBeNull();
+    const nav = screen.getByRole("navigation", { name: "Related projects" });
+    const links = Array.from(nav.querySelectorAll("a"));
+    expect(links.map((link) => link.textContent)).toEqual([
+      "BPMN for Mermaid",
+      "Skillz Forge",
+      "Family map",
+    ]);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "https://okhp3.github.io/mermaid-diagram-bpmn/",
+      "https://okhp3.github.io/skillz/",
+      "https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map",
+    ]);
+    for (const link of links) {
+      expect(link.getAttribute("rel")).toContain("noopener");
+    }
   });
 
   describe("keyboard navigation", () => {

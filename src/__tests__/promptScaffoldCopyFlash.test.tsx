@@ -179,8 +179,11 @@ describe("PromptScaffoldModal — Path A: main card copy button", () => {
     // All main copy buttons are disabled while copiedFormat !== null.
     const allDisabledCopyBtns = Array.from(
       container.querySelectorAll<HTMLButtonElement>("button.text-left")
-    ).every((btn) => btn.disabled);
+    ).every((btn) => btn.getAttribute("aria-disabled") === "true");
     expect(allDisabledCopyBtns).toBe(true);
+
+    fireEvent.click(getMainCopyButton(container, "Format B"));
+    expect(props.onCopy).toHaveBeenCalledTimes(1);
   });
 
   it("main copy button shows 'Copied' check indicator while flash is active", async () => {

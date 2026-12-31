@@ -17,6 +17,16 @@ See `AGENTS.md` Section 1 for file-naming conventions (kebab-case).
 | [0004](0004-playwright-e2e.md) | Playwright for end-to-end testing | Accepted | 2026-01-01 |
 | [0005](0005-pnpm-workspace-replit.md) | pnpm workspace + Replit scaffold | Accepted | 2026-01-01 |
 
+## Later changes
+
+The decisions above still hold. These details in the records are out of date, and the records stay as written.
+
+| ADR | What the record says | Now |
+|-----|----------------------|-----|
+| 0003 | ZenUML is registered through `@mermaid-js/mermaid-zenuml` | Mermaid 13 draws ZenUML itself, and the package is gone |
+| 0003 | A script updates the capability registry | The registry is updated by hand. See [the registry guide](../mermaid-capability-registry.md) |
+| 0005 | pnpm stays on `10.x` | The pin is in `packageManager` in `package.json`, and the Stable Foundation Updates workflow proposes changes to it |
+
 ## Creating a new ADR
 
 1. Copy `0001-react-vite-spa-architecture.md` as a template.
