@@ -280,7 +280,7 @@ describe("parsePortablePalette", () => {
           schemaVersion: 1,
           colors: [{ key: "primaryColor", label: "Primary", value: "#111827" }],
         }),
-        "Missing or wrong `type` field — expected `mtb-palette`."
+        "Missing or wrong 'type' field — expected 'mtb-palette'."
       );
     });
 
@@ -298,7 +298,7 @@ describe("parsePortablePalette", () => {
     it("locks the missing-colors reason", () => {
       expectExactImportError(
         JSON.stringify({ type: "mtb-palette", schemaVersion: 1, colors: [] }),
-        "Missing or empty `colors` array."
+        "Missing or empty 'colors' array."
       );
     });
   });
