@@ -1,6 +1,6 @@
 {
   "skill_name": "okhp3-mermaid-repair",
-  "skill_version": "0.4.0",
+  "skill_version": "0.6.0",
   "status": "design-ready",
   "evals": [
     {
@@ -19,7 +19,7 @@
         },
         {
           "id": "minimal",
-          "text": "Compared with the source, only the end node (its ID, in three places) and the quoting of the pay label changed.",
+          "text": "Compared with the source, only the end node (its ID, wherever it is used) and the quoting of the pay label changed.",
           "kind": "contract",
           "check": "deterministic"
         },

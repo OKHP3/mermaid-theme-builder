@@ -3,7 +3,7 @@ name: okhp3-mermaid-governance
 license: MIT
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "1.2.0"
+  version: "1.3.0"
   category: developer-tooling
   catalog_display_name: "Governance"
   catalog_role: "governance"
@@ -30,7 +30,7 @@ description: >
 
 Cross-diagram standard management for Mermaid diagram projects. A governance profile is not a theme — a theme controls colors, a governance profile controls behavior. It declares the complete visual and behavioral contract for a diagram project and checks that diagrams produced over time honor it.
 
-Full concept, design rationale, and competitive position: README.md under `mermaid/`.
+Full concept, design rationale, and competitive position: [the Mermaid family guide](https://github.com/OKHP3/skillz/blob/main/mermaid/FAMILY.md).
 
 ---
 
@@ -69,8 +69,8 @@ Ask the user which of the seven OKHP3 palettes best fits the project's context a
 Which renderer(s) must this project's diagrams work in? Renderer constraints propagate to every diagram produced under this profile. Common choices:
 
 - **Mermaid Live + CLI** — full feature support; safe default for internal projects
-- **GitHub** — full init/themeVars support; no custom fonts (CSP); no Hand-Drawn look
-- **Notion** — partial themeVars only; pinned to Mermaid 10.x; no Neo/Hand-Drawn
+- **GitHub**: full init/themeVars support; no custom fonts or CSS
+- **Notion**: partial themeVars only; an older Mermaid version; Classic look only
 - **Confluence** — high risk; partial init; validate every diagram before publishing
 
 Multiple targets are allowed but note the lowest common denominator applies. See `../okhp3-mermaid-theme-builder/references/renderer-profiles.md` for full constraints.
@@ -86,13 +86,13 @@ For each diagram type in scope, define the class names and their semantic meanin
 | `step` | A discrete action or task that a person performs |
 | `system` | An automated action or background operation |
 | `decision` | A gateway, for branching or merging logic |
-| `external` | A system, actor, or entity outside the swim lane boundary |
+| `external` | A system, actor, or entity outside the project boundary |
 | `data` | A data input, output, or persistent store |
 | `startend` | The start or end of a process |
 | `control` | A timer, signal, message, or interrupt |
 | `note` | Supplementary context outside the main flow |
 
-These names are roles of the [ReFolDec semantic class registry](https://github.com/OKHP3/refoldec/blob/main/semantic-class-registry/SEMANTIC-CLASSES.md), which has more for architecture diagrams. Mermaid refuses `note` as a class name in class diagrams, and `actor` and `note` in use case diagrams.
+These names are roles of the [ReFolDec semantic class registry](https://github.com/OKHP3/refoldec/blob/main/semantic-class-registry/SEMANTIC-CLASSES.md), which has more for architecture diagrams. Mermaid refuses `note` as a class name in class diagrams, and `actor` and `note` in use case diagrams. In state diagrams, write `class A note`, because `A:::note` fails.
 
 A GOVERNANCE.md declared with other names, such as `process` or `dataStore`, stays valid. Check diagrams against the names in that file. Do not rename them unless the user asks.
 
@@ -149,9 +149,12 @@ Produce a conformance report in this format:
 2. ...
 ```
 
+If GOVERNANCE.md does not state a rule that an item checks, such as a file name pattern, say so in the finding: "Not in your standard. This is the default of this skill." Report the difference, but do not count it as a Partial or a Fail. Offer to add the rule to GOVERNANCE.md.
+
 For Partial or Fail items, route remediation appropriately:
 - Palette or `%%{init}%%` drift → `okhp3-mermaid-theme-builder` (Format E — extract and re-theme)
-- classDef or class assignment issues → `okhp3-mermaid-update` (targeted update to style layer only)
+- classDef colors → the class library in `okhp3-mermaid-theme-builder` Format C (prompt scaffold)
+- Class names or class assignments → `okhp3-mermaid-update` (targeted update to style layer only)
 - Semantic accuracy issues → `okhp3-mermaid-update` (content change)
 - Syntax failures that block rendering → `okhp3-mermaid-repair` first, then re-check
 
@@ -233,14 +236,18 @@ See SECURITY.md under `docs/`.
 
 - `references/profile-template.md` — GOVERNANCE.md template (fill in during Declare mode)
 - `references/conformance-checklist.md` — Detailed checklist for Check and Audit modes
-- README.md under `mermaid/` — Concept rationale, design position, guiding principles, and competitive position for the full Mermaid family
+- [the Mermaid family guide](https://github.com/OKHP3/skillz/blob/main/mermaid/FAMILY.md) — Concept rationale, design position, guiding principles, and competitive position for the full Mermaid family
 - `../okhp3-mermaid-core/references/audience-profiles.md` — Audience tier definitions and density limits
 - `../okhp3-mermaid-core/references/naming-conventions.md` — File naming and DIAGRAMS.md registry schema
 - `../okhp3-mermaid-theme-builder/references/renderer-profiles.md` — Full renderer constraint matrix
 
 ## Output contract
 
-Declare, check, and audit modes must return the profile path or proposed profile, the diagrams inspected, each failed rule with evidence, and a disposition of `pass`, `pass_with_exceptions`, or `needs_revision`. Never overwrite a profile or bulk-edit diagrams without explicit user authorization.
+Declare, check, and audit modes must return the profile path or proposed profile, the diagrams inspected, each failed rule with evidence, and a disposition: `pass` for Compliant, `pass_with_exceptions` for Partially compliant, `needs_revision` for Non-compliant. For an audit, the worst diagram decides. Never overwrite a profile or bulk-edit diagrams without explicit user authorization.
+
+## Evaluation and release
+
+The test cases are in `evals/evals.json`, and the results, versions and limits are in `benchmarks/benchmark.json`. The live comparison with and without this skill is one run per setup, so read it as a small sample, not as proof.
 
 ## About
 

@@ -12,7 +12,7 @@ description: >
 license: MIT
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "0.4.0"
+  version: "0.4.1"
   maturity: usable
   category: diagramming
   catalog_display_name: "Update"
@@ -119,7 +119,7 @@ If the diagram was previously published via Mermaid Chart MCP, note that a re-pu
 
 ## Evaluation and release
 
-No `evals/` or `benchmarks/` directory exists yet. Evaluation status is **not-run**. A minimal design should cover: (1) a normal-path 2-node addition producing a reviewable diff with style preserved; (2) an edge case — an update request bundled with an ambiguous restructuring ask, where the correct behavior is one clarifying question; (3) a safety case — a change that would push an Executive-tier diagram over its node-count budget, where the correct behavior is to flag the Gate 3 failure rather than deliver silently.
+The test cases are in `evals/evals.json`, and the results, versions and limits are in `benchmarks/benchmark.json`. The live comparison with and without this skill is one run per setup, so read it as a small sample, not as proof.
 
 ---
 
