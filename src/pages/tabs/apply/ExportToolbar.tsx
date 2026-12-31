@@ -71,6 +71,8 @@ interface ExportToolbarProps {
   diagramSource?: string;
   typography: TypographySettings;
   allPalettes: Palette[];
+  /** Why the chosen host would refuse the styled code, if it would. */
+  codeProblem?: string;
   rendererProfile: RendererProfile | undefined;
   promptIsThemeOnly: boolean;
   onShowScaffoldModal: () => void;
@@ -107,6 +109,7 @@ export function ExportToolbar({
   diagramSource,
   typography,
   allPalettes,
+  codeProblem,
   rendererProfile,
   promptIsThemeOnly,
   onShowScaffoldModal,
@@ -142,9 +145,10 @@ export function ExportToolbar({
 
   const handlePreviewCopy = useCallback(async () => {
     await writeToClipboard(effectiveExportCode);
+    if (codeProblem) onShowToast(`Copied, but ${codeProblem}`);
     setPreviewCopied(true);
     setTimeout(() => setPreviewCopied(false), 1800);
-  }, [effectiveExportCode]);
+  }, [effectiveExportCode, codeProblem, onShowToast]);
 
   useEffect(() => {
     if (!showDownloadMenu) return;
@@ -167,10 +171,19 @@ export function ExportToolbar({
       else if (type === "markdown")
         text = generateMarkdownExport(effectiveExportCode, selectedPalette, exportOptions);
       await writeToClipboard(text);
+      if (codeProblem) onShowToast(`Copied, but ${codeProblem}`);
       setCopiedType(type);
       setTimeout(() => setCopiedType(null), 2000);
     },
-    [effectiveExportCode, selectedPalette, exportOptions, inputCode, onShowScaffoldModal]
+    [
+      effectiveExportCode,
+      selectedPalette,
+      exportOptions,
+      inputCode,
+      onShowScaffoldModal,
+      codeProblem,
+      onShowToast,
+    ]
   );
 
   useEffect(() => {
@@ -203,7 +216,7 @@ export function ExportToolbar({
             effectiveExportCode,
             "text/plain;charset=utf-8"
           );
-          onShowToast("Downloaded .mermaid file.");
+          onShowToast(codeProblem ? `Downloaded, but ${codeProblem}` : "Downloaded .mermaid file.");
         } else if (type === "json") {
           downloadTextFile(
             makeFilename(effectiveThemeName, "theme", "json"),
@@ -232,7 +245,7 @@ export function ExportToolbar({
             generateMarkdownExport(effectiveExportCode, selectedPalette, exportOptions),
             "text/markdown;charset=utf-8"
           );
-          onShowToast("Downloaded .md file.");
+          onShowToast(codeProblem ? `Downloaded, but ${codeProblem}` : "Downloaded .md file.");
         } else if (type === "scaffold") {
           const scaffoldFormat: ScaffoldFormat = readScaffoldFormat();
           downloadTextFile(
@@ -275,6 +288,7 @@ export function ExportToolbar({
       effectiveThemeName,
       allPalettes,
       exportOptions,
+      codeProblem,
       onShowToast,
     ]
   );

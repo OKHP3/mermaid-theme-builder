@@ -274,11 +274,11 @@ the label measurements without sharing the diagram text.
 | mermaid.live | YAML frontmatter | Classic, Neo, Hand-Drawn |
 | GitHub | YAML frontmatter | Classic, Neo, Hand-Drawn |
 | GitLab | `%%{init}%%` directive | Classic. The others are not tested |
-| Notion | `%%{init}%%` directive | Classic |
+| Notion | `%%{init}%%` directive | Classic. The others are not tested |
 | Obsidian | YAML frontmatter | Classic. The others are not tested |
 | Confluence with a Mermaid plugin | `%%{init}%%` directive | Partly Classic |
 | Mermaid CLI | `%%{init}%%` directive | Classic, Neo, Hand-Drawn |
-| Microsoft Loop and M365 | `%%{init}%%` directive | Classic |
+| Microsoft Loop and M365 | `%%{init}%%` directive | Classic. The others are not tested |
 
 How each row was checked is in [`renderer-compatibility.md`](renderer-compatibility.md).
 

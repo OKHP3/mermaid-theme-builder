@@ -1,3 +1,4 @@
+import { describeLongLine, findLongLine, getRendererById } from "@/data/renderer-parity";
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
 import type { Palette, ThemeColor } from "@/lib/palettes";
 import { BRAND_PALETTES, UTILITY_PALETTES, paletteColor } from "@/lib/palettes";
@@ -488,9 +489,12 @@ export function ComposeTab({
     });
     const text = generateMarkdownExport(portableCode, selectedPalette, exportOptions);
     await writeToClipboard(text);
+    const host = getRendererById(rendererTarget);
+    const longLine = findLongLine(host, portableCode);
+    if (host && longLine) onShowToast(`Copied, but ${describeLongLine(host, longLine)}`);
     setCopiedBootstrap(true);
     setTimeout(() => setCopiedBootstrap(false), 2000);
-  }, [sampleEntry, selectedPalette, exportOptions]);
+  }, [sampleEntry, selectedPalette, exportOptions, rendererTarget, onShowToast]);
 
   const handleScaffoldCopy = useCallback(
     async (format: ScaffoldFormat) => {

@@ -221,7 +221,10 @@ function resolveThemeVariables(
 ): Record<string, ThemeVariableValue> {
   const { palette, diagramFamily: family, look, fontSize, typography, forPreview } = options;
   const { diagram, rendererTarget } = options;
-  const version = rendererTarget && getRendererById(rendererTarget)?.mermaidVersion;
+  // The preview is drawn here, by the bundled Mermaid, whatever the host runs.
+  const version = forPreview
+    ? MERMAID_VERSION_VERIFIED
+    : rendererTarget && getRendererById(rendererTarget)?.mermaidVersion;
   const baseVars = buildThemeVars(palette);
   const overlay = {
     ...familyThemeOverlay(palette, family, configTarget, diagram, authorConfig, version),
@@ -360,16 +363,36 @@ export function exportSettings(
   return size ? mergeSettings(settings, { sequence: { fontSize: size } }) : settings;
 }
 
-/** The settings as an init directive, with room between entries down to the theme variables. */
-export function toInitDirective(settings: SettingMap): string {
-  const object = (map: SettingMap, isRoot: boolean): string => {
-    const entries = Object.entries(map).map(([key, value]) => {
-      const json = isRoot && isSettingMap(value) ? object(value, false) : settingToJson(value);
-      return `${settingToJson(key)}: ${json}`;
+/**
+ * The settings as an init directive, with room between entries down to the theme variables. It is
+ * one line, or lines of at most `maxLineLength` characters for a host that has a limit. A single
+ * longer entry keeps a line of its own.
+ */
+export function toInitDirective(settings: SettingMap, maxLineLength = Infinity): string {
+  const entriesOf = (map: SettingMap, isRoot: boolean): string[] => {
+    const entries = Object.entries(map).flatMap(([key, value]) => {
+      const name = `${settingToJson(key)}: `;
+      const json = settingToJson(value);
+      // A Sankey diagram's map of node colors can be too long for one line.
+      const isSplit = isRoot || name.length + json.length > maxLineLength / 2;
+      if (!isSplit || !isSettingMap(value)) return [name + json];
+      const [first, ...rest] = entriesOf(value, false);
+      return [name + first, ...rest];
     });
-    return `{${entries.join(", ")}}`;
+    if (entries.length === 0) return ["{}"];
+    entries[0] = `{${entries[0]}`;
+    entries[entries.length - 1] += "}";
+    return entries;
   };
-  return `%%{init: ${object(settings, true)}}%%`;
+  const [first, ...rest] = entriesOf(settings, true);
+  const lines = [`%%{init: ${first}`];
+  for (const entry of rest) {
+    const line = `${lines[lines.length - 1]}, ${entry}`;
+    // Room for the comma or the end of the directive.
+    if (line.length + 3 <= maxLineLength) lines[lines.length - 1] = line;
+    else lines.push(entry);
+  }
+  return `${lines.join(",\n")}}%%`;
 }
 
 /** The settings as YAML front matter, below the author's own lines. */
@@ -432,7 +455,7 @@ export function generateThemeHeader(source: DiagramSource, options: ExportOption
   );
   return options.outputFormat === "frontmatter"
     ? toFrontmatter(settings, source.settings.frontmatter)
-    : toInitDirective(settings);
+    : toInitDirective(settings, getRendererById(options.rendererTarget ?? "")?.maxLineLength);
 }
 
 export function generateThemedCode(originalCode: string, options: ExportOptions): string {

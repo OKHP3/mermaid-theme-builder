@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generatePromptScaffold } from "../scripts/generate-prompt-scaffold.mjs";
+import { RENDERER_PROFILES } from "../scripts/lib/theme-core.mjs";
+import { validateTheme } from "../scripts/validate-theme.mjs";
 import { normalizeMermaid } from "../scripts/normalize-mermaid.mjs";
 
 test("normalize strips fences and prose and keeps front matter", () => {
@@ -20,5 +22,20 @@ test("each scaffold format carries the directive for the palette", () => {
     const result = generatePromptScaffold("ocean-depth", { format, targetRenderer: "github" });
     assert.match(result, /%%\{init: .*"primaryColor": "#1a4f8a"/);
     assert.match(result, /GitHub/);
+  }
+});
+
+test("the directive is complete for every renderer and format", () => {
+  for (const { id, maxLineLength = Infinity } of RENDERER_PROFILES) {
+    for (const format of ["A", "B", "C"]) {
+      const result = generatePromptScaffold("ocean-depth", { format, targetRenderer: id });
+      const block = /^```[a-z]*\n(%%\{init[\s\S]*?)\n```/m.exec(result)?.[1];
+      assert.match(block ?? "", /\}%%/, id + " " + format);
+      const lengths = block.split("\n").map((line) => line.length);
+      assert.ok(Math.max(...lengths) <= maxLineLength, id + " " + format);
+      const directive = block.slice(0, block.indexOf("}%%") + 3);
+      const { valid } = validateTheme(directive + "\nflowchart TD\n  A --> B");
+      assert.equal(valid, true, id + " " + format);
+    }
   }
 });

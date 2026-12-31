@@ -38,6 +38,9 @@ const EXPORTS = {
   "lib/contrast": ["contrastRatio"],
   "data/renderer-parity": [
     "RENDERER_PROFILES",
+    "describeLongLine",
+    "findLongLine",
+    "getCopyFormat",
     "getRendererDefaultOutputFormat",
     "rendererToScaffoldSection",
   ],
@@ -163,7 +166,9 @@ function rendererAsset(core) {
       .map(([look, level]) => (level === "full" || look === "classic" ? look : `${look}-partial`)),
     riskLevel: riskLevel(profile),
     recommendedMode:
-      core.getRendererDefaultOutputFormat(profile.id) === "frontmatter" ? "formatB" : "formatA",
+      core.getCopyFormat(profile, core.getRendererDefaultOutputFormat(profile.id)) === "frontmatter"
+        ? "formatB"
+        : "formatA",
     notes: profile.notes,
   }));
 }

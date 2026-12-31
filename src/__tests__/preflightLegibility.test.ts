@@ -52,6 +52,23 @@ describe("preflight legibility items", () => {
   });
 });
 
+const KNOWN_HOSTS = ["github", "gitlab", "obsidian", "cli", "notion", "m365-loop"];
+
+describe("preflight centered legend item", () => {
+  const listed = (family: DiagramFamily, renderer?: string) =>
+    items("askjamie", family, renderer).some(({ feature }) =>
+      feature.startsWith("Centered legend")
+    );
+
+  it("names the risk for a pie only where the host's version is not confirmed", () => {
+    expect(listed("pie", "confluence")).toBe(true);
+    for (const host of [...KNOWN_HOSTS, "mermaid-live", undefined]) {
+      expect(listed("pie", host), host).toBe(false);
+    }
+    expect(listed("flowchart", "confluence")).toBe(false);
+  });
+});
+
 describe("preflight Mermaid version item", () => {
   const flagged = (family: DiagramFamily, renderer: string) =>
     buildPreflightReport({
@@ -73,6 +90,53 @@ describe("preflight Mermaid version item", () => {
   it("stays quiet for a type the host draws, and for a host whose version is unknown", () => {
     expect(flagged("cynefin", "github")).toBeUndefined();
     expect(flagged("flowchart", "gitlab")).toBeUndefined();
-    expect(flagged("json", "notion")).toBeUndefined();
+    expect(flagged("json", "confluence")).toBeUndefined();
+  });
+});
+
+describe("preflight front matter item", () => {
+  const listed = (renderer: string, outputFormat: "init-directive" | "frontmatter") =>
+    buildPreflightReport({
+      family: "flowchart",
+      capability: null,
+      rendererProfile: getRendererById(renderer),
+      look: "classic",
+      selectedPalette: BUILTIN_PALETTES[0],
+      outputFormat,
+    }).items.some(({ feature }) => feature.startsWith("YAML front matter"));
+
+  it("warns only where the host's own theme changes a theme in front matter", () => {
+    expect(listed("notion", "frontmatter")).toBe(true);
+    expect(listed("notion", "init-directive")).toBe(false);
+    expect(listed("m365-loop", "frontmatter")).toBe(false);
+  });
+});
+
+describe("preflight line length item", () => {
+  const long = `flowchart TD\n  A["${"x".repeat(240)}"]`;
+  const lineItem = (renderer: string, exportCode: string) =>
+    buildPreflightReport({
+      family: "flowchart",
+      capability: null,
+      rendererProfile: getRendererById(renderer),
+      look: "classic",
+      selectedPalette: theme("askjamie"),
+      outputFormat: "init-directive",
+      exportCode,
+    }).items.find(({ feature }) => feature.startsWith("Line length"));
+
+  it("names the host, its limit and the line that is too long", () => {
+    const found = lineItem("m365-loop", long);
+    expect(found?.status).toBe("unsupported");
+    expect(found?.detail).toContain(
+      "Loop refuses a diagram with any line over 200 characters. Line 2 of the styled code has 247"
+    );
+  });
+
+  it("accepts a line at the limit, and any line on other hosts", () => {
+    expect(lineItem("m365-loop", "x".repeat(200))).toBeUndefined();
+    expect(lineItem("m365-loop", "x".repeat(201))).toBeDefined();
+    expect(lineItem("github", long)).toBeUndefined();
+    expect(lineItem("", long)).toBeUndefined();
   });
 });

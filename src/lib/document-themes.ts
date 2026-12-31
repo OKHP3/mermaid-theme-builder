@@ -1,5 +1,11 @@
 import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
-import { getRendererById, runsOlderMermaid, type RendererProfile } from "@/data/renderer-parity";
+import {
+  describeLongLine,
+  findLongLine,
+  getRendererById,
+  runsOlderMermaid,
+  type RendererProfile,
+} from "@/data/renderer-parity";
 import { LIGHT_PAGE } from "./contrast";
 import { detectDiagram, inspectDeclaration, type BpmnPluginWord } from "./detector";
 import { extractTheme } from "./extractor";
@@ -35,12 +41,15 @@ export interface DocumentDestination {
     | "needs-beta-declaration"
     | "family-minimum-unknown"
     | "host-version-too-old"
-    | "host-family-unavailable";
+    | "host-family-unavailable"
+    | "line-too-long";
   targetId: string | null;
   minimumVersion: string | null;
   hostVersion: string | null;
   evidence: "observed" | "documented" | null;
   checkedOn: string | null;
+  /** Why the host refuses the diagram because of a line that is too long. */
+  lineProblem?: string;
 }
 
 export interface DocumentRow extends MarkdownDiagram {
@@ -68,7 +77,7 @@ function editStamp(header: string) {
 
 function originalBody(code: string) {
   const header =
-    /^(%%\{init: [^\r\n]*\}%%|---(?:\r\n?|\n)[\s\S]*?(?:\r\n?|\n)---)(?:\r\n?|\n)%% MTB document theme ([a-f0-9]+)(?:\r\n?|\n)/.exec(
+    /^(%%\{init: (?:(?!\}%%)[\s\S])*\}%%|---(?:\r\n?|\n)[\s\S]*?(?:\r\n?|\n)---)(?:\r\n?|\n)%% MTB document theme ([a-f0-9]+)(?:\r\n?|\n)/.exec(
       code
     );
   if (!header || editStamp(header[1].replace(/\r\n?/g, "\n")) !== header[2]) return code;
@@ -96,7 +105,14 @@ function assessDestination(
   const needsBeta =
     plain && !["block", "packet", "sankey", "xychart", "agentflow"].includes(family);
   const minimumVersion = c4Beta || needsBeta ? "13.0.0" : (capability?.minMermaidVersion ?? null);
-  const observed = host?.id === "github" || host?.id === "cli";
+  // GitHub and the CLI reported their version. Notion's and Loop's was read from the code they serve.
+  const checkedOn: Record<string, string> = {
+    github: "2026-12-23",
+    cli: "2026-12-23",
+    notion: "2026-12-31",
+    "m365-loop": "2026-12-31",
+  };
+  const observed = host ? checkedOn[host.id] : undefined;
   const documented = host?.id === "gitlab" || host?.id === "obsidian";
   const hostVersion = host?.mermaidVersion ?? null;
   const hostMajor = hostVersion?.split(".")[0] ?? null;
@@ -105,7 +121,7 @@ function assessDestination(
     minimumVersion: declaration.bpmnPlugin ? null : minimumVersion,
     hostVersion: host?.id === "gitlab" ? hostMajor : hostVersion,
     evidence: observed ? ("observed" as const) : documented ? ("documented" as const) : null,
-    checkedOn: observed ? "2026-12-23" : null,
+    checkedOn: observed ?? null,
   };
 
   if (!hasTarget) return { ...details, status: "no-target", reason: "no-target" };
@@ -155,6 +171,21 @@ export function planDocument(diagrams: MarkdownDiagram[], options: ExportOptions
       included: false,
       destination: assessDestination(declaration, detection, Boolean(options.rendererTarget), host),
     };
+    const refuseLongLine = (code: string, where?: string) => {
+      const longLine = findLongLine(host, code.replace(/\r\n?/g, "\n"));
+      if (!host || !longLine || row.destination.status === "unsupported") return;
+      row.destination = {
+        ...row.destination,
+        status: "unsupported",
+        reason: "line-too-long",
+        lineProblem: describeLongLine(
+          host,
+          longLine,
+          where ?? `Line ${longLine.line} of this diagram`
+        ),
+      };
+    };
+    if (body === diagram.code) refuseLongLine(body);
     if (!diagram.closed) return { ...row, status: "unclosed" };
     if (!body.trim()) return { ...row, status: "empty" };
     if (declaration.bpmnPlugin)
@@ -193,6 +224,8 @@ export function planDocument(diagrams: MarkdownDiagram[], options: ExportOptions
     const themed = markedHeader + "\n" + body;
     // As in Apply, the local comparison has the exported colors and the local renderer's settings.
     const local = generateThemeHeader(source, { ...settings, forPreview: true }) + "\n" + body;
+    if (body !== diagram.code) refuseLongLine(body, "A line of this diagram");
+    refuseLongLine(header, "A line of the theme settings");
     if (themed.replace(/\r\n?/g, "\n") === diagram.code.replace(/\r\n?/g, "\n"))
       return { ...row, local, status: "current" };
     // A per-node Sankey map contains author labels. Only a source-free template may leave in a brief.

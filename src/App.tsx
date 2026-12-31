@@ -58,7 +58,13 @@ import {
   getClassDefs,
   generateThemedCode,
 } from "@/lib/theme-engine";
-import { getRendererById, getRendererDefaultOutputFormat } from "@/data/renderer-parity";
+import {
+  describeLongLine,
+  findLongLine,
+  getCopyFormat,
+  getRendererById,
+  getRendererDefaultOutputFormat,
+} from "@/data/renderer-parity";
 import { type MyThemeSlot, type MyThemeSlotId, slotDisplayName } from "@/lib/my-theme-slots";
 import { downloadTextFile, makeFilename } from "@/lib/exporters";
 import {
@@ -619,10 +625,13 @@ export function AppShell() {
     setHydrated(true);
   }, [initialLibrary, applyCompleteTheme, updateMyThemeSlots]);
 
-  // Auto-clear toast after 2.5s
+  // Auto-clear toast after 2.5s, or after 10s when it explains a problem.
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2500);
+    const t = setTimeout(
+      () => setToast(null),
+      typeof toast === "string" && toast.length > 80 ? 10_000 : 2500
+    );
     return () => clearTimeout(t);
   }, [toast]);
 
@@ -1115,9 +1124,8 @@ export function AppShell() {
 
   /**
    * Generate themed export code formatted for a specific renderer and copy it
-   * to the clipboard.  Renderers with partial %%{init}%% support always receive
-   * the init-directive format regardless of the user's current outputFormat
-   * setting; fully-supported renderers respect the user's preference.
+   * to the clipboard. Hosts that prefer %%{init}%% always get it, whatever the
+   * current outputFormat setting is; the others respect the user's preference.
    */
   const handleCopyForRenderer = useCallback(
     async (rendererId: string) => {
@@ -1127,10 +1135,7 @@ export function AppShell() {
         showToast("No diagram to copy. Add Mermaid diagram code first.");
         return;
       }
-      // Renderers with partial init-directive support: force init-directive.
-      // Full-support renderers: respect the user's chosen output format.
-      const format: "init-directive" | "frontmatter" =
-        renderer.initDirectiveSupport === "partial" ? "init-directive" : outputFormat;
+      const format = getCopyFormat(renderer, outputFormat);
       const code = generateThemedCode(inputCode, {
         palette: selectedPalette,
         diagramFamily: detectDiagram(inputCode).family,
@@ -1146,7 +1151,12 @@ export function AppShell() {
         strokeWidth,
       });
       await writeToClipboard(code);
-      showToast(`Copied for ${renderer.shortName}`);
+      const longLine = findLongLine(renderer, code);
+      showToast(
+        longLine
+          ? `Copied, but ${describeLongLine(renderer, longLine)}`
+          : `Copied for ${renderer.shortName}`
+      );
     },
     [
       inputCode,

@@ -2090,8 +2090,6 @@ function isLegendOnSlices({ pie }) {
 	const hole = Number(pie.donutHole ?? 0);
 	return !(hole > 0 && hole <= WIDEST_HOLE);
 }
-/** The first version that reads `legendPosition`. Older ones write the legend beside the pie. */
-var FIRST_CENTERED_LEGEND = "11.16.0";
 /** Inks for a pie, and its slices where one ink has to serve both them and the page. */
 function pieInks(p, config, target, version) {
 	const beside = {
@@ -2105,7 +2103,7 @@ function pieInks(p, config, target, version) {
 		legend: p.body,
 		slices: p.tints(12)
 	};
-	return target === "mermaid-13" || !!version && version.localeCompare(FIRST_CENTERED_LEGEND, "en", { numeric: true }) >= 0 ? {
+	return target === "mermaid-13" || !!version && version.localeCompare("11.16.0", "en", { numeric: true }) >= 0 ? {
 		...beside,
 		legend: p.chartInk
 	} : beside;
@@ -3609,25 +3607,27 @@ var RENDERER_PROFILES = [
 		shortName: "Notion",
 		url: "https://notion.so",
 		sourceUrl: "https://www.notion.so/help/embed-and-connect-other-apps",
-		notes: "Notion embeds Mermaid diagrams in pages. The %%{init}%% directive is parsed but only a subset of themeVariables are applied — colors may differ from other renderers. Mermaid version is pinned to an older stable release — neo and handDrawn looks are unavailable. Some diagram families (beta/experimental) may not render.",
+		notes: "Notion embeds Mermaid diagrams in pages. On 2026-12-31 the Mermaid code that Notion serves was version 12.1.0. Notion puts its own light or dark theme in front of a diagram's code. A theme in an init directive comes after that and keeps its colors. A theme in YAML front matter loses some of them. Neo and Hand-Drawn are not blocked there. No themed diagram has been drawn in Notion for this project yet.",
 		looksSupported: {
 			classic: "full",
-			neo: "none",
-			handDrawn: "none"
+			neo: "unknown",
+			handDrawn: "unknown"
 		},
-		initDirectiveSupport: "partial",
+		initDirectiveSupport: "full",
 		themeVariableSupport: "partial",
 		classDefSupport: "full",
 		cssInjectionSupport: "none",
 		customFontSupport: "none",
-		mermaidVersionApprox: "10.x (pinned, rarely updated)",
+		mermaidVersionApprox: "12.1.0 (seen 2026-12-31)",
+		mermaidVersion: "12.1.0",
+		overridesFrontmatterTheme: true,
+		prefersInitDirective: true,
 		caveats: [
-			"%%{init}%% directive parsed but only a subset of themeVariables are applied",
-			"Pinned to an older Mermaid version — neo and handDrawn unavailable",
+			"Use the init directive. Notion's own theme replaces some colors of a theme in YAML front matter",
+			"How much of a theme shows has not been checked in Notion itself",
+			"Types that need Mermaid 13 do not draw",
 			"CSS injection not supported",
-			"Custom fonts not supported",
-			"Beta and experimental diagram families may fail to render",
-			"No dark-mode theming passthrough"
+			"Custom fonts not supported"
 		]
 	},
 	{
@@ -3672,7 +3672,7 @@ var RENDERER_PROFILES = [
 		classDefSupport: "partial",
 		cssInjectionSupport: "none",
 		customFontSupport: "none",
-		mermaidVersionApprox: "varies by plugin (often 10.x)",
+		mermaidVersionApprox: "varies by app (11.10 to 12.x in three checked)",
 		caveats: [
 			"Third-party plugin required — not native Confluence functionality",
 			"Plugin version determines Mermaid version and feature support",
@@ -3715,28 +3715,52 @@ var RENDERER_PROFILES = [
 		shortName: "M365/Loop",
 		url: "https://loop.microsoft.com",
 		sourceUrl: "https://support.microsoft.com/en-us/office/use-mermaid-diagrams-in-microsoft-loop-76f4d4ea-3bfc-40c4-a49c-e6dfb5aee006",
-		notes: "Microsoft Loop and M365 Copilot embed Mermaid diagrams in pages. Prefer the %%{init}%% directive over YAML frontmatter — Loop may not process frontmatter reliably in all versions. Avoid beta and experimental diagram families. Use look: classic — Neo and Hand-Drawn are not reliably available. Custom fonts are ignored; the platform applies Segoe UI / Calibri / Arial. Mermaid version is pinned internally and may lag behind the current release.",
+		notes: "Microsoft Loop and M365 Copilot embed Mermaid diagrams in pages. On 2026-12-31 the Mermaid code that Loop serves was version 11.16.1. Loop refuses a diagram with a line of more than 200 characters, so the theme is written on several lines. Copilot was not checked. Prefer the init directive, which every version reads. Custom fonts are ignored; the platform applies Segoe UI / Calibri / Arial. No themed diagram has been drawn in Loop for this project yet.",
 		looksSupported: {
 			classic: "full",
-			neo: "none",
-			handDrawn: "none"
+			neo: "unknown",
+			handDrawn: "unknown"
 		},
-		initDirectiveSupport: "partial",
+		initDirectiveSupport: "full",
 		themeVariableSupport: "partial",
 		classDefSupport: "partial",
 		cssInjectionSupport: "none",
 		customFontSupport: "none",
-		mermaidVersionApprox: "varies (pinned internally, may lag current release)",
+		mermaidVersionApprox: "11.16.1 in Loop (seen 2026-12-31)",
+		mermaidVersion: "11.16.1",
+		maxLineLength: 200,
+		prefersInitDirective: true,
+		checkedApp: "Loop",
 		caveats: [
-			"Prefer %%{init}%% directive format — YAML frontmatter may not be processed reliably",
-			"Use look: classic — neo and handDrawn are not reliably available",
-			"Custom fonts ignored — platform applies Segoe UI / Calibri / Arial stack",
-			"CSS injection not supported",
-			"Avoid beta and experimental diagram families",
-			"Mermaid version may lag behind current release"
+			"Loop refuses a diagram with a line of more than 200 characters. Keep long labels under that",
+			"Types that need Mermaid 12 or 13 do not draw",
+			"How much of a theme shows has not been checked in Loop itself",
+			"Custom fonts ignored. The platform applies Segoe UI / Calibri / Arial",
+			"CSS injection not supported"
 		]
 	}
 ];
+/** The first line that makes a host refuse the whole diagram. */
+function findLongLine(profile, code) {
+	const limit = profile?.maxLineLength;
+	if (!limit) return void 0;
+	const lines = code.split("\n");
+	const index = lines.findIndex((line) => line.length > limit);
+	if (index < 0) return void 0;
+	const start = lines[index].trim().slice(0, 40) + "…";
+	return {
+		line: index + 1,
+		length: lines[index].length,
+		start
+	};
+}
+function describeLongLine(profile, { line, length, start }, where = "Line ".concat(line, " of the styled code")) {
+	return "".concat(profile.checkedApp ?? profile.shortName, " refuses a diagram with any line over ", profile.maxLineLength, " characters. ", where, " has ", length, ": \"", start, "\"");
+}
+/** The format for a copy that is meant for one host. */
+function getCopyFormat(profile, chosen) {
+	return profile.initDirectiveSupport === "partial" || profile.prefersInitDirective ? "init-directive" : chosen;
+}
 function getRendererById(id) {
 	return RENDERER_PROFILES.find((r) => r.id === id);
 }
@@ -3906,7 +3930,7 @@ function advancedSettings(advanced) {
 function resolveThemeVariables(options, configTarget, authorConfig) {
 	const { palette, diagramFamily: family, look, fontSize, typography, forPreview } = options;
 	const { diagram, rendererTarget } = options;
-	const version = rendererTarget && getRendererById(rendererTarget)?.mermaidVersion;
+	const version = forPreview ? MERMAID_VERSION_VERIFIED : rendererTarget && getRendererById(rendererTarget)?.mermaidVersion;
 	const baseVars = buildThemeVars(palette);
 	const overlay = {
 		...familyThemeOverlay(palette, family, configTarget, diagram, authorConfig, version),
@@ -4014,15 +4038,33 @@ function exportSettings(options, target, authorConfig = {}) {
 	const size = typography && family === "sequenceDiagram" && parseInt(String(fontSize), 10);
 	return size ? mergeSettings(settings, { sequence: { fontSize: size } }) : settings;
 }
-/** The settings as an init directive, with room between entries down to the theme variables. */
-function toInitDirective(settings) {
-	const object = (map, isRoot) => {
-		return "{".concat(Object.entries(map).map(([key, value]) => {
-			const json = isRoot && isSettingMap(value) ? object(value, false) : settingToJson(value);
-			return "".concat(settingToJson(key), ": ", json);
-		}).join(", "), "}");
+/**
+* The settings as an init directive, with room between entries down to the theme variables. It is
+* one line, or lines of at most `maxLineLength` characters for a host that has a limit. A single
+* longer entry keeps a line of its own.
+*/
+function toInitDirective(settings, maxLineLength = 1e400) {
+	const entriesOf = (map, isRoot) => {
+		const entries = Object.entries(map).flatMap(([key, value]) => {
+			const name = "".concat(settingToJson(key), ": ");
+			const json = settingToJson(value);
+			if (!(isRoot || name.length + json.length > maxLineLength / 2) || !isSettingMap(value)) return [name + json];
+			const [first, ...rest] = entriesOf(value, false);
+			return [name + first, ...rest];
+		});
+		if (entries.length === 0) return ["{}"];
+		entries[0] = "{".concat(entries[0]);
+		entries[entries.length - 1] += "}";
+		return entries;
 	};
-	return "%%{init: ".concat(object(settings, true), "}%%");
+	const [first, ...rest] = entriesOf(settings, true);
+	const lines = ["%%{init: ".concat(first)];
+	for (const entry of rest) {
+		const line = "".concat(lines[lines.length - 1], ", ", entry);
+		if (line.length + 3 <= maxLineLength) lines[lines.length - 1] = line;
+		else lines.push(entry);
+	}
+	return "".concat(lines.join(",\n"), "}%%");
 }
 /** The settings as YAML front matter, below the author's own lines. */
 function toFrontmatter(settings, lines = []) {
@@ -4072,7 +4114,7 @@ function generateThemeHeader(source, options) {
 		...options,
 		diagram: source.body
 	}, resolveMermaidConfigTarget(options), withSankeyColors(source, options.palette, options.diagramFamily));
-	return options.outputFormat === "frontmatter" ? toFrontmatter(settings, source.settings.frontmatter) : toInitDirective(settings);
+	return options.outputFormat === "frontmatter" ? toFrontmatter(settings, source.settings.frontmatter) : toInitDirective(settings, getRendererById(options.rendererTarget ?? "")?.maxLineLength);
 }
 function generateThemedCode(originalCode, options) {
 	const { palette, diagramFamily, includeMetaComments, includeBadge, customThemeName } = options;
@@ -4673,19 +4715,20 @@ function generatePromptScaffoldWithFormat(palette, options, format) {
 	}, target);
 	const renderer = options.rendererTarget ? getRendererById(options.rendererTarget) : void 0;
 	const themeCaveat = renderer?.themeVariableSupport === "partial" ? "\n\n> **Partial theme support on ".concat(renderer.shortName, ":** some color tokens may be ignored. Check the diagram there before you publish it.") : "";
+	const frontmatterCaveat = renderer?.overridesFrontmatterTheme ? "\n\n> **Not advised on ".concat(renderer.shortName, ":** it replaces some colors of a theme in front matter with its own. Use the `%%{init}%%` directive there.") : themeCaveat;
 	const directiveCaveat = renderer?.initDirectiveSupport === "none" ? "\n\n> **Not supported on ".concat(renderer.shortName, ":** this destination does not read the `%%{init}%%` directive. Use YAML front matter there.") : renderer?.initDirectiveSupport === "partial" ? "\n\n> **Partial support on ".concat(renderer.shortName, ":** the `%%{init}%%` directive is read, but some color tokens may be ignored. Check the diagram there before you publish it.") : themeCaveat;
 	const blocks = {
 		formatA: {
 			name: "Format A (`%%{init}%%` directive)",
 			use: isNative ? "Use the `%%{init}%%` directive (Format A) if your Mermaid 13 renderer expects a directive." : "Use the `%%{init}%%` directive (Format A) for destinations such as Microsoft Loop and Notion. Support varies by host.",
-			code: toInitDirective(settings),
+			code: toInitDirective(settings, renderer?.maxLineLength),
 			caveat: directiveCaveat
 		},
 		formatB: {
 			name: "Format B (YAML frontmatter)",
 			use: isNative ? "Use YAML frontmatter (Format B), the preferred format for Mermaid 13." : "Use YAML frontmatter (Format B) on Mermaid v10.5+ hosts that accept it.",
 			code: toFrontmatter(settings),
-			caveat: themeCaveat
+			caveat: frontmatterCaveat
 		}
 	};
 	const directiveBlock = ({ use, code, caveat }) => "".concat(use, "\n\n```\n", code, "\n```", caveat);
@@ -5498,4 +5541,4 @@ function parseThemeImport(json) {
 		};
 	}
 }
-export { BUILTIN_PALETTES, DIAGRAM_CAPABILITIES, GOVERNANCE_PROFILE_TYPE, KNOWN_COLOR_KEYS, MERMAID_VERSION_VERIFIED, RENDERER_PROFILES, REQUIRED_COLOR_KEYS, completeThemeToPalette, contrastRatio, createGovernanceProfile, detectDiagram, extractTheme, frontmatterEnd, generatePromptScaffoldWithFormat, generateThemedCode, getRendererDefaultOutputFormat, paletteToCompleteTheme, parseGovernanceProfile, parseThemeImport, profileToPortableJson, readDiagramSource, rendererToScaffoldSection, resolveMermaidConfigTarget };
+export { BUILTIN_PALETTES, DIAGRAM_CAPABILITIES, GOVERNANCE_PROFILE_TYPE, KNOWN_COLOR_KEYS, MERMAID_VERSION_VERIFIED, RENDERER_PROFILES, REQUIRED_COLOR_KEYS, completeThemeToPalette, contrastRatio, createGovernanceProfile, describeLongLine, detectDiagram, extractTheme, findLongLine, frontmatterEnd, generatePromptScaffoldWithFormat, generateThemedCode, getCopyFormat, getRendererDefaultOutputFormat, paletteToCompleteTheme, parseGovernanceProfile, parseThemeImport, profileToPortableJson, readDiagramSource, rendererToScaffoldSection, resolveMermaidConfigTarget };

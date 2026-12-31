@@ -15,7 +15,12 @@ import { DiagramInventory } from "@/components/DiagramInventory";
 import { ClassBrowser } from "@/components/ClassBrowser";
 import { ColorCoverageTable } from "@/components/ColorCoverageTable";
 import { MEASURED_MERMAID_VERSION } from "@/lib/color-coverage";
-import { RENDERER_PROFILES, supportLabel, supportColor } from "@/data/renderer-parity";
+import {
+  getCopyFormat,
+  RENDERER_PROFILES,
+  supportLabel,
+  supportColor,
+} from "@/data/renderer-parity";
 import { PUBLIC_MERMAID_SKILLS, SKILL_ROLE_META } from "@/data/skills-catalog";
 import type { MyThemeSlot } from "@/lib/my-theme-slots";
 
@@ -656,13 +661,11 @@ export function ReferenceTab({
               {RENDERER_PROFILES.map((renderer) => {
                 const isSelected = renderer.id === rendererTarget;
                 const isCopied = copiedForRenderer === renderer.id;
-                // Partial-support renderers: always use init-directive (safer).
-                // Full-support renderers: respect the user's current setting.
-                const recFormat: "init-directive" | "frontmatter" =
-                  renderer.initDirectiveSupport === "partial" ? "init-directive" : outputFormat;
+                const recFormat = getCopyFormat(renderer, outputFormat);
                 const recFormatLabel =
                   recFormat === "frontmatter" ? "YAML frontmatter" : "%%{init}%%";
-                const isPartial = renderer.initDirectiveSupport === "partial";
+                const isPartial =
+                  renderer.initDirectiveSupport === "partial" || renderer.prefersInitDirective;
 
                 return (
                   <div
@@ -708,7 +711,9 @@ export function ReferenceTab({
                       </div>
                       {isPartial && (
                         <p className="text-[10px] text-accent-foreground leading-snug">
-                          %%{"{init}"}%% preferred — partial theme variable support
+                          {renderer.initDirectiveSupport === "partial"
+                            ? "%%{init}%% preferred — partial theme variable support"
+                            : "Always copied with %%{init}%%, which this host reads best"}
                         </p>
                       )}
                     </div>

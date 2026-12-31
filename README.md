@@ -113,11 +113,11 @@ Use this matrix as destination guidance. A local preview cannot verify which Mer
 | mermaid.live | Full | Full | Full | Full | Full | YAML frontmatter |
 | GitHub | Full | Full | Full | Full | None | YAML frontmatter |
 | GitLab | Full | Unknown | Unknown | Full | None | `%%{init}%%` |
-| Notion | Full | None | None | Partial | None | `%%{init}%%` |
+| Notion | Full | Unknown | Unknown | Partial | None | `%%{init}%%` |
 | Obsidian | Full | Unknown | Unknown | Partial | Partial | YAML frontmatter |
 | Confluence + Plugin | Partial | None | None | Partial | None | `%%{init}%%` |
 | CLI (mmdc) | Full | Full | Full | Full | Full | `%%{init}%%` |
-| Microsoft Loop/M365 | Full | None | None | Partial | None | `%%{init}%%` |
+| Microsoft Loop/M365 | Full | Unknown | Unknown | Partial | None | `%%{init}%%` |
 
 Full parity matrix with caveats is available in the **Reference** tab of the live tool.
 
