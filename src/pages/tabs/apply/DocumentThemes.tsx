@@ -145,7 +145,6 @@ export function DocumentThemes({
   const [attentionOnly, setAttentionOnly] = useState(false);
   const options = useMemo<ExportOptions>(() => {
     const host = getRendererById(destination);
-    const format = initialOptions.outputFormat ?? "init-directive";
     return {
       ...initialOptions,
       rendererTarget: destination === "mermaid-13" ? "" : destination,
