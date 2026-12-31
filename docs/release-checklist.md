@@ -6,7 +6,7 @@ Use this checklist before tagging and deploying any release.
 
 ## Pre-release: brand firewall
 
-- [ ] Search codebase for `BFS`, `Builders FirstSource`, `BuildersFirstSource`, `BFS Light`, `Builders Blue`, `FirstSource`, `employer`, `daytime employer` — none found
+- [ ] Search the codebase for employer names and employer color names. Expect none outside the disclaimer.
 - [ ] Search for `Walmart`, `Starbucks`, `Apple Theme`, `Microsoft Theme`, `Target Theme`, `Home Depot Theme` — none found
 - [ ] Canonical disclaimer present in README and major docs
 - [ ] No real-company brand presets in palette list

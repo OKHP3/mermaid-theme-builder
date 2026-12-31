@@ -459,7 +459,7 @@ Forge motif declared values:
 - Fredoka or Baloo 2 headings (those are Glee-fully and AskJamie)
 - Any font outside Alfa Slab One / DM Sans / JetBrains Mono
 - Olive hue family in dark mode
-- Builders FirstSource (BFS) references, color systems, or examples of any kind
+- Employer or client references, color systems, or examples of any kind
 
 The forge design tokens for this app live in `src/styles/forge-tokens.css`.
 This file is synced weekly from the upstream canonical at
@@ -577,8 +577,7 @@ Mermaid.ai, or any third-party brand.
 
 This repository must never contain references to:
 
-- BFS, Builders FirstSource, BuildersFirstSource, BFS Light, Builders Blue,
-  FirstSource, or any employer or workplace
+- Any employer or workplace, or its brand colors
 - Walmart, Starbucks, Apple Theme, Microsoft Theme, Target Theme, Home Depot
   Theme, or any large third-party company brand theme
 - Any brand other than the approved OKHP3 ecosystem properties below

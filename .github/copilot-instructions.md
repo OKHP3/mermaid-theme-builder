@@ -10,7 +10,6 @@ Read these instructions before generating any code, comments, or documentation.
 This is a **personal project repository**. It is not affiliated with any employer,
 corporation, or third-party brand. Copilot must never generate content that references:
 
-- Builders FirstSource, BFS, BuildersFirstSource, BFS Light, Builders Blue, FirstSource
 - Any employer, daytime workplace, or work-related product of the developer
 - Walmart, Target, Home Depot, Starbucks, Apple, Microsoft, Google, or any corporate brand theme
 - Any large company's proprietary brand colors, named as such
