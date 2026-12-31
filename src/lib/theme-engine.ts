@@ -17,6 +17,7 @@ import {
 import { readableInk } from "./contrast";
 import { withoutEarlierExport } from "./earlier-export";
 import { sanitizeFontFamily, type TypographySettings } from "./typography";
+import { getRendererById } from "../data/renderer-parity";
 import { DIAGRAM_CAPABILITIES, MERMAID_VERSION_VERIFIED } from "../data/mermaid-capabilities";
 import {
   BUILDER_BADGE_STYLE,
@@ -214,13 +215,16 @@ function advancedSettings(advanced?: AdvancedMermaidConfig): SettingMap {
 }
 
 function resolveThemeVariables(
-  { palette, diagramFamily: family, look, fontSize, typography, forPreview, diagram }: ThemeOptions,
+  options: ThemeOptions,
   configTarget: MermaidConfigTarget,
   authorConfig: SettingMap
 ): Record<string, ThemeVariableValue> {
+  const { palette, diagramFamily: family, look, fontSize, typography, forPreview } = options;
+  const { diagram, rendererTarget } = options;
+  const version = rendererTarget && getRendererById(rendererTarget)?.mermaidVersion;
   const baseVars = buildThemeVars(palette);
   const overlay = {
-    ...familyThemeOverlay(palette, family, configTarget, diagram, authorConfig),
+    ...familyThemeOverlay(palette, family, configTarget, diagram, authorConfig, version),
     ...(look === "neo" && neoColors(palette, family, forPreview || configTarget === "mermaid-13")),
   };
   // Base palette tokens win over family-derived defaults so user edits propagate.
@@ -288,6 +292,7 @@ type ThemeOptions = Pick<
   | "typography"
   | "advancedMermaidConfig"
   | "forPreview"
+  | "rendererTarget"
 > & {
   /** The code to theme. Some colors depend on what it draws. */
   diagram?: string;
