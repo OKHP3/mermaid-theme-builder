@@ -44,7 +44,7 @@ without_fences() {
   awk '
     {
       line = $0
-      sub(/^[ \t]+/, "", line)
+      sub(/^([ \t]|[-*+] |[0-9]+[.)] )+/, "", line)
       mark = ""
       if (match(line, /^(```+|~~~+)/)) mark = substr(line, 1, RLENGTH)
       # ```code``` on one line is inline code, not a fence.

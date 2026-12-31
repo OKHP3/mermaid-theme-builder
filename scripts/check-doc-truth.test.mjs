@@ -54,10 +54,12 @@ test("finds pnpm scripts in inline code and fenced blocks, not built-in commands
     "```bash",
     "PORT=1 BASE_PATH=/ pnpm run build",
     "pnpm exec vitest run",
+    "# pnpm is required",
+    "pnpm install && pnpm serve &",
     "```",
     "A sentence about pnpm versions is not a command.",
   ].join("\n");
-  assert.deepEqual(findPnpmScripts(text), ["typecheck", "build"]);
+  assert.deepEqual(findPnpmScripts(text), ["typecheck", "build", "serve"]);
 });
 
 test("a script named like a built-in command counts when it is written with run", () => {

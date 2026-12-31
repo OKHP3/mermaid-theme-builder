@@ -12,7 +12,7 @@ const FENCED_BLOCK = /^[ \t]*(`{3,}|~{3,})[^\n]*\n([\s\S]*?)^[ \t]*\1[ \t\r]*$/g
 /** pnpm commands and installed tools that are not scripts in package.json. */
 const NOT_SCRIPTS = new Set(
   (
-    "add approve-builds audit bin ci config create dedupe deploy dlx env exec fetch help i import " +
+    "add approve-builds audit bin ci config create dedupe deploy dist-tag dlx env exec fetch help i import " +
     "init install licenses link list ls outdated pack patch prune publish rebuild remove rm root " +
     "self-update setup store unlink up update version why " +
     "eslint playwright prettier tsc vite vitest"
@@ -28,7 +28,7 @@ function inlineCode(markdown) {
 /** Inline code plus the content of fenced blocks. */
 function allCode(markdown) {
   const fenced = [...markdown.matchAll(FENCED_BLOCK)].map((match) => match[2]);
-  return [...inlineCode(markdown), ...fenced].join("\n");
+  return [...inlineCode(markdown), ...fenced].join("\n").replace(/(^|\s)#\s.*$/gm, "$1");
 }
 
 /**
@@ -51,7 +51,9 @@ export function findRepoPaths(markdown) {
 /** Script names used as `pnpm name` or `pnpm run name`, in inline code or fenced blocks. */
 export function findPnpmScripts(markdown) {
   const names = [
-    ...allCode(markdown).matchAll(/\bpnpm (?:-s |--silent )?(run )?([a-z][\w:-]*)(?!\S*[*<])/g),
+    ...allCode(markdown).matchAll(
+      /(?<=^\s*(?:\$ )?(?:[A-Z_]+=\S+ )*|[&|;(]\s*)pnpm (?:-s |--silent )?(run )?([a-z][\w:-]*)(?!\S*[*<])/gm
+    ),
   ]
     .filter((match) => match[2] !== "run" && (match[1] || !NOT_SCRIPTS.has(match[2])))
     .map((match) => match[2]);

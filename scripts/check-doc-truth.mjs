@@ -25,7 +25,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -35,6 +35,7 @@ import {
   findStackVersions,
   findTreeWorkflows,
   readStackPins,
+  updateStackVersions,
 } from "./lib/doc-references.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -267,18 +268,30 @@ if (pkgTsVersion === null) {
 // ---------------------------------------------------------------------------
 
 const pins = readStackPins(pkg, read("pnpm-workspace.yaml"));
-for (const file of ["README.md", "replit.md"]) {
+const stackFiles = {
+  "README.md": [...pins.keys()],
+  "replit.md": ["React", "Vite", "Tailwind CSS", "TypeScript", "Mermaid.js"],
+};
+for (const [file, labels] of Object.entries(stackFiles)) {
+  if (process.argv.includes("--fix")) {
+    writeFileSync(resolve(root, file), updateStackVersions(read(file), pins));
+  }
   const claims = findStackVersions(read(file));
+  const absent = labels.filter((label) => !claims.some(([name]) => name === label));
   const wrong = claims.filter(([label, version]) => pins.get(label) !== version);
-  if (claims.length === 0) {
-    fail(`${file} stack versions`, 'versions written as "React X.Y.Z"', "(none found)");
+  if (absent.length > 0) {
+    fail(
+      `${file} stack versions`,
+      'each version written as "React X.Y.Z"',
+      `no ${absent.join(", ")}`
+    );
   }
   for (const [label, version] of wrong) {
     fail(`${file} ${label} version`, pins.get(label) ?? "(no pin found)", version, [
-      `Write "${label} ${pins.get(label)}" in ${file}`,
+      "Run: node scripts/check-doc-truth.mjs --fix",
     ]);
   }
-  if (claims.length > 0 && wrong.length === 0) {
+  if (absent.length === 0 && wrong.length === 0) {
     pass(`${file} stack versions`, `${claims.length} match the pins`);
   }
 }

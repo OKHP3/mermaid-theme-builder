@@ -107,7 +107,6 @@ Attribution metadata for the palette. The `label`, `url`, `themeName`, `toolName
 When a user modifies a palette's colors via the Color Editor, the UI treats it as a customized palette. Custom palettes:
 
 - Retain their base palette's `id`, `version`, and `attribution` metadata
-- Show the word "customized" in **Saved palettes**, under **Export Theme** in Compose, once saved
 - Can be given a custom name in the theme name field in Compose
 - If no custom name is set, exports use `Custom — based on [Base Palette Name]`
 - The "Reset" button in the Color Editor reverts all color overrides and clears the custom name

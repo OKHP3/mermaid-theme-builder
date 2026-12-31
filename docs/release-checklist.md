@@ -150,7 +150,9 @@ Retake the README screenshot for the release version and update the stable
 
 ```bash
 export PORT=4173 BASE_PATH=/mermaid-theme-builder/
-pnpm build && pnpm serve &
+pnpm build
+pnpm serve &
+# Wait until http://localhost:4173/mermaid-theme-builder/ opens, then:
 pnpm run capture-screenshot
 # then: git add docs/screenshot-vX.Y.Z.jpg docs/screenshot-latest.jpg
 #       git commit -m "chore: refresh README screenshot for vX.Y.Z"
