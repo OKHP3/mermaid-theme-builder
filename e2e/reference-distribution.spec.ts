@@ -356,6 +356,9 @@ test("every way out of the app warns about a line that Loop refuses", async ({ p
   expect(file.suggestedFilename()).toMatch(/\.mermaid$/);
   await expect(page.getByText(/^Downloaded, but Loop refuses/)).toBeVisible();
 
+  await page.getByRole("button", { name: "Markdown", exact: true }).first().click();
+  await expect(page.getByText(/^Copied, but Loop refuses/)).toBeVisible();
+
   await page.getByRole("button", { name: "Theme a document" }).click();
   const dialog = page.getByRole("dialog");
   await dialog
@@ -365,4 +368,43 @@ test("every way out of the app warns about a line that Loop refuses", async ({ p
   await dialog.getByRole("button", { name: "Check diagrams" }).click();
   await expect(dialog.getByText(/Line 2 of this diagram has \d+/)).toBeVisible();
   await expect(dialog.getByText(/2 diagrams · 1 selected/)).toBeVisible({ timeout: 20_000 });
+  await dialog
+    .getByRole("button", { name: /^Close/ })
+    .first()
+    .click();
+  await openDistribution(page);
+  await page.getByRole("button", { name: /^Copy .* code for M365\/Loop$/ }).click();
+  await expect(page.getByText(/^Copied, but Loop refuses/)).toBeVisible();
+});
+
+test("document review for Notion never puts the theme in front matter", async ({ page }) => {
+  await gotoTab(page, "apply");
+  await chooseYamlFormat(page);
+  await page.getByRole("button", { name: "Theme a document" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("YAML", { exact: true })).toBeVisible();
+  await dialog.getByLabel("Document destination").selectOption("notion");
+  await expect(dialog.getByText("Init directive", { exact: true })).toBeVisible();
+});
+
+test("Compose copies an example whose own long directive now fits Loop", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await gotoTab(page, "apply");
+  await page.getByLabel("Select target renderer").selectOption("m365-loop");
+  await page.getByRole("tab", { name: "Compose", exact: true }).first().click();
+  await page
+    .locator("select:has(option[value=flowchart-theme-engine-contextual])")
+    .first()
+    .selectOption("flowchart-theme-engine-contextual");
+  await page.getByRole("button", { name: "Export Theme", exact: true }).click();
+  await page.getByRole("button", { name: "Export as Markdown", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Copied!", exact: true })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  const diagram = /```mermaid\r?\n([\s\S]*?)```/.exec(copied)![1];
+  expect(diagram).toContain("%%{init:");
+  expect(Math.max(...diagram.split(/\r?\n/).map((line) => line.length))).toBeLessThanOrEqual(200);
+  await expect(page.getByText(/Loop refuses/)).toHaveCount(0);
 });

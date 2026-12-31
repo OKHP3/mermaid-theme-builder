@@ -3757,6 +3757,10 @@ function findLongLine(profile, code) {
 function describeLongLine(profile, { line, length, start }, where = "Line ".concat(line, " of the styled code")) {
 	return "".concat(profile.checkedApp ?? profile.shortName, " refuses a diagram with any line over ", profile.maxLineLength, " characters. ", where, " has ", length, ": \"", start, "\"");
 }
+/** The format for a copy that is meant for one host. */
+function getCopyFormat(profile, chosen) {
+	return profile.initDirectiveSupport === "partial" || profile.prefersInitDirective ? "init-directive" : chosen;
+}
 function getRendererById(id) {
 	return RENDERER_PROFILES.find((r) => r.id === id);
 }
@@ -5537,4 +5541,4 @@ function parseThemeImport(json) {
 		};
 	}
 }
-export { BUILTIN_PALETTES, DIAGRAM_CAPABILITIES, GOVERNANCE_PROFILE_TYPE, KNOWN_COLOR_KEYS, MERMAID_VERSION_VERIFIED, RENDERER_PROFILES, REQUIRED_COLOR_KEYS, completeThemeToPalette, contrastRatio, createGovernanceProfile, describeLongLine, detectDiagram, extractTheme, findLongLine, frontmatterEnd, generatePromptScaffoldWithFormat, generateThemedCode, getRendererDefaultOutputFormat, paletteToCompleteTheme, parseGovernanceProfile, parseThemeImport, profileToPortableJson, readDiagramSource, rendererToScaffoldSection, resolveMermaidConfigTarget };
+export { BUILTIN_PALETTES, DIAGRAM_CAPABILITIES, GOVERNANCE_PROFILE_TYPE, KNOWN_COLOR_KEYS, MERMAID_VERSION_VERIFIED, RENDERER_PROFILES, REQUIRED_COLOR_KEYS, completeThemeToPalette, contrastRatio, createGovernanceProfile, describeLongLine, detectDiagram, extractTheme, findLongLine, frontmatterEnd, generatePromptScaffoldWithFormat, generateThemedCode, getCopyFormat, getRendererDefaultOutputFormat, paletteToCompleteTheme, parseGovernanceProfile, parseThemeImport, profileToPortableJson, readDiagramSource, rendererToScaffoldSection, resolveMermaidConfigTarget };

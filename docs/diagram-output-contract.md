@@ -109,7 +109,7 @@ Include the following instruction in a system prompt or thread opener:
 ```
 Follow the Mermaid Theme Builder Diagram Output Contract. Key rules:
 - Exactly one mermaid fenced block per response.
-- Include the provided %%{init}%% block verbatim on the first line.
+- Include the provided %%{init}%% block verbatim at the top, with its line breaks.
 - Node IDs: alphanumeric and underscores only.
 - No HTML in labels. No semicolons. Double-quoted string labels.
 - No invented classDef classes. Use only classes from the active governance profile.

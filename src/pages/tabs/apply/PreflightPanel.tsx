@@ -120,7 +120,7 @@ export function buildPreflightReport(opts: {
       items.push({
         status: "unsupported",
         feature: `${capability?.displayName ?? family} on ${rendererProfile.shortName}`,
-        detail: `This type needs Mermaid ${capability?.minMermaidVersion}. ${rendererProfile.shortName} runs ${rendererProfile.mermaidVersion}, so it will not draw there.`,
+        detail: `This type needs Mermaid ${capability?.minMermaidVersion}. ${rendererProfile.checkedApp ?? rendererProfile.shortName} runs ${rendererProfile.mermaidVersion}, so it will not draw there.`,
       });
       hasIssues = true;
     }

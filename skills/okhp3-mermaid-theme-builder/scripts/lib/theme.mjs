@@ -6,6 +6,7 @@ import {
   createGovernanceProfile,
   frontmatterEnd,
   generateThemedCode,
+  getCopyFormat,
   getRendererDefaultOutputFormat,
   paletteToCompleteTheme,
   readDiagramSource,
@@ -65,7 +66,7 @@ export function exportOptions(theme, family, { renderer, source = "" } = {}) {
   // Keep the format the diagram already uses.
   if (hasSettings(source.slice(0, frontmatterEnd(source)))) outputFormat = "frontmatter";
   else if (hasSettings(source)) outputFormat = "init-directive";
-  if (profile?.initDirectiveSupport === "partial") outputFormat = "init-directive";
+  if (profile) outputFormat = getCopyFormat(profile, outputFormat);
   return {
     palette: completeThemeToPalette(theme),
     customThemeName: theme.name,

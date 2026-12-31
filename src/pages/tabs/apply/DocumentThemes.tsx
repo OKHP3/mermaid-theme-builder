@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MermaidPreview } from "@/components/MermaidPreview";
 import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
-import { getRendererById, RENDERER_PROFILES } from "@/data/renderer-parity";
+import { getCopyFormat, getRendererById, RENDERER_PROFILES } from "@/data/renderer-parity";
 import {
   buildDocumentReport,
   buildStyleBrief,
@@ -98,7 +98,7 @@ function destinationNote(row: DocumentRow, target: string) {
     const why =
       reason === "host-family-unavailable"
         ? `The tested ${target} renderer did not draw this family.`
-        : `This syntax needs Mermaid ${minimumVersion} or later. ${target} uses ${hostVersion}.`;
+        : `This syntax needs Mermaid ${minimumVersion} or later. ${getRendererById(row.destination.targetId ?? "")?.checkedApp ?? target} uses ${hostVersion}.`;
     return why + " Kept unchanged. Use an image or a newer renderer for this diagram.";
   }
   if (status === "unverified") {
@@ -143,14 +143,16 @@ export function DocumentThemes({
       (initialOptions.configTarget === "mermaid-13" ? "mermaid-13" : "")
   );
   const [attentionOnly, setAttentionOnly] = useState(false);
-  const options = useMemo<ExportOptions>(
-    () => ({
+  const options = useMemo<ExportOptions>(() => {
+    const host = getRendererById(destination);
+    const format = initialOptions.outputFormat ?? "init-directive";
+    return {
       ...initialOptions,
       rendererTarget: destination === "mermaid-13" ? "" : destination,
       configTarget: destination === "mermaid-13" ? "mermaid-13" : undefined,
-    }),
-    [initialOptions, destination]
-  );
+      outputFormat: host ? getCopyFormat(host, format) : format,
+    };
+  }, [initialOptions, destination]);
   const busy = progress !== null;
   const diagrams = useMemo(() => scanMarkdownDiagrams(source), [source]);
   const plan = useMemo(() => planDocument(diagrams, options), [diagrams, options]);

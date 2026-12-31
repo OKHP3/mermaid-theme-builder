@@ -96,9 +96,9 @@ MANDATORY RENDERING RULES:
 8. Verify before output: every subgraph has an end keyword, no orphan nodes, no duplicate IDs.
 ```
 
-### Template C — Init Directive Fallback (If YAML Frontmatter Fails)
+### Template C: Exact Init Directive
 
-If YAML frontmatter fails to render in Loop, use this alternate version in either Template A or B. Replace the block instruction with:
+If Copilot changes or joins the lines of the theme block, use this stricter version in Template A or B. Replace the block instruction with:
 
 ```
 1. Start the diagram with this exact init directive, with its line breaks. Include it verbatim:

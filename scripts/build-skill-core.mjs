@@ -40,6 +40,7 @@ const EXPORTS = {
     "RENDERER_PROFILES",
     "describeLongLine",
     "findLongLine",
+    "getCopyFormat",
     "getRendererDefaultOutputFormat",
     "rendererToScaffoldSection",
   ],
