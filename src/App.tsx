@@ -2144,23 +2144,20 @@ export function AppShell() {
         })}
       </nav>
 
-      <footer
-        className="forge-footer flex-none hidden md:flex items-center justify-between px-4 py-1.5 print-hide"
-        style={{ minHeight: "34px" }}
-      >
+      <footer className="forge-footer flex-none hidden md:flex items-center justify-between px-4 py-1.5 print-hide">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 forge-footer-meta">
             <a
               href="https://overkillhill.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="forge-footer-brand forge-footer-link"
+              className="forge-footer-brand"
             >
               OverKill Hill P³
             </a>
           </div>
         </div>
-        <div className="flex items-center gap-2 forge-footer-meta" style={{ fontSize: "9px" }}>
+        <div className="flex items-center gap-2 forge-footer-meta">
           Not affiliated with Mermaid, Mermaid Chart, or Mermaid.ai
         </div>
         <div className="flex items-center gap-2">
@@ -2168,8 +2165,7 @@ export function AppShell() {
             href="https://replit.com/refer/overkillhillp3/"
             target="_blank"
             rel="noopener noreferrer"
-            className="forge-footer-link"
-            style={{ color: "#FF3C00" }}
+            className="forge-footer-replit"
           >
             Replit
           </a>
@@ -2178,8 +2174,7 @@ export function AppShell() {
             href="https://mermaidchart.cello.so/UhVlNtC2MlS"
             target="_blank"
             rel="noopener noreferrer"
-            className="forge-footer-link"
-            style={{ color: "#FF3670" }}
+            className="forge-footer-mermaid"
           >
             Mermaid.ai
           </a>

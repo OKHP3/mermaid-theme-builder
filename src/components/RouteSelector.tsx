@@ -120,7 +120,7 @@ export function RouteSelector({ onSelect }: RouteSelectorProps) {
 
   return (
     <div
-      className="flex flex-col items-center justify-center min-h-full px-4 py-10 md:py-16 bg-background"
+      className="flex flex-col items-center justify-center min-h-full px-4 py-10 md:py-16"
       role="region"
       aria-label="Choose where to start"
     >
@@ -153,7 +153,7 @@ export function RouteSelector({ onSelect }: RouteSelectorProps) {
             data-tab={opt.tab}
             type="button"
             onClick={() => onSelect(opt.tab)}
-            className="group flex flex-col items-start gap-3 rounded-lg border border-border bg-card/50 hover:bg-card hover:border-primary/40 p-4 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:border-primary/60"
+            className="group flex flex-col items-start gap-3 rounded-lg border border-border bg-card hover:border-primary/40 p-4 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:border-primary/60"
             aria-label={`${opt.title}. ${opt.description}`}
           >
             <div className="text-primary/70 group-hover:text-primary group-focus-visible:text-primary transition-colors">

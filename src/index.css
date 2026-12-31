@@ -105,7 +105,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background-color: hsl(var(--background));
+  /* No background here: it would hide the blueprint grid on body. */
 }
 
 @media (max-width: 767px) {
@@ -131,6 +131,9 @@
   background-color: var(--forge-footer-bg);
   color: var(--forge-footer-fg);
   border-top: 1px solid var(--forge-footer-border);
+  min-height: 34px;
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 /* ── Mobile bottom nav — always-dark ─────────────────────────────────── */
@@ -442,34 +445,26 @@
 /* ── Footer text elements ─────────────────────────────────────────────── */
 
 .forge-footer-meta {
-  font-size: 10px;
   color: var(--forge-footer-fg);
 }
 
-.forge-footer-slug {
-  font-family: var(--app-font-mono);
-  font-weight: 500;
-  color: rgba(229, 231, 235, 0.65);
-}
-
+/* Each brand's own color, 5:1 or more on the footer. The same three rules are in BPMN for Mermaid. */
 .forge-footer-brand {
   font-weight: 600;
   color: var(--okh-forge-amber);
 }
 
-.forge-footer-link {
-  font-size: 10px;
-  color: rgba(229, 231, 235, 0.65);
-  transition: color 0.15s;
-  text-decoration: none;
+.forge-footer-replit {
+  color: #ff3c00;
 }
 
-.forge-footer-link:hover {
-  color: rgba(229, 231, 235, 0.75);
+.forge-footer-mermaid {
+  color: #ff3670;
 }
 
-.forge-footer-brand.forge-footer-link {
-  color: var(--okh-forge-amber);
+:is(.forge-footer-brand, .forge-footer-replit, .forge-footer-mermaid):hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* ── Preview panel controls (zoom/reset bar) ──────────────────────────── */
