@@ -1940,7 +1940,8 @@ export function AppShell() {
             </div>
             <div
               role="tabpanel"
-              id={`tabpanel-${activeTab}`}
+              // Apply has its own panel above, and an id may appear only once.
+              id={activeTab === "apply" ? undefined : `tabpanel-${activeTab}`}
               aria-label={TAB_CONFIG.find((t) => t.id === activeTab)?.label ?? activeTab}
               tabIndex={-1}
               className="md:h-full"

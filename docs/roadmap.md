@@ -33,8 +33,8 @@ Version 0.12.0 brings Mermaid 13 to Compose, Apply, Extract, and image downloads
   [v0.11.0](https://github.com/OKHP3/mermaid-theme-builder/releases/tag/v0.11.0).
   Pages run 41857506348 and live revision e82740f were verified.
   See [compatibility review](mermaid-12-3-review.md). Theme schemas are unchanged.
-- Increment 5: theme-management keyboard safety, packaged for gated release as
-  v0.11.1. See [keyboard behavior and boundaries](theme-keyboard-safety.md).
+- Increment 5: theme-management keyboard safety, released as
+  [v0.11.1](https://github.com/OKHP3/mermaid-theme-builder/releases/tag/v0.11.1). See [keyboard behavior and boundaries](theme-keyboard-safety.md).
 - Follow-on improvements are authorized when viable, with separate scope and validation.
   This does not satisfy or waive the v1.0 gates below.
 
@@ -42,13 +42,12 @@ The dated sections below retain the earlier roadmap history. Release tags and
 Pages runs, not this document alone, establish deployment.
 
 The original revitalization has three formal increments. Follow-on numbers are
-not a promise of six releases. Current open work includes broader manual
-accessibility acceptance, owner-only analytics evidence if that feature is kept,
-dependency review in issue #83, and the embedded-distribution review in issue #98.
+not a promise of six releases. Current open work includes the
+[v1.0.0 gates](#v100--public-release), dependency review in issue #83, and the embedded-distribution review in issue #98.
 Existing Replit tasks remain a separate administrative record, not automatically
 Done because a related GitHub change shipped. No v1.0 readiness claim is made.
 
-> **Status as of 2026-08-05:** Tags: `v0.5.0` (2026-05-12), `v0.6.0` (2026-08-04), `v0.6.1` (2026-08-05). The live app's Reference tab catalogs 31 diagram families and a 10-skill Agent Skills catalog. Evidence log for the v0.6.1 sprint: `docs/evidence-log-v061.md`.
+> **Status as of 2026-08-05:** Tags: `v0.5.0` (2026-05-12), `v0.6.0` (2026-08-04), `v0.6.1` (2026-08-05). The live app's Reference tab catalogs 31 diagram families and a 10-skill Agent Skills catalog.
 
 ## v0.1.0 — Foundation (Shipped 2026-04-23)
 
@@ -165,13 +164,13 @@ Done because a related GitHub change shipped. No v1.0 readiness claim is made.
 
 ### v1.0.0 evaluation
 
-The WCAG 2.1 AA automated audit gate is complete. v1.0.0 is not yet earned until the remaining roadmap gates are explicitly checked and pass.
+v1.0.0 is not earned yet. The open gates are listed under [v1.0.0](#v100--public-release).
 
 ---
 
 ## v0.6.1 — Privacy Fix, Length Safety, Skills Truth Sync (Shipped 2026-08-05)
 
-**Status:** Shipped. Tag: `v0.6.1`. Evidence log: `docs/evidence-log-v061.md`.
+**Status:** Shipped. Tag: `v0.6.1`.
 
 ### Shipped
 
@@ -235,11 +234,23 @@ and its [machine-readable record](equilibrium-review-v1-readiness.json), complet
 use is approved only with explicit renderer, accessibility, safety, and
 non-sensitive-use limits.
 
-- [x] **Privacy-respecting analytics** — Plausible pageviews use a sanitized origin and pathname only; no cookies, query strings, hash fragments, diagram content, or palette data (2026-08-24)
-- [ ] **GitHub release cadence** — tagged releases with CHANGELOG notes for each version
-- [x] **Accessibility** — WCAG 2.1 AA automated release-blocker audit verified; see `docs/accessibility-audit.md` (2026-08-24)
-- [ ] Keyboard-navigable palette picker (already partial)
-- [x] `robots.txt` and `sitemap.xml` (shipped; checked 2026-12-23)
+These boxes are the only list of v1.0.0 gates. Other files link here and don't
+repeat it. A test stops the version from reaching 1.0.0 while a box is open.
+
+**Done**
+
+- [x] **Analytics settled:** Plausible counts one page view with no cookies, query string, hash, diagram or palette data. The owner's look at the Plausible dashboard is a follow-up, not a gate. See [the decision](../DECISIONS_NEEDED.md) (2026-08-24).
+- [x] **Accessibility, automatic scans:** axe-core finds no Critical or Serious WCAG 2.1 A or AA problem. See the [accessibility audit](accessibility-audit.md) (2026-08-24).
+- [x] **Accessibility, keyboard, zoom and high contrast:** the theme picker, menus and dialogs work from the keyboard, each Tab stop shows its focus, and every tab fits at 400% zoom. See the [accessibility audit](accessibility-audit.md) (2026-12-31).
+- [x] **Search files:** `robots.txt` and `sitemap.xml` ship with the site (checked 2026-12-23).
+
+**Open**
+
+- [ ] **Accessibility, screen reader:** a person completes the [short screen reader script](accessibility-audit.md#screen-reader-script) and records the result.
+- [ ] **Hostile input:** tests show that hostile diagrams, imported palettes, share links and saved data can't run code or break an export. See gate S in the [readiness review](equilibrium-review-v1-readiness.md).
+- [ ] **Release checks:** pushing a version tag runs typecheck, unit tests and the build on that commit. Today it checks the changelog and takes a screenshot. See CLM-13 in the readiness review.
+- [ ] **Release cadence:** every version from 0.5.0 on has a Git tag and a GitHub release with its changelog notes. On 2026-12-31, versions 0.12.1, 0.13.0, 0.15.0, 0.16.0 and 0.16.1 had neither. Versions 0.6.2, 0.6.3 and 0.6.4 had a tag but no release.
+- [ ] **Second readiness review:** repeat the review on the release candidate. The first one also asked for evidence on the core journeys (gate C), palettes and saved profiles (gate E), other Mermaid hosts, network requests and updating an installed app.
 
 ---
 
@@ -253,7 +264,7 @@ non-sensitive-use limits.
 
 - `v0.x.y` patch: bug fixes and internal refactors with no user-visible behavior change.
 - `v0.x.0` minor: any shipped user-visible feature or capability, however small.
-- `v1.0.0`: earned only when all v1.0.0 gates in the roadmap pass (currently: analytics + WCAG 2.1 AA audit + full keyboard navigation). Do not tag v1.0.0 until every gate is explicitly checked and passes.
+- `v1.0.0`: earned only when all v1.0.0 gates in the roadmap pass (the boxes under [v1.0.0](#v100--public-release)). Do not tag v1.0.0 until every box is checked.
 
 This policy is enforced in `AGENTS.md` Section 9.
 

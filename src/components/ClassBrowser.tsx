@@ -148,9 +148,7 @@ function ClassNode({
           )}
         </div>
         <div className="bg-card/80 px-2 py-1.5 border-t border-border/30">
-          <p className="text-[10px] text-muted-foreground leading-tight line-clamp-1">
-            {def.description}
-          </p>
+          <p className="text-[10px] text-muted-foreground leading-tight">{def.description}</p>
           <p className="text-[9px] text-muted-foreground font-mono mt-0.5 leading-none group-hover:text-accent-foreground transition-colors">
             :::{def.name}
           </p>

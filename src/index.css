@@ -42,6 +42,20 @@
     border-radius: 4px;
   }
 
+  /* High-contrast mode drops box shadows, so controls that show focus with a
+     ring would show nothing. Fields often fill a clipped panel: draw inside. */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 2px solid Highlight !important;
+    }
+
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline-offset: -2px !important;
+    }
+  }
+
   /* Prevent double-tap zoom delay on touch devices */
   button,
   [role="button"],

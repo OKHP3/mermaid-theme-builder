@@ -49,6 +49,9 @@
 - Show the blueprint grid behind the page. The app shell and the welcome screen covered it with a background of their own.
 - Make the "Skip" link on the welcome screen readable. It had a contrast of 2.7:1. Its spoken name, and those of the four cards, now match the text on screen.
 - Print dark mode with light text throughout. Headings and buttons came out black on the dark page.
+- Use the diagram type and Download menus from the keyboard. Focus moves into the menu, arrow keys and typed letters move through it, and Escape or a choice returns to the button. The prompt dialog now takes focus, keeps Tab inside, scrolls on short screens and says when it has copied.
+- Show keyboard focus in high-contrast mode, and on the Compose preview list in every mode.
+- Allow pinch zoom on phones, and stop cutting off Class Library descriptions when text spacing is widened.
 
 ---
 

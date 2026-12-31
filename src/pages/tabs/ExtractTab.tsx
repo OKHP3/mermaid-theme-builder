@@ -418,6 +418,11 @@ export function ExtractTab({
         </div>
       )}
 
+      <p role="status" className="sr-only">
+        {status === "found" &&
+          `Theme extracted. Colors and settings found: ${Object.keys(editedVars).length}.`}
+      </p>
+
       {status === "no-vars" && extracted && (
         <div className="space-y-4">
           <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-4 flex items-start gap-3">

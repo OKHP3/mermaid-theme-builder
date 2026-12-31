@@ -9,19 +9,25 @@ Ready-to-post copy for the v1.0.0 public launch on Hacker News, Reddit, and Prod
 
 Complete every item before triggering any post.
 
-- [ ] `package.json` version is `1.0.0`
-- [ ] `index.html` `<meta name="description">` shows `v1.0.0`
-- [ ] `scripts/check-doc-truth.mjs` exits 0 (all four truth gates pass)
-- [ ] WCAG 2.1 AA accessibility audit passed (Task #601 resolved)
-- [ ] All Playwright E2E tests pass in CI
-- [ ] mermaid-js/mermaid community integrations PR merged or confirmed listed ([#9633](https://github.com/mermaid-js/mermaid/pull/9633))
-- [ ] awesome-diagramming PR merged or confirmed listed ([demian0311/awesome-diagramming#1](https://github.com/demian0311/awesome-diagramming/pull/1))
-- [ ] agenticskills.io submission completed (see `DISTRIBUTION.md`)
-- [ ] agentskills.my submission completed (see `DISTRIBUTION.md`)
-- [ ] overkillhill.com project page confirmed live at v1.0.0 (bump after version cut)
-- [x] Product Hunt gallery screenshots captured for 0.15.0 (see Gallery Plan section below)
-- [ ] README screenshot updated to show v1.0.0 UI (Apply tab with format toggle)
-- [ ] Demo GIF or short video ready (optional but significantly improves PH conversion)
+**The product is ready**
+
+- [ ] Every v1.0.0 box in the [roadmap](docs/roadmap.md#v100--public-release) is checked, and the tag and GitHub release are published. That list is kept only there.
+- [ ] `package.json` and the `index.html` description both say 1.0.0, and `node scripts/check-doc-truth.mjs` exits 0
+- [ ] All browser tests pass in CI on the tagged commit
+- [ ] The live site and the overkillhill.com project page both show v1.0.0
+
+**The launch material matches it**
+
+- [ ] The owner has confirmed the product name
+- [ ] README screenshot and the six gallery screenshots are retaken after the version changes (see Gallery Plan below)
+- [ ] Every count and version in the copy below matches the live app
+- [ ] Hacker News lets the posting account submit a Show HN
+- [ ] Optional: demo video retaken so that it shows the new version
+
+**Not required:** directory listings. Someone else decides when they appear, so
+they can't hold up a launch. The awesome-diagramming pull request was closed
+without a merge, and the agentskills.my form sends nothing.
+[DISTRIBUTION.md](DISTRIBUTION.md) tracks each one.
 
 ---
 
