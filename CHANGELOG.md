@@ -4,6 +4,8 @@
 - Name the classes in the Class Library and the Prompt Scaffold after the roles in the ReFolDec registry, such as `step`, `decision` and `external`. There are 19 instead of 16. `gate` is now `decision`, `outOfScope` is now `external` and `redDash` is now `alert`. The style names `primary`, `secondary`, `tertiary`, `platform`, `accent`, `deepBlue` and `slate` are no longer offered.
 - Use the same role names in the governance skill's profile template. Profiles that already declare other names stay valid. The skill is now 1.2.0, refreshed from its home in OKHP3/skillz, with corrected paths to the other Mermaid skills.
 - Suggest a class name for a typo only when more than half of its letters match.
+- Repair skill 0.5.0: find a flowchart node ID that has two labels, which draws without an error and loses the first label. Remove semicolons only where they break a diagram or show up in it. In flowcharts and between sequence statements they are harmless.
+- Copy version 2.0.0 of the ReFolDec role registry, where `question` has a palette token of its own. Role names and the colors in this app stay the same.
 
 ### Added
 - Recognize the old class names in saved diagrams. The Class Library shows their class lines and renames the three that have a new name, definition and uses together. Nothing is renamed without a click.
