@@ -8,6 +8,17 @@ export interface SplitDiagram {
 
 /** `process-map` starts a diagram for the BPMN plugin. Only a bare header line counts. */
 const BPMN_HEADER = /^(?:process-map|bpmn-beta)(?:\s+(?:TB|TD|BT|LR|RL))?\s*;?\s*(?:%%.*)?$/i;
+/** `start s1`, `task:user t1` or `accTitle: Name`: how the first line of a process begins. */
+const PROCESS_STATEMENT =
+  /^\s*(?:start|intermediate|throw|boundary|end|task|subprocess|call|pool|lane|group|xor|and|or|event-gateway|complex|note|data|store|title|accTitle|accDescr)(?:\s*[:{]|\s+["\w])/;
+
+/** A flowchart can hold a node named `process-map`, so look at the line after it too. */
+function startsProcess(lines: string[], index: number): boolean {
+  if (!BPMN_HEADER.test(lines[index])) return false;
+  if (/^[\w-]+\s+[A-Z]{2}\b/i.test(lines[index])) return true;
+  const next = lines.slice(index + 1).find((line) => line.trim() && !/^\s*%%/.test(line));
+  return next !== undefined && PROCESS_STATEMENT.test(next);
+}
 
 interface Declaration {
   family: DiagramFamily | "bpmn-plugin";
@@ -20,8 +31,6 @@ function declarationAt(
 ): Declaration | undefined {
   const keyword = /^[\w-]+/.exec(line)?.[0];
   if (!keyword) return;
-
-  if (BPMN_HEADER.test(line)) return { family: "bpmn-plugin", keyword };
 
   const suffix = line.slice(keyword.length);
   // A declaration keyword can also be the source node of a flowchart or process edge.
@@ -81,10 +90,11 @@ export function splitDiagrams(code: string): SplitDiagram[] {
       continue;
     }
 
-    const declaration = declarationAt(
-      line,
-      preambleStart === undefined ? previousFamily : undefined
-    );
+    const startsDiagram = !previousFamily || preambleStart !== undefined;
+    const isProcess = startsDiagram ? BPMN_HEADER.test(line) : startsProcess(lines, i);
+    const declaration: Declaration | undefined = isProcess
+      ? { family: "bpmn-plugin", keyword: /^[\w-]+/.exec(line)![0] }
+      : declarationAt(line, startsDiagram ? undefined : previousFamily);
     if (declaration && (!previousFamily || seenContent)) {
       const start = previousFamily ? (preambleStart ?? i) : 0;
       boundaries.push({ ...declaration, start });
