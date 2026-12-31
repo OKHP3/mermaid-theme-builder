@@ -198,26 +198,33 @@ Do not delete the artifact registration or its supporting package files.
 |-- .agents/                  Replit Agent working memory (committed; canonical)
 |-- .github/
 |   |-- workflows/
-|   |   |-- ci.yml                    typecheck, unit tests, lint
+|   |   |-- ci.yml                    tests, typecheck, builds, formatting, doc and version checks
 |   |   |-- deploy-pages.yml          GitHub Pages build and deploy (active)
 |   |   |-- e2e.yml                   Playwright end-to-end tests
 |   |   |-- foundation-updates.yml    exact-pin update proposals
-|   |   |-- link-check.yml            internal Markdown link checker
-|   |   |-- release-gate.yml          CHANGELOG entry check on tag push
+|   |   |-- link-check.yml            internal Markdown links and source references
+|   |   |-- release-gate.yml          CHANGELOG check and README screenshot on tag push
 |   |   |-- skill-tests.yml           Node.js skill package tests
-|   |   |-- sync-forge-tokens.yml     weekly upstream forge-tokens.css sync
+|   |   |-- sync-forge-tokens.yml     weekly upstream token check (see Section 9.5)
 |   |   |-- technology-version-audit.yml scheduled dependency and runtime audit
+|   |-- actions/setup-pnpm/   composite action the workflows share
 |   |-- dependabot.yml
 |   |-- FUNDING.yml
 |   +-- copilot-instructions.md
 |-- .gitignore
+|-- .node-version             CI Node.js pin
 |-- .npmrc
 |-- .prettierrc
 |-- .prettierignore
+|-- .python-version           CI Python pin
 |-- .replit
 |-- .replitignore
 |-- AGENTS.md                 this file
 |-- CHANGELOG.md
+|-- CONTRIBUTING.md
+|-- DECISIONS_NEEDED.md       owner decisions, open and settled
+|-- DISTRIBUTION.md           directory submissions and their status
+|-- LAUNCH.md                 launch checklist and copy
 |-- LICENSE
 |-- README.md
 |-- artifacts/
@@ -227,6 +234,7 @@ Do not delete the artifact registration or its supporting package files.
 |   |   |-- package.json              Replit workspace package shell
 |   |   +-- public/opengraph.jpg      Replit artifact preview asset
 |   +-- mermaid-theme-workbench/      separate workspace package
+|-- brand-styles/             brand style registry data (used by agent skills, not by the app)
 |-- .canvas/                  Replit Canvas asset metadata
 |-- docs/                     human-authored design, product, and process docs
 |-- e2e/                      Playwright end-to-end test specs
@@ -284,31 +292,36 @@ Reserved for detritus and must not be used as legitimate folders: `_unused/`,
 
 #### 2.2.1 Per-app directory inventory
 
-Current state as surveyed 2026-12-23.
+Surveyed 2026-12-31. This table has no file counts, because they went stale
+within days. `pnpm check:doc-truth` fails when a top-level folder is missing from
+it, when a workflow is missing from the tree above, or when a path named in the
+current guidance does not exist.
 
 | Directory | Current state | Notes |
 | ----------------------------- | --------------------------------------------- | --------------------------------------------------- |
 | `src/` | Full application source | All app code; see structure above |
-| `src/__tests__/` | 125 unit and component test files | Hand-authored; `src/lib/` also holds one test |
+| `src/__tests__/` | Unit and component test files | Hand-authored. Put new tests here. Vitest runs every `*.test.ts` and `*.test.tsx` file under `src/` |
 | `src/__tests__/__snapshots__/` | Snapshot files | Generated; safe to delete and regenerate |
-| `src/components/` | 24 React components | All PascalCase .tsx |
-| `src/data/` | 7 TypeScript modules and 3 JSON files | mermaid-capabilities.ts is the capability registry; semantic-classes.json is an unchanged copy of the ReFolDec role registry; the other JSON files are measured from Mermaid by tests |
-| `src/hooks/` | 3 hooks | useThemeMode.ts, useCodeEditorOverride.ts, useThemeLibrary.ts |
-| `src/lib/` | 46 logic modules and 1 test | kebab-case; importErrorFormat.tsx is the camelCase exception. Includes the Markdown scanner, theme planner and document renderer |
-| `src/pages/tabs/` | 5 tab-level route components | ApplyTab, ComposeTab, ExamplesTab, ExtractTab, ReferenceTab |
-| `src/pages/tabs/apply/` | 7 Apply tab sub-components | Includes DocumentThemes and PreflightPanel |
-| `src/styles/` | 2 stylesheets | Document styles are local. Never hand-edit synced `forge-tokens.css`. |
-| `docs/` | 51 top-level files plus `adr/` and `gallery/` | Human-authored product, design, process, and research documentation |
-| `e2e/` | 46 Playwright spec files | Includes document export, privacy and keyboard checks |
-| `examples/` | 75 `.mmd` files plus `emulated/` | All 35 registered families have a tested authoring reference. The gallery is separate. |
+| `src/components/` | React components | All PascalCase .tsx |
+| `src/data/` | TypeScript modules and JSON files | mermaid-capabilities.ts is the capability registry; semantic-classes.json is an unchanged copy of the ReFolDec role registry; the other JSON files are measured from Mermaid by tests |
+| `src/hooks/` | Hooks | useThemeMode.ts, useCodeEditorOverride.ts, useThemeLibrary.ts |
+| `src/lib/` | Logic modules | kebab-case; importErrorFormat.tsx is the camelCase exception. Includes the Markdown scanner, theme planner and document renderer |
+| `src/pages/tabs/` | Tab-level route components | ApplyTab, ComposeTab, ExamplesTab, ExtractTab, ReferenceTab |
+| `src/pages/tabs/apply/` | Apply tab sub-components | Includes DocumentThemes and PreflightPanel |
+| `src/styles/` | Stylesheets | Document styles are local. Never hand-edit synced `forge-tokens.css`. |
+| `docs/` | Top-level docs plus `adr/`, `gallery/`, `mermaid-review/` and `process-handoff/` | Human-authored product, design, process, and research documentation |
+| `e2e/` | Playwright spec files | Includes document export, privacy and keyboard checks |
+| `examples/` | `.mmd` files plus `emulated/` | All 35 registered families have a tested authoring reference. The gallery is separate. |
 | `public/` | Static web assets, including 3 generated PNGs | PNGs are generated by scripts/generate-icons.mjs |
-| `scripts/` | 29 maintenance scripts plus `lib/` | Includes the technology-version audit, skill core build, and E2E wrapper |
-| `.github/workflows/` | 9 workflows | CI, deployment, E2E, links, release gate, skill tests, token sync, updates, and version audit |
+| `scripts/` | Maintenance scripts plus `lib/` | Includes the technology-version audit, skill core build, and E2E wrapper |
+| `.github/workflows/` | Workflows | CI, deployment, E2E, links, release gate, skill tests, token sync, updates, and version audit |
 | `skills/okhp3-mermaid-theme-builder/` | SKILL.md, tests, assets, references, scripts | Full headless skill package; tested via skill-tests.yml |
-| `standards/` | 2 Markdown docs | mermaid-theme-builder-standard.md, render-safety-checklist.md |
+| `standards/` | Markdown docs | mermaid-theme-builder-standard.md, render-safety-checklist.md |
 | `artifacts/mermaid-theme-builder/` | artifact registration, package shell, and preview asset | Replit platform metadata; not application source |
 | `artifacts/mermaid-theme-workbench/` | separate workspace package | Has its own tests (`test:workbench`) |
-| `.canvas/` | 1 tracked asset | Replit Canvas metadata; not application source |
+| `.canvas/` | Tracked Canvas asset | Replit Canvas metadata; not application source |
+| `brand-styles/` | `registry.yaml` and `profiles/` | Brand style data for the `okhp3-brand-style-registry` skill. The app doesn't read it |
+| `.agents/` | Agent memory, prompts and support skills | Not part of the shipped app or of the `skills/` distribution |
 
 ---
 
@@ -550,8 +563,8 @@ release on 2026-11-03. Architecture context retains the 2026-10-26 baseline.
 - **Known guidance gap:** The project-local `skills/` tree is the canonical
   distribution source for the headless skill package. The `.agents/skills/`
   tree contains agent support packages and a generated catalog. Do not assume
-  unrelated skill packages are synchronized. The link-check script scans the
-  project-local distribution tree.
+  unrelated skill packages are synchronized. The link-check script scans every
+  tracked Markdown file.
 - **Maintenance rule:** When the package, runtime, workspace layout, workflow
   names, skill path, or release status changes, update this snapshot and the
   relevant inventory entries using verified repository evidence. Do not treat
@@ -560,8 +573,9 @@ release on 2026-11-03. Architecture context retains the 2026-10-26 baseline.
   records the deployed root app, the separate `artifacts/mermaid-theme-workbench/`
   package, skill support scripts, runtimes, and action dependencies. The daily
   technology workflow audits all tracked package manifests and lockfile entries.
-  Dependabot proposes updates; runtime and Mermaid compatibility reviews remain
-  required before release. A local edit is not evidence of hosted activation.
+  `foundation-updates.yml` proposes npm, Node and Python updates. Dependabot
+  handles GitHub Actions updates and security fixes. Runtime and Mermaid
+  compatibility reviews remain required before release. A local edit is not evidence of hosted activation.
   The current exact-pin proposal workflow is `foundation-updates.yml`; see
   `docs/foundation-maintenance.md`. CI runtime pins are `.node-version` and
   `.python-version`; Replit host selectors are separately verified.
@@ -627,7 +641,7 @@ Never add:
 - User login, authentication, or user accounts
 - AI API calls or LLM inference
 - Payment processing or cloud storage
-- File upload functionality
+- File upload to a server (importing a local theme or library JSON file is allowed)
 - Analytics that capture or transmit pasted diagram content
 - Forked or copied Mermaid source -- always use the npm dependency
 - Unpinned latest Mermaid from a CDN in production
@@ -707,8 +721,9 @@ See `docs/complete-themes.md`. Mermaid and other dependency pins are unchanged.
   - `MERMAID_VERSION_VERIFIED` -- set to the new verified version string.
 - See `docs/mermaid-capability-registry.md` for the full update checklist.
 - See `docs/release-checklist.md` for release governance.
-- Mermaid major version updates are excluded from Dependabot automation and
-  must be handled manually.
+- Dependabot ignores Mermaid major versions, but the daily
+  `foundation-updates.yml` can propose one. Its version check fails until the
+  registry review is done. Never merge that proposal without the review.
 
 **Version governance constants** -- the following must be updated when the
 Mermaid dependency is upgraded:
@@ -737,9 +752,12 @@ source file and the inlined content in `example-library.ts`.
 Do not hand-edit these files. Regenerate them by running
 `node scripts/generate-icons.mjs` when the icon design changes.
 
-**forge-tokens.css:** `src/styles/forge-tokens.css` is synced from upstream and
-must never be hand-edited. Raise a sync issue or fix the upstream file if a
-token is incorrect.
+**forge-tokens.css:** Never hand-edit `src/styles/forge-tokens.css`. The weekly
+`sync-forge-tokens.yml` compares it with `assets/css/theme.css` in
+OKHP3/OverKill-Hill. As of 2026-12-31 that upstream file lacks the token names
+this app needs, so the job warns, skips, and still reports success. A green run
+does not mean that the copy is in step. Raise a sync issue or fix the upstream
+file if a token is incorrect.
 
 **Styling tokens:** All new React components must use the existing Tailwind
 utility classes and CSS custom properties from `forge-tokens.css`. Do not
@@ -752,7 +770,7 @@ before commit (handled by `skill-tests.yml` in CI, but verify locally first).
 **UI rules:**
 
 - Flowchart diagrams: full theme support, attribution badge supported.
-- All other diagram types: show the capability note, which takes its text from the registry's `notes` field.
+- Show the capability note only when a type's theme confidence is not high or Mermaid calls it beta. Its text comes from the registry's `notes` field.
 - Unknown diagram type: show warning, not a capability note.
 - The attribution badge goes into flowcharts only. Its syntax stops other types from drawing.
 
@@ -765,9 +783,10 @@ text tokens:
 | `"Canonical"` | Reference-quality example; no user-facing badge chip |
 | `"BPMN approx. only"` | Looks like BPMN, but Mermaid has no BPMN diagram type |
 
-Cross-surface consistency rule: both the Examples tab chip and the Compose tab
-picker option must convey the same signal. The `previewOptionLabel` field handles
-this automatically -- no extra work is needed when adding a new entry.
+Cross-surface consistency rule: the Examples tab chip and the Compose tab picker
+option must convey the same signal. Today both show only `"Beta"`, through
+`BadgeChip` in ExamplesTab and `previewOptionLabel()` in ComposeTab. The other
+tokens are stored but not shown. To show another one, change both functions.
 
 **Export rules:**
 
@@ -802,14 +821,8 @@ Notable docs in `docs/`:
 
 #### 9.7 Deprecated files and workflows
 
-The following are safe to delete. They contain no unique content and are not
-referenced by any active workflow:
-
-- `.github/workflows/deploy-mermaid-theme-builder.yml` -- noop since v0.3-alpha.
-- `.github/workflows/pages.yml` -- noop since v0.3-alpha.
-
-When deleting these, confirm that no other workflow references them by name
-before executing the delete.
+Both deprecated Pages workflows named in Section 3.7 are already gone.
+`deploy-pages.yml` is the only one that deploys. Nothing is waiting to be deleted.
 
 ---
 

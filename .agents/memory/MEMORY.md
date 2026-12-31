@@ -1,8 +1,6 @@
-- [CRLF file editing](crlf-editing.md) — ComposeTab.tsx and several e2e specs are CRLF; Python rb/wb byte-level edits required, edit tool fails
-- [Playwright test isolation](playwright-test-isolation.md) — storageState + default tab must stay "apply"; label renames in app require matching e2e spec updates
+- [Playwright test isolation](playwright-test-isolation.md) — keep the seeded storageState; default tab must stay "apply"; label renames in app require matching e2e spec updates
 - [Playwright localStorage seeding](playwright-ls-seeding.md) — use addInitScript not goto+evaluate+reload; latter races with React's default initial render
-- [ComposeTab color swatches visibility](compose-tab-color-swatches.md) — Toggle Colors button must be clicked first; Apply tab swatches always in DOM but hidden, filter visible:true
-- [ComposeTab JSX balance debugging](composetab-jsx-balance.md) — use TypeScript-aware trace script (skip self-closing L896, L1328) not raw div counts; JSX comments look like section headers but are not divs — check the NEXT line for the actual opener.
+- [ComposeTab color swatches visibility](compose-tab-color-swatches.md) — open the Colors section first; Apply tab swatches always in DOM but hidden, filter visible:true
 - [Dependabot branch refresh](dependabot-branch-refresh.md) — fetching origin can recreate new Dependabot refs after cleanup; treat them as current proposals, not necessarily dead branches.
 - [Plausible privacy transport](plausible-privacy.md) — manual analytics trackers can add referrer data; protect the complete request with E2E interception.
 - [Direct Playwright smoke checks](playwright-direct-launch.md) — standalone browser scripts must reuse the repo's discovered Chromium executable; default launch may lack the bundled browser
@@ -11,3 +9,5 @@
 - [Mermaid xychart theming](mermaid-xychart-theme-variables.md) — Mermaid 11 expects xyChart.plotColorPalette as a nested themeVariables object, not a quoted comma-list value
 - [Mermaid sequence E2E styling](mermaid-sequence-e2e-styling.md) — messageLine0 keeps inline stroke="none"; assert themed CSS separately from Playwright visibility
 - [Skill directory submissions](skill-directory-submission-quirks.md) — require server-side confirmation; agentskills.my is client-only and AgenticSkills may reject submissions when its review queue is unconfigured
+- [Mermaid and Vite entry points](mermaid-vite-esm-entry.md) — import `mermaid` normally; no alias, no optimizeDeps exclusion
+- [Mermaid grammar quirks](mermaid-grammar-quirks.md) — block, architecture, flowchart, Venn and event modeling limits checked on 13.0.0

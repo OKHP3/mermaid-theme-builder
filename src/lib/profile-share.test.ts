@@ -8,9 +8,9 @@ import {
   decodeProfileToken,
   buildProfileShareUrl,
   PROFILE_SHARE_PARAM,
-} from "./profile-share";
-import { createGovernanceProfile } from "./governance-profile";
-import { BRAND_PALETTES } from "./palettes";
+} from "@/lib/profile-share";
+import { createGovernanceProfile } from "@/lib/governance-profile";
+import { BRAND_PALETTES } from "@/lib/palettes";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -134,11 +134,12 @@ describe("buildProfileShareUrl", () => {
     expect(parsed.hash).toBe("#compose");
   });
 
-  it("does not include a '?profile=null' or empty param", () => {
+  it("does not include an empty, null or undefined param", () => {
     const url = buildProfileShareUrl(testProfile, "https://example.com/");
-    expect(url).not.toContain("profile=null");
-    expect(url).not.toContain("profile=undefined");
-    expect(url).not.toContain("profile=");
+    const token = new URL(url).searchParams.get(PROFILE_SHARE_PARAM);
+    expect(token).toBeTruthy();
+    expect(token).not.toBe("null");
+    expect(token).not.toBe("undefined");
   });
 
   it("round-trip URL: encode via buildProfileShareUrl then decode preserves all fields", () => {

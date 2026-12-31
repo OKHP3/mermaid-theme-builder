@@ -10,10 +10,10 @@ This checklist covers known Mermaid rendering pitfalls and how Mermaid Theme Bui
 
 **Current mitigation:**
 - `detector.ts` detects existing init directives via regex
-- A yellow warning banner is shown: "Existing %%{init:...}%% directive detected — applying this theme will replace it."
+- A yellow warning banner is shown: "This diagram sets its own theme (…). Your theme replaces it. The title, layout and other settings are kept."
 
 **Checklist:**
-- [ ] Warning shown when input contains `%%{init`
+- [ ] Warning shown when the input sets its own theme
 - [ ] Exported code does not contain two `%%{init}%%` blocks
 - [ ] Existing init block is cleanly replaced, not prepended alongside the old one
 
@@ -51,13 +51,12 @@ This checklist covers known Mermaid rendering pitfalls and how Mermaid Theme Bui
 
 **Current mitigation:**
 - Badge injection is gated to `DiagramFamily === "flowchart"`
-- Toggle is disabled in the UI for all other diagram types
+- The toggle in Compose is labeled for flowcharts. It has no effect on other types
 
 **Checklist:**
 - [ ] Badge node is only injected when `family === "flowchart"`
 - [ ] Injected badge uses valid flowchart node syntax
 - [ ] Badge injection does not duplicate or conflict with existing node IDs
-- [ ] If a link is injected with `click`, a warning about `securityLevel: loose` is shown
 
 ---
 
@@ -66,7 +65,7 @@ This checklist covers known Mermaid rendering pitfalls and how Mermaid Theme Bui
 **Risk:** Malformed JSON in the `%%{init}%%` block causes Mermaid to fall back to the default theme silently.
 
 **Current mitigation:**
-- `themeEngine.ts` uses `JSON.stringify` to build the init block — no manual string interpolation of the JSON payload
+- `theme-engine.ts` uses `JSON.stringify` to build the init block — no manual string interpolation of the JSON payload
 
 **Checklist:**
 - [ ] Generated `%%{init}%%` block is valid JSON
@@ -80,13 +79,12 @@ This checklist covers known Mermaid rendering pitfalls and how Mermaid Theme Bui
 **Risk:** Clickable node links (using Mermaid's `click` syntax) require `securityLevel: "loose"` and do not work in many Mermaid renderers.
 
 **Current mitigation:**
-- Attribution badge link is not injected by default
-- If badge is enabled, the generated code uses a labeled node only (no `click` directive in V1)
-- Documentation notes the `securityLevel: loose` requirement
+- The badge is off by default
+- When it is on, the badge includes a `click` link. A renderer that blocks links shows the label only
 
 **Checklist:**
-- [ ] Default badge: labeled node, no `click` directive
-- [ ] If `click` is ever added: warning shown to user about renderer compatibility
+- [ ] No badge node or `click` line in the output while the option is off
+- [ ] With the option on, the diagram still draws in a renderer that uses `securityLevel: strict`
 
 ---
 
@@ -115,7 +113,6 @@ This checklist covers known Mermaid rendering pitfalls and how Mermaid Theme Bui
 
 **Checklist:**
 - [ ] `MERMAID_VERSION_VERIFIED` matches the Mermaid version in `package.json`
-- [ ] `DEPENDENCY_GOVERNANCE.lastCapabilityRegistryUpdate` updated after registry changes
 - [ ] New diagram types in the Mermaid release added to registry
 - [ ] Promoted (beta → stable) types have their `stability` and `supportStatus` updated
 - [ ] `themeConfidence` re-evaluated for any type whose renderer changed
@@ -174,18 +171,16 @@ This checklist covers known Mermaid rendering pitfalls and how Mermaid Theme Bui
 
 ## 10. YAML frontmatter conflicts
 
-**Risk:** User pasted code contains a YAML `---` frontmatter block with `config:` settings (layout, theme, etc.). Applying a palette theme injects a `%%{init}%%` directive that conflicts with or overrides the frontmatter, potentially in unpredictable ways depending on Mermaid version.
+**Risk:** Pasted code contains a YAML `---` front matter block with `config:` settings (layout, theme, etc.). Two theme sources in one diagram can override each other, differently in each Mermaid version.
 
 **Current mitigation:**
-- `detector.ts` detects YAML frontmatter via regex and adds a warning
-- `generateThemedCode` strips the YAML frontmatter block before applying the palette theme
-- The "Showcase" sample (which uses ELK layout frontmatter) displays an explicit compatibility note in the UI
+- `detector.ts` warns when the front matter sets a theme
+- `generateThemedCode` replaces the theme settings and carries the title, layout and other settings into its output
 
 **Checklist:**
-- [ ] Warning shown when input starts with `---\n`
-- [ ] YAML frontmatter is fully stripped in exported code
-- [ ] Stripped code renders without leftover `---` lines
-- [ ] Showcase compatibility note appears when `layout: elk` is detected in frontmatter
+- [ ] Warning shown when the front matter sets a theme, and not when it only sets a layout or title
+- [ ] Exported code holds one source for each theme setting
+- [ ] Title and layout from the front matter are still in the exported code
 
 ---
 

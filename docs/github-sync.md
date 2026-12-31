@@ -26,9 +26,9 @@ The two counts mean local-only and remote-only commits. A clean status and `0 0`
 ## Publish changes through a reviewed branch
 
 1. Inspect the diff and preserve uncertain local work. If `main` has edits, create a `codex/<task-name>` branch before committing them.
-2. Use `corepack pnpm` so `package.json` selects the intended package manager. Run the repository checks, including typecheck, unit tests, format, source references, skill catalog, build, skill tests, links, and Playwright.
+2. Use `node scripts/run-pnpm.mjs` in place of `pnpm` so `package.json` selects the intended package manager. Older Corepack versions cannot start pnpm 12. Run the repository checks, including typecheck, unit tests, format, source references, skill catalog, build, skill tests, links, and Playwright.
 3. Stage the reviewed paths, commit, and push the feature branch. Open a PR against `main`; wait for all required checks, review the actual change, and squash-merge approved work.
-4. On every host, return to a clean `main`, fetch, then run `git pull --ff-only origin main`. Run `corepack pnpm install --frozen-lockfile` when the package manifest or lockfile changes.
+4. On every host, return to a clean `main`, fetch, then run `git pull --ff-only origin main`. Run `node scripts/run-pnpm.mjs install --frozen-lockfile` when the package manifest or lockfile changes.
 5. Verify identical full commit hashes, clean status, and `0 0` on both hosts. Refresh Replit's Git panel. Check Pages deployment separately from Git state.
 
 If either count is nonzero on both sides, preserve the local commits on a recovery branch and reconcile them through a PR. Repeating a bare pull or pushing directly to protected `main` will not resolve the underlying difference. Do not reset, force-push, drop stashes, or delete an unresolved branch.
@@ -44,7 +44,7 @@ If either count is nonzero on both sides, preserve the local commits on a recove
 | Git reports missing commits only from its commit graph | Validate the object database with commit-graph reading disabled. Preserve the cache, rebuild it only if the objects pass, and run full Git verification again. Do not treat missing actual objects as a cache-only problem. |
 | A skill catalog reports an extra folder | Inspect the folder. Preserve incomplete local content outside the active catalog; do not register an empty skeleton as a shipped skill or delete unknown work. |
 
-The pre-commit and Replit post-merge hooks invoke `corepack pnpm`. This prevents a different globally installed pnpm version from silently replacing the repository's selected version.
+The pre-commit and Replit post-merge hooks run `node scripts/run-pnpm.mjs`. This prevents a different globally installed pnpm version from silently replacing the repository's selected version.
 
 ## Branch and notification cleanup
 

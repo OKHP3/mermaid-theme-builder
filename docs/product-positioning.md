@@ -29,7 +29,7 @@ The one-sentence version:
 | **Renderer compatibility checker** | Warns when a chosen style won't survive GitHub, GitLab, Notion, or other target renderers |
 | **LLM prompt scaffold generator** | Exports a system-prompt fragment that instructs an LLM to use the current palette, classDef set, and supported `look` + theme combination |
 | **Portable theme export** | `%%{init}%%` directive block, Markdown bootstrap, and JSON — all renderer-ready |
-| **Static, browser-only** | No backend, no login, no diagram content transmitted anywhere |
+| **Static, browser-only** | No backend, no login. Diagram content leaves the browser only if you open it in Mermaid Live |
 
 ## What the Product IS NOT
 
@@ -64,7 +64,7 @@ See `docs/okhp3-visual-language-stack.md` for what this repository owns and wher
 | Segment | Pain | How Mermaid Theme Builder helps |
 |---|---|---|
 | **Enterprise architects** | ChatGPT/Claude generates diagrams that never match brand colors | Export a prompt scaffold that embeds the brand palette |
-| **Technical writers** | Diagrams across docs are inconsistent; each engineer uses a different palette | Share a `.mmtheme` URL or Markdown bootstrap as a team standard |
+| **Technical writers** | Diagrams across docs are inconsistent; each engineer uses a different palette | Share a theme link or a `.theme.json` file as a team standard |
 | **Product managers** | Confluence/Notion diagrams look amateur | Apply a curated palette in 30 seconds without touching Mermaid syntax |
 | **Consultants** | Client deliverables need consistent branding across 15+ architecture diagrams | Generate all diagrams from one Apply tab session with a named palette |
 | **AI power users** | Generate 10+ Mermaid diagrams per week; restyling each is friction | One prompt scaffold — every subsequent LLM diagram arrives pre-styled |
@@ -82,7 +82,7 @@ See `docs/okhp3-visual-language-stack.md` for what this repository owns and wher
 | Portable `%%{init}%%` export | Paste only | No | No | Styled Code + Markdown Bootstrap |
 | Mermaid Live Editor link | No | No | No | Live Editor button |
 | No login required | Yes | No | IDE account | Yes |
-| No diagram content transmitted | Yes | No | Partial | Yes |
+| No diagram content transmitted | Yes | No | Partial | Yes, unless you open it in Mermaid Live |
 | Pricing | Free | $10–20/seat/mo | $49–99/yr | Free (portfolio project) |
 
 ---

@@ -11,6 +11,9 @@
  *      in src/data/mermaid-capabilities.ts
  *   3. README skill count (catalog comment)  vs  SKILL.md count under skills/
  *   4. README TypeScript version  vs  typescript devDependency in package.json
+ *   5. README and replit.md stack versions  vs  the pins
+ *   6. Paths and pnpm scripts named in the current guidance  vs  the repository
+ *   7. AGENTS.md inventory  vs  the top-level folders and workflows
  *
  * On mismatch, prints a diff-style report (expected vs found, which files,
  * how to fix) and exits 1.
@@ -21,9 +24,10 @@
  *   pnpm run check:doc-truth
  */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { findPnpmScripts, findRepoPaths, findUnlisted } from "./lib/doc-references.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
@@ -124,9 +128,8 @@ const capabilitiesBody =
     ? capabilitiesTs.slice(capsBodyStart, capsBodyEnd)
     : "";
 
-const actualFamilyCount = capabilitiesBody === ""
-  ? null
-  : (capabilitiesBody.match(/\bid:\s*["']/g) ?? []).length;
+const actualFamilyCount =
+  capabilitiesBody === "" ? null : (capabilitiesBody.match(/\bid:\s*["']/g) ?? []).length;
 
 if (actualFamilyCount === null) {
   fail(
@@ -140,9 +143,7 @@ if (actualFamilyCount === null) {
     "README diagram-family count",
     `${actualFamilyCount}  (mermaid-capabilities.ts)`,
     "(no '**N diagram families**' pattern found in README)",
-    [
-      `Add a '**${actualFamilyCount} diagram families**' bullet to the README Features section`,
-    ]
+    [`Add a '**${actualFamilyCount} diagram families**' bullet to the README Features section`]
   );
 } else if (readmeFamilyCount !== actualFamilyCount) {
   fail(
@@ -193,14 +194,18 @@ if (readmeSkillCount === null) {
     "README skill count",
     `${actualSkillCount}  (SKILL.md files under skills/)`,
     "(no 'Skills: N' pattern found in README catalog comment)",
-    ["Regenerate the skills catalog section: python scripts/gen-skills-readme.py"]
+    [
+      "Regenerate the skills catalog section: python .agents/skills/okhp3-skill-cataloger/scripts/gen-skills-readme.py",
+    ]
   );
 } else if (readmeSkillCount !== actualSkillCount) {
   fail(
     "README skill count",
     `${actualSkillCount}  (SKILL.md files under skills/)`,
     `${readmeSkillCount}  (README catalog comment 'Skills: N')`,
-    ["Regenerate the skills catalog section: python scripts/gen-skills-readme.py"]
+    [
+      "Regenerate the skills catalog section: python .agents/skills/okhp3-skill-cataloger/scripts/gen-skills-readme.py",
+    ]
   );
 } else {
   pass("README skill count", `${actualSkillCount} skills`);
@@ -247,6 +252,148 @@ if (pkgTsVersion === null) {
   );
 } else {
   pass("README TypeScript version", `TypeScript ${pkgTsVersion}`);
+}
+
+// ---------------------------------------------------------------------------
+// 5. Stack versions in README.md and replit.md vs the pins
+// ---------------------------------------------------------------------------
+
+const workspaceYaml = read("pnpm-workspace.yaml");
+const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
+
+/** The pinned version of a package, following "catalog:" into pnpm-workspace.yaml. */
+function pinned(name) {
+  const direct = allDeps[name];
+  if (direct && !direct.startsWith("catalog:")) return direct;
+  const key = name.replace(/[/\\^$*+?.()|[\]{}]/g, "\\$&");
+  return (
+    workspaceYaml.match(new RegExp(`^\\s+["']?${key}["']?:\\s*["']?([^"'\\s]+)`, "m"))?.[1] ?? null
+  );
+}
+
+const pnpmPin = pkg.packageManager?.match(/^pnpm@([\d.]+)/)?.[1] ?? null;
+const stackClaims = [
+  ["React", pinned("react"), ["README.md", "replit.md"]],
+  ["Vite", pinned("vite"), ["README.md", "replit.md"]],
+  ["Tailwind CSS", pinned("tailwindcss"), ["README.md", "replit.md"]],
+  ["Mermaid.js", pinned("mermaid"), ["README.md", "replit.md"]],
+  ["Vitest", pinned("vitest"), ["README.md"]],
+  ["Playwright", pinned("@playwright/test"), ["README.md"]],
+  ["pnpm", pnpmPin, ["README.md"]],
+];
+
+for (const [label, version, files] of stackClaims) {
+  for (const file of files) {
+    const claim = read(file).match(
+      new RegExp(`${label.replace(".", "\\.")} (\\d+\\.\\d+\\.\\d+)`)
+    )?.[1];
+    if (!version || claim !== version) {
+      fail(`${file} ${label} version`, version ?? "(no pin found)", claim ?? "(no version found)", [
+        `Write "${label} ${version}" in ${file}`,
+      ]);
+    } else {
+      pass(`${file} ${label} version`, version);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 6. Paths and pnpm scripts named in the current guidance
+//
+//    Dated records keep the names that were true on their own date, so they are
+//    skipped. Everything else in docs/ and standards/ is read as current.
+// ---------------------------------------------------------------------------
+
+const DATED_RECORDS = [
+  /-\d{4}-\d{2}-\d{2}\.md$/,
+  /closeout/,
+  /^docs\/(?:equilibrium-review-v1-readiness|evidence-log|forge-conformance-report|frontmatter-compatibility-findings|market-research|mermaid-12-3-review|mermaid-13-review|promotion-strategy|prototype-to-product-retrospective|release-plan|technical-debt-register|technology-version-report)/,
+];
+
+function markdownIn(dir) {
+  return readdirSync(resolve(root, dir))
+    .filter((name) => name.endsWith(".md"))
+    .map((name) => `${dir}/${name}`);
+}
+
+const currentGuidance = [
+  "AGENTS.md",
+  "CONTRIBUTING.md",
+  "README.md",
+  "replit.md",
+  ".github/copilot-instructions.md",
+  ...markdownIn("docs"),
+  ...markdownIn("standards"),
+  ...markdownIn(".agents/memory"),
+].filter((file) => !DATED_RECORDS.some((pattern) => pattern.test(file)));
+
+// Named on purpose although they are not in the repository.
+const ALLOWED_MISSING = new Set([
+  "docs/archive/", // AGENTS.md 3.7: an optional place to file old notes
+  // AGENTS.md section 5 lists retired workflows. Both were removed. The section
+  // is shared with sister repositories, so it changes in all of them together.
+  ".github/workflows/deploy-mermaid-theme-builder.yml",
+  ".github/workflows/pages.yml",
+  "docs/evidence-log-v061.md", // docs/roadmap.md: a v0.6.1 record that was never committed
+]);
+
+let referenceErrors = 0;
+for (const file of currentGuidance) {
+  const text = read(file);
+  for (const path of findRepoPaths(text)) {
+    if (ALLOWED_MISSING.has(path) || existsSync(resolve(root, path))) continue;
+    referenceErrors++;
+    fail(`${file} names a path that does not exist`, "an existing file or folder", path, [
+      "Correct the path, or remove the sentence if the file is gone",
+    ]);
+  }
+  for (const script of findPnpmScripts(text)) {
+    if (pkg.scripts[script]) continue;
+    referenceErrors++;
+    fail(`${file} names a pnpm script that does not exist`, "a script in package.json", script);
+  }
+}
+if (referenceErrors === 0) {
+  pass("Paths and pnpm scripts in current guidance", `${currentGuidance.length} files`);
+}
+
+// ---------------------------------------------------------------------------
+// 7. AGENTS.md inventory vs the top-level folders and workflows
+// ---------------------------------------------------------------------------
+
+const agents = read("AGENTS.md");
+const inventory = agents.match(/#### 2\.2\.1[\s\S]*?\n---\n/)?.[0] ?? "";
+const tree = agents.match(/```\n<repo-root>\/[\s\S]*?```/)?.[0] ?? "";
+
+// Folders that git ignores or owns. Any other top-level folder needs a row.
+const UNLISTED_OK = new Set([".git", ".local", ".pnpm-store", "dist", "node_modules"]);
+const ignored = new Set(
+  read(".gitignore")
+    .split(/\r?\n/)
+    .map((line) => line.trim().replace(/^\/|\/$/g, ""))
+);
+const topFolders = readdirSync(root, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .filter((name) => !UNLISTED_OK.has(name) && !ignored.has(name));
+
+const missingRows = findUnlisted(
+  inventory,
+  topFolders.map((name) => `| \`${name}/`)
+);
+const missingWorkflows = findUnlisted(
+  tree,
+  readdirSync(resolve(root, ".github/workflows")).filter((name) => /\.ya?ml$/.test(name))
+);
+if (missingRows.length > 0 || missingWorkflows.length > 0) {
+  fail(
+    "AGENTS.md inventory",
+    "every top-level folder in Section 2.2.1 and every workflow in the Section 2 tree",
+    `missing ${[...missingRows.map((row) => row.replace("| `", "")), ...missingWorkflows].join(", ")}`,
+    ["Add a row or a tree line that says what it is for"]
+  );
+} else {
+  pass("AGENTS.md inventory", `${topFolders.length} folders and every workflow listed`);
 }
 
 // ---------------------------------------------------------------------------

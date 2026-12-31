@@ -26,7 +26,7 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 
 - **[Theme a document](docs/document-themes.md)** in Apply. Paste Markdown, compare label contrast and check support at your destination. Switch destinations without repasting. Review flagged diagrams and save only the changes you choose.
 
-- **35 diagram families** detected, with 19 native and 16 partial entries. The registry tracks 10 additional gaps.
+- **35 diagram families** detected, and 34 of them can be themed. The registry tracks 10 additional gaps.
 - **3 rendering looks** include Classic, Neo, and Hand-Drawn. The preview reports settings that Mermaid ignores.
 - **8 renderer profiles** - mermaid.live, GitHub, GitLab, Notion, Obsidian, Confluence, CLI, Microsoft Loop/M365 - with parity matrix and contextual look warnings
 - **5-tier typography hierarchy:** Diagram Title → Subgraph → Nested Subgraph → Node Label → Edge Label, with enforced parent-child sizing constraints
@@ -125,15 +125,15 @@ Full parity matrix with caveats is available in the **Reference** tab of the liv
 
 ## Supported Diagram Families (35 + 10 gaps)
 
-**Native support (19):** Flowchart, Sequence, Class, State, ER, Gantt, Pie, Git Graph, Mindmap, Timeline, Quadrant Chart, User Journey, Requirement, ZenUML, Kanban, Cynefin, Railroad, Swimlane, Mermaid Version.
+**Drawn by Mermaid (35):** Flowchart, Sequence, Class, State, ER, Gantt, Pie, Git Graph, Mindmap, Timeline, Quadrant Chart, User Journey, Requirement, ZenUML, Kanban, Cynefin, Railroad, Swimlane, C4, Architecture, Block, Sankey, XY Chart, Packet, Radar, Treemap, Venn, Ishikawa, Wardley, Tree View, Event Modeling, Use Case, Agentflow, JSON and YAML (one family), Mermaid Version.
 
-**Partial support (16):** C4, Architecture Beta, Block, Sankey, XY Chart, Packet, Radar, Treemap, Venn, Ishikawa, Wardley, Tree View, Event Modeling, Use Case, Agentflow, JSON and YAML (one family).
+A theme styles all of them except Mermaid Version, which only prints the version. Architecture takes less of a theme than the others, and Mermaid still calls JSON and YAML beta.
 
 **Documented capability gaps (10):** BPMN 2.0, ArchiMate, SysML, Value-Stream Map, Service Blueprint, OKR Alignment Map, DFD, Decision Tree, Org Chart, Threat Model DFD — tracked with "not natively supported" status so users know why they render as generic flowcharts.
 
 > See the **Reference** tab for the current capability notes and known gaps.
 
-Capabilities documented per family: stability, look support, themeVariable confidence, classDef support, linkStyle support, subgraph support, `minMermaidVersion`.
+Capabilities documented per family: stability, supported looks, theme confidence, classDef support, notes, `minMermaidVersion`.
 
 ---
 
@@ -166,9 +166,10 @@ Capabilities documented per family: stability, look support, themeVariable confi
 
 ```bash
 pnpm install
-# PORT and BASE_PATH are required at runtime (set by workflow)
-pnpm dev  # Use the workflow runner, not bare pnpm dev
+PORT=18624 BASE_PATH=/mermaid-theme-builder/ pnpm dev
 ```
+
+Then open <http://localhost:18624/mermaid-theme-builder/>. The dev server and the build both stop if `PORT` or `BASE_PATH` is missing. On Replit, the workflow sets them.
 
 See `replit.md` for the full project overview and `AGENTS.md` for contributing rules.
 
@@ -176,11 +177,11 @@ See `replit.md` for the full project overview and `AGENTS.md` for contributing r
 
 All scripts in this repo are cross-platform. No WSL or bash is required.
 
-**Prerequisites:** Node.js ≥ 24, pnpm ≥ 10, Git.
+**Prerequisites:** Node.js ≥ 24 and Git. If your pnpm is older than the version in `package.json`, use `node scripts/run-pnpm.mjs` in place of `pnpm`.
 
 ```powershell
 pnpm install
-pnpm dev
+$env:PORT="18624"; $env:BASE_PATH="/mermaid-theme-builder/"; pnpm dev
 ```
 
 **Running E2E tests on Windows:**
@@ -200,12 +201,12 @@ pnpm test:e2e
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | React 19.3.1 + Vite 8.4.5 |
+| Framework | React 19.3.1 + Vite 8.4.6 |
 | Styling | Tailwind CSS 4.3.5 |
 | Rendering | Mermaid.js 13.0.0 |
 | Type checking | TypeScript 7.1.2 (strict) |
 | Testing | Vitest 5.1.2 + Playwright 1.66.1 |
-| Package manager | pnpm 12.30.1 (workspaces) |
+| Package manager | pnpm 12.31.0 (workspaces) |
 | Hosting | GitHub Pages (static) |
 
 See [stable foundation maintenance](docs/foundation-maintenance.md) for the daily
