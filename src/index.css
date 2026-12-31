@@ -406,7 +406,7 @@
   padding: 6px;
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  color: rgba(229, 231, 235, 0.6);
+  color: rgba(229, 231, 235, 0.7);
   transition:
     border-color 0.15s,
     background-color 0.15s,
@@ -625,6 +625,11 @@
   body {
     background: #ffffff !important;
     color: #000000 !important;
+  }
+
+  /* body turns white on paper, so dark mode needs its own page color behind its light text */
+  .forge-shell {
+    background-color: hsl(var(--background));
   }
 
   header,

@@ -57,7 +57,7 @@ style:
       source: src/styles/forge-tokens.css — --okh-forge-ink
       authority: declared
       confidence: high
-    - claim: Structural accent and always-dark header/footer is forge teal (#1c3a34)
+    - claim: Structural accent and always-dark header is forge teal (#1c3a34)
       source: src/styles/forge-tokens.css — --okh-forge-teal / --forge-header-bg
       authority: declared
       confidence: high
@@ -107,7 +107,7 @@ style:
         header_muted:  "rgba(229, 231, 235, 0.55)"
         header_border: "rgba(255, 255, 255, 0.07)"
         footer_bg:     "#0f1a17"
-        footer_fg:     "rgba(229, 231, 235, 0.45)"
+        footer_fg:     "rgba(229, 231, 235, 0.65)"
         footer_border: "rgba(255, 255, 255, 0.08)"
       mermaid:
         primary_color:        "#111827"
@@ -141,7 +141,7 @@ style:
     visual_narrative: Warm-industrial workshop — precise, durable, and heat-tempered.
     components:
       - warm paper surfaces for page and cards
-      - always-dark teal header and footer regardless of light/dark mode
+      - always-dark teal header and near-black footer regardless of light/dark mode
       - rust-orange for primary actions and interactive accents
       - dark code panels (always-dark) for workbench and editor surfaces
       - blueprint dot/grid texture on the page background

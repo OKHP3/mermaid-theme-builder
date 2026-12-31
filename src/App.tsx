@@ -2084,11 +2084,11 @@ export function AppShell() {
       </main>
 
       <div
-        className="md:hidden fixed bottom-14 left-0 right-0 z-20 flex items-center justify-center px-4 py-1 print-hide"
+        className="md:hidden fixed bottom-14 left-0 right-0 z-20 flex items-center justify-center px-2 py-1 print-hide"
         style={{ background: "#0f1a17", borderTop: "1px solid rgba(212,201,181,0.08)" }}
         hidden={hydrated && !firstVisitComplete}
       >
-        <p className="forge-mobile-disclaimer text-[9px] text-center">
+        <p className="forge-mobile-disclaimer text-[11px] text-center">
           Not affiliated with Mermaid, Mermaid Chart, or Mermaid.ai
         </p>
       </div>
