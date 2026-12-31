@@ -450,12 +450,12 @@ export function ApplyTab({
             className="workspace-button workspace-button-primary"
             disabled={!inputCode.trim()}
             onClick={async () => {
-              try {
-                await writeToClipboard(effectiveExportCode);
-                onShowToast("Styled code copied.");
-              } catch {
-                onShowToast("Copy failed. Use Download to save the styled code.");
-              }
+              const copied = await writeToClipboard(effectiveExportCode);
+              onShowToast(
+                copied
+                  ? "Styled code copied."
+                  : "Copy failed. Use Download to save the styled code."
+              );
             }}
           >
             Copy code
