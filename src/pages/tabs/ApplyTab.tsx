@@ -3,7 +3,8 @@ import { useCodeEditorOverride } from "@/hooks/useCodeEditorOverride";
 import type { Palette, ThemeColor } from "@/lib/palettes";
 import { BRAND_PALETTES, UTILITY_PALETTES } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
-import { detectDiagram, inspectDeclaration, type DetectionResult } from "@/lib/detector";
+import { bpmnPluginNote, bpmnPluginWord } from "@/lib/bpmn-plugin";
+import { detectDiagram, type DetectionResult } from "@/lib/detector";
 import { getCapabilityById, type DiagramFamily } from "@/data/mermaid-capabilities";
 import { splitDiagrams } from "@/lib/diagram-split";
 import {
@@ -192,7 +193,20 @@ export function ApplyTab({
   const safeDiagramIdx = Math.min(activeDiagramIdx, diagrams.length - 1);
   const activeDiagramCode = diagrams[safeDiagramIdx]?.content ?? inputCode;
 
-  const detection = useMemo(() => detectDiagram(activeDiagramCode), [activeDiagramCode]);
+  const detection = useMemo((): DetectionResult => {
+    const found = detectDiagram(activeDiagramCode);
+    const word = bpmnPluginWord(activeDiagramCode);
+    if (!word) return found;
+    // The detector reads every line, so a step named like a family can hide the plugin's word.
+    // When it finds no family, its first warning asks for a valid diagram, and this is one.
+    const others = found.family === "unknown" ? found.warnings.slice(1) : found.warnings;
+    return {
+      family: "unknown",
+      label: "Unknown",
+      capability: null,
+      warnings: [bpmnPluginNote(word), ...others],
+    };
+  }, [activeDiagramCode]);
 
   // Effective detection — applies the user's manual family override on top of
   // auto-detection. Warnings/hasThemeInit always come from real detection (they
@@ -329,16 +343,7 @@ export function ApplyTab({
     const w: string[] = [];
     // Input-level warnings from the detector (unknown family, existing init,
     // non-printable chars, long labels, and diagram breaker checks).
-    const { bpmnPlugin } = inspectDeclaration(activeDiagramCode);
-    if (bpmnPlugin && detection.family === "unknown") {
-      // The first warning asks for a valid Mermaid diagram, and this is one.
-      w.push(
-        `This ${bpmnPlugin} diagram needs the BPMN for Mermaid plugin, which Theme Builder does not include.`,
-        ...detection.warnings.slice(1)
-      );
-    } else {
-      w.push(...detection.warnings);
-    }
+    w.push(...detection.warnings);
     const cap = effectiveDetection.capability;
     if (effectiveDetection.family !== "unknown" && cap?.warning) w.push(cap.warning);
     if (familyOverride && detection.family !== "unknown" && detection.family !== familyOverride) {
@@ -347,7 +352,7 @@ export function ApplyTab({
       );
     }
     return w;
-  }, [activeDiagramCode, effectiveDetection, detection, familyOverride]);
+  }, [effectiveDetection, detection, familyOverride]);
 
   // Everything takes the theme unless the note says otherwise.
   const showCapabilityNote =

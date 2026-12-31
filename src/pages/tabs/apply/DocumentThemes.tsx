@@ -13,6 +13,7 @@ import {
   type DocumentRow,
   type DocumentStatus,
 } from "@/lib/document-themes";
+import { BPMN_PLUGIN_LINK } from "@/lib/bpmn-plugin";
 import { scanMarkdownDiagrams } from "@/lib/markdown-diagrams";
 import { type DocumentMeasurement } from "@/lib/document-render";
 import { downloadTextFile } from "@/lib/exporters";
@@ -475,11 +476,21 @@ export function DocumentThemes({
                       )}
                     </div>
                     <h4>{row.heading || "Diagram " + (row.index + 1)}</h4>
-                    <p>
-                      {row.family === "process-map" || row.family === "bpmn-beta"
-                        ? "This diagram needs the BPMN for Mermaid plugin. Source preserved."
-                        : descriptions[row.status]}
-                    </p>
+                    {row.family === "process-map" || row.family === "bpmn-beta" ? (
+                      <>
+                        <p>This diagram needs the BPMN for Mermaid plugin. Source preserved.</p>
+                        <a
+                          href={BPMN_PLUGIN_LINK.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="doc-link"
+                        >
+                          Open {BPMN_PLUGIN_LINK.label}
+                        </a>
+                      </>
+                    ) : (
+                      <p>{descriptions[row.status]}</p>
+                    )}
                     {destinationNote(row, target) && (
                       <p className="doc-advice">{destinationNote(row, target)}</p>
                     )}

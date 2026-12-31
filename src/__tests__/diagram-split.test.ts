@@ -24,6 +24,25 @@ describe("splitDiagrams", () => {
     ]);
   });
 
+  it.each(["process-map", "bpmn-beta"])("separates a %s diagram for the BPMN plugin", (word) => {
+    const process = `${word}\ntask info "Inform"\ninfo --> e`;
+    expect(splitDiagrams(process)).toHaveLength(1);
+    const parts = splitDiagrams(`${flowchart}\n${process}\nsequenceDiagram\nA->>B: Hi`);
+    expect(parts.map(({ label }) => label)).toEqual([
+      "1. flowchart",
+      `2. ${word}`,
+      "3. sequenceDiagram",
+    ]);
+    expect(parts[1].content).toBe(process);
+  });
+
+  it.each(["process-map --> B", "process-map[Map]", "process-map & B --> C"])(
+    "keeps the flowchart line %s with its diagram",
+    (line) => {
+      expect(splitDiagrams(`${flowchart}\n${line}`)).toHaveLength(1);
+    }
+  );
+
   it.each(["block --> C", "timeline -.-> D", "xychart ==> E", "sankey --- F", "info <--> G"])(
     "keeps the flowchart edge %s with its diagram",
     (edge) => {

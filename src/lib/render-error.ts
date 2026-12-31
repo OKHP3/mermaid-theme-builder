@@ -5,13 +5,7 @@
  * that code starts with a generated theme block, so "line 31" can mean line 6
  * of what the author typed. Positions here always refer to the author's source.
  */
-import { inspectDeclaration } from "./detector";
-
-/** Where a `process-map` diagram can be drawn. Mermaid and this preview need the plugin for it. */
-export const BPMN_PLUGIN_LINK = {
-  label: "BPMN for Mermaid",
-  url: "https://okhp3.github.io/mermaid-diagram-bpmn/",
-};
+import { BPMN_PLUGIN_LINK, bpmnPluginNote, bpmnPluginWord } from "./bpmn-plugin";
 
 export interface RenderProblem {
   /** One sentence on what is wrong. */
@@ -54,13 +48,8 @@ export function describeRenderError(
 ): RenderProblem {
   const { code, shortMessage, line, column } = (error ?? {}) as PositionedError;
   if (code === "UNSUPPORTED_DIAGRAM") {
-    const { bpmnPlugin } = inspectDeclaration(source);
-    if (bpmnPlugin) {
-      return {
-        summary: `This ${bpmnPlugin} diagram needs the BPMN for Mermaid plugin, which this preview does not include.`,
-        link: BPMN_PLUGIN_LINK,
-      };
-    }
+    const word = bpmnPluginWord(source);
+    if (word) return { summary: bpmnPluginNote(word), link: BPMN_PLUGIN_LINK };
     return {
       summary:
         "Mermaid does not recognize this diagram type. Start the diagram with a type such as flowchart LR or sequenceDiagram.",

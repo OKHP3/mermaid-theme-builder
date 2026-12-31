@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
+import { BPMN_PLUGIN_LINK, bpmnPluginNote, bpmnPluginWord } from "@/lib/bpmn-plugin";
 import { removeThemeSettings } from "@/lib/earlier-export";
 import { COLOR_LABELS, type Palette, type ThemeColor } from "@/lib/palettes";
 import { ColorSwatch } from "@/components/ColorSwatch";
@@ -83,6 +84,7 @@ export function ExtractTab({
   const [themeName, setThemeName] = useState("Extracted theme");
   const [copiedCode, setCopiedCode] = useState(false);
   const copyCodeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pluginWord = useMemo(() => bpmnPluginWord(pastedCode), [pastedCode]);
   const editableClasses = useMemo(
     () => (status === "idle" ? new Set<string>() : editableClassDefNames(pastedCode)),
     [pastedCode, status]
@@ -330,7 +332,26 @@ export function ExtractTab({
         />
       )}
 
-      {status === "empty" && (
+      {status === "empty" && pluginWord && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-5 space-y-2">
+          <p className="text-sm font-medium text-amber-700 dark:text-amber-400">
+            No theme found in this diagram
+          </p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {bpmnPluginNote(pluginWord)}
+          </p>
+          <a
+            href={BPMN_PLUGIN_LINK.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block text-xs font-medium underline text-foreground"
+          >
+            Open {BPMN_PLUGIN_LINK.label}
+          </a>
+        </div>
+      )}
+
+      {status === "empty" && !pluginWord && (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-5 space-y-3">
           <div className="flex items-start gap-3">
             <svg

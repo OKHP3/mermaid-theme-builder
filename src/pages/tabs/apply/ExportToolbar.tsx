@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useMemo, type ReactNode } from "react";
+import { describeRenderError } from "@/lib/render-error";
 import { paletteColor, type Palette } from "@/lib/palettes";
 import { WarningBanner } from "@/components/WarningBanner";
 import { CapabilityNote } from "@/components/CapabilityNote";
@@ -255,8 +256,8 @@ export function ExportToolbar({
           onShowToast(`Downloaded bundle of ${allPalettes.length} palettes.`);
         }
       } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        onShowToast(`Download failed: ${msg.slice(0, 80)}`);
+        const msg = describeRenderError(err, imageCode).summary;
+        onShowToast(`Download failed: ${msg.slice(0, 120)}`);
       } finally {
         setDownloadingType(null);
       }

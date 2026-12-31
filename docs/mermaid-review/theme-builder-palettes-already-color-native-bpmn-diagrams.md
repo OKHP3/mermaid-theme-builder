@@ -112,6 +112,12 @@ Fifteen diagrams, seven palettes, three header formats and two plugin versions w
 - The three header formats gave the same counts, and so did the two plugin versions on the fourteen diagrams both accept.
 - Plugin 0.2.0 refused `15-order-to-cash.mmd` in all 22 runs. It uses lanes inside a subprocess, which 0.3.0 added.
 
+### Retest on plugin 0.4.0
+
+On December 31, 2026 the test was repeated with plugin 0.4.0 from npm, whose diagrams start with `process-map`. All sixteen examples rendered with every palette and header. On each palette's own background no label fell below 4.5:1, and the lowest was again 9.36:1. On a page of the opposite brightness 112 of 243 labels fell below it, with or without a theme. F1 and F2 therefore hold for the published plugin and the new first word.
+
+Since that date Apply, Extract and document review name the plugin and link to it. Theme Builder still doesn't draw or theme these diagrams, so the choice under Decisions stays open. Publishing plugin 0.3.0 is no longer needed, because npm has 0.4.0.
+
 ## Decisions and rationale
 
 - **Record the result and leave the app alone.** The current exclusion is deliberate and tested. Lifting it is a product choice for the owner.

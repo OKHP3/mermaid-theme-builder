@@ -712,7 +712,9 @@ export function MermaidPreview({
       ) : error ? (
         <div className="w-full h-full flex flex-col items-center justify-center gap-3">
           <div className="w-full max-w-lg max-h-full overflow-auto rounded-lg border border-destructive/30 bg-destructive/8 p-4">
-            <p className="text-sm font-semibold text-destructive mb-1">Render Error</p>
+            <p className="text-sm font-semibold text-destructive mb-1">
+              {error.link ? "Plugin needed" : "Render Error"}
+            </p>
             <p className="text-sm text-foreground whitespace-pre-wrap break-words">
               {error.line ? `Line ${error.line}: ` : ""}
               <MessageText text={error.summary} />
