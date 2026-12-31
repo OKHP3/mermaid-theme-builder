@@ -3,7 +3,7 @@ import { useCodeEditorOverride } from "@/hooks/useCodeEditorOverride";
 import type { Palette, ThemeColor } from "@/lib/palettes";
 import { BRAND_PALETTES, UTILITY_PALETTES } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
-import { detectDiagram, type DetectionResult } from "@/lib/detector";
+import { detectDiagram, inspectDeclaration, type DetectionResult } from "@/lib/detector";
 import { getCapabilityById, type DiagramFamily } from "@/data/mermaid-capabilities";
 import { splitDiagrams } from "@/lib/diagram-split";
 import {
@@ -329,7 +329,16 @@ export function ApplyTab({
     const w: string[] = [];
     // Input-level warnings from the detector (unknown family, existing init,
     // non-printable chars, long labels, and diagram breaker checks).
-    w.push(...detection.warnings);
+    const { bpmnPlugin } = inspectDeclaration(activeDiagramCode);
+    if (bpmnPlugin && detection.family === "unknown") {
+      // The first warning asks for a valid Mermaid diagram, and this is one.
+      w.push(
+        `This ${bpmnPlugin} diagram needs the BPMN for Mermaid plugin, which Theme Builder does not include.`,
+        ...detection.warnings.slice(1)
+      );
+    } else {
+      w.push(...detection.warnings);
+    }
     const cap = effectiveDetection.capability;
     if (effectiveDetection.family !== "unknown" && cap?.warning) w.push(cap.warning);
     if (familyOverride && detection.family !== "unknown" && detection.family !== familyOverride) {
@@ -338,7 +347,7 @@ export function ApplyTab({
       );
     }
     return w;
-  }, [effectiveDetection, detection, familyOverride]);
+  }, [activeDiagramCode, effectiveDetection, detection, familyOverride]);
 
   // Everything takes the theme unless the note says otherwise.
   const showCapabilityNote =

@@ -25,6 +25,12 @@ describe("MermaidPreview", () => {
     expect(screen.queryByRole("option", { name: "Theme background" })).toBeNull();
   });
 
+  it("links to the BPMN plugin for a process-map diagram", async () => {
+    render(<MermaidPreview code={'process-map\n  start s "Go"'} />);
+    const link = await screen.findByRole("link", { name: "Open BPMN for Mermaid" });
+    expect(link.getAttribute("href")).toBe("https://okhp3.github.io/mermaid-diagram-bpmn/");
+  });
+
   it("points at the author's line and offers to go there", async () => {
     const onShowLine = vi.fn();
     const source = "flowchart LR\n  A --> B[bad (label]";

@@ -722,6 +722,16 @@ export function MermaidPreview({
                 {error.frame}
               </pre>
             )}
+            {error.link && (
+              <a
+                href={error.link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-block text-sm font-medium underline text-foreground"
+              >
+                Open {error.link.label}
+              </a>
+            )}
             {onShowLine && error.line && (
               <button
                 type="button"
