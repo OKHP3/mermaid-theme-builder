@@ -632,22 +632,25 @@ describe("buildClassDefString", () => {
     const testPalette = BUILTIN_PALETTES[0];
     const names = getClassDefs(testPalette).map((d) => d.name);
     expect(names).toEqual([
-      "primary",
-      "secondary",
-      "tertiary",
-      "platform",
-      "boundary",
       "actor",
-      "gate",
+      "channel",
+      "app",
+      "ai",
+      "data",
+      "external",
       "control",
+      "boundary",
       "log",
       "question",
-      "accent",
-      "deepBlue",
-      "slate",
       "scope",
-      "outOfScope",
-      "redDash",
+      "alert",
+      "startend",
+      "step",
+      "system",
+      "decision",
+      "approval",
+      "handoff",
+      "note",
     ]);
   });
 });
@@ -661,28 +664,29 @@ describe("buildClassDefString", () => {
  * classDef entry in the exported block based on typography.nodeLabel.fontSize
  * relative to Mermaid's built-in 16px default.
  *
- * The 16 classDef names emitted: primary, secondary, tertiary, platform,
- * boundary, actor, gate, control, log, question, accent, deepBlue, slate,
- * scope, outOfScope, redDash.
+ * It emits one classDef for each role in src/data/semantic-classes.json.
  */
 describe("buildClassDefLibrary — font-size rule in scaffold classDef block", () => {
   const CLASSDEF_NAMES = [
-    "primary",
-    "secondary",
-    "tertiary",
-    "platform",
-    "boundary",
     "actor",
-    "gate",
+    "channel",
+    "app",
+    "ai",
+    "data",
+    "external",
     "control",
+    "boundary",
     "log",
     "question",
-    "accent",
-    "deepBlue",
-    "slate",
     "scope",
-    "outOfScope",
-    "redDash",
+    "alert",
+    "startend",
+    "step",
+    "system",
+    "decision",
+    "approval",
+    "handoff",
+    "note",
   ] as const;
 
   const SCAFFOLD_OPTIONS: ExportOptions = {
@@ -709,7 +713,7 @@ describe("buildClassDefLibrary — font-size rule in scaffold classDef block", (
       "both"
     );
     const lines = getClassDefLines(result);
-    expect(lines.length).toBeGreaterThanOrEqual(16);
+    expect(lines.length).toBeGreaterThanOrEqual(CLASSDEF_NAMES.length);
     for (const line of lines) {
       expect(line).toContain("font-size:14px");
     }
@@ -725,7 +729,7 @@ describe("buildClassDefLibrary — font-size rule in scaffold classDef block", (
       "both"
     );
     const lines = getClassDefLines(result);
-    expect(lines.length).toBeGreaterThanOrEqual(16);
+    expect(lines.length).toBeGreaterThanOrEqual(CLASSDEF_NAMES.length);
     for (const line of lines) {
       expect(line).not.toContain("font-size");
     }
@@ -734,13 +738,13 @@ describe("buildClassDefLibrary — font-size rule in scaffold classDef block", (
   it("does NOT add a font-size rule when no typography option is provided", () => {
     const result = generatePromptScaffoldWithFormat(palette, { ...SCAFFOLD_OPTIONS }, "both");
     const lines = getClassDefLines(result);
-    expect(lines.length).toBeGreaterThanOrEqual(16);
+    expect(lines.length).toBeGreaterThanOrEqual(CLASSDEF_NAMES.length);
     for (const line of lines) {
       expect(line).not.toContain("font-size");
     }
   });
 
-  it("applies a custom nodeLabel.fontSize to all 16 classDef entries consistently", () => {
+  it("applies a custom nodeLabel.fontSize to every classDef entry consistently", () => {
     const CUSTOM_SIZE = 20;
     const result = generatePromptScaffoldWithFormat(
       palette,
@@ -751,7 +755,7 @@ describe("buildClassDefLibrary — font-size rule in scaffold classDef block", (
       "both"
     );
     const lines = getClassDefLines(result);
-    expect(lines).toHaveLength(16);
+    expect(lines).toHaveLength(CLASSDEF_NAMES.length);
     for (const line of lines) {
       expect(line).toContain(`font-size:${CUSTOM_SIZE}px`);
     }
@@ -770,7 +774,7 @@ describe("buildClassDefLibrary — font-size rule in scaffold classDef block", (
       "both"
     );
     const lines = getClassDefLines(result);
-    expect(lines.length).toBeGreaterThanOrEqual(16);
+    expect(lines.length).toBeGreaterThanOrEqual(CLASSDEF_NAMES.length);
     for (const line of lines) {
       expect(line).toContain("font-size:14px");
     }

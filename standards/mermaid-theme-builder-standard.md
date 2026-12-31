@@ -187,7 +187,7 @@ Must include:
 Must include:
 - Required `%%{init}%%` block (Format A — universal, Mermaid v9+)
 - YAML frontmatter block (Format B — preferred, Mermaid v10.5+), clearly labeled with renderer guidance
-- Semantic classDef library (16 classes derived from palette hex values, no BFS or third-party brand values)
+- Semantic classDef library (one class for each registry role, derived from palette hex values, no BFS or third-party brand values)
 - Subgraph tier patterns (6 tiers mapped to palette colors)
 - Style preservation rules for the LLM
 - Brand context (when using OKHP3 palettes)
@@ -206,26 +206,35 @@ Must include:
 
 ### 7.1 Semantic classDef library
 
-All Prompt Scaffold exports must include the following 16 semantic classDef classes, derived from the active palette's own hex values. No BFS or third-party brand values may appear in any class. The `redDash` class uses a fixed deep-red as an accessibility/warning marker (not a brand color).
+The class names are the roles of the [ReFolDec semantic class registry](https://github.com/OKHP3/refoldec/blob/main/semantic-class-registry/SEMANTIC-CLASSES.md). `src/data/semantic-classes.json` is an unchanged copy of registry version 1.0.0, taken from commit `b0ba540`. A test fails when the library and the copy disagree. ReFolDec owns the names and meanings. This repository owns the colors.
+
+All Prompt Scaffold exports must include these classes, derived from the active palette's own hex values. No BFS or third-party brand values may appear in any class. The `alert` class uses a fixed deep red as a warning marker (not a brand color).
 
 | Class | Role | Fill source | Notes |
 |-------|------|-------------|-------|
-| `primary` | Main action / primary entity | `primaryColor` | Default for key nodes |
-| `secondary` | Supporting / related entity | `secondaryColor` | Adjacent systems, related processes |
-| `tertiary` | Background / context | `tertiaryColor` | Passive nodes, reference items |
-| `platform` | Platform / infrastructure | `mainBkg` | Hosting layer, operating environment |
-| `boundary` | System boundary | `clusterBkg` | Dashed stroke; external system limits |
-| `actor` | Person / user / role | `primaryColor` | Bold font weight |
-| `gate` | Decision / gateway | `primaryBorderColor` (fill) | Accent-fill with background text |
-| `control` | Control / management | `tertiaryColor` | Orchestrators, approval nodes |
-| `log` | Log / audit / record | `secondaryColor` | Italic font style |
-| `question` | Open question / TBD | `mainBkg` | Dashed stroke; pending decisions |
-| `accent` | Highlighted / key result | `lineColor` (fill) | Inverted — background-color text |
-| `deepBlue` | Deep emphasis | `primaryColor` | 2px stroke width variant |
-| `slate` | Neutral / muted | `background` | Low-priority, supporting details |
-| `scope` | In-scope boundary | `clusterBkg` | 2px `primaryBorderColor` stroke |
-| `outOfScope` | Out-of-scope (faded) | `background` | Dashed stroke, 0.6 opacity |
-| `redDash` | Warning / error / blocker | `#3b0e0e` (fixed) | Fixed semantic color — not a palette value |
+| `actor` | Person or role | `primaryColor` | Bold font weight |
+| `channel` | Interface or path between parts | `mainBkg` |  |
+| `app` | Application or service | `lineColor` | Background color as text |
+| `ai` | AI model or agent | `tertiaryColor` | 2px stroke |
+| `data` | Data, record or store | `mainBkg` |  |
+| `external` | Outside the scope | `background` | Dashed stroke |
+| `control` | Orchestration, timer or signal | `tertiaryColor` |  |
+| `boundary` | System limits | `clusterBkg` | Dashed stroke |
+| `log` | Audit records | `secondaryColor` | Italic font style |
+| `question` | Unknowns / TBD | `mainBkg` | Dashed stroke |
+| `scope` | Items in scope | `clusterBkg` | 2px `primaryBorderColor` stroke |
+| `alert` | Warning / error | `#3b0e0e` (fixed) | Not a palette value. Dashed stroke |
+| `startend` | Start or end of a process | `primaryColor` | 2px stroke |
+| `step` | Action or task | `mainBkg` | `primaryBorderColor` stroke |
+| `system` | Automated action | `lineColor` | Background color as text |
+| `decision` | Decision / gateway | `primaryBorderColor` | Background color as text |
+| `approval` | Approval or sign-off | `primaryColor` | 2px `lineColor` stroke |
+| `handoff` | Work passes to someone else | `secondaryColor` |  |
+| `note` | Side remark | `background` | Dashed stroke |
+
+Two diagram types refuse a role name, and one refused line stops the whole diagram. Leave out `note` in class diagrams, and `actor` and `note` in use case diagrams.
+
+**Names before the registry.** `gate` is now `decision`, `outOfScope` is now `external` and `redDash` is now `alert`. The style names `primary`, `secondary`, `tertiary`, `platform`, `accent`, `deepBlue` and `slate` have no matching role and are no longer offered. Never rename a class in a diagram without being asked. The Class Library still recognizes the old names, shows their class lines, and offers the three renames.
 
 ### 7.2 Subgraph tier patterns
 
@@ -245,7 +254,7 @@ All Prompt Scaffold exports must include the following 6-tier subgraph `style` p
 - Nodes are styled exclusively via `:::className` syntax — never via inline `fill:`, `stroke:`, or `color:` attributes on individual nodes
 - classDef blocks are always placed before any node definitions in the diagram
 - Diagram types that do not support classDef (e.g. `sequenceDiagram`, `erDiagram`, `gantt`) must not include classDef statements
-- The `redDash` class must only be used for genuinely problematic states — not decorative use
+- The `alert` class must only be used for genuinely problematic states — not decorative use
 
 ---
 

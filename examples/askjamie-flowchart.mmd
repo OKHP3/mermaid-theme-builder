@@ -5,28 +5,29 @@
 %% Personal OverKill Hill P³ project by Jamie Hill — overkillhill.com
 %% Not affiliated with Builders FirstSource, Mermaid, Mermaid Chart, or Mermaid.ai
 flowchart TD
-    classDef primary fill:#5b3a27,stroke:#c46a2c,color:#f6f2ee
-    classDef gate fill:#c46a2c,stroke:#a06e28,color:#f6f2ee
-    classDef secondary fill:#676a2c,stroke:#a06e28,color:#f6f2ee
-    classDef accent fill:#e6a03c,stroke:#a06e28,color:#2a2320
-    classDef outOfScope fill:#f6f2ee,stroke:#a06e28,color:#5b3a27,stroke-dasharray:5
+    classDef startend fill:#5b3a27,stroke:#c46a2c,color:#f6f2ee
+    classDef handoff fill:#5b3a27,stroke:#c46a2c,color:#f6f2ee
+    classDef decision fill:#c46a2c,stroke:#a06e28,color:#f6f2ee
+    classDef step fill:#676a2c,stroke:#a06e28,color:#f6f2ee
+    classDef system fill:#e6a03c,stroke:#a06e28,color:#2a2320
+    classDef external fill:#f6f2ee,stroke:#a06e28,color:#5b3a27,stroke-dasharray:5
 
     subgraph Intake [Request Intake]
-        A([User submits question]):::primary
-        B{Is question clear?}:::gate
-        C[Ask for clarification]:::secondary
+        A([User submits question]):::startend
+        B{Is question clear?}:::decision
+        C[Ask for clarification]:::step
     end
 
     subgraph Resolution [Resolution Path]
-        D{Found in knowledge base?}:::gate
-        E[Return answer]:::accent
-        F[Escalate to human agent]:::primary
+        D{Found in knowledge base?}:::decision
+        E[Return answer]:::system
+        F[Escalate to human agent]:::handoff
     end
 
     subgraph Followup [Follow-up]
-        G{Was it helpful?}:::gate
-        H[Close ticket]:::accent
-        I[Reopen with feedback]:::secondary
+        G{Was it helpful?}:::decision
+        H[Close ticket]:::system
+        I[Reopen with feedback]:::step
     end
 
     A --> B
