@@ -1,6 +1,6 @@
 # Hard-Launch Materials — v1.0.0
 
-Ready-to-post copy for the v1.0.0 public launch on Hacker News, Reddit, and Product Hunt.
+Facts, drafts and a day-by-day plan for the v1.0.0 public launch on Hacker News, Reddit, and Product Hunt.
 **Do not post until every item in the Launch Checklist below is ticked.**
 
 ---
@@ -25,241 +25,173 @@ Complete every item before triggering any post.
 
 ---
 
-## Hacker News — Show HN
+## Hacker News: Show HN
 
-**Title:**
+**Status:** Fact sheet only. Jamie writes the post.
 
-```
-Show HN: Mermaid Theme Builder – renderer-aware palette enforcement for Mermaid diagrams
-```
+Hacker News asks people not to post generated text, and Show HN posts are where that shows first. So this section holds facts and questions, not copy to paste. See the [guidelines](https://news.ycombinator.com/newsguidelines.html) and the [Show HN rules](https://news.ycombinator.com/showhn.html).
 
-**Post body:**
+**Before writing:** open [news.ycombinator.com/showlim](https://news.ycombinator.com/showlim). When we checked on December 31, 2026, Show HN was restricted for newer accounts. If your account can't post there, take part in other threads for a few weeks first. Don't ask someone else to post it.
 
-```
-I built a browser-only governance workbench for Mermaid diagram-as-code.
+**Title:** start with `Show HN: Mermaid Theme Builder`, then say in plain words what it does. Hacker News titles stop at 80 characters. Leave out "governance", "workbench" and "enforcement".
 
-The problem it solves: Mermaid has many theme variables, each diagram type reads a
-different set, and the sites that draw Mermaid run different versions. A theme that
-looks right in one place can look wrong in another, and you find out by hand.
+**Link:** the live app. People can try it without an account, which Show HN requires.
 
-What the tool does:
+**Answer these in your own words, in about 150 to 250 words:**
 
-- Palette editor with renderer profiles: you choose your target renderer, and the
-  export is profiled to it. A color that does nothing for the diagram on screen says so.
+1. Which diagram first made you want this? What did it look like, and where did it look wrong?
+2. What did you believe about Mermaid theming that turned out to be false? One candidate: that setting a theme variable always does something.
+3. What does it do today that you use yourself?
+4. What does it do badly? Name one thing before someone else does.
+5. What do you want to know from the people reading?
 
-- 35 diagram types recognized, 34 of them themed, each with the variables it reads.
+**Facts to draw on. Check each one on launch day:**
 
-- Exports: init directive, YAML front matter, Markdown, SVG, PNG, theme JSON, palette
-  bundle, a CSS page theme, and a prompt scaffold for AI tools.
+| Fact | Where to check it |
+|---|---|
+| It themes 34 diagram types and recognizes 35 | Compare samples in Compose, and `node scripts/check-doc-truth.mjs` |
+| 1,135 of 8,436 labels in its own themes were below WCAG AA in 0.12.1. Version 0.13.0 had 10 | [`docs/legibility.md`](docs/legibility.md) |
+| A test on 6,432 diagrams found two problems that were our own color choices | [`docs/mermaid-review/corpus-theme-check.md`](docs/mermaid-review/corpus-theme-check.md) |
+| Diagram text stays in the browser unless you open it in Mermaid Live. The site records an anonymous pageview with Plausible and loads Google Fonts | [`README.md`](README.md) |
+| Other tools edit Mermaid themes visually, including Mermaid Studio and mermaid.design | [`docs/product-positioning.md`](docs/product-positioning.md#competitive-differentiation) |
+| MIT license, no account, no backend | [`LICENSE`](LICENSE) |
 
-- Extract tab: paste existing Mermaid code with an embedded theme and the tool
-  reverse-engineers the palette variables. Useful for auditing diagrams you didn't
-  write.
+**Questions to expect:**
 
-- SKILL.md agent skill: the governance logic ships as a 10-skill machine-readable
-  family for Claude Code, Cursor, GitHub Copilot, and VS Code. The skill knows the
-  renderer profiles, so an agent can pick the right export format without opening
-  the browser tool.
-
-- Share links: send a theme as a URL. Your diagram text is not included.
-
-Technically: React 19, Vite 8, TypeScript 7.1, Mermaid 13.0.0. Browser-only, no
-server or account, and no diagram content is sent anywhere. The hosted site records
-anonymous pageviews with Plausible. Fonts load from Google Fonts. MIT licensed.
-
-Live: https://okhp3.github.io/mermaid-theme-builder/
-Source: https://github.com/OKHP3/mermaid-theme-builder
-
-Happy to answer questions about the renderer compatibility model or the SKILL.md
-approach.
-```
+| Question | Facts for your answer |
+|---|---|
+| Why not write the front matter by hand? | For one diagram, do that. The app helps when there are many diagrams, several destinations, or a person who has to approve the colors |
+| How is this different from mermaid.design? | Both are free, visual and need no account. This one is open source, exports for a named destination, measures label contrast in the preview, and checks a repository for drift |
+| Is it official? | No. It is an independent project, not affiliated with Mermaid or Mermaid Chart |
+| Did AI write it? | Answer truthfully, in your own words. The commit history shows it |
+| Does it work in Notion, Confluence and others? | Send people to the [compatibility page](docs/renderer-compatibility.md). It says which destinations have been checked and which have not |
 
 ---
 
 ## Reddit Post
 
-**Target subreddit:** r/mermaidjs (primary), cross-post to r/devtools or r/programming if the mods allow.
+**Status:** Draft for r/SideProject. Edit it until it sounds like you, and read the sidebar rules the same day.
 
 **Title:**
 
 ```
-Mermaid Theme Builder v1.0.0 – renderer-aware palette enforcement, Extract tab, and AI agent skill
+I built a free tool that restyles Mermaid diagrams without changing what they say
 ```
 
 **Body:**
 
 ```
-I've been working on a browser-based governance tool for Mermaid diagram theming and
-it's finally at v1.0.0.
+I kept seeing the same thing: someone asks for more consistent colors, and the diagram that comes back says something slightly different. An arrow is gone. A "no" branch turned into a straight line.
 
-**The problem it solves**
+I wanted style to be a separate job, the way CSS is separate from HTML.
 
-Each Mermaid diagram type reads a different set of theme variables, and hosts run
-different Mermaid versions. You usually learn which variables matter by trial and
-error.
+So I built Mermaid Theme Builder. You paste a diagram, pick colors, say where it's going, and copy code that targets that place. It tells you when a color does nothing for the diagram on screen.
 
-**What it does**
+The part that surprised me: I measured my own themes, and 1,135 of 8,436 labels were too low in contrast to meet the usual accessibility standard. That's fixed now, except for 10 labels in one example that sets its own colors.
 
-- **Renderer-aware export**: pick your destination (GitHub, Obsidian, GitLab,
-  mermaid.live, and others) and get code profiled for it. Also SVG, PNG, theme JSON,
-  a CSS page theme, and a prompt scaffold for AI tools.
+It's free, MIT licensed, and there's no account. Your diagram text stays in your browser unless you open it in Mermaid Live. The site counts anonymous pageviews.
 
-- **34 themed diagram types**: flowchart, sequence, class, state, ER, gitGraph,
-  Gantt, mindmap, timeline, kanban, and more, each with the variables it reads.
+App: https://okhp3.github.io/mermaid-theme-builder/
+Source: https://github.com/OKHP3/mermaid-theme-builder
 
-- **Extract tab**: paste Mermaid code that already has a theme embedded and the tool
-  pulls out the palette variables. Good for auditing diagrams you inherited.
+It's an independent project, not affiliated with Mermaid or Mermaid Chart.
 
-- **SKILL.md agent skill**: ships as a 10-skill machine-readable family. Drop it
-  into Claude Code, Cursor, GitHub Copilot, or VS Code and your agent knows the
-  renderer profiles without you explaining them.
-
-- **7 built-in palettes** (4 utility, 3 brand), importable custom palettes, shareable
-  URL state, dark/light/system mode, pan/zoom canvas, PWA installable.
-
-**Links**
-
-Live app: https://okhp3.github.io/mermaid-theme-builder/
-GitHub: https://github.com/OKHP3/mermaid-theme-builder
-Project page: https://overkillhill.com/projects/mermaid-theme-builder/
-
-Browser-only, MIT, no login required. Happy to hear what renderer quirks you've run
-into.
+If a theme looks wrong where you publish, tell me the site and the diagram type. That's the report I can use most.
 ```
 
 ---
 
 ## Product Hunt Listing
 
-### Tagline (≤60 characters)
+**Status:** Draft. Change it into your own words where it doesn't sound like you.
+
+**Name (40 characters or less):** `Mermaid Theme Builder`
+
+**Tagline (60 characters or less):**
 
 ```
-Renderer-aware palette governance for Mermaid diagrams
+Restyle Mermaid diagrams without touching what they say
 ```
 
-*(55 characters — fits)*
-
-Alternative options if the above is rejected:
-```
-Mermaid theming that knows your renderer's limits    (52 chars)
-Brand palette enforcement for Mermaid diagram-as-code (53 chars)
-```
-
-### Description (≤260 characters for the short field)
+**Description (500 characters or less):**
 
 ```
-Browser-only governance workbench for Mermaid. Pick your renderer (GitHub, Obsidian, GitLab, mermaid.live), apply a brand palette, and export profiled code. 34 themed diagram types, AI agent skill. MIT, no login.
-```
-*(212 characters)*
-
-### Full Description (long-form listing body)
-
-```
-Mermaid Theme Builder is a browser-only visual governance workbench for Mermaid
-diagram-as-code. It solves a specific problem: each diagram type reads different
-theme variables and hosts run different Mermaid versions, so a theme that looks
-polished in one place can look wrong in another.
-
-**Core capabilities**
-
-→ Renderer-aware export: choose your destination (GitHub, Obsidian, GitLab,
-  mermaid.live, and others) and get code profiled for it, plus SVG, PNG, theme JSON,
-  a CSS page theme, and a prompt scaffold.
-
-→ 34 themed diagram types: flowchart, sequence, class, state, ER, gitGraph,
-  Gantt, pie, mindmap, timeline, kanban, C4, and more, each with the variables it reads.
-
-→ Extract tab — paste existing Mermaid code and pull out the embedded palette
-  variables. Useful for auditing diagrams you inherited or themes from other tools.
-
-→ SKILL.md agent skill — 10-skill machine-readable family for Claude Code, Cursor,
-  GitHub Copilot, and VS Code. Your agent can apply brand governance to new diagrams
-  without opening the browser tool.
-
-→ 7 built-in palettes (4 utility + 3 brand), importable custom palettes, shareable
-  theme links, dark/light/system mode, pan/zoom
-  canvas, PWA installable.
-
-**Technical**
-React 19, Vite 8, TypeScript 7.1, Mermaid 13.0.0. Browser-only, no server or
-account, and no diagram content is sent anywhere. The hosted site records anonymous
-pageviews with Plausible. MIT licensed.
+Pick colors for a Mermaid diagram, see it change, and copy code made for the place you publish, such as GitHub, GitLab or Notion. It themes 34 diagram types, measures label contrast in the preview, and can theme the diagrams you choose in a Markdown file. An agent skill checks a repository for diagrams that lost the team theme. Free, MIT licensed, no account. Independent, and not affiliated with Mermaid or Mermaid Chart.
 ```
 
-### Maker's First Comment
+**First comment:**
 
 ```
-Hey Product Hunt 👋
+Hi, I'm Jamie.
 
-I'm Jamie, the builder behind Mermaid Theme Builder.
+I started this after noticing how often a request for more consistent colors changed a diagram that already explained the process correctly. I wanted to approve the content once and keep it through every visual revision.
 
-The tool started as a personal frustration: I was trying to enforce a brand palette
-across Mermaid diagrams in a GitHub-hosted docs site, and I kept discovering that
-theme variables I set did nothing for the diagram on screen. So I built a reference
-for which colors each diagram type reads, then wrapped a UI around it.
+So the diagram stays as text, the style lives on its own, and the app puts them together for the place you publish.
 
-A few things that might be interesting if you dig in:
+Three things to try:
 
-**What each color controls:** the Reference tab shows which colors each diagram type
-reads, measured from Mermaid. A separate matrix covers what each destination supports.
+1. Paste a diagram you already have and switch the destination between Mermaid Live and GitHub. Watch the code change.
+2. Paste someone else's themed diagram into Extract. You get their colors back.
+3. Paste a whole Markdown file into "Theme a document" and choose which diagrams get the theme. The text around them stays as it was.
 
-**The SKILL.md export:** if you use Claude Code, Cursor, or GitHub Copilot, you can
-drop the skill file into your project and your agent will know the renderer profiles.
-This means you can say "apply our brand palette to this diagram for GitHub" and get
-correct output without specifying which variables matter.
+What it won't do: guarantee the same result on every site. Several destinations still need a real check, and the compatibility page says which.
 
-**The Extract tab:** this one's underrated. Paste Mermaid code from anywhere and
-the tool reconstructs the palette. Good for reverse-engineering someone else's theme
-or auditing diagrams before a brand refresh.
-
-I'd love to hear two things from you:
-1. Which Mermaid renderers are you actually using? (GitHub, Notion, Obsidian, etc.)
-2. Are there diagram families the tool handles poorly that you'd want prioritized?
-
-Links:
-• Live: https://okhp3.github.io/mermaid-theme-builder/
-• Source: https://github.com/OKHP3/mermaid-theme-builder
-• Docs: https://overkillhill.com/projects/mermaid-theme-builder/
+Where do you publish your Mermaid diagrams, and what goes wrong there?
 ```
 
 ### Gallery Plan
 
-Capture screenshots in this order. Each should be at 1280×800 or 1440×900.
+Product Hunt asks for gallery images of 1270×760 and a thumbnail of 240×240. The current images are 1280×800 and show version 0.15.0. Take them again at the launch version with `node scripts/capture-gallery.mjs`, after changing the size in that script. The captions below replace the ones in `docs/gallery/captions.md` when the images are retaken.
 
-| # | Tab/State | What to show | Caption |
-|---|-----------|--------------|---------|
-| 1 | Apply tab | Palette picker open, a brand palette selected, code panel showing init directive for GitHub renderer | "Renderer-aware export: pick GitHub, Obsidian, or mermaid.live and get profiled code" |
-| 2 | Apply tab | Export preview pane open | "Export preview: see exact output before you copy" |
-| 3 | Compose tab | Live diagram rendering with a custom palette applied | "Live branded preview: theme a flowchart, sequence, or ER diagram in real time" |
-| 4 | Extract tab | Existing Mermaid code pasted, palette variables extracted | "Extract: reverse-engineer any Mermaid theme from code you didn't write" |
-| 5 | Reference tab | What each color controls, open | "See which colors each diagram type reads" |
-| 6 | Compose tab | Compare samples, open | "One theme, 34 diagram types: change a color and they all follow" |
+| # | Screen | Caption |
+|---|--------|---------|
+| 1 | Apply, themed flowchart with GitHub chosen | "Pick where the diagram is going. Copy code made for it." |
+| 2 | Apply, export preview open | "See the exact code before you copy it." |
+| 3 | Compose, live diagram | "Change a color and watch the diagram follow." |
+| 4 | Extract, colors read from pasted code | "Get the colors back out of a diagram you didn't write." |
+| 5 | Reference, what each color controls | "See which colors each diagram type reads." |
+| 6 | Compose, compare samples | "One theme, 34 diagram types." |
 
-**Video / GIF**
-File: `docs/demo-apply-tab-loop.mp4` (1280×720, H.264, ~21 s, ~671 KB)
-
-A screen recording showing: paste diagram code → Flowchart family auto-detected → GitHub renderer selected → format toggled %%{init}%% ↔ YAML → export preview opened → Copy clicked with "Copied!" flash.
-Captured programmatically via Playwright + ffmpeg (`scripts/record-demo.mjs`).
-Recapture after bumping to v1.0.0 so the version badge in the UI is correct (see Task #655).
+**Video:** `docs/demo-apply-tab-loop.mp4` (about 29 seconds). Record it again at the launch version with `scripts/record-demo.mjs`, so that the version on screen is right.
 
 ---
 
 ## Platform-Specific Notes
 
 ### Hacker News
-- Post between 09:00–11:00 US Eastern on a weekday (Tuesday–Thursday perform best).
-- Do not submit to `/newest` — submit directly to the front page with the `Show HN:` prefix.
-- The first comment window matters: watch the thread for 2–3 hours after posting and reply to questions promptly. HN rewards responsiveness.
-- Avoid submitting the same URL twice; if the first submission doesn't gain traction, wait 30 days before trying again.
+- Every submission starts in the new queue. There is no way to send one straight to the front page.
+- Don't ask anyone to vote or comment, in public or in private.
+- Post when you have about three free hours afterward. That matters more than the hour on the clock.
+- Write replies yourself. The rule on generated text covers comments too.
 
-### Reddit (r/mermaidjs)
-- Check the subreddit rules before posting — some subs require flair or prohibit self-promotion without prior community contributions.
-- If r/mermaidjs is too small, consider r/devtools, r/programming (self-promotion rules are strict — read them), or r/ClaudeAI / r/cursor (SKILL.md angle is relevant there).
-- Post at peak sub hours; for developer subs this is typically 10:00–14:00 US Eastern.
+### Reddit
+- Start with r/SideProject. Post in one community, read the replies, and only then consider another.
+- r/ClaudeAI fits the skill, not the app. Community trackers report that it wants projects built with Claude and some account history. Check its sidebar.
+- Skip r/opensource unless its rules have changed. It reportedly excludes projects with a single maintainer or an AI purpose.
+- r/programming takes technical write-ups, not product posts. The contrast measurement could be one.
+- We couldn't confirm that r/mermaidjs or r/devtools is active. Look before planning around them.
 
 ### Product Hunt
-- Schedule the launch for 12:01 AM Pacific Time on a Tuesday or Wednesday.
-- Have five or more supporters ready to upvote and leave genuine comments at launch — initial velocity matters for ranking.
-- Post the gallery screenshots and the maker comment within the first hour.
-- Tag: `Developer Tools`, `Open Source`, `Productivity`.
-- Hunter: post as yourself (OKHP3/Jamie Hill); do not use a separate hunter account.
+- Ask people to look and to say what they think. Never ask for an upvote. Product Hunt [says so directly](https://help.producthunt.com/en/articles/17734384-5-how-to-promote-your-launch-and-what-to-avoid).
+- Post it from your own account. You don't need a separate hunter.
+- A launch day starts at 12:01 AM Pacific, which is 2:01 AM Central. Schedule it.
+
+---
+
+## Launch Week Runbook
+
+One site at a time, over about eight working days. Move to the next only when the last one is quiet.
+
+| When | Do this | Stop if |
+|---|---|---|
+| 7 days before | Close the checklist above. Check the competitor table again. Take new screenshots | A gate is still open |
+| 1 day before | Open the live app in a private window, on a phone and a computer. Theme a diagram, export it and paste it into a GitHub comment preview. Install the skill from the README on a clean account | Any step fails |
+| Day 1, Tuesday | Publish the project page update and the LinkedIn post | The project page shows an old version |
+| Day 2, Wednesday | Show HN, if your account can post. Stay for three hours | The app is down |
+| Day 4, Friday | Reddit, one community | You still owe Hacker News replies |
+| Day 8, the next Tuesday | Product Hunt | A bug from the first week is still open and hits new users |
+| Day 10 | Write down what people asked, what broke and who came back. Open issues for the repeats | |
+
+**If something breaks:** say so in the thread first, then fix it. If the fix takes more than an hour, roll back to the previous release and say that too.
+
+**What to count:** people who came back, problems reported with a real diagram, and working installs. Stars and votes are a side effect.

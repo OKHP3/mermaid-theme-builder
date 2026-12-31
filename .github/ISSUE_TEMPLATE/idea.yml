@@ -1,0 +1,22 @@
+name: Suggest an improvement
+description: Something you tried to do and could not.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The app stays free, runs in the browser and has no accounts or backend. [CONTRIBUTING.md](https://github.com/OKHP3/mermaid-theme-builder/blob/main/CONTRIBUTING.md) lists what is out of scope.
+  - type: textarea
+    id: task
+    attributes:
+      label: What were you trying to do?
+      description: The real task, with the kind of diagram and where it was going.
+    validations:
+      required: true
+  - type: textarea
+    id: stopped
+    attributes:
+      label: Where did you get stuck, and what did you do instead?
+    validations:
+      required: true
