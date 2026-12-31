@@ -8,31 +8,79 @@ Versions 0.15.0 to 0.16.1 were published without tags, so the comparison link st
 
 ### Changed
 - Name the classes in the Class Library and the Prompt Scaffold after the roles in the ReFolDec registry, such as `step`, `decision` and `external`. There are 19 instead of 16. `gate` is now `decision`, `outOfScope` is now `external` and `redDash` is now `alert`. The style names `primary`, `secondary`, `tertiary`, `platform`, `accent`, `deepBlue` and `slate` are no longer offered.
-- Use the same role names in the governance skill's profile template. Profiles that already declare other names stay valid. The skill is now 1.2.1, refreshed from its home in OKHP3/skillz, with corrected paths to the other Mermaid skills. It checks a diagram's colors with the theme builder's drift check, so a diagram themed for GitHub or Notion can pass, and every result has one grade.
+- Use the same role names in the governance skill's profile template. Profiles that already declare other names stay valid. The skill is now 1.3.1, refreshed from its home in OKHP3/skillz, with corrected paths to the other Mermaid skills. It checks a diagram's colors with the theme builder's drift check, so a diagram themed for GitHub or Notion can pass, and every result has one grade.
 - Suggest a class name for a typo only when more than half of its letters match.
+- Find more in the Mermaid repair skill: a flowchart node ID that has two labels, which draws without an error and loses the first label. The skill removes semicolons only where they break a diagram or show up in it. In flowcharts and between sequence statements they are harmless.
+- Copy version 2.0.0 of the ReFolDec role registry, where `question` has a palette token of its own. Role names and the colors in this app stay the same.
+- Set all footer text at one size, 11 px. It was 9 and 10 px. The links are underlined on hover.
+- Make the header buttons slightly brighter, as in BPMN for Mermaid.
+- Correct the Mermaid skills where a live test showed a fault. The repair skill delivers a repair apart from content changes. The BPMN skill (0.5.0) no longer writes a BPMN file by hand. The publish skill (0.4.1) says that a mermaid.live link holds the whole diagram. The governance skill does not fail a diagram on a rule that the team's standard lacks. The architecture skill (0.4.1) asks for a protocol only when the source states one. The core skill (0.5.0) lists more reserved words that fail as a node ID, and says which fail only without a label.
 
 ### Added
+- Check the picture, not only the syntax, in the Mermaid repair skill. It now finds a step drawn in the wrong subgraph and a `linkStyle` number that points at the wrong arrow. Both parse without an error. The skill is now 0.7.0, with a worked example.
+- Keep arrow styles on their own arrows in the Mermaid update skill, now 0.5.1. It numbers the arrows again after an edit and writes an arrow that leaves a subgraph after the last `end`.
 - Recognize the old class names in saved diagrams. The Class Library shows their class lines and renames the three that have a new name, definition and uses together. Nothing is renamed without a click.
+- Copy a theme's colors for a `process-map` or `bpmn-beta` diagram. Apply shows them as a header to paste above the diagram, says which page the theme is made for and links to BPMN for Mermaid, which draws it.
 - Open the visual guide from Reference. Practice with a revision loop, choose a file format and copy a short task for an agent.
 - Start a new theme with neutral colors and default settings, independent of the current palette.
 - Separate a diagram into content and style files in Extract. Edit hex colors visually, compare the content with the styled result and rejoin a matching pair.
 - Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
+- Say what the app does on the welcome screen, and link the related projects from it.
+- Show an install command for every agent skill in Reference, with a copy button. Each command also installs the skills that one needs.
+- Test the nine Mermaid skills with 30 requests, each answered with and without the skill. The requests, results and limits ship in each skill's `evals/` and `benchmarks/` folders, and `docs/skill-maturity-review.md` sums them up. Five of the skills changed after their run, and their records say so.
 
 ### Fixed
+- Install the theme builder skill as a whole folder in Cursor. The README copied `SKILL.md` alone to a rules file, so its script commands had nothing to run. It now lists the skills folder for five agents.
 - Leave out class names that stop a diagram from drawing: `note` in class diagrams, and `actor` and `note` in use case diagrams. The Class Library offered `actor` there.
 - Keep a centered pie legend readable on its slices. It took the title color, which disappeared on some slices in all seven themes. Code for any Mermaid version gets paler slices, because versions before 11.16 write that legend beside the pie. A donut keeps the page color, because its legend starts in the hole.
-- Let the security scan of the theme builder skill read every file to the end. The skill, now 0.7.4, writes its generated core without template literals, and its tests run scripts in a thread instead of starting a program. Generated diagrams do not change. Import errors for palette files now name fields in single quotes.
+- Let the security scan of the theme builder skill read every file to the end. Since 0.7.4, the skill writes its generated core without template literals, and its tests run scripts in a thread instead of starting a program. Generated diagrams do not change. Import errors for palette files now name fields in single quotes.
+- Write a theme for Microsoft 365 on several lines. Loop refuses a diagram that has a line of more than 200 characters, and the init directive was longer than that in every export. When one of your own lines is too long, the preflight, the copy and download messages and document review name Loop, the line and its length. Document review leaves that diagram unchanged. The skill's scripts give the same warning.
+- Stop the theme builder skill's scripts from hiding a mistake. The skill, now 0.7.8, refuses an unknown renderer, scaffold format or theme color, and says so in one line. `normalize-mermaid.mjs` returns the diagram when other code blocks come before it. `check-drift.mjs` also reads fences in nested lists and quotes, MkDocs containers and MDX components, which it left out without a word. The long-line warning for Loop also appears when the theme file names Loop.
+- Correct the skill's guide on which renderers get front matter, on the `unknown` support level and on what fills a node.
+- Always copy an init directive for Notion and Microsoft 365 from the "Use in" list in Reference.
+- Color a directive that runs over several lines correctly in the code view.
+- Record the Mermaid versions that Notion (12.1.0) and Microsoft Loop (11.16.1) run, read on 2026-12-31 from the code that they serve. A centered pie legend now has a readable color in code for both. Apply and document review say when a type is too new for them, and document review selects compatible diagrams there. Neo and Hand-Drawn are listed as unknown instead of unsupported.
+- Say in Apply that Notion changes some colors of a theme in YAML front matter. It no longer suggests front matter for Notion.
+- Keep a centered pie legend readable in the preview for every destination. The preview runs the bundled Mermaid, so it takes the colors for that version. For Confluence, Apply says that this legend can be hard to read, because the version depends on the app.
+- Correct the Mermaid version listed for Confluence. Three checked apps name 11.10 to 12.x, not 10.x. The theme builder skill has the same corrections.
 - Keep messages readable in a sequence `rect` with no color. Three themes fell below 4.5:1.
 - Keep the guide and other secondary pages out of the offline app shell cache.
+- Use edits made in the Code view everywhere. The Live Editor button and the SVG and PNG downloads left them out, although Copy and the other downloads kept them.
+- Describe the theme settings correctly in the Markdown export. It named the `%%{init}%%` directive even when the code used front matter.
+- Keep branches with unmerged commits in the `git-decrapify` helper of the Replit repository skill. One answer used to delete every `subrepl-*` and `agent/*` branch, merged or not.
 - Restore the changelog entries for 0.1.0 to 0.5.0, which a merge dropped on August 5. Use the changelog names for early versions in the project charter and the project history example.
 - Check the diagram declaration when planning document themes. Flowchart nodes named `bpmn-beta` stay eligible, and BPMN timers keep their original source.
 - Recognize `process-map`, the first word of BPMN for Mermaid diagrams since plugin version 0.4.0. Document review says that the diagram needs the plugin, as it does for `bpmn-beta`, and leaves its source alone. The guides and two skills name the new word.
+- Name the BPMN for Mermaid plugin, with a link, when Apply or Extract gets a `process-map` or `bpmn-beta` diagram. Apply called the diagram invalid and said to start with a type such as `flowchart LR`. Document review links to the plugin too, and the BPMN-lite example names it.
+- Offer a `process-map` diagram separately when a paste holds several diagrams. It was joined to the one before it, which then failed to draw.
 - Keep a flowchart in one piece when an edge starts at a node named after a diagram type, such as `timeline --> B`. Apply took that line for a second diagram.
 - Edit individual class colors without rebuilding entire declarations. Preserve widths, dashes, opacity, comments and other properties. Show ambiguous definitions as read-only.
 - Name BPMN for Mermaid in the BPMN 2.0 entry of Reference, with a link. The entry named only other tools.
 - Send agents that need BPMN to skills that exist. The theme builder skill named `okhp3-bpmn-for-mermaid`, which was never published. It now names `okhp3-visual-process-modeling` and `okhp3-mermaid-bpmn`. A test checks the skill names in every skill.
 - Stop asking for a separate diagram for each audience when one text can serve them all. The core skill says to write one foldable `process-map` text for a business process, and keeps separate diagrams for everything else.
 - Correct two claims in the BPMN skill. GitHub does make the boxes of a diagram links, and a BPMN tool can open the file that `okhp3-visual-process-modeling` writes. The taxonomy no longer says that no text tool covers BPMN.
+- Sync the shared design tokens again. The weekly workflow looked for markers that did not exist, skipped its work and still reported success. It now copies the marked block from OverKill Hill's `theme.css`, and fails when the block is missing or damaged. No token value changes.
+- Show the blueprint grid behind the page. The app shell and the welcome screen covered it with a background of their own.
+- Make the "Skip" link on the welcome screen readable. It had a contrast of 2.7:1. Its spoken name, and those of the four cards, now match the text on screen.
+- Print dark mode with light text throughout. Headings and buttons came out black on the dark page.
+- Use the diagram type and Download menus from the keyboard. Focus moves into the menu, arrow keys and typed letters move through it, and Escape or a choice returns to the button. The prompt dialog now takes focus, keeps Tab inside, scrolls on short screens and says when it has copied.
+- Show keyboard focus in high-contrast mode, and on the Compose preview list in every mode.
+- Allow pinch zoom on phones, and stop cutting off Class Library descriptions when text spacing is widened.
+- Say so when **Copy code** in Apply fails, and keep keyboard focus where it was when a browser blocks the clipboard.
+- Open the app when a saved preference has the wrong type. It stopped on an error page that a reload could not clear.
+- Say to reload the page when a preview needs a file that a newer release replaced.
+- Reject a theme link that is too long before decoding it.
+- Run CI, the browser tests and the link check on every release tag, and check that the tag matches the version. The release check looked at the changelog only.
+- Color diagrams inside a flowchart, swimlane or state node. They took only the outer diagram's colors, so labels in 15 types could disappear. The theme builder skill does the same. The type name on a folded block reads too.
+- Keep an init directive inside an embedded diagram there. It used to move to the outer diagram and change every other one.
+- Keep a diagram whole when the diagrams inside it are not indented. The app split it into broken pieces.
+- Keep linked Gantt tasks readable. Mermaid writes them in dark blue, so their bars turn pale. A linked name beside a short bar on a dark page can still be hard to read.
+- Keep C4 text readable on a pale or dark fill that you chose. On a mid-tone fill it can fall to about 3.8:1.
+- Keep top-level treemap leaves readable on a light or dark page. In code for a named host they reach about 4.3:1.
+- Theme a diagram that repeats the opening `---` of its front matter, and one that needs the space at the end of its last line.
+
+### Security
+- Keep a script out of the SVG download when a shared or imported theme has a harmful font name. Font names, colors, theme names and descriptions can no longer add lines, tags or Mermaid settings to any export. The theme builder skill has the same fix.
 
 ---
 

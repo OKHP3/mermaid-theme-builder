@@ -570,7 +570,7 @@ const MINDMAP_OKH_SYSTEM = `mindmap
         12 Emulatable
     Protocol
       Brand Separation
-        No employer bleed
+        No third-party brands
         Personal IP only
       Visual Governance
         Reusable themes
@@ -910,7 +910,8 @@ const ISHIKAWA_RENDER_FAILURE = `ishikawa
 const BPMN_LITE_PROCESS = `flowchart LR
 %% BPMN-like approximation — not BPMN 2.0 compliant
 %% Mermaid subgraphs emulate BPMN pools and lanes.
-%% For true BPMN 2.0, use a dedicated tool such as bpmn.io.
+%% The BPMN for Mermaid plugin draws a process from text with BPMN symbols.
+%% For formal BPMN 2.0, use a dedicated tool such as bpmn.io.
 
 subgraph REQUESTER["Pool: Requester — Jamie"]
   direction TB
@@ -1183,7 +1184,7 @@ direction TB
   M1@{ shape: curv-trap, label: "OverKill Hill P3" }
   M2@{ shape: stadium, label: "AskJamie" }
   M3@{ shape: stadium, label: "Glee-fully" }
-  M4@{ shape: comment, label: "No BFS. No employer bleed." }
+  M4@{ shape: comment, label: "No third-party brands." }
   M0 --> M1
   M0 --> M2
   M0 --> M3

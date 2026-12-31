@@ -2,7 +2,8 @@
 # Mermaid Theme Builder is a personal OverKill Hill P³ project by Jamie Hill.
 #
 # Update policy:
-# - Dependabot opens PRs for npm and GitHub Actions dependency updates.
+# - Dependabot opens PRs for GitHub Actions updates and npm security updates.
+# - The Stable Foundation Updates workflow opens npm version PRs.
 # - CI runs typecheck and build on each PR.
 # - The Mermaid capability registry (src/data/mermaid-capabilities.ts) must be
 #   reviewed and updated when mermaid itself is upgraded, before merging.

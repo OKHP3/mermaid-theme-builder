@@ -6,7 +6,7 @@ description: Color swatch hex inputs in ComposeTab are behind a collapsed sectio
 # ComposeTab color swatches visibility
 
 ## Rule
-Click `getByRole("button", { name: "Toggle Colors" })` in the Compose tab before waiting for hex inputs. Filter with `.filter({ visible: true })` when the Apply tab (always mounted, hidden) might also have matching inputs in the DOM.
+Click `getByRole("button", { name: "Colors", exact: true })` in the Compose tab before waiting for hex inputs. Filter with `.filter({ visible: true })` when the Apply tab (always mounted, hidden) might also have matching inputs in the DOM.
 
 ## Why
 - `colorsOpen` starts as `false` in ComposeTab. The swatch section renders `className={colorsOpen ? "" : "hidden"}`, so inputs exist in the DOM but are not visible until toggled.
@@ -16,7 +16,7 @@ Click `getByRole("button", { name: "Toggle Colors" })` in the Compose tab before
 ## How to apply
 For e2e tests that need to edit a color on the Compose tab:
 ```typescript
-await page.getByRole("button", { name: "Toggle Colors" }).first().click();
+await page.getByRole("button", { name: "Colors", exact: true }).first().click();
 const hexInput = page
   .locator('input[aria-label^="Hex value for"]')
   .filter({ visible: true })

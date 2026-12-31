@@ -206,10 +206,34 @@ export function highlightMermaidCodeLine(line: string, lineIdx: number): ReactNo
  */
 export function highlightMermaidCodeBlock(text: string): ReactNode {
   const lines = text.split("\n");
-  return lines.map((line, i) => (
-    <span key={i}>
-      {highlightMermaidCodeLine(line, i)}
-      {i < lines.length - 1 && "\n"}
+  // A directive may run over several lines.
+  let isInDirective = false;
+  return lines.map((line, i) => {
+    const isPart = isInDirective || (line.startsWith("%%{") && !line.includes("}%%"));
+    if (isPart) isInDirective = !line.includes("}%%");
+    return (
+      <span key={i}>
+        {isPart ? highlightDirectivePart(line, i) : highlightMermaidCodeLine(line, i)}
+        {i < lines.length - 1 && "\n"}
+      </span>
+    );
+  });
+}
+
+function highlightDirectivePart(line: string, lineIdx: number): ReactNode {
+  return (
+    <span key={lineIdx}>
+      {line
+        .split(/(^%%\{|\}%%)/)
+        .filter(Boolean)
+        .map((part, i) => (
+          <span
+            key={i}
+            style={{ color: /^(%%\{|\}%%)$/.test(part) ? INIT_HL.bracket : INIT_HL.content }}
+          >
+            {part}
+          </span>
+        ))}
     </span>
-  ));
+  );
 }

@@ -18,7 +18,7 @@ export default defineConfig({
     testTimeout: 10000,
     // Browser-facing tests declare their environment with a
     // `// @vitest-environment happy-dom` docblock in the test file.
-    include: ["src/__tests__/**/*.test.ts", "src/__tests__/**/*.test.tsx"],
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     globals: false,
   },
   resolve: {

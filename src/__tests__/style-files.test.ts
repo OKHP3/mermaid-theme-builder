@@ -108,6 +108,13 @@ describe("separate content and style files", () => {
     }
   });
 
+  it.each(["process-map", "bpmn-beta"])("names the BPMN plugin for %s", (word) => {
+    const source = `${word}\n  start s "Go"`;
+    const split = separateStyle(source);
+    expect(split.content).toBe(source);
+    expect(split.note).toContain("needs the BPMN for Mermaid plugin");
+  });
+
   it("does not reinterpret other diagram bodies or an unreadable configuration", () => {
     for (const source of [
       "sequenceDiagram\nNote over A: Hello\nstyle B fill:#f00",

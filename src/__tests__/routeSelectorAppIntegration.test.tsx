@@ -250,9 +250,7 @@ describe("AppShell first-use route selector integration", () => {
     render(createElement(AppShell));
 
     await screen.findByRole("heading", { name: "What would you like to do?" });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Skip the welcome screen and go straight to Apply" })
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Skip and go straight to Apply" }));
 
     await expectActiveTab("Apply");
     await waitFor(() => {

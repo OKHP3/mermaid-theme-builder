@@ -82,7 +82,7 @@ Collectively: **generation is getting better; correctness, usability, evaluation
 | **mermaid-cli (mmdc)** | Free/OSS | Config file only | No UI | No | No | No |
 | **MarkChart / mermaidonline.live** | Free | Basic editor | No | No | No | No |
 
-**Gap:** No existing tool combines Mermaid-specific theme editing + diagram-type awareness + renderer compatibility warnings + LLM prompt scaffold generation + portable Markdown export. Mermaid Theme Builder is the only tool that does all five.
+**Gap:** ~~No existing tool combines Mermaid-specific theme editing + diagram-type awareness + renderer compatibility warnings + LLM prompt scaffold generation + portable Markdown export. Mermaid Theme Builder is the only tool that does all five.~~ *(Withdrawn December 31, 2026. See the [current comparison](product-positioning.md#competitive-differentiation).)*
 
 **Most under-appreciated competitor:** Mermaid Studio (JetBrains/VS Code plugin, $49–99/yr). Theme CSS completions per class is a real differentiator. Any public launch must explicitly position against it.
 

@@ -119,6 +119,10 @@ test("checks multiple Mermaid families, exports edited Markdown, and downloads s
   await expect(
     dialog.getByText("This diagram needs the BPMN for Mermaid plugin. Source preserved.")
   ).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Open BPMN for Mermaid" })).toHaveAttribute(
+    "href",
+    "https://okhp3.github.io/mermaid-diagram-bpmn/"
+  );
 
   const output = await downloadText(page, saveMarkdown, /\.md$/);
   expect(output).toContain(`${heading}\n\n${prose}\n`);
@@ -319,7 +323,7 @@ test("retargets a mixed chapter without losing text or approving incompatible di
   await expect(dialog.getByRole("listitem")).toHaveCount(1);
   await dialog.getByRole("button", { name: "Line 7" }).click();
   await expect(source).toBeFocused();
-  await destination.selectOption("notion");
+  await destination.selectOption("confluence");
   await expect(source).toHaveValue(text);
   await expect(save).toBeDisabled();
   await expect(report).toBeDisabled();

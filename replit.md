@@ -38,10 +38,11 @@ Flat pnpm workspace. The Mermaid Theme Builder is the root application package, 
 ├── scripts/
 │   └── post-merge.sh              ← pnpm install --frozen-lockfile (post-merge hook)
 └── artifacts/
-    └── mermaid-theme-builder/     ← Replit platform package, not app source
-        ├── .replit-artifact/artifact.toml
-        ├── package.json
-        └── public/opengraph.jpg
+    ├── mermaid-theme-builder/     ← Replit platform package, not app source
+    │   ├── .replit-artifact/artifact.toml
+    │   ├── package.json
+    │   └── public/opengraph.jpg
+    └── mermaid-theme-workbench/   ← Separate workspace package with its own tests
 ```
 
 ## Artifact
@@ -82,7 +83,7 @@ and use Replit Free mode only.
 - Header: always-dark `#1c3a34` (`.forge-header`) — persists across light/dark mode
 - Background: warm paper token `33 18% 94%` + subtle 28px crosshatch grid
 - Code panels: dark teal `.forge-code-panel` (`#0f1f1c` bg, `#d4c9b5` cream text, JetBrains Mono)
-- OKHP³ identity: rust-orange `#c46a2c` for accents, version badge, footer brand name
+- OKHP³ identity: rust-orange `#c46a2c` for accents, amber `#e6a03c` for the header badge and footer brand name
 - Footer: always-dark `#0f1a17` rail (desktop only), mirrors header tonality
 - Mobile nav: always-dark `#1c3a34/97`, active tab rust-orange
 - Section labels: `.forge-eyebrow` (11px, 600, uppercase, 0.07em tracking)
@@ -107,10 +108,10 @@ and use Replit Free mode only.
 - Paste Mermaid code → auto-detects diagram family (flowchart, sequence, class, ER, Gantt, pie, etc.)
 - Built-in brand palettes: Overkill Hill, AskJamie, Glee Fully, and utility palettes
 - Two-way live color editor — click color swatches to update, preview updates instantly
-- Side-by-side live preview (Original vs Themed tabs)
-- Generates `%%{init:...}%%` directive-based themed output
+- Live preview with Original, Themed, Diff and Code views
+- Writes the theme as an `%%{init:...}%%` directive or as YAML front matter, depending on the destination
 - Render-safety warnings (existing init directives, non-printable chars, long labels)
-- Three exports: Styled Code, Markdown Bootstrap, Prompt Scaffold
+- Three quick copies (Styled Code, Markdown Bootstrap, Prompt Scaffold) and an eight-format Download menu
 - Extract mode: pull theme from existing themed Mermaid code
 - Family-specific overrides (family-theming.ts)
 - GitHub Pages compatible (pure static build)
@@ -146,7 +147,7 @@ and use Replit Free mode only.
 
 ```bash
 pnpm dev                   # Start dev server (requires PORT and BASE_PATH env vars, set by workflow)
-pnpm build                 # Production build → dist/public/
+pnpm build                 # Production build → dist/public/ (requires PORT and BASE_PATH too)
 pnpm run typecheck         # TypeScript check
 ```
 

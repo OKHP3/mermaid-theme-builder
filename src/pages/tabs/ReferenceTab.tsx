@@ -13,10 +13,17 @@ import { getClassDefs, getOldClassDefs } from "@/lib/theme-engine";
 import { extractUsedClasses, applyClassFix } from "@/lib/used-classes";
 import { DiagramInventory } from "@/components/DiagramInventory";
 import { ClassBrowser } from "@/components/ClassBrowser";
+import { InstallCommand } from "@/components/InstallCommand";
 import { ColorCoverageTable } from "@/components/ColorCoverageTable";
 import { MEASURED_MERMAID_VERSION } from "@/lib/color-coverage";
-import { RENDERER_PROFILES, supportLabel, supportColor } from "@/data/renderer-parity";
+import {
+  getCopyFormat,
+  RENDERER_PROFILES,
+  supportLabel,
+  supportColor,
+} from "@/data/renderer-parity";
 import { PUBLIC_MERMAID_SKILLS, SKILL_ROLE_META } from "@/data/skills-catalog";
+import { ALL_MERMAID_SKILLS_COMMAND, skillInstallCommand } from "@/lib/skill-install";
 import type { MyThemeSlot } from "@/lib/my-theme-slots";
 
 interface ReferenceTabProps {
@@ -656,13 +663,11 @@ export function ReferenceTab({
               {RENDERER_PROFILES.map((renderer) => {
                 const isSelected = renderer.id === rendererTarget;
                 const isCopied = copiedForRenderer === renderer.id;
-                // Partial-support renderers: always use init-directive (safer).
-                // Full-support renderers: respect the user's current setting.
-                const recFormat: "init-directive" | "frontmatter" =
-                  renderer.initDirectiveSupport === "partial" ? "init-directive" : outputFormat;
+                const recFormat = getCopyFormat(renderer, outputFormat);
                 const recFormatLabel =
                   recFormat === "frontmatter" ? "YAML frontmatter" : "%%{init}%%";
-                const isPartial = renderer.initDirectiveSupport === "partial";
+                const isPartial =
+                  renderer.initDirectiveSupport === "partial" || renderer.prefersInitDirective;
 
                 return (
                   <div
@@ -708,7 +713,9 @@ export function ReferenceTab({
                       </div>
                       {isPartial && (
                         <p className="text-[10px] text-accent-foreground leading-snug">
-                          %%{"{init}"}%% preferred — partial theme variable support
+                          {renderer.initDirectiveSupport === "partial"
+                            ? "%%{init}%% preferred — partial theme variable support"
+                            : "Always copied with %%{init}%%, which this host reads best"}
                         </p>
                       )}
                     </div>
@@ -814,18 +821,33 @@ export function ReferenceTab({
           </summary>
 
           <div className="border-t border-border divide-y divide-border/50">
-            <p className="px-4 py-2.5 text-[11px] text-muted-foreground leading-relaxed">
-              These Agent Skills are open-source and installable in any AI client that supports the
-              Skills format.{" "}
-              <a
-                href={SKILLS_FAMILY_URL}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="text-accent-foreground underline underline-offset-2 hover:text-accent-foreground transition-colors"
-              >
-                Browse all on GitHub ↗
-              </a>
-            </p>
+            <div className="px-4 py-2.5 text-[11px] text-muted-foreground leading-relaxed space-y-1.5">
+              <p>
+                These open-source skills teach an AI agent to draw, style and repair Mermaid
+                diagrams. Read a skill before you install it, because agents follow its
+                instructions.{" "}
+                <a
+                  href={SKILLS_FAMILY_URL}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="text-accent-foreground underline underline-offset-2 transition-colors"
+                >
+                  Browse all on GitHub ↗
+                </a>
+              </p>
+              <p>
+                To install every Mermaid skill, run this in your project folder. The installer needs
+                Node.js 22.20 or newer and Git, and it asks which agent you use. It sends anonymous
+                usage data to its maker. Setting <code>DISABLE_TELEMETRY=1</code> turns that off,
+                along with its security check.
+              </p>
+              <InstallCommand command={ALL_MERMAID_SKILLS_COMMAND} label="every Mermaid skill" />
+              <p>
+                Without a terminal, copy the whole skill folder from GitHub into the folder your
+                agent reads, such as <code>.claude/skills</code> for Claude Code or{" "}
+                <code>.agents/skills</code> for Codex.
+              </p>
+            </div>
 
             {PUBLIC_MERMAID_SKILLS.map((skill) => {
               const meta = SKILL_ROLE_META[skill.role];
@@ -851,6 +873,10 @@ export function ReferenceTab({
                     <p className="text-[11px] text-muted-foreground leading-relaxed">
                       {skill.description}
                     </p>
+                    <InstallCommand
+                      command={skillInstallCommand(skill)}
+                      label={skill.displayName}
+                    />
                   </div>
                   <a
                     href={skill.githubUrl}

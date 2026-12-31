@@ -176,6 +176,8 @@ export function clearPersistedState(): void {
 // ───────────────────────── shareable URL ─────────────────────────
 
 export const SHAREABLE_THEME_PARAM = "theme" as const;
+/** Far above a full palette, which takes about 1,000 characters. */
+const MAX_SHARE_TOKEN_LENGTH = 32_000;
 
 export interface ShareablePayload {
   v: number;
@@ -213,6 +215,7 @@ export function encodeShareableTheme(payload: ShareablePayload): string {
 }
 
 export function decodeShareableTheme(token: string): ShareablePayload | null {
+  if (token.length > MAX_SHARE_TOKEN_LENGTH) return null;
   try {
     const bytes = base64UrlToBytes(token);
     const json = new TextDecoder().decode(bytes);
