@@ -1,7 +1,7 @@
 import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
 import { getRendererById, runsOlderMermaid, type RendererProfile } from "@/data/renderer-parity";
 import { LIGHT_PAGE } from "./contrast";
-import { detectDiagram, inspectDeclaration } from "./detector";
+import { detectDiagram, inspectDeclaration, type BpmnPluginWord } from "./detector";
 import { extractTheme } from "./extractor";
 import { measureDocumentDiagram, type DocumentMeasurement } from "./document-render";
 import { declaredCanvas } from "./legibility";
@@ -44,7 +44,7 @@ export interface DocumentDestination {
 }
 
 export interface DocumentRow extends MarkdownDiagram {
-  family: ReturnType<typeof detectDiagram>["family"] | "bpmn-beta";
+  family: ReturnType<typeof detectDiagram>["family"] | BpmnPluginWord;
   label: string;
   status: DocumentStatus;
   included: boolean;
@@ -102,7 +102,7 @@ function assessDestination(
   const hostMajor = hostVersion?.split(".")[0] ?? null;
   const details = {
     targetId: host?.id ?? null,
-    minimumVersion: declaration.bpmnBeta ? null : minimumVersion,
+    minimumVersion: declaration.bpmnPlugin ? null : minimumVersion,
     hostVersion: host?.id === "gitlab" ? hostMajor : hostVersion,
     evidence: observed ? ("observed" as const) : documented ? ("documented" as const) : null,
     checkedOn: observed ? "2026-12-23" : null,
@@ -110,7 +110,7 @@ function assessDestination(
 
   if (!hasTarget) return { ...details, status: "no-target", reason: "no-target" };
   // The host version alone cannot tell us whether its BPMN plugin is installed.
-  if (declaration.bpmnBeta)
+  if (declaration.bpmnPlugin)
     return { ...details, status: "unverified", reason: "family-minimum-unknown" };
   if (host?.id === "github" && (family === "zenuml" || family === "json")) {
     return { ...details, status: "unsupported", reason: "host-family-unavailable" };
@@ -157,8 +157,13 @@ export function planDocument(diagrams: MarkdownDiagram[], options: ExportOptions
     };
     if (!diagram.closed) return { ...row, status: "unclosed" };
     if (!body.trim()) return { ...row, status: "empty" };
-    if (declaration.bpmnBeta)
-      return { ...row, family: "bpmn-beta", label: "BPMN beta", status: "unsupported" };
+    if (declaration.bpmnPlugin)
+      return {
+        ...row,
+        family: declaration.bpmnPlugin,
+        label: declaration.bpmnPlugin === "process-map" ? "Process map" : "BPMN beta",
+        status: "unsupported",
+      };
     // Any other config belongs to the author. Preserve it even when it looks similar.
     if (/^\s*---[ \t]*$|%%[ \t]*\{|%% MTB document theme /m.test(body))
       return { ...row, status: "protected" };

@@ -10,8 +10,12 @@ export type { DiagramCapability } from "@/data/mermaid-capabilities";
 
 const LEADING_COMMENTS = /^(?:\s+|%%\{[\s\S]*?\}%%|%%(?!\{)[^\r\n]*)*/;
 const LEGACY_FISHBONE = /^fishbone(?=[\t ]*(?:\r?\n|$))/i;
+/** `process-map` since version 0.4.0 of the BPMN for Mermaid plugin, `bpmn-beta` before that. */
+const BPMN_PLUGIN = /^(process-map|bpmn-beta)(?=\s|;|$)/i;
 const FIRST_NAMED_BETA =
   /^(agentflow|architecture|block|cynefin|packet|radar|railroad(?:-(?:ebnf|abnf|peg))?|sankey|swimlane|treeView|usecase|venn|wardley|xychart)(?=[\s;:]|$)/;
+
+export type BpmnPluginWord = "process-map" | "bpmn-beta";
 
 function declarationStart(code: string): number {
   const bodyStart = frontmatterEnd(code);
@@ -22,7 +26,8 @@ function declarationStart(code: string): number {
 export function inspectDeclaration(code: string) {
   const declaration = code.slice(declarationStart(code));
   return {
-    bpmnBeta: /^bpmn-beta(?=\s|;|$)/i.test(declaration),
+    /** The word itself, or undefined for a diagram that needs no BPMN plugin. */
+    bpmnPlugin: BPMN_PLUGIN.exec(declaration)?.[1].toLowerCase() as BpmnPluginWord | undefined,
     c4Beta: /^c4-beta(?=\s|;|$)/i.test(declaration),
     hasOlderBetaName: FIRST_NAMED_BETA.test(declaration),
     legacyFishbone: LEGACY_FISHBONE.test(declaration),

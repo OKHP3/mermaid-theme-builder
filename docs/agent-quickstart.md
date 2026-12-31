@@ -35,7 +35,7 @@ Never infer a missing branch or replace a process diagram with an approximation.
 | “Give me a sample” | **Examples** | A working example that can be loaded into Apply. |
 | “Will this work at my destination?” | **Reference** | Known compatibility notes. Check the actual destination before relying on it. |
 | “Keep a model on this theme” | **Prompt Scaffold** export | A thread starter with the chosen theme and optional renderer notes. |
-| “Draw a business process” | **BPMN for Mermaid** or a compatible registered plugin host | Use that tool for native `bpmn-beta`. Theme Builder does not style native `bpmn-beta` in Apply or document review. |
+| “Draw a business process” | **BPMN for Mermaid** or a compatible registered plugin host | Use that tool for native `process-map` diagrams, which began with `bpmn-beta` before plugin version 0.4.0. Theme Builder does not style either one in Apply or document review. |
 
 If no theme is named, ask once which palette to use. Use `overkill-hill` only for an OverKill Hill project. If no destination is named, leave the renderer unspecified.
 
