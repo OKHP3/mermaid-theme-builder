@@ -5,15 +5,15 @@
  */
 
 import { isMain, readText, runScript } from "./lib/cli.mjs";
-import { dedent, findFences, splitLines } from "./lib/markdown.mjs";
-import { detectDiagram, DIAGRAM_CAPABILITIES } from "./lib/theme-core.mjs";
+import { dedent, findDiagrams, findFences, splitLines } from "./lib/markdown.mjs";
+import { detectDiagram, DIAGRAM_CAPABILITIES, frontmatterEnd } from "./lib/theme-core.mjs";
 
 // What may follow the keyword on a declaration line. Prose goes on differently.
 const DECLARATION_TAIL =
-  /^(?:\s*(?:TD|TB|BT|LR|RL|title\b.*|showData\b.*|horizontal|vertical))?\s*:?\s*;?$/;
+  /^(?:-v2)?(?:\s*(?:TD|TB|BT|LR|RL|[<>^v]|title\b.*|showData\b.*|horizontal|vertical))?\s*:?\s*(?:;.*)?$/;
 
 function startsDiagram(line) {
-  if (/^%%/.test(line)) return true;
+  if (/^%%|^pie\s+(?:title|showData)\b/.test(line)) return true;
   return DIAGRAM_CAPABILITIES.some((cap) => {
     const match = line.match(cap.declarations);
     if (!match || match.index !== 0) return false;
@@ -29,6 +29,14 @@ function findStart(text) {
     (line, i) =>
       startsDiagram(line) ||
       (line === "---" && /^(?:title|config|displayMode):/.test(lines[i + 1] ?? ""))
+  );
+}
+
+/** True when the text is a diagram from its first line, whatever its front matter holds. */
+function begins(text) {
+  const settingsEnd = frontmatterEnd(text);
+  return (
+    findStart(text) === 0 || (settingsEnd > 0 && findStart(text.slice(settingsEnd).trim()) === 0)
   );
 }
 
@@ -51,13 +59,17 @@ export function normalizeMermaid(input) {
   }));
   // Notebook cells and YAML files can begin like a diagram, so the type must be known too.
   const isDiagram = ({ label, text }) =>
-    (!label || findStart(text) === 0) && detectDiagram(text).family !== "unknown";
+    (!label || begins(text)) && detectDiagram(text).family !== "unknown";
   const start = findStart(code);
   const fence =
     fences.find(({ mermaid }) => mermaid) ??
     fences.find(isDiagram) ??
     fences.find(({ label, text }) => !label && (start === -1 || findStart(text) !== -1));
   if (fence) return fence.text;
+
+  const page = fences.find(({ text }) => findDiagrams(splitLines(text), { mdx: true }).length > 0);
+  if (page) return normalizeMermaid(page.text);
+  if (begins(code)) return code;
 
   return start > 0 ? code.split("\n").slice(start).join("\n").trim() : code;
 }

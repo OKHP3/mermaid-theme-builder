@@ -38,7 +38,7 @@ export function applyTheme(code, palette, options = {}) {
   const theme = toTheme(palette, "applyTheme");
   for (const name of REQUIRED_VARS) {
     if (!theme.colors.some((color) => color.key === name && color.value)) {
-      throw new Error(`applyTheme: palette is missing required variable "${name}"`);
+      throw new UsageError('applyTheme: palette is missing required variable "' + name + '"');
     }
   }
   if (readThemeSettings(code).unreadable) {

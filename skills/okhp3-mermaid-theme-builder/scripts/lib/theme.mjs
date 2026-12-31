@@ -48,7 +48,8 @@ export function loadTheme(source) {
   const [theme] = parsed.themes;
   const invalid = new Set(parsed.diagnostics?.invalidValues?.map(({ key }) => key));
   for (const { key, value } of theme.colors) {
-    if (KNOWN_COLOR_KEYS.has(key) && key !== "fontFamily" && !COLOR.test(value)) invalid.add(key);
+    if (value && KNOWN_COLOR_KEYS.has(key) && key !== "fontFamily" && !COLOR.test(value))
+      invalid.add(key);
   }
   if (invalid.size > 0) {
     throw new UsageError("theme: invalid color value for " + [...invalid].join(", "));

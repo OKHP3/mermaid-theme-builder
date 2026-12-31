@@ -95,8 +95,10 @@ function rewrite(lines, block, code, eol) {
   ) {
     same++;
   }
+  // A quote marker takes the space after it, so indented text needs one more.
+  const gap = (text) => (block.lead.endsWith(">") && /^[ \t]/.test(text) ? " " : "");
   const written = next.slice(0, next.length - same).map((text) => ({
-    text: text ? block.lead + text : block.lead.trimEnd(),
+    text: text ? block.lead + gap(text) + text : block.lead.trimEnd(),
     eol,
   }));
   if (same === 0) written[written.length - 1].eol = content[content.length - 1].eol;

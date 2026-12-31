@@ -95,6 +95,13 @@ test("a theme file may hold any CSS color, and keys that are no color", async ()
   assert.equal(status, 0, stderr);
 });
 
+test("a theme file without a color that is needed is refused", async () => {
+  const colors = builtinTheme("overkill-hill").colors.filter(({ key }) => key !== "nodeBorder");
+  const { status, stderr } = await run("apply-theme", themeFile("part.json", { colors }), flow);
+  assert.equal(status, 2);
+  assert.match(stderr, /missing required variable "nodeBorder"/);
+});
+
 test("the renderer that a theme file records gets its warnings too", async () => {
   const theme = themeFile("loop.theme.json", { rendererTarget: "m365-loop" });
   const wide = file("wide.mmd", 'flowchart TD\n  A["' + "word ".repeat(50) + '"]\n');
@@ -137,6 +144,30 @@ test("normalize returns a whole block, and the right one", () => {
   }
   const indented = "Text\n\n    ```\n    flowchart TD\n      A-->B\n    ```\n\nBye";
   assert.equal(normalizeMermaid(indented), diagram);
+});
+
+test("normalize knows every way a diagram can begin", () => {
+  for (const code of [
+    'pie title Pets\n  %% estimate\n  "Dogs": 3',
+    "graph TD; A-->B\n%% second\nB-->C",
+    "classDiagram-v2\n  class A",
+    "---\n# note\nconfig:\n  look: neo\n---\ngraph TD\n  A-->B",
+  ]) {
+    assert.equal(normalizeMermaid(code), code);
+    if (!code.startsWith("---")) assert.equal(normalizeMermaid("Here:\n\n" + code), code);
+    assert.equal(normalizeMermaid("Here:\n\n```text\n" + code + "\n```\nBye"), code);
+    const page = "Here:\n\n````markdown\n# T\n\n```mermaid\n" + code + "\n```\n````\nBye";
+    assert.equal(normalizeMermaid(page), code);
+  }
+});
+
+test("--fix keeps indented settings behind a quote marker without a space", async () => {
+  const quoted =
+    ">```mermaid\n>---\n>title: |\n>  Order flow\n>---\n>flowchart TD\n>  A --> B\n>```\n";
+  const path = file("quoted.md", quoted);
+  const { status, stdout } = await run("check-drift", "--theme", "ocean-depth", "--fix", path);
+  assert.equal(status, 0, stdout);
+  assert.match(readFileSync(path, "utf8"), /^>title: \|\n> {2}Order flow$/m);
 });
 
 test("a quoted diagram keeps the indentation of its settings", () => {
