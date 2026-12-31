@@ -1,5 +1,5 @@
 import { DIAGRAM_CAPABILITIES, type DiagramFamily } from "@/data/mermaid-capabilities";
-import { embeddedBlockAt } from "./embedded-blocks";
+import { embeddedBlocks } from "./embedded-blocks";
 import { canEmbed } from "./embedded-diagrams";
 
 export interface SplitDiagram {
@@ -39,6 +39,7 @@ export function splitDiagrams(code: string): SplitDiagram[] {
 
   const normalized = code.replace(/\r\n?/g, "\n");
   const lines = normalized.split("\n");
+  const blockEnds = new Map(embeddedBlocks(lines).map(({ open, close }) => [open, close]));
   const boundaries: Array<Declaration & { start: number }> = [];
   let seenContent = false;
   let preambleStart: number | undefined;
@@ -57,7 +58,22 @@ export function splitDiagrams(code: string): SplitDiagram[] {
     if (!trimmed) continue;
 
     if (trimmed === "---" && (!previousFamily || seenContent)) {
-      const end = lines.findIndex((candidate, index) => index > i && /^---\s*$/.test(candidate));
+      const fenceAfter = (row: number) =>
+        lines.findIndex((line, index) => index > row && /^---\s*$/.test(line));
+      let end = fenceAfter(i);
+      // With nothing above it, a second fence can also start the settings.
+      const next = lines.slice(end + 1).find((line) => line.trim());
+      if (
+        end > i &&
+        !lines
+          .slice(i + 1, end)
+          .join("")
+          .trim() &&
+        next &&
+        !declarationAt(next)
+      ) {
+        end = Math.max(end, fenceAfter(end));
+      }
       if (end !== -1) {
         preambleStart ??= i;
         i = end;
@@ -76,9 +92,9 @@ export function splitDiagrams(code: string): SplitDiagram[] {
     }
 
     // A diagram inside this one belongs to it.
-    const block = previousFamily && canEmbed(previousFamily) && embeddedBlockAt(lines, i);
-    if (block && block.close < lines.length) {
-      i = block.close;
+    const end = previousFamily && canEmbed(previousFamily) ? blockEnds.get(i) : undefined;
+    if (end !== undefined && end < lines.length) {
+      i = end;
       seenContent = true;
       preambleStart = undefined;
       continue;
@@ -106,6 +122,8 @@ export function splitDiagrams(code: string): SplitDiagram[] {
     content: lines
       .slice(start, boundaries[index + 1]?.start)
       .join("\n")
-      .trim(),
+      .trimStart()
+      // A space at the end of the last line can matter, as in a Wardley map.
+      .replace(/\n\s*$/, ""),
   }));
 }

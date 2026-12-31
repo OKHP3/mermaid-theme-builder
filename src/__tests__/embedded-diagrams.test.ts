@@ -131,7 +131,8 @@ describe("colors for a diagram inside another", () => {
   });
 
   it("leave an init directive in the block that it belongs to", () => {
-    const inner = `    %%{init: {"sequence": {"mirrorActors": false}}}%%\n${SEQUENCE}`;
+    const inner = `    %%{init: {\n      "sequence": {\n        "mirrorActors": false\n      }\n    }}%%\n    %%{init: {"sequence": {"wrap": true}}}%%\n${SEQUENCE}`;
+    expect(families(host(block("one", inner)))).toEqual(["sequenceDiagram"]);
     const code = host(block("one", inner), block("two", SEQUENCE));
     expect(variables(code)).not.toHaveProperty("sequence");
     const themed = generateThemedCode(code, {

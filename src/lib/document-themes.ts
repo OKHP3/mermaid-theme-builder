@@ -195,15 +195,10 @@ export function planDocument(diagrams: MarkdownDiagram[], options: ExportOptions
     const local = generateThemeHeader(source, { ...settings, forPreview: true }) + "\n" + body;
     if (themed.replace(/\r\n?/g, "\n") === diagram.code.replace(/\r\n?/g, "\n"))
       return { ...row, local, status: "current" };
-    // A per-node Sankey map contains author labels. Only a source-free template may leave in a brief.
-    // One sequence template must also work for actors whose labels sit on the page.
-    const reusable =
-      family === "sankey" || family === "sequenceDiagram"
-        ? generateThemeHeader(
-            { ...source, body: family === "sequenceDiagram" ? "sequenceDiagram\nactor A" : "" },
-            settings
-          )
-        : header;
+    // Colors can depend on the source, and a Sankey map even names its nodes. Only a source-free
+    // template may leave in a brief. One for sequences must also suit actors with labels on the page.
+    const template = family === "sequenceDiagram" ? "sequenceDiagram\nactor A" : "";
+    const reusable = generateThemeHeader({ ...source, body: template }, settings);
     return {
       ...row,
       themed,

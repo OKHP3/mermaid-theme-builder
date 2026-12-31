@@ -13,7 +13,7 @@
 - Preview the current Apply diagram in Compose. Switch back to examples without changing the working source. Prompt and example exports keep using their own inputs.
 
 ### Fixed
-- Color diagrams inside a flowchart, swimlane or state node. They took only the outer diagram's colors, so labels in 15 types could disappear. The type name on a folded block reads too.
+- Color diagrams inside a flowchart, swimlane or state node. They took only the outer diagram's colors, so labels in 15 types could disappear. The theme builder skill, now 0.7.7, does the same. The type name on a folded block reads too.
 - Keep an init directive inside an embedded diagram there. It used to move to the outer diagram and change every other one.
 - Keep a diagram whole when the diagrams inside it are not indented. The app split it into broken pieces.
 - Keep linked Gantt tasks readable. Mermaid writes them in dark blue, so their bars turn pale. A linked name beside a short bar on a dark page can still be hard to read.

@@ -12,6 +12,16 @@ const COMMENT = /^\s*%%/;
 /** A quoted string. One that is never closed runs to the end of its line. */
 const STRING = /"[^"]*(?:"|$)/g;
 
+/** An init directive can fill several lines. Mermaid takes it out before it looks at braces. */
+const DIRECTIVE = /%%\{[\s\S]*?\}%%/g;
+
+/** The lines with nothing where a directive was, so that every row stays where it is. */
+function withoutDirectives(lines: string[]): string[] {
+  const text = lines.join("\n");
+  if (!text.includes("%%{")) return lines;
+  return text.replace(DIRECTIVE, (directive) => directive.replace(/[^\n]/g, " ")).split("\n");
+}
+
 /** The row of the `}` that closes a block, found the way Mermaid does: by line, outside strings. */
 function closingRow(lines: string[], first: number): number {
   let depth = 1;
@@ -25,20 +35,16 @@ function closingRow(lines: string[], first: number): number {
   return lines.length;
 }
 
-/** The block that starts on this row, if any. */
-export function embeddedBlockAt(lines: string[], row: number): EmbeddedBlock | undefined {
-  if (COMMENT.test(lines[row]) || !OPENING.test(lines[row])) return;
-  return { open: row, close: closingRow(lines, row + 1) };
-}
-
 /** The outermost blocks. Blocks inside them are part of their text. */
-export function embeddedBlocks(lines: string[]): EmbeddedBlock[] {
+export function embeddedBlocks(source: string[]): EmbeddedBlock[] {
+  if (!source.some((line) => OPENING.test(line))) return [];
+  const lines = withoutDirectives(source);
   const blocks: EmbeddedBlock[] = [];
   for (let row = 0; row < lines.length; row++) {
-    const block = embeddedBlockAt(lines, row);
-    if (!block) continue;
-    blocks.push(block);
-    row = block.close;
+    if (COMMENT.test(lines[row]) || !OPENING.test(lines[row])) continue;
+    const close = closingRow(lines, row + 1);
+    blocks.push({ open: row, close });
+    row = close;
   }
   return blocks;
 }

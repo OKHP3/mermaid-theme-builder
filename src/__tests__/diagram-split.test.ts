@@ -83,6 +83,19 @@ describe("splitDiagrams", () => {
     ]);
   });
 
+  it("reads front matter and the last line the way a single diagram is read", () => {
+    const first = "---\n---\ntitle: X\n---\nflowchart LR\nA-->B";
+    const second = "---\n---\nwardley-beta\nevolution A -> ";
+    const parts = splitDiagrams(`${first}\n\n${second}\n\n`).map(({ content }) => content);
+    expect(parts).toEqual([first, second]);
+  });
+
+  it("keeps a block whole when its directive fills several lines", () => {
+    const directive = '%%{init: {\n"sequence": {\n"mirrorActors": false\n}\n}}%%';
+    const host = `flowchart LR\nA --> x\nmermaid x["T"] {\n${directive}\nsequenceDiagram\nA->>B: Hi\n}`;
+    expect(splitDiagrams(host)).toHaveLength(1);
+  });
+
   it("keeps an unindented diagram inside its host", () => {
     const host = 'flowchart LR\nA --> x\nmermaid x["T"] {\nsequenceDiagram\nA->>B: Hi\n}';
     expect(splitDiagrams(host)).toHaveLength(1);
