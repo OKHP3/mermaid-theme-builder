@@ -910,7 +910,8 @@ const ISHIKAWA_RENDER_FAILURE = `ishikawa
 const BPMN_LITE_PROCESS = `flowchart LR
 %% BPMN-like approximation — not BPMN 2.0 compliant
 %% Mermaid subgraphs emulate BPMN pools and lanes.
-%% For true BPMN 2.0, use a dedicated tool such as bpmn.io.
+%% The BPMN for Mermaid plugin draws a process from text with BPMN symbols.
+%% For formal BPMN 2.0, use a dedicated tool such as bpmn.io.
 
 subgraph REQUESTER["Pool: Requester — Jamie"]
   direction TB

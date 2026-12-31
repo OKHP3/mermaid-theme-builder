@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useMemo, type ReactNode } from "react";
+import { describeRenderError } from "@/lib/render-error";
 import { paletteColor, type Palette } from "@/lib/palettes";
 import { WarningBanner } from "@/components/WarningBanner";
 import { CapabilityNote } from "@/components/CapabilityNote";
@@ -66,6 +67,8 @@ interface ExportToolbarProps {
   effectiveThemeName: string;
   /** What an SVG or PNG file shows. */
   imageCode: string;
+  /** The open diagram as the author wrote it, for error messages. */
+  diagramSource?: string;
   typography: TypographySettings;
   allPalettes: Palette[];
   rendererProfile: RendererProfile | undefined;
@@ -101,6 +104,7 @@ export function ExportToolbar({
   exportOptions,
   effectiveThemeName,
   imageCode,
+  diagramSource,
   typography,
   allPalettes,
   rendererProfile,
@@ -253,8 +257,9 @@ export function ExportToolbar({
           onShowToast(`Downloaded bundle of ${allPalettes.length} palettes.`);
         }
       } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        onShowToast(`Download failed: ${msg.slice(0, 80)}`);
+        const { line, summary } = describeRenderError(err, imageCode, diagramSource);
+        const position = line ? `Line ${line}: ` : "";
+        onShowToast(`Download failed: ${position}${summary.slice(0, 120)}`);
       } finally {
         setDownloadingType(null);
       }
@@ -264,6 +269,7 @@ export function ExportToolbar({
       completeTheme,
       effectiveExportCode,
       imageCode,
+      diagramSource,
       typography,
       selectedPalette,
       effectiveThemeName,

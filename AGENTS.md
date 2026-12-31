@@ -283,12 +283,12 @@ Current state as surveyed 2026-12-23.
 | Directory | Current state | Notes |
 | ----------------------------- | --------------------------------------------- | --------------------------------------------------- |
 | `src/` | Full application source | All app code; see structure above |
-| `src/__tests__/` | 125 unit and component test files | Hand-authored; `src/lib/` also holds one test |
+| `src/__tests__/` | 133 unit and component test files | Hand-authored; `src/lib/` also holds one test |
 | `src/__tests__/__snapshots__/` | Snapshot files | Generated; safe to delete and regenerate |
 | `src/components/` | 24 React components | All PascalCase .tsx |
 | `src/data/` | 7 TypeScript modules and 3 JSON files | mermaid-capabilities.ts is the capability registry; semantic-classes.json is an unchanged copy of the ReFolDec role registry; the other JSON files are measured from Mermaid by tests |
 | `src/hooks/` | 3 hooks | useThemeMode.ts, useCodeEditorOverride.ts, useThemeLibrary.ts |
-| `src/lib/` | 46 logic modules and 1 test | kebab-case; importErrorFormat.tsx is the camelCase exception. Includes the Markdown scanner, theme planner and document renderer |
+| `src/lib/` | 47 logic modules and 1 test | kebab-case; importErrorFormat.tsx is the camelCase exception. Includes the Markdown scanner, theme planner and document renderer |
 | `src/pages/tabs/` | 5 tab-level route components | ApplyTab, ComposeTab, ExamplesTab, ExtractTab, ReferenceTab |
 | `src/pages/tabs/apply/` | 7 Apply tab sub-components | Includes DocumentThemes and PreflightPanel |
 | `src/styles/` | 2 stylesheets | Document styles are local. Never hand-edit synced `forge-tokens.css`. |

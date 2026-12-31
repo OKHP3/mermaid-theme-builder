@@ -24,6 +24,8 @@
 - Restore the changelog entries for 0.1.0 to 0.5.0, which a merge dropped on August 5. Use the changelog names for early versions in the project charter and the project history example.
 - Check the diagram declaration when planning document themes. Flowchart nodes named `bpmn-beta` stay eligible, and BPMN timers keep their original source.
 - Recognize `process-map`, the first word of BPMN for Mermaid diagrams since plugin version 0.4.0. Document review says that the diagram needs the plugin, as it does for `bpmn-beta`, and leaves its source alone. The guides and two skills name the new word.
+- Name the BPMN for Mermaid plugin, with a link, when Apply or Extract gets a `process-map` or `bpmn-beta` diagram. Apply called the diagram invalid and said to start with a type such as `flowchart LR`. Document review links to the plugin too, and the BPMN-lite example names it.
+- Offer a `process-map` diagram separately when a paste holds several diagrams. It was joined to the one before it, which then failed to draw.
 - Edit individual class colors without rebuilding entire declarations. Preserve widths, dashes, opacity, comments and other properties. Show ambiguous definitions as read-only.
 - Name BPMN for Mermaid in the BPMN 2.0 entry of Reference, with a link. The entry named only other tools.
 - Send agents that need BPMN to skills that exist. The theme builder skill named `okhp3-bpmn-for-mermaid`, which was never published. It now names `okhp3-visual-process-modeling` and `okhp3-mermaid-bpmn`. A test checks the skill names in every skill.

@@ -5,6 +5,8 @@
  * that code starts with a generated theme block, so "line 31" can mean line 6
  * of what the author typed. Positions here always refer to the author's source.
  */
+import { BPMN_PLUGIN_LINK, bpmnPluginNote, bpmnPluginWord } from "./bpmn-plugin";
+
 export interface RenderProblem {
   /** One sentence on what is wrong. */
   summary: string;
@@ -12,6 +14,8 @@ export interface RenderProblem {
   line?: number;
   /** The source line with a caret under the problem. */
   frame?: string;
+  /** Where to go instead, when another tool draws the diagram. */
+  link?: { label: string; url: string };
 }
 
 interface PositionedError {
@@ -44,6 +48,8 @@ export function describeRenderError(
 ): RenderProblem {
   const { code, shortMessage, line, column } = (error ?? {}) as PositionedError;
   if (code === "UNSUPPORTED_DIAGRAM") {
+    const word = bpmnPluginWord(source);
+    if (word) return { summary: bpmnPluginNote(word), link: BPMN_PLUGIN_LINK };
     return {
       summary:
         "Mermaid does not recognize this diagram type. Start the diagram with a type such as flowchart LR or sequenceDiagram.",

@@ -4,6 +4,7 @@ import { editedImageCode } from "@/lib/edited-image";
 import type { Palette, ThemeColor } from "@/lib/palettes";
 import { BRAND_PALETTES, UTILITY_PALETTES } from "@/lib/palettes";
 import { PaletteSelectorBar } from "@/components/PaletteSelectorBar";
+import { bpmnPluginNote, bpmnPluginWord } from "@/lib/bpmn-plugin";
 import { detectDiagram, type DetectionResult } from "@/lib/detector";
 import { getCapabilityById, type DiagramFamily } from "@/data/mermaid-capabilities";
 import { splitDiagrams } from "@/lib/diagram-split";
@@ -193,7 +194,20 @@ export function ApplyTab({
   const safeDiagramIdx = Math.min(activeDiagramIdx, diagrams.length - 1);
   const activeDiagramCode = diagrams[safeDiagramIdx]?.content ?? inputCode;
 
-  const detection = useMemo(() => detectDiagram(activeDiagramCode), [activeDiagramCode]);
+  const detection = useMemo((): DetectionResult => {
+    const found = detectDiagram(activeDiagramCode);
+    const word = bpmnPluginWord(activeDiagramCode);
+    if (!word) return found;
+    // The detector reads every line, so a step named like a family can hide the plugin's word.
+    // When it finds no family, its first warning asks for a valid diagram, and this is one.
+    const others = found.family === "unknown" ? found.warnings.slice(1) : found.warnings;
+    return {
+      family: "unknown",
+      label: "Unknown",
+      capability: null,
+      warnings: [bpmnPluginNote(word), ...others],
+    };
+  }, [activeDiagramCode]);
 
   // Effective detection — applies the user's manual family override on top of
   // auto-detection. Warnings/hasThemeInit always come from real detection (they
@@ -636,6 +650,7 @@ export function ApplyTab({
           exportOptions={exportOptions}
           effectiveThemeName={effectiveThemeName}
           imageCode={imageCode}
+          diagramSource={activeDiagramCode}
           typography={typography}
           allPalettes={allPalettes}
           rendererProfile={rendererProfile}

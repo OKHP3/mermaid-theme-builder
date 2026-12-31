@@ -6,20 +6,28 @@ export interface SplitDiagram {
   content: string;
 }
 
+/** `process-map` starts a diagram for the BPMN plugin. Only a bare header line counts. */
+const BPMN_HEADER = /^(?:process-map|bpmn-beta)(?:\s+(?:TB|TD|BT|LR|RL))?\s*;?\s*(?:%%.*)?$/i;
+
 interface Declaration {
-  family: DiagramFamily;
+  family: DiagramFamily | "bpmn-plugin";
   keyword: string;
 }
 
-function declarationAt(line: string, previousFamily?: DiagramFamily): Declaration | undefined {
+function declarationAt(
+  line: string,
+  previousFamily?: Declaration["family"]
+): Declaration | undefined {
   const keyword = /^[\w-]+/.exec(line)?.[0];
   if (!keyword) return;
 
+  if (BPMN_HEADER.test(line)) return { family: "bpmn-plugin", keyword };
+
   const suffix = line.slice(keyword.length);
-  // A declaration keyword can also be the source node of a flowchart edge.
+  // A declaration keyword can also be the source node of a flowchart or process edge.
   if (
-    previousFamily === "flowchart" &&
-    /^\s+(?:[\w-]+@)?(?:[<ox]?(?:--|==|-\.)|~~~)/.test(suffix)
+    (previousFamily === "flowchart" || previousFamily === "bpmn-plugin") &&
+    /^\s+(?:[\w-]+@)?(?:[<ox]?(?:--|==|-\.)|~~|\.\.)/.test(suffix)
   ) {
     return;
   }
