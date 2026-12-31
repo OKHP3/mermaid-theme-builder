@@ -97,7 +97,7 @@ export function isDefaultTypography(settings: TypographySettings): boolean {
  * Characters that end a CSS value, or the `<style>` element, comment or Markdown code around it.
  * Font names come from imported files and shared links, and an SVG download is read as XML.
  */
-const FONT_FAMILY_UNSAFE_RE = /[;{}<>&*\\`\r\n]/;
+const FONT_FAMILY_UNSAFE_RE = /[;{}()[\]<>&*\\`\u0000-\u001f\ufffe\uffff]/;
 const PAIRED_QUOTES_RE = /^(?:[^"']|"[^"]*"|'[^']*')*$/;
 
 /** Returns true if the font-family value contains characters that would corrupt CSS output. */

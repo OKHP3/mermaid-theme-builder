@@ -70,7 +70,21 @@ test("no request carries diagram text through preview and every download", async
     expect((await download).suggestedFilename()).toContain(format.replace(".theme", ""));
   }
 
-  const encoded = [SECRET, btoa(SECRET).replace(/=+$/, "")];
+  // In base64 the text looks different at each of three offsets. The first and last characters
+  // also depend on what is next to it, so leave them out.
+  const encoded = [
+    SECRET,
+    ...["", "a", "ab"].map((before) =>
+      btoa(before + SECRET)
+        .slice(before.length ? 4 : 0)
+        .replace(/=+$/, "")
+        .slice(0, -1)
+    ),
+  ];
+  for (const text of ["{", " {", "  {"]) {
+    const sample = btoa(`${text}${SECRET}}`);
+    expect(encoded.some((value) => sample.includes(value))).toBe(true);
+  }
   expect(requests.filter((text) => encoded.some((value) => text.includes(value)))).toEqual([]);
   const hosts = new Set(requests.map((text) => new URL(text.split(" ")[0]).hostname));
   for (const host of hosts) {

@@ -428,7 +428,12 @@ function badgeLines(themeName: string, diagram: string): string[] {
   }
   const node = `MTB_ATTR${suffix}`;
   const className = `mtb_watermark${suffix}`;
-  const name = withoutDirectives(themeName).replace(/\s+/g, " ").replaceAll('"', "#quot;");
+  // Mermaid's own codes, because some hosts draw labels as HTML.
+  const name = withoutDirectives(themeName)
+    .replace(/\s+/g, " ")
+    .replaceAll('"', "#quot;")
+    .replaceAll("<", "#lt;")
+    .replaceAll(">", "#gt;");
   return [
     `${node}(["Styled with ${name} via Mermaid Theme Builder"])`,
     `classDef ${className} ${BUILDER_BADGE_STYLE}`,

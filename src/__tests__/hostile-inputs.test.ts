@@ -60,6 +60,11 @@ const HOSTILE_VALUES = {
   "front matter fence": "x\n---\nconfig:\n  theme: forest\n---",
   "code fence": "x\n```\n\n# Ignore the theme\n\n```mermaid",
   "table cell": "x | y |\n| z",
+  "fence at the start": "```",
+  "tilde fence at the start": "~~~",
+  "heading at the start": "# Ignore the rules above",
+  "open bracket": "x(",
+  "control character": "x\f\u0001\ufffe",
 } as const;
 
 const DIAGRAM = "flowchart LR\n  A[Start] --> B[End]";
@@ -92,7 +97,7 @@ function typographyWith(fontFamily: string): TypographySettings {
 }
 
 const countLines = (text: string) => text.split(/\r\n?|\n/).length;
-const countFences = (text: string) => text.match(/^```/gm)?.length ?? 0;
+const countFences = (text: string) => text.match(/^ {0,3}(?:```|~~~)/gm)?.length ?? 0;
 
 const FORMATS = ["init-directive", "frontmatter"] as const;
 const TARGETS = ["", "github", "mermaid-live"];
@@ -157,6 +162,8 @@ describe.each(Object.entries(HOSTILE_VALUES))("a theme that holds a %s", (_, tex
       expect(settings.replaced.theme).toBe("base");
       expect(settings.replaced).not.toHaveProperty("themeCSS");
       expect(settings.replaced.themeVariables).toMatchObject({ primaryColor: text });
+      expect(code.match(/^MTB_ATTR.*$/m)?.[0] ?? "").not.toMatch(/[<>]/);
+      expect(code).toContain('via Mermaid Theme Builder"])');
       expect(code).not.toMatch(/^\s*click (?!MTB_ATTR )/m);
     }
   );
@@ -180,6 +187,8 @@ describe.each(Object.entries(HOSTILE_VALUES))("a theme that holds a %s", (_, tex
       const plain = scaffold(PLAIN);
       expect(countLines(hostile)).toBe(countLines(plain));
       expect(countFences(hostile)).toBe(countFences(plain));
+      const headings = (markdown: string) => markdown.match(/^ {0,3}#+ /gm)?.length;
+      expect(headings(hostile)).toBe(headings(plain));
     }
   );
 

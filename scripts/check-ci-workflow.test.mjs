@@ -100,6 +100,46 @@ for (const name of RELEASE_WORKFLOWS) {
   });
 }
 
+test("a required step or job cannot be skipped or ignored", () => {
+  const step = "        run: pnpm test\n";
+  const job = "    name: Typecheck & Build\n";
+  for (const line of ["if: github.ref_type != 'tag'", "continue-on-error: true"]) {
+    assert.match(
+      errorsFor(workflow.replace(step, `        ${line}\n${step}`)).join("\n"),
+      /missing "pnpm test"/
+    );
+    assert.match(
+      errorsFor(workflow.replace(job, `${job}    ${line}\n`)).join("\n"),
+      /job "ci" can be skipped or ignored/
+    );
+  }
+});
+
+test("a called workflow has to run its tests", () => {
+  for (const [name, command] of [
+    ["e2e", "pnpm test:e2e"],
+    ["link-check", "bash scripts/check-links.sh"],
+  ]) {
+    const run = `        run: ${command}`;
+    assert.ok(called[name].includes(run));
+    for (const text of ["        run: echo skip", `        if: false\n${run}`]) {
+      const changed = { ...called, [name]: called[name].replace(run, text) };
+      assert.match(gateErrors(release, changed), new RegExp(`${name}\\.yml does not run`));
+    }
+  }
+});
+
+test("the release gate keeps its own checks and its tag pattern", () => {
+  assert.match(gateErrors(release.replace("'v[0-9]*'", "'never'")), /every version tag/);
+  assert.match(
+    gateErrors(release.replace("run: bash scripts/check-changelog.sh", "run: echo")),
+    /does not check the changelog/
+  );
+  const compare = 'if [[ "$GITHUB_REF_NAME" != "$version" ]]; then';
+  assert.ok(release.includes(compare));
+  assert.match(gateErrors(release.replace(compare, "if false; then")), /does not compare the tag/);
+});
+
 test("no release job can run before the checks pass", () => {
   const needs = "    needs: [changelog-check, ci, e2e, links]\n";
   assert.ok(release.includes(needs));
@@ -118,5 +158,8 @@ test("no release job can run before the checks pass", () => {
 });
 
 test("release screenshot commits cannot suppress post-merge validation", () => {
-  assert.doesNotMatch(release, /\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks:\s*true/i);
+  assert.doesNotMatch(
+    release,
+    /\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks:\s*true/i
+  );
 });

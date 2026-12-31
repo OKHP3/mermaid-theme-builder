@@ -17,6 +17,14 @@ export const REQUIRED_COMMANDS = [
 /** Workflows that the release gate runs on the tagged commit. */
 export const RELEASE_WORKFLOWS = ["ci", "e2e", "link-check"];
 
+/** The job and the command that make a called workflow worth waiting for. CI has its own list. */
+const RELEASE_COMMANDS = {
+  e2e: ["e2e", "pnpm test:e2e"],
+  "link-check": ["internal-links", "bash scripts/check-links.sh"],
+};
+const CHANGELOG_COMMAND = 'bash scripts/check-changelog.sh "$GITHUB_REF_NAME"';
+const VERSION_TEST = 'if [[ "$GITHUB_REF_NAME" != "$version" ]]; then';
+
 function indentation(line) {
   return line.match(/^ */)?.[0].length ?? 0;
 }
@@ -43,14 +51,11 @@ function blockEnd(lines, start, indent, limit = lines.length) {
   return limit;
 }
 
-function hasFalseCondition(lines, indent) {
-  const condition = lines.find((line) => new RegExp(`^ {${indent}}if:\\s*`).test(line));
-  if (!condition) return false;
-  const value = condition
-    .replace(/^\s*if:\s*/, "")
-    .replace(/["'\s]/g, "")
-    .toLowerCase();
-  return value === "false" || value === "${{false}}";
+/** A required job or step has to run every time, and its failure has to count. */
+function canBeSkipped(lines, indent) {
+  return lines.some((line) =>
+    new RegExp(`^(?: {${indent}}| {${indent - 2}}- )(?:if|continue-on-error):`).test(line)
+  );
 }
 
 function eventTargetsMain(lines, onStart, onEnd, eventName, errors) {
@@ -87,7 +92,7 @@ function eventTargetsMain(lines, onStart, onEnd, eventName, errors) {
   if (!hasMain) errors.push(`workflow trigger "${eventName}" does not target main`);
 }
 
-function activeCiCommands(lines, errors) {
+function activeCommands(lines, job, errors) {
   const jobsStart = findKey(lines, "jobs", 0);
   if (jobsStart === -1) {
     errors.push('workflow "jobs" configuration is missing');
@@ -95,35 +100,35 @@ function activeCiCommands(lines, errors) {
   }
 
   const jobsEnd = blockEnd(lines, jobsStart, 0);
-  const ciStart = findKey(lines, "ci", 2, jobsStart + 1, jobsEnd);
-  if (ciStart === -1) {
-    errors.push('workflow job "ci" is missing');
+  const jobStart = findKey(lines, job, 2, jobsStart + 1, jobsEnd);
+  if (jobStart === -1) {
+    errors.push(`workflow job "${job}" is missing`);
     return new Set();
   }
 
-  const ciEnd = blockEnd(lines, ciStart, 2, jobsEnd);
-  if (hasFalseCondition(lines.slice(ciStart + 1, ciEnd), 4)) {
-    errors.push('workflow job "ci" is disabled');
+  const jobEnd = blockEnd(lines, jobStart, 2, jobsEnd);
+  if (canBeSkipped(lines.slice(jobStart + 1, jobEnd), 4)) {
+    errors.push(`workflow job "${job}" can be skipped or ignored`);
     return new Set();
   }
 
-  const stepsStart = findKey(lines, "steps", 4, ciStart + 1, ciEnd);
+  const stepsStart = findKey(lines, "steps", 4, jobStart + 1, jobEnd);
   if (stepsStart === -1) {
-    errors.push('workflow job "ci" has no steps');
+    errors.push(`workflow job "${job}" has no steps`);
     return new Set();
   }
 
   const commands = new Set();
   const stepStarts = [];
-  for (let index = stepsStart + 1; index < ciEnd; index += 1) {
+  for (let index = stepsStart + 1; index < jobEnd; index += 1) {
     if (/^ {6}-\s+/.test(lines[index])) stepStarts.push(index);
   }
 
   for (let position = 0; position < stepStarts.length; position += 1) {
     const start = stepStarts[position];
-    const end = stepStarts[position + 1] ?? ciEnd;
+    const end = stepStarts[position + 1] ?? jobEnd;
     const step = lines.slice(start, end);
-    if (hasFalseCondition(step, 8)) continue;
+    if (canBeSkipped(step, 8)) continue;
 
     const inlineRun = step[0].match(/^ {6}-\s+run:\s*(.+)$/)?.[1];
     const runLine = step.find((line) => /^ {8}run:\s*\S/.test(line));
@@ -147,7 +152,7 @@ export function validateCiWorkflow(workflow, packageJson) {
     eventTargetsMain(lines, onStart, onEnd, "pull_request", errors);
   }
 
-  const commands = activeCiCommands(lines, errors);
+  const commands = activeCommands(lines, "ci", errors);
   for (const check of REQUIRED_CHECKS) {
     if (typeof packageJson.scripts?.[check] !== "string") {
       errors.push(`package.json is missing the "${check}" script`);
@@ -198,8 +203,22 @@ export function validateReleaseGate(releaseGate, called) {
   const jobs = jobBlocks(lines);
   const gates = ["changelog-check"];
 
-  if (!/^ {4}tags:/m.test(lines.join("\n"))) errors.push("release gate does not run on tags");
-  if (!jobs.has("changelog-check")) errors.push('release gate is missing the "changelog-check" job');
+  if (!/^ {4}tags:\n {6}- ["']v\[0-9\]\*["']$/m.test(lines.join("\n"))) {
+    errors.push("release gate does not run on every version tag");
+  }
+  if (!jobs.has("changelog-check")) {
+    errors.push('release gate is missing the "changelog-check" job');
+  } else {
+    if (!activeCommands(lines, "changelog-check", errors).has(CHANGELOG_COMMAND)) {
+      errors.push("release gate does not check the changelog");
+    }
+    const job = jobs.get("changelog-check");
+    const row = job.findIndex((line) => line.trim() === VERSION_TEST);
+    const failure = row === -1 ? [] : job.slice(row + 1, row + 3).map((line) => line.trim());
+    if (!failure.includes("exit 1") || canBeSkipped(job, 8)) {
+      errors.push("release gate does not compare the tag with package.json");
+    }
+  }
   for (const name of RELEASE_WORKFLOWS) {
     const uses = `    uses: ./.github/workflows/${name}.yml`;
     const gate = [...jobs].find(([, job]) => job.includes(uses))?.[0];
@@ -207,6 +226,12 @@ export function validateReleaseGate(releaseGate, called) {
     else errors.push(`release gate does not run ${name}.yml`);
     if (!activeLines(called[name] ?? "").some((line) => /^ {2}workflow_call:/.test(line))) {
       errors.push(`${name}.yml cannot be called by the release gate`);
+    }
+    if (RELEASE_COMMANDS[name] && called[name]) {
+      const [job, command] = RELEASE_COMMANDS[name];
+      if (!activeCommands(activeLines(called[name]), job, errors).has(command)) {
+        errors.push(`${name}.yml does not run "${command}" every time`);
+      }
     }
   }
   for (const gate of gates) {

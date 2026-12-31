@@ -51,9 +51,9 @@ Checked 2026-12-31 against Mermaid 13.0.0 in Chromium. These tests cover known a
 | Input | Control | Test |
 | ----- | ------- | ---- |
 | Pasted diagram | Mermaid runs with `securityLevel: "strict"`, which a diagram cannot turn off | `e2e/hostile-diagrams.spec.ts` draws ten hostile diagrams. It checks the preview, then opens the SVG download as its own document |
-| Font names in a theme | `sanitizeFontFamily` removes characters that can end a CSS value or an HTML tag | The same browser spec with a shared theme, and `src/__tests__/hostile-inputs.test.ts` for the text formats |
-| Colors, names and descriptions in a theme | Each export removes line breaks, fences and Mermaid directives before it writes a value | `src/__tests__/hostile-inputs.test.ts` |
-| `?theme=` and `?profile=` links | A size limit before decoding, then schema checks. A `?profile=` theme waits for the user's review | `src/__tests__/hostile-inputs.test.ts`, `e2e/profile-share.spec.ts` |
+| Font names in a theme | `sanitizeFontFamily` removes characters that can end or swallow a CSS value, open an HTML tag or make an SVG file unreadable | The same browser spec with a shared theme, and `src/__tests__/hostile-inputs.test.ts` for the text formats |
+| Colors, names and descriptions in a theme | Each export removes or escapes line breaks, tags, fences and Mermaid directives before it writes a value | `src/__tests__/hostile-inputs.test.ts` |
+| `?theme=` and `?profile=` links | A size limit before decoding, then schema checks. A `?profile=` theme waits for the user's review. A `?theme=` link applies at once as an unsaved draft | `src/__tests__/hostile-inputs.test.ts`, `e2e/profile-share.spec.ts` |
 | Saved browser data | Data that fails its checks is left alone and offered for recovery. The app still opens | `e2e/hostile-diagrams.spec.ts` |
 | Diagram text leaving the browser | Previews and downloads are made locally | `e2e/privacy-analytics.spec.ts` reads every outside request during a preview and six downloads |
 

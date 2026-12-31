@@ -49,6 +49,14 @@ import { typographyToScaffoldSection, type TypographySettings } from "./typograp
 
 export type ScaffoldFormat = "formatA" | "formatB" | "both";
 
+/** Text that starts its own line. A marker there would open a code block, heading, list or rule. */
+function mdParagraph(text: string): string {
+  return sanitizeMdText(text)
+    .trimStart()
+    .replace(/^(?=[`~#+*=|_-])/, "\\")
+    .replace(/^(\d+)(?=\.)/, "$1\\");
+}
+
 const RULER = "═".repeat(67);
 const partHeader = (...lines: string[]) =>
   ["", RULER, ...lines, RULER, ""]
@@ -400,7 +408,7 @@ ${metadata}
 
 ${classSection}${subgraphSection}## Theme: ${themeName}
 
-${sanitizeMdText(palette.description ?? "")}
+${mdParagraph(palette.description ?? "")}
 ${palette.themeIntent ? `\n**Intended use:** ${sanitizeMdText(palette.themeIntent)}\n` : ""}
 **What takes the theme:** ${capability.notes}
 

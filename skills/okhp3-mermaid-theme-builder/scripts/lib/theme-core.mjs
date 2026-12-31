@@ -3519,7 +3519,7 @@ var TIER_ORDER = [
 * Characters that end a CSS value, or the `<style>` element, comment or Markdown code around it.
 * Font names come from imported files and shared links, and an SVG download is read as XML.
 */
-var FONT_FAMILY_UNSAFE_RE = /[;{}<>&*\\`\r\n]/;
+var FONT_FAMILY_UNSAFE_RE = /[;{}()[\]<>&*\\`\u0000-\u001f\ufffe\uffff]/;
 var PAIRED_QUOTES_RE = /^(?:[^"']|"[^"]*"|'[^']*')*$/;
 /**
 * Strips characters from a fontFamily value that would break CSS property syntax.
@@ -4079,7 +4079,7 @@ function badgeLines(themeName, diagram) {
 	const node = "MTB_ATTR".concat(suffix);
 	const className = "mtb_watermark".concat(suffix);
 	return [
-		"".concat(node, "([\"Styled with ", withoutDirectives(themeName).replace(/\s+/g, " ").replaceAll("\"", "#quot;"), " via Mermaid Theme Builder\"])"),
+		"".concat(node, "([\"Styled with ", withoutDirectives(themeName).replace(/\s+/g, " ").replaceAll("\"", "#quot;").replaceAll("<", "#lt;").replaceAll(">", "#gt;"), " via Mermaid Theme Builder\"])"),
 		"classDef ".concat(className, " ", BUILDER_BADGE_STYLE),
 		"class ".concat(node, " ", className),
 		"click ".concat(node, " \"", TOOL_URL, "\" _blank")
@@ -4601,6 +4601,10 @@ new RegExp("((?:^|;)[ \\t]*(?:class|cssClass)[ \\t]+(?:\"[^\"]*\"|[^\\s\";,]+(?:
 * the example is a themed export of the guide's sample, so none of it can drift from what Mermaid
 * draws.
 */
+/** Text that starts its own line. A marker there would open a code block, heading, list or rule. */
+function mdParagraph(text) {
+	return sanitizeMdText(text).trimStart().replace(/^(?=[`~#+*=|_-])/, "\\").replace(/^(\d+)(?=\.)/, "$1\\");
+}
 var RULER = "═".repeat(67);
 var partHeader = (...lines) => [
 	"",
@@ -4769,7 +4773,7 @@ function generatePromptScaffoldWithFormat(palette, options, format) {
 	const sourceUrl = palette.sourceUrls?.[0] ? sanitizeSourceUrl(palette.sourceUrls[0]) : null;
 	const colorLines = palette.colors.filter((c) => !["fontFamily", "edgeLabelBackground"].includes(c.key)).map((c) => "- ".concat(COLOR_LABELS[c.key] ?? sanitizeMdText(c.label), ": `", sanitizeMdCode(c.value), "`")).join("\n");
 	const optionalSection = (text) => text ? "".concat(text, "\n\n---\n\n") : "";
-	return "# Mermaid Diagram Prompt Scaffold: ".concat(themeName, "\n\n**Theme:** ", themeLabel, "  \n**Theme ID:** `", paletteId, "`  \n**Version:** ", sanitizeMdText(palette.version), "  \n**Tool:** [Mermaid Theme Builder](", TOOL_URL, ")", sourceUrl ? "\n**Source:** <".concat(sourceUrl, ">") : "", "\n\n", options.rendererTarget ? "".concat(buildRendererHeaderComment(options.rendererTarget), "\n") : "", "---\n\n", partHeader("PART 1: THREAD OPENER", "Paste this whole part as your first message in a new AI thread."), "\n\n## Instructions for AI\n\nWhen you write a ", displayName, ", apply this visual theme exactly. Do not invent colors, do not add CSS, and do not change the theme directive.\n", getBrandGuidance(palette), "\n\n---\n\n## Required: Theme directive\n\n", directiveSection, "\n\n---\n\n## Required: Metadata comments\n\nAdd these lines right after the theme directive:\n\n```\n", metadata, "\n```\n\n---\n\n", classSection, subgraphSection, "## Theme: ", themeName, "\n\n", sanitizeMdText(palette.description ?? ""), "\n", palette.themeIntent ? "\n**Intended use:** ".concat(sanitizeMdText(palette.themeIntent), "\n") : "", "\n**What takes the theme:** ", capability.notes, "\n\n### Color reference\n\n", colorLines, "\n\n### Font\n\n`", font, "`\n\n---\n\n", optionalSection(options.typography ? typographyToScaffoldSection(options.typography) : ""), optionalSection(options.rendererTarget ? rendererToScaffoldSection(options.rendererTarget, options.look) : ""), "## Rules\n\n", numbered(rules), "\n\n---\n\n## Example\n\n```mermaid\n", example(), "\n```\n\n---\n\n", partHeader("PART 2: UPDATE PROMPT", "Paste this when the diagram has lost its styling."), "\n\n## Update Prompt\n\nThe diagram above has drifted from its theme. Write it again in full with these corrections:\n\n", numbered(updateRules), "\n\nTheme reference:\n\n- Theme: **", themeName, "** (`", paletteId, "`)\n- Primary node color: `", color("primaryColor"), "`\n- Border color: `", color("primaryBorderColor"), "`\n- Accent and line color: `", color("lineColor"), "`\n- Font: `", font, "`\n\n---\n\n", partHeader("PART 3: REPAIR PROMPT", "Paste this when Mermaid reports an error. Add the error text."), "\n\n## Repair Prompt\n\nThe diagram below fails with this error:\n\n```\n[PASTE ERROR HERE]\n```\n\nRepair it so that it renders:\n\n", numbered([
+	return "# Mermaid Diagram Prompt Scaffold: ".concat(themeName, "\n\n**Theme:** ", themeLabel, "  \n**Theme ID:** `", paletteId, "`  \n**Version:** ", sanitizeMdText(palette.version), "  \n**Tool:** [Mermaid Theme Builder](", TOOL_URL, ")", sourceUrl ? "\n**Source:** <".concat(sourceUrl, ">") : "", "\n\n", options.rendererTarget ? "".concat(buildRendererHeaderComment(options.rendererTarget), "\n") : "", "---\n\n", partHeader("PART 1: THREAD OPENER", "Paste this whole part as your first message in a new AI thread."), "\n\n## Instructions for AI\n\nWhen you write a ", displayName, ", apply this visual theme exactly. Do not invent colors, do not add CSS, and do not change the theme directive.\n", getBrandGuidance(palette), "\n\n---\n\n## Required: Theme directive\n\n", directiveSection, "\n\n---\n\n## Required: Metadata comments\n\nAdd these lines right after the theme directive:\n\n```\n", metadata, "\n```\n\n---\n\n", classSection, subgraphSection, "## Theme: ", themeName, "\n\n", mdParagraph(palette.description ?? ""), "\n", palette.themeIntent ? "\n**Intended use:** ".concat(sanitizeMdText(palette.themeIntent), "\n") : "", "\n**What takes the theme:** ", capability.notes, "\n\n### Color reference\n\n", colorLines, "\n\n### Font\n\n`", font, "`\n\n---\n\n", optionalSection(options.typography ? typographyToScaffoldSection(options.typography) : ""), optionalSection(options.rendererTarget ? rendererToScaffoldSection(options.rendererTarget, options.look) : ""), "## Rules\n\n", numbered(rules), "\n\n---\n\n## Example\n\n```mermaid\n", example(), "\n```\n\n---\n\n", partHeader("PART 2: UPDATE PROMPT", "Paste this when the diagram has lost its styling."), "\n\n## Update Prompt\n\nThe diagram above has drifted from its theme. Write it again in full with these corrections:\n\n", numbered(updateRules), "\n\nTheme reference:\n\n- Theme: **", themeName, "** (`", paletteId, "`)\n- Primary node color: `", color("primaryColor"), "`\n- Border color: `", color("primaryBorderColor"), "`\n- Accent and line color: `", color("lineColor"), "`\n- Font: `", font, "`\n\n---\n\n", partHeader("PART 3: REPAIR PROMPT", "Paste this when Mermaid reports an error. Add the error text."), "\n\n## Repair Prompt\n\nThe diagram below fails with this error:\n\n```\n[PASTE ERROR HERE]\n```\n\nRepair it so that it renders:\n\n", numbered([
 		"Fix only what causes the error.",
 		"Do NOT change the theme directive, the metadata comments".concat(classUse ? ", the classDef lines" : "", " or any color value."),
 		"Do NOT change the logic of the diagram unless the structure itself causes the error.",
