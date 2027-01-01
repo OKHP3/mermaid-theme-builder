@@ -10,6 +10,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { RENDERER_PROFILES } from "../src/data/renderer-parity";
 import { createDefaultMyThemeSlot } from "../src/lib/my-theme-slots";
 import { PROFILE_SHARE_PARAM } from "../src/lib/profile-share";
+import { allowClipboard } from "./support/clipboard";
 
 const STATE_KEY = "mtb.state.v1";
 const FIRST_VISIT_KEY = "mtb.firstVisit";
@@ -108,7 +109,7 @@ test.describe("Reference distribution center", () => {
       page,
       context,
     }) => {
-      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await allowClipboard(context);
       await gotoTab(page, "apply");
       await chooseYamlFormat(page);
       await openDistribution(page);
@@ -256,7 +257,7 @@ test.describe("Reference distribution center", () => {
     page,
     context,
   }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await allowClipboard(context);
     await gotoTab(page, "reference", EMPTY_SLOTS_STATE);
     await openDistribution(page);
 
@@ -277,7 +278,7 @@ test.describe("Reference distribution center", () => {
     context,
     browser,
   }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await allowClipboard(context);
     await gotoTab(page, "apply", ACTIVE_PROFILE_STATE);
     await openDistribution(page);
 
@@ -329,7 +330,7 @@ test.describe("Reference distribution center", () => {
 });
 
 test("every way out of the app warns about a line that Loop refuses", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   const label = "Long label ".repeat(25);
   const problem = /Loop refuses a diagram with any line over 200 characters\. Line \d+ of/;
   await gotoTab(page, "apply");
@@ -393,7 +394,7 @@ test("Compose copies an example whose own long directive now fits Loop", async (
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   await gotoTab(page, "apply");
   await page.getByLabel("Select target renderer").selectOption("m365-loop");
   await page.getByRole("tab", { name: "Compose", exact: true }).first().click();
