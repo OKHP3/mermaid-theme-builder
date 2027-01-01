@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Added
+- Open Apply or Compose straight from the icon of the installed app.
+- Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.
+
 ---
 
 ## [0.17.0] - 2026-12-31
