@@ -13,6 +13,7 @@
  */
 
 import { test, expect, type Page } from "@playwright/test";
+import { allowClipboard } from "./support/clipboard";
 
 // ---------------------------------------------------------------------------
 // Fixture — a flowchart that uses :::step so "step" is in usedClassNames,
@@ -146,7 +147,7 @@ test("clicking Copy :::control writes the exact usage annotation to the clipboar
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   await loadWithDiagram(page, DIAGRAM_WITH_ONE_USED_CLASS);
   await openClassLibrary(page);
 
