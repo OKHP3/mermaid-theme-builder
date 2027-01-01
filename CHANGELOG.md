@@ -3,6 +3,8 @@
 ### Added
 - Check the theme of every diagram in a pull request with a GitHub Action. It marks each diagram that has no theme or another one, and lists them in the job summary. See `docs/theme-check-action.md`.
 - Say in the README how to install the Mermaid skills as a Claude Code plugin.
+- Open Apply or Compose straight from the icon of the installed app.
+- Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.
 
 ### Fixed
 - Show the right picture and description when someone shares a link to the app. The picture was a screenshot of 0.3 with colors the app no longer has, and its address was relative, which many sites can't read.
