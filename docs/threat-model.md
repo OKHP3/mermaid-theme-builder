@@ -61,4 +61,4 @@ Checked 2026-12-31 against Mermaid 13.0.0 in Chromium. These tests cover known a
 
 - **Remote images.** A diagram can name an image, as in `A@{ img: "https://example.com/a.png" }`. The preview loads it, so the image's host sees the viewer's IP address and the time. No diagram text is sent. The SVG download keeps the same address.
 - **Text exports.** Styled code and Markdown contain the diagram as the author wrote it. The app that draws them next must use its own safe mode.
-- **Other browsers.** The browser tests run in Chromium only.
+- **Other browsers.** The browser tests also run in Firefox and in WebKit, the engine of Safari. Safari on a real iPhone isn't tested.

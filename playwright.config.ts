@@ -19,6 +19,14 @@ const PREVIEW_PORT = 4173;
 const PREVIEW_BASE = "/mermaid-theme-builder/";
 const PREVIEW_URL = `http://localhost:${PREVIEW_PORT}${PREVIEW_BASE}`;
 
+// Copying, downloads, offline use, keyboard focus and strict Mermaid output depend on the browser.
+// A release runs every spec in Firefox and WebKit: E2E_BROWSERS=full.
+const everySpec = process.env.E2E_BROWSERS === "full";
+const BROWSER_DEPENDENT =
+  /(apply-tab-pipeline|complete-theme-library|compose-working-source|document-themes|export-preview|hostile-diagrams|keyboard-and-zoom|offline-reliability|phone-journey|profile-share|readiness-journeys|reference-distribution|style-files|tab-hash-navigation)\.spec\.ts$/;
+// The other specs follow the wide layout, where the code and the preview show side by side.
+const PHONE = /(document-themes|offline-reliability|phone-journey|style-files)\.spec\.ts$/;
+
 export default defineConfig({
   testDir: "./e2e",
   timeout: 60_000,
@@ -79,11 +87,19 @@ export default defineConfig({
     },
     // CI runs these in jobs of their own. They need browsers that most machines don't have, so a
     // plain `pnpm test:e2e` stays with Chromium.
-    ...(process.env.E2E_BROWSERS === "all"
+    ...(process.env.E2E_BROWSERS
       ? [
-          { name: "firefox", use: { ...devices["Desktop Firefox"] } },
-          { name: "webkit", use: { ...devices["Desktop Safari"] } },
-          { name: "iphone", use: { ...devices["iPhone 15"] } },
+          {
+            name: "firefox",
+            use: { ...devices["Desktop Firefox"] },
+            ...(everySpec ? {} : { testMatch: BROWSER_DEPENDENT }),
+          },
+          {
+            name: "webkit",
+            use: { ...devices["Desktop Safari"] },
+            ...(everySpec ? {} : { testMatch: BROWSER_DEPENDENT }),
+          },
+          { name: "iphone", use: { ...devices["iPhone 15"] }, testMatch: PHONE },
         ]
       : []),
   ],
