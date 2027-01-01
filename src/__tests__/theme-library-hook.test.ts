@@ -41,6 +41,41 @@ describe("library write queue", () => {
     expect(JSON.parse(localStorage.getItem(THEME_LIBRARY_KEY)!).revision).toBe(2);
   });
 
+  it("reports busy for a person's action, and not for a background save", async () => {
+    const release: (() => void)[] = [];
+    Object.defineProperty(navigator, "locks", {
+      configurable: true,
+      value: {
+        request: async (_name: string, _options: unknown, work: () => unknown) => {
+          await new Promise<void>((resolve) => release.push(resolve));
+          return work();
+        },
+      },
+    });
+    const { result } = renderHook(() => useThemeLibrary());
+    let done: Promise<unknown>;
+    await act(async () => {
+      done = result.current.update((state) => state, true);
+    });
+    expect(release).toHaveLength(1);
+    expect(result.current.busy).toBe(false);
+
+    // The action still waits for the background save, and is busy from the click on.
+    await act(async () => {
+      done = result.current.update((state) => state);
+    });
+    expect(release).toHaveLength(1);
+    expect(result.current.busy).toBe(true);
+    await act(async () => {
+      release[0]();
+      await vi.waitFor(() => expect(release).toHaveLength(2));
+      release[1]();
+      await done;
+    });
+    expect(result.current.busy).toBe(false);
+    expect(result.current.state?.revision).toBe(2);
+  });
+
   it("keeps canonical state unchanged when a write fails", async () => {
     const { result } = renderHook(() => useThemeLibrary());
     const initial = result.current.state;

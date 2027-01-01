@@ -53,7 +53,11 @@ export function useThemeLibrary() {
   const conflictRecoveryKey = useRef<string | null>(null);
 
   const update = useCallback(
-    (change: (current: ThemeLibrary) => ThemeLibrary): Promise<ThemeLibrary | null> => {
+    (
+      change: (current: ThemeLibrary) => ThemeLibrary,
+      // Writes run in turn, so a background save must not disable buttons: a click would be lost.
+      background = false
+    ): Promise<ThemeLibrary | null> => {
       const operation = async () => {
         const current = stateRef.current;
         if (!current) return null;
@@ -75,7 +79,6 @@ export function useThemeLibrary() {
           }
           return null;
         }
-        setBusy(true);
         try {
           const result = await writeThemeLibrary(
             next,
@@ -96,13 +99,12 @@ export function useThemeLibrary() {
           stopped.current = true;
           setError("Browser storage is unavailable. Keep this tab open and download your work.");
           return null;
-        } finally {
-          setBusy(false);
         }
       };
+      if (!background) setBusy(true);
       const next = tail.current.then(operation, operation);
       tail.current = next;
-      return next;
+      return background ? next : next.finally(() => setBusy(false));
     },
     []
   );

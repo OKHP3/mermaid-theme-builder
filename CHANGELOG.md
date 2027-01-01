@@ -6,6 +6,7 @@
 - Run the tests that depend on the browser in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. A release runs the whole suite in Firefox and WebKit. All tests ran in Chromium only.
 
 ### Fixed
+- Keep buttons working while the app saves in the background. A click on Clear all settings, Save theme or a theme switch could be lost in that moment.
 - Show the app's standard focus outline on the renderer list.
 
 ---

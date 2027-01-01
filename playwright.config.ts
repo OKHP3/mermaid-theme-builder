@@ -23,7 +23,7 @@ const PREVIEW_URL = `http://localhost:${PREVIEW_PORT}${PREVIEW_BASE}`;
 // A release runs every spec in Firefox and WebKit: E2E_BROWSERS=full.
 const everySpec = process.env.E2E_BROWSERS === "full";
 const BROWSER_DEPENDENT =
-  /(apply-tab-pipeline|complete-theme-library|document-themes|export-preview|hostile-diagrams|keyboard-and-zoom|offline-reliability|phone-journey|profile-share|reference-distribution|style-files|tab-hash-navigation)\.spec\.ts$/;
+  /(apply-tab-pipeline|complete-theme-library|compose-working-source|document-themes|export-preview|hostile-diagrams|keyboard-and-zoom|offline-reliability|phone-journey|profile-share|reference-distribution|style-files|tab-hash-navigation)\.spec\.ts$/;
 // The other specs follow the wide layout, where the code and the preview show side by side.
 const PHONE = /(document-themes|offline-reliability|phone-journey|style-files)\.spec\.ts$/;
 
