@@ -178,9 +178,22 @@ test("the release gate saves a draft and writes nothing else unexpected", () => 
   const commands = release
     .replace(/\\\n\s*/g, "")
     .split("\n")
-    .flatMap((line) => line.match(/\b(?:gh (?!release view)|git (?:push|tag)|curl -X).*/) ?? [])
+    .flatMap(
+      (line) =>
+        line.match(
+          /\b(?:gh (?!release view)|git (?:-.* )?(?:push|tag)|curl (?!-sf http:\/\/localhost)).*/
+        ) ?? []
+    )
     .map((line) => line.replace(/^(gh pr \w+).*/, "$1").trim());
   assert.deepEqual(commands, RELEASE_WRITES);
+
+  // An action can write too, so each one is named here.
+  const actions = new Set(release.match(/(?<=\buses: ).*/g).filter((use) => !use.startsWith("./")));
+  assert.deepEqual([...actions].sort(), [
+    "actions/cache@v6",
+    "actions/checkout@v7",
+    "actions/upload-artifact@v7",
+  ]);
 });
 
 test("a rehearsal is possible and changes nothing", () => {
@@ -193,19 +206,15 @@ test("a rehearsal is possible and changes nothing", () => {
 
   // The screenshot step stops before its push when the picture exists, and in a rehearsal.
   const step = release.slice(release.indexOf("        id: screenshot\n"));
-  const order = [
-    'if git cat-file -e "HEAD:docs/screenshot-$TAG.jpg" 2> /dev/null; then',
-    "exit 0",
-    'if [[ "$GITHUB_EVENT_NAME" != "push" ]]; then',
-    "exit 0",
-    "git push",
-  ];
-  let from = 0;
-  for (const text of order) {
-    const at = step.indexOf(text, from);
-    assert.notEqual(at, -1, `missing or out of order: ${text}`);
-    from = at + text.length;
+  const push = step.indexOf("git push");
+  for (const guard of [
+    /if git cat-file -e "HEAD:docs\/screenshot-\$TAG\.jpg" 2> \/dev\/null; then\n(?: {12}echo .*\n)+ {12}exit 0\n {10}fi\n/,
+    /if \[\[ "\$GITHUB_EVENT_NAME" != "push" \]\]; then\n(?: {12}echo .*\n)+ {12}exit 0\n {10}fi\n/,
+  ]) {
+    const at = step.search(guard);
+    assert.ok(at !== -1 && at < push, `missing or after the push: ${guard}`);
   }
+  assert.match(release, /"release not found"\* \]\]; then\n {12}echo .*\n {12}exit 1\n {10}fi\n/);
   for (const name of [
     "Open screenshot update pull request",
     "Queue screenshot update for automatic merge",
