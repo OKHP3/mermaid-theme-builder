@@ -229,7 +229,6 @@ Do not delete the artifact registration or its supporting package files.
 |   |   +-- public/opengraph.jpg      Replit artifact preview asset
 |   +-- mermaid-theme-workbench/      separate workspace package
 |-- brand-styles/             brand style registry data (used by agent skills, not by the app)
-|-- .canvas/                  Replit Canvas asset metadata
 |-- docs/                     human-authored design, product, and process docs
 |-- e2e/                      Playwright end-to-end test specs
 |-- examples/                 .mmd authoring reference files (not compiled;
@@ -313,7 +312,6 @@ current guidance does not exist.
 | `standards/` | Markdown docs | mermaid-theme-builder-standard.md, render-safety-checklist.md |
 | `artifacts/mermaid-theme-builder/` | artifact registration, package shell, and preview asset | Replit platform metadata; not application source |
 | `artifacts/mermaid-theme-workbench/` | separate workspace package | Has its own tests (`test:workbench`) |
-| `.canvas/` | Tracked Canvas asset | Replit Canvas metadata; not application source |
 | `brand-styles/` | `registry.yaml` and `profiles/` | Brand style data for the `okhp3-brand-style-registry` skill. The app doesn't read it |
 | `.agents/` | Agent memory, prompts and support skills | Not part of the shipped app or of the `skills/` distribution |
 

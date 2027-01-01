@@ -4,6 +4,9 @@
 - Open Apply or Compose straight from the icon of the installed app.
 - Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.
 
+### Removed
+- Remove two retired Replit cleanup skills, `okhp3-repl-repo-janitor` and `okhp3-replit-repl-janitor`, and the unused `.canvas/` image. `okhp3-replit-repository-janitor` in OKHP3/skillz replaces both skills.
+
 ---
 
 ## [0.17.0] - 2026-12-31
