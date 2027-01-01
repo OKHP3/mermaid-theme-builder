@@ -27,5 +27,21 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Apply a theme",
+      "short_name": "Apply",
+      "description": "Paste a diagram and apply a theme.",
+      "url": "./#apply",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Compose a theme",
+      "short_name": "Compose",
+      "description": "Edit the colors and fonts of a theme.",
+      "url": "./#compose",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }
