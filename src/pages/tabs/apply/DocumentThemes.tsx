@@ -244,6 +244,8 @@ export function DocumentThemes({
       } else {
         const output = exportDocument(source, rows);
         if (kind === "copy") {
+          // Not writeToClipboard: its fallback field sits outside this modal dialog, where
+          // the browser can't select it.
           await navigator.clipboard.writeText(output);
           setMessage("Markdown copied.");
         } else downloadTextFile("themed-document.md", output, "text/markdown;charset=utf-8");

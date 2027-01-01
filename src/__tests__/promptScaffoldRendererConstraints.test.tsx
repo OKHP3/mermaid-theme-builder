@@ -64,7 +64,7 @@ function buildProps(overrides: Partial<Parameters<typeof PromptScaffoldModal>[0]
   return {
     open: true,
     onClose: vi.fn(),
-    onCopy: vi.fn().mockResolvedValue(undefined),
+    onCopy: vi.fn().mockResolvedValue(true),
     generatePreview: (_format: string) => PREVIEW_TEXT,
     rendererTarget: "",
     onRendererTargetChange: noop,

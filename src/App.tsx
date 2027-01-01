@@ -80,8 +80,8 @@ import {
   clearProfileShareToken,
   decodeProfileToken,
   readProfileShareToken,
-  writeToClipboard,
 } from "@/lib/profile-share";
+import { writeToClipboard } from "@/lib/clipboard";
 import { RouteSelector } from "@/components/RouteSelector";
 import { detectDiagram } from "@/lib/detector";
 import { type TypographySettings, DEFAULT_TYPOGRAPHY } from "@/lib/typography";
@@ -1116,27 +1116,31 @@ export function AppShell() {
   }, []);
 
   const handleCopyProfileShareLink = useCallback(
-    async (id: string) => {
+    async (id: string): Promise<boolean> => {
       const profile = profileForId(id);
-      if (!profile) return;
+      if (!profile) return false;
       try {
-        await writeToClipboard(buildProfileShareUrl(profile));
+        const copied = await writeToClipboard(buildProfileShareUrl(profile));
         setToast(
-          "Theme link copied. The complete theme is embedded in the URL and visible to recipients."
+          copied
+            ? "Theme link copied. The complete theme is embedded in the URL and visible to recipients."
+            : "Copy failed. Download the theme JSON instead."
         );
+        return copied;
       } catch (error) {
         setToast(
           error instanceof Error
             ? error.message
             : "Could not copy the theme link. Download the theme JSON instead."
         );
+        return false;
       }
     },
     [profileForId]
   );
 
   const handleReferenceShareLink = useCallback(async () => {
-    await handleCopyProfileShareLink(currentProfileRef.current.id);
+    return handleCopyProfileShareLink(currentProfileRef.current.id);
   }, [handleCopyProfileShareLink]);
 
   /**
@@ -1145,12 +1149,12 @@ export function AppShell() {
    * current outputFormat setting is; the others respect the user's preference.
    */
   const handleCopyForRenderer = useCallback(
-    async (rendererId: string) => {
+    async (rendererId: string): Promise<boolean> => {
       const renderer = getRendererById(rendererId);
-      if (!renderer) return;
+      if (!renderer) return false;
       if (!inputCode.trim()) {
         showToast("No diagram to copy. Add Mermaid diagram code first.");
-        return;
+        return false;
       }
       const format = getCopyFormat(renderer, outputFormat);
       const code = generateThemedCode(inputCode, {
@@ -1168,13 +1172,17 @@ export function AppShell() {
         customThemeName: effectiveCustomThemeName,
         strokeWidth,
       });
-      await writeToClipboard(code);
+      if (!(await writeToClipboard(code))) {
+        showToast("Copy failed. Allow clipboard access for this site, then try again.");
+        return false;
+      }
       const longLine = findLongLine(renderer, code);
       showToast(
         longLine
           ? `Copied, but ${describeLongLine(renderer, longLine)}`
           : `Copied for ${renderer.shortName}`
       );
+      return true;
     },
     [
       inputCode,
@@ -1845,7 +1853,6 @@ export function AppShell() {
             initialLibrary.ok &&
             initialLibrary.state.drafts.some((draft) => draft.id === currentProfile.id)
           }
-          busy={themeLibrary.busy}
           error={themeLibrary.error}
           warnings={[
             ...(currentProfile.provenance?.missingFields?.length

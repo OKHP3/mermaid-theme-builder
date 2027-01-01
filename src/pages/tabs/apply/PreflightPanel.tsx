@@ -409,6 +409,7 @@ export function PreflightPanel({
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
+              aria-expanded={expanded}
               aria-label={
                 expanded ? "Collapse preflight report" : "Expand preflight report details"
               }

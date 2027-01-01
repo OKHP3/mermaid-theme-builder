@@ -1,6 +1,15 @@
 ## [Unreleased]
 
+### Fixed
+- Say that a copy failed when the browser refuses it. Most copy buttons said "Copied" anyway. The message now says what to do instead.
+- Stop announcing every automatic save to screen readers while you type. A save that you ask for is still announced.
+- Give the Reference tables names, column headings and row headings for screen readers. The buttons that expand the code editor and the preflight report now say if they are open.
+
+### Changed
+- Gather the evidence that the v1.0.0 readiness review asked for on core journeys, palettes and saved profiles, with new browser tests. The release cadence gate now starts at 0.17.0.
+
 ### Added
+- Test the nine Mermaid skills as they ship on 18 new requests, twice on each of two models, and test whether the right skill gets chosen. The skills help the smaller model most. Requests, grades and limits are in `docs/skill-release-test/`, and `docs/skill-maturity-review.md` sums them up.
 - Check a change to the theme engine, or a Mermaid update, on about 4,500 real diagrams with `pnpm check:real-diagrams`. It draws those whose code changed, before and after, and lists the ones that got worse.
 - Enter the Mermaid version that your Confluence app or self-managed GitLab runs, under Target in Apply or in the document review. A centered pie legend then gets a color that can be read there, and the checks for diagram types use that version. A diagram that holds only `info` shows the version on any Mermaid host. The app remembers it in this browser only and leaves it out of themes and share links.
 - Ask for `agentflow-beta` in the document review when a host runs Mermaid older than 12.4, such as Notion. Those versions do not read the plain name.

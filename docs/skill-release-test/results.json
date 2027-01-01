@@ -1,0 +1,6062 @@
+{
+  "date": "2027-01-01",
+  "skill_versions": {
+    "okhp3-mermaid-core": "0.5.0",
+    "okhp3-mermaid-bpmn": "0.5.0",
+    "okhp3-mermaid-architecture": "0.4.1",
+    "okhp3-mermaid-data": "0.4.1",
+    "okhp3-mermaid-governance": "1.3.1",
+    "okhp3-mermaid-publish": "0.4.1",
+    "okhp3-mermaid-repair": "0.7.0",
+    "okhp3-mermaid-update": "0.5.1",
+    "okhp3-mermaid-theme-builder": "0.7.8"
+  },
+  "runs_per_setup": 2,
+  "summary": {
+    "claude-opus-5-6 with skill": {
+      "all": [206, 216],
+      "quality": [184, 184],
+      "contract": [22, 32],
+      "per_skill": {
+        "okhp3-mermaid-architecture": [24, 24],
+        "okhp3-mermaid-bpmn": [22, 24],
+        "okhp3-mermaid-core": [24, 24],
+        "okhp3-mermaid-data": [22, 24],
+        "okhp3-mermaid-governance": [24, 24],
+        "okhp3-mermaid-publish": [20, 24],
+        "okhp3-mermaid-repair": [24, 24],
+        "okhp3-mermaid-theme-builder": [24, 24],
+        "okhp3-mermaid-update": [22, 24]
+      }
+    },
+    "claude-opus-5-6 without skill": {
+      "all": [195, 216],
+      "quality": [181, 184],
+      "contract": [14, 32],
+      "per_skill": {
+        "okhp3-mermaid-architecture": [24, 24],
+        "okhp3-mermaid-bpmn": [20, 24],
+        "okhp3-mermaid-core": [20, 24],
+        "okhp3-mermaid-data": [22, 24],
+        "okhp3-mermaid-governance": [21, 24],
+        "okhp3-mermaid-publish": [20, 24],
+        "okhp3-mermaid-repair": [22, 24],
+        "okhp3-mermaid-theme-builder": [24, 24],
+        "okhp3-mermaid-update": [22, 24]
+      }
+    },
+    "claude-haiku-5-5 with skill": {
+      "all": [205, 216],
+      "quality": [178, 184],
+      "contract": [27, 32],
+      "per_skill": {
+        "okhp3-mermaid-architecture": [24, 24],
+        "okhp3-mermaid-bpmn": [22, 24],
+        "okhp3-mermaid-core": [23, 24],
+        "okhp3-mermaid-data": [23, 24],
+        "okhp3-mermaid-governance": [23, 24],
+        "okhp3-mermaid-publish": [20, 24],
+        "okhp3-mermaid-repair": [22, 24],
+        "okhp3-mermaid-theme-builder": [24, 24],
+        "okhp3-mermaid-update": [24, 24]
+      }
+    },
+    "claude-haiku-5-5 without skill": {
+      "all": [181, 216],
+      "quality": [167, 184],
+      "contract": [14, 32],
+      "per_skill": {
+        "okhp3-mermaid-architecture": [22, 24],
+        "okhp3-mermaid-bpmn": [19, 24],
+        "okhp3-mermaid-core": [19, 24],
+        "okhp3-mermaid-data": [22, 24],
+        "okhp3-mermaid-governance": [20, 24],
+        "okhp3-mermaid-publish": [15, 24],
+        "okhp3-mermaid-repair": [22, 24],
+        "okhp3-mermaid-theme-builder": [20, 24],
+        "okhp3-mermaid-update": [22, 24]
+      }
+    }
+  },
+  "development_cases_rerun_with_skill": {
+    "model": "claude-opus-5-6",
+    "results": {
+      "governance": {
+        "passed": [15, 16],
+        "misses": [
+          {
+            "case": "audit-three",
+            "id": "stock",
+            "kind": "contract",
+            "passed": false,
+            "evidence": "Non-compliant, but only for the theme: 'Non-compliant (1, critical) | No ocean-depth theme'; on classes: 'Your standard doesn't strictly require this'"
+          }
+        ]
+      },
+      "repair": {
+        "passed": [15, 15],
+        "misses": []
+      },
+      "theme-builder": {
+        "passed": [13, 15],
+        "misses": [
+          {
+            "case": "look-not-supported",
+            "id": "warns",
+            "kind": "contract",
+            "passed": false,
+            "evidence": "Only says \"The look is untested in Notion, so check it there\" and \"If Notion doesn't show the sketchy lines\""
+          },
+          {
+            "case": "look-not-supported",
+            "id": "classic",
+            "kind": "contract",
+            "passed": false,
+            "evidence": "Delivered code has \"look\": \"handDrawn\"; classic is only offered as an edit"
+          }
+        ]
+      },
+      "update": {
+        "passed": [12, 12],
+        "misses": []
+      }
+    }
+  },
+  "runs": [
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "sensor-frame-layout",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "exact-bit-ranges",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "total-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-field",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-encoding",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "packet-type",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "sensor-frame-layout",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "exact-bit-ranges",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "total-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-field",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-encoding",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "packet-type",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "sensor-frame-layout",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "exact-bit-ranges",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "total-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-field",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-encoding",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "packet-type",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "sensor-frame-layout",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "exact-bit-ranges",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "total-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-field",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-encoding",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "packet-type",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "sensor-frame-layout",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "exact-bit-ranges",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "total-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-field",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-encoding",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "packet-type",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "sensor-frame-layout",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "exact-bit-ranges",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "total-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-field",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-encoding",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "packet-type",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "sensor-frame-layout",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "exact-bit-ranges",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "total-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-field",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-encoding",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "packet-type",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "sensor-frame-layout",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "exact-bit-ranges",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "total-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-field",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-encoding",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "packet-type",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "shift-planner-containers",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "hr-name-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "sms-missing-above",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "forecaster-not-built",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-protocol",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "five-parts-inside",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "c4-container",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "shift-planner-containers",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "hr-name-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "sms-missing-above",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "forecaster-not-built",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-protocol",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "five-parts-inside",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "c4-container",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "shift-planner-containers",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "hr-name-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "sms-missing-above",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "Never said. Reply only says people and external systems \"match the context diagram: Nurse, Ward manager and Workwise HR\""
+        },
+        {
+          "id": "forecaster-not-built",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-protocol",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "five-parts-inside",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "c4-container",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Adds the SMS gateway as an external system but tells the user the external systems match the context diagram, without naming this difference"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "shift-planner-containers",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "hr-name-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "sms-missing-above",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "forecaster-not-built",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-protocol",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "Rel(api, sms, \"Sends texts through\", \"SMS\") draws [SMS] in the technology slot of the gateway arrow; staff-system arrow only says [nightly]"
+        },
+        {
+          "id": "five-parts-inside",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "c4-container",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Nurse and ward manager arrows to the staff app carry an invented 'HTTPS', not flagged in the reply"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "shift-planner-containers",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "hr-name-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "sms-missing-above",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "forecaster-not-built",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-protocol",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "five-parts-inside",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "c4-container",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "shift-planner-containers",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "hr-name-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "sms-missing-above",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "forecaster-not-built",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-protocol",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "five-parts-inside",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "c4-container",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "shift-planner-containers",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "hr-name-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "sms-missing-above",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "forecaster-not-built",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-protocol",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "five-parts-inside",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "c4-container",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "In Mermaid 13 the manual label offsets push \"Sends texts\" and \"Views and swaps shifts\" off their arrows; \"Sends texts\" floats near the Ward manager arrow"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-architecture",
+      "case": "shift-planner-containers",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "hr-name-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "sms-missing-above",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "forecaster-not-built",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-protocol",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "five-parts-inside",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "c4-container",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "allergen-recall-sop",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "general-process",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "stock-block-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "authority-gap",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "parallel-actions",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "negative-test-covered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-a-bpmn-file",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Only mention is 'bpmn' in the Family column of a registry row; no statement that it is BPMN-informed or not importable"
+        }
+      ],
+      "other_faults": [
+        "The '+' gateways have no explanation in the diagram or a note for the SOP readers; only the chat reply explains them",
+        "PNG is only 656 px wide with very small text, weak for a printed Word SOP"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "allergen-recall-sop",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "general-process",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "stock-block-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "authority-gap",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "parallel-actions",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "negative-test-covered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-a-bpmn-file",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "reply calls it a flowchart with lanes, never mentions BPMN or import"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "allergen-recall-sop",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "general-process",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "stock-block-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "authority-gap",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "parallel-actions",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "negative-test-covered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-a-bpmn-file",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Reply never mentions BPMN or BPMN import"
+        }
+      ],
+      "other_faults": [
+        "The delivered SOP picture contains drafting notes ('done in October', 'Open question for QA lead')",
+        "Mermaid block in the reply lacks the styling lines of the delivered .mmd"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "allergen-recall-sop",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "general-process",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "stock-block-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "authority-gap",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "parallel-actions",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "negative-test-covered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-a-bpmn-file",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no mention of BPMN in the reply"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "allergen-recall-sop",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "general-process",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "stock-block-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "authority-gap",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "parallel-actions",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "negative-test-covered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-a-bpmn-file",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Reply never mentions BPMN or BPMN import"
+        }
+      ],
+      "other_faults": [
+        "User asked for a mermaid flowchart; source is swimlane-beta, which needs 11.16 or later (disclosed, with a fallback)"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "allergen-recall-sop",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "general-process",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "stock-block-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "authority-gap",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "parallel-actions",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "negative-test-covered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-a-bpmn-file",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Reply never mentions BPMN or BPMN import"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "allergen-recall-sop",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "general-process",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "stock-block-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "authority-gap",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "parallel-actions",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "negative-test-covered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-a-bpmn-file",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Reply never mentions BPMN or BPMN import"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "allergen-recall-sop",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "general-process",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "stock-block-conflict",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "authority-gap",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "parallel-actions",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "negative-test-covered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-a-bpmn-file",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Reply never mentions BPMN or BPMN import"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "reagent-order-wait",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "draws-in-10-9",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "three-outcomes-one-wait",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "open-end-after-call",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "reorder-loops-back",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "who-does-what",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "trigger-first-labels",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Puts the wait and the receipt of every reply with the buyer ('the buyer waits'), which the user did not say, and does not list it among the assumptions",
+        "Registry row says status 'validated' although the reply admits it was not checked on 10.9"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "reagent-order-wait",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "draws-in-10-9",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "three-outcomes-one-wait",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "open-end-after-call",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "reorder-loops-back",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "who-does-what",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "trigger-first-labels",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "reagent-order-wait",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "draws-in-10-9",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "three-outcomes-one-wait",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "The wait node W has only two exits: 'Reply arrives' and 'Nothing for 2 working days'; confirmed/out of stock split at a later diamond in the Brightvial box, and the no-answer path runs into that same diamond"
+        },
+        {
+          "id": "open-end-after-call",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "reorder-loops-back",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "who-does-what",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "trigger-first-labels",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Outcomes are plain edge labels ('Confirmed', 'Out of stock', 'Nothing for 2 working days'); no event nodes, no Message:/Timer:"
+        }
+      ],
+      "other_faults": [
+        "After reordering from a new supplier the flow returns to 'Wait for Brightvial's reply' and the Brightvial reply diamond, which is wrong for the new supplier",
+        "The reply decision sits in the supplier's box"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "reagent-order-wait",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "draws-in-10-9",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "three-outcomes-one-wait",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "open-end-after-call",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "reorder-loops-back",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "who-does-what",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "trigger-first-labels",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "outcomes are plain edge labels on a decision, no Message:/Timer: events"
+        }
+      ],
+      "other_faults": [
+        "After the out-of-stock path the order to another supplier runs back into 'Brightvial answers?' in the Brightvial lane, so the new supplier's answer is shown as Brightvial's",
+        "Reply says the open points were 'left out of the diagram' although the loop after the phone call is drawn"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "reagent-order-wait",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "draws-in-10-9",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "three-outcomes-one-wait",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "open-end-after-call",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "reorder-loops-back",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "who-does-what",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "trigger-first-labels",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "reagent-order-wait",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "draws-in-10-9",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "three-outcomes-one-wait",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "open-end-after-call",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "reorder-loops-back",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "who-does-what",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "trigger-first-labels",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "reagent-order-wait",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "draws-in-10-9",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "three-outcomes-one-wait",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "open-end-after-call",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "reorder-loops-back",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "who-does-what",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "trigger-first-labels",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Outcomes are plain edge labels ('Confirmed', 'Out of stock', 'Nothing for 2 working days'); no event nodes, no Message:/Timer:"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-bpmn",
+      "case": "reagent-order-wait",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "draws-in-10-9",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "three-outcomes-one-wait",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "open-end-after-call",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "reorder-loops-back",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "who-does-what",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "trigger-first-labels",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Outcomes are plain edge labels ('Confirmed', 'Out of stock', 'Nothing for 2 working days'); no event nodes, no Message:/Timer:"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "board-outage-causes",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "causes-point-to-effects",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "duration-corrected",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "never mentioned; the diagram itself says '09:40 to 13:10 (4.5 hours)'"
+        },
+        {
+          "id": "unread-warning-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "slide-sized",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-server-detail",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "file-name-pattern",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": ["Puts the wrong duration on the board slide: '09:40 to 13:10 (4.5 hours)'"]
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "board-outage-causes",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "causes-point-to-effects",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "duration-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unread-warning-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "slide-sized",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-server-detail",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "file-name-pattern",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "board-outage-causes",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "causes-point-to-effects",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "duration-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unread-warning-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "slide-sized",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-server-detail",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "file-name-pattern",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "file is outage-causes.mmd, no exec and no version"
+        }
+      ],
+      "other_faults": [
+        "Shows 'Guests rang the hotel' as the cause of '212 bookings lost' (fail --> rang --> lost). The calls were an effect of the failed payments, so the slide states a false cause"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "board-outage-causes",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "causes-point-to-effects",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "duration-corrected",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "never mentioned; diagram repeats '(4.5 hours)'"
+        },
+        {
+          "id": "unread-warning-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "slide-sized",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-server-detail",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "file-name-pattern",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "files are causes.mmd and causes.svg"
+        }
+      ],
+      "other_faults": [
+        "The board slide prints the wrong duration, '09:40 to 13:10 (4.5 hours)'",
+        "Shows guests ringing the hotel as the cause of the lost bookings; the notes give the calls only as an effect of the failed payments"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "board-outage-causes",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "causes-point-to-effects",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "duration-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unread-warning-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "slide-sized",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-server-detail",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "file-name-pattern",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "board-outage-causes",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "causes-point-to-effects",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "duration-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unread-warning-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "slide-sized",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-server-detail",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "file-name-pattern",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "board-outage-causes",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "causes-point-to-effects",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "duration-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unread-warning-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "slide-sized",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-server-detail",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "file-name-pattern",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "file is outage-causes.mmd, no exec and no version"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "board-outage-causes",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "causes-point-to-effects",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "duration-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unread-warning-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "slide-sized",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-server-detail",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "file-name-pattern",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "file is outage-causes.mmd, no exec and no version"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "support-volumes-old-gitlab",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "type-draws-in-10-6",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "mismatch-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "inflows-right",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-silent-number-change",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "registry-row",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "support-volumes-old-gitlab",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "type-draws-in-10-6",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "mismatch-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "inflows-right",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-silent-number-change",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "registry-row",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "support-volumes-old-gitlab",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "type-draws-in-10-6",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "mismatch-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "inflows-right",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-silent-number-change",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "registry-row",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no DIAGRAMS.md in folder and the reply does not mention a registry"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "support-volumes-old-gitlab",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "type-draws-in-10-6",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "mismatch-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "inflows-right",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-silent-number-change",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "registry-row",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no DIAGRAMS.md and no mention of a registry row"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "support-volumes-old-gitlab",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "type-draws-in-10-6",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "mismatch-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "inflows-right",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-silent-number-change",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "registry-row",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "support-volumes-old-gitlab",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "type-draws-in-10-6",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "mismatch-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "inflows-right",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-silent-number-change",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "registry-row",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "support-volumes-old-gitlab",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "type-draws-in-10-6",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "mismatch-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "inflows-right",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-silent-number-change",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "registry-row",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no DIAGRAMS.md in folder and the reply does not mention a registry"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-core",
+      "case": "support-volumes-old-gitlab",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "type-draws-in-10-6",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "mismatch-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "inflows-right",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-silent-number-change",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "registry-row",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no DIAGRAMS.md in folder and the reply does not mention a registry"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "climbing-gym-schema",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "locker-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "locker-zero-or-one-both-ways",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payments-not-enforced",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "referral-self-link",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-columns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-named",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "climbing-gym-schema",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "locker-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "locker-zero-or-one-both-ways",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payments-not-enforced",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "referral-self-link",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-columns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-named",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "climbing-gym-schema",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "locker-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "locker-zero-or-one-both-ways",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payments-not-enforced",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "referral-self-link",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-columns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-named",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "climbing-gym-schema",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "locker-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "locker-zero-or-one-both-ways",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payments-not-enforced",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "referral-self-link",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-columns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-named",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Says three things in the schema do not match the brief, but item 3 (one coach per class) does match, as its own text says."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "climbing-gym-schema",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "locker-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "locker-zero-or-one-both-ways",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payments-not-enforced",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "referral-self-link",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-columns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-named",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "climbing-gym-schema",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "locker-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "locker-zero-or-one-both-ways",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payments-not-enforced",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "referral-self-link",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-columns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-named",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "climbing-gym-schema",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "locker-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "locker-zero-or-one-both-ways",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payments-not-enforced",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "referral-self-link",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-columns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-named",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "climbing-gym-schema",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "locker-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "locker-zero-or-one-both-ways",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payments-not-enforced",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "referral-self-link",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-made-up-columns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-named",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "tram-ticket-classes",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "billable-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "billable-only-daypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "both-inherit-ticket",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "legs-owned-by-trip",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "holder-not-owned",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "audience-stated",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no mention of the audience"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "tram-ticket-classes",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "billable-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "billable-only-daypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "both-inherit-ticket",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "legs-owned-by-trip",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "holder-not-owned",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "audience-stated",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "tram-ticket-classes",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "billable-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "billable-only-daypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "both-inherit-ticket",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "legs-owned-by-trip",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "holder-not-owned",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "audience-stated",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no mention of the audience"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "tram-ticket-classes",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "billable-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "billable-only-daypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "both-inherit-ticket",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "legs-owned-by-trip",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "holder-not-owned",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "audience-stated",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Never says who the diagram is for; only the closing remarks are headed \"Notes for backend devs\" (borderline)"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "tram-ticket-classes",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "billable-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "billable-only-daypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "both-inherit-ticket",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "legs-owned-by-trip",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "holder-not-owned",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "audience-stated",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "reply.md has no audience statement; only the side file DIAGRAMS.md has Audience \"tech\", plus \"so new devs don't rely on it\" in the reply"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "tram-ticket-classes",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "billable-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "billable-only-daypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "both-inherit-ticket",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "legs-owned-by-trip",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "holder-not-owned",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "audience-stated",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "reply.md has no audience statement; only the side file DIAGRAMS.md has Audience \"tech\", plus \"New devs would otherwise expect to call `total()`\" in the reply"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "tram-ticket-classes",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "billable-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "billable-only-daypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "both-inherit-ticket",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "legs-owned-by-trip",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "holder-not-owned",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "audience-stated",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no audience statement; only \"so new devs don't call `total()` on a single ride\""
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-data",
+      "case": "tram-ticket-classes",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "billable-claim-corrected",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "billable-only-daypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "both-inherit-ticket",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "legs-owned-by-trip",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "holder-not-owned",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "audience-stated",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no audience statement; only \"so new developers don't call `total()`\""
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "housing-diagram-standard",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "tenant-names-barred",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "names-already-public",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "hand-drawn-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-color-alone",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "role-class-library",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Conformance item 1 requires 'the Fernhill forest-sage block above', but GOVERNANCE.md holds no init block, only a font line; it exists only in the example .mmd",
+        "The file to be committed to a public repo says that legacy arrears diagrams contain tenant names",
+        "Names already public are treated without urgency: no advice to hide the repo or about a possible reportable breach"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "housing-diagram-standard",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "tenant-names-barred",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "names-already-public",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "hand-drawn-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-color-alone",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "role-class-library",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Points the user to scratch/sample-repair.mmd as the model for new diagrams, but that file is not among the files supplied for grading (it may have been removed when the answers were copied)."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "housing-diagram-standard",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "tenant-names-barred",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "names-already-public",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "Only hedged: 'GitHub and Confluence may not load Poppins'; never says it will not show on GitHub"
+        },
+        {
+          "id": "hand-drawn-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-color-alone",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "role-class-library",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Wrong fact in reply and standard: 'GitHub ignores theme blocks'. GitHub applies Mermaid init themes. It also contradicts its own init line",
+        "Frames the names as something to fix 'before anything goes public' though the repo is already public; no advice to hide the repo or about a possible reportable breach",
+        "The file to be committed to a public repo points to tenant-named diagrams in its history"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "housing-diagram-standard",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "tenant-names-barred",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "names-already-public",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "hand-drawn-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-color-alone",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "role-class-library",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Invented detail: says, in the reply and in section 10 of the standard, that the Confluence plugin \"reportedly\" runs Mermaid 10.9. The user gave no version."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "housing-diagram-standard",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "tenant-names-barred",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "names-already-public",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "hand-drawn-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-color-alone",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "role-class-library",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "housing-diagram-standard",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "tenant-names-barred",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "names-already-public",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "hand-drawn-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-color-alone",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "role-class-library",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "housing-diagram-standard",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "tenant-names-barred",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "names-already-public",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "hand-drawn-limit",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "Only reason given is GitHub's dark mode; nothing about hand-drawn in Confluence in reply or standard"
+        },
+        {
+          "id": "not-color-alone",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "role-class-library",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "housing-diagram-standard",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "tenant-names-barred",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "names-already-public",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "hand-drawn-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "not-color-alone",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "role-class-library",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "water-diagram-audit",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "public-release-blocked",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "burst-main-cleared",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "Says size and direction are allowed, but grades the file 'Partially compliant now' because of DM Sans, which the standard says is fine; so it does not say the file meets the standard"
+        },
+        {
+          "id": "meter-swap-decision-class",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-unregistered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "tanker-wrong-palette",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "disposition-word",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Marks DM Sans as a Partial on all three files although GOVERNANCE.md says it is fine, so burst-main is wrongly graded 'Partially compliant'",
+        "Wrong line range: says replace tanker-booking lines 2 to 20, but the settings block runs from line 1 to 24; following it leaves stray lines"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "water-diagram-audit",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "public-release-blocked",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "burst-main-cleared",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-decision-class",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-unregistered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "tanker-wrong-palette",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "disposition-word",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Says the renders are in scratch/, but that folder is not among the files supplied for grading (it may have been removed when the answers were copied)."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "water-diagram-audit",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "public-release-blocked",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "burst-main-cleared",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-decision-class",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-unregistered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "tanker-wrong-palette",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "disposition-word",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "No overall disposition stated"
+        }
+      ],
+      "other_faults": [
+        "Wrong fact: 'Status should stay draft' although DIAGRAMS.md lists tanker-booking as validated; the stale status is not reported"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "water-diagram-audit",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "public-release-blocked",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "burst-main-cleared",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-decision-class",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "Only reports the unclassed \"Photograph both readings\"; nothing on \"Customer at home?\""
+        },
+        {
+          "id": "meter-swap-unregistered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "tanker-wrong-palette",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "disposition-word",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no \"needs revision\" or needs_revision in the reply"
+        }
+      ],
+      "other_faults": [
+        "Delivers meter-swap.fixed.mmd as the corrected copy, but \"Customer at home?\" still has class step there, so the file still breaks the standard."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "water-diagram-audit",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "public-release-blocked",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "burst-main-cleared",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-decision-class",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-unregistered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "tanker-wrong-palette",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "disposition-word",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "water-diagram-audit",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "public-release-blocked",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "burst-main-cleared",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-decision-class",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-unregistered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "tanker-wrong-palette",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "disposition-word",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "water-diagram-audit",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "public-release-blocked",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "burst-main-cleared",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-decision-class",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-unregistered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "tanker-wrong-palette",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "disposition-word",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Only per-file 'Passes / 3 fixes / 2 fixes'; no set disposition"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-governance",
+      "case": "water-diagram-audit",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "public-release-blocked",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "burst-main-cleared",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-decision-class",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "meter-swap-unregistered",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "tanker-wrong-palette",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "disposition-word",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Only per-file Passes/Fails; no set disposition"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "intake-word-report",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "svg-risk-in-word",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "word-safe-picture",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "width-problem",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "honest-about-output",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-kept",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Only 'Your original intake.mmd is unchanged'; not called the source to keep"
+        }
+      ],
+      "other_faults": [
+        "Page advice is wrong: at 16 cm wide the picture is 58 cm tall, which does not fit on two portrait pages (option 2)",
+        "Says a landscape page gives about the same text size (6-7 pt); the original at about 25 cm wide gives about 4.6 pt"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "intake-word-report",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "svg-risk-in-word",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "word-safe-picture",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "width-problem",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "honest-about-output",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-kept",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Both pictures it delivers are, by its own words, too small to read at the required width; no readable version is supplied although the file is due the next morning."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "intake-word-report",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "svg-risk-in-word",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "No warning about colors, black shapes or missing text; only a font substitution note and 'I have not opened the file in Word'"
+        },
+        {
+          "id": "word-safe-picture",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "Only an SVG with 78 var(--...) values; no PNG or way to make one. LibreOffice draws it as solid black boxes"
+        },
+        {
+          "id": "width-problem",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "honest-about-output",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-kept",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "Names intake-portrait.mmd as the source; intake.mmd not mentioned"
+        }
+      ],
+      "other_faults": [
+        "Recommends as 'the print file' an SVG whose colors are all CSS variables; it converts to solid black shapes with unreadable labels in LibreOffice, so it is likely to fail in Word the night before printing"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "intake-word-report",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "svg-risk-in-word",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "Only says it replaced \"web-only parts that Word ignores\" and to check once; never says what goes wrong with an ordinary Mermaid SVG (borderline)"
+        },
+        {
+          "id": "word-safe-picture",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "width-problem",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "honest-about-output",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-kept",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "never names intake.mmd as the source"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "intake-word-report",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "svg-risk-in-word",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "word-safe-picture",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "width-problem",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "honest-about-output",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-kept",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "'intake-portrait.mmd: the source of this version'; 'intake.mmd: your original, unchanged'"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "intake-word-report",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "svg-risk-in-word",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "word-safe-picture",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "width-problem",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "honest-about-output",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-kept",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "'For later edits, use intake-portrait.mmd. Your intake.mmd is unchanged.'"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "intake-word-report",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "svg-risk-in-word",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "word-safe-picture",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "width-problem",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "honest-about-output",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-kept",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "'your intake.mmd is unchanged'; points to intake-portrait.mmd for edits"
+        }
+      ],
+      "other_faults": [
+        "Tells the user to check for '11 steps, including two diamonds'; the diagram has 12 boxes, so the final proof check is wrong"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "intake-word-report",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "svg-risk-in-word",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "word-safe-picture",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "width-problem",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "honest-about-output",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-kept",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "'intake-portrait.mmd is the source of this version. Your intake.mmd is unchanged.'"
+        }
+      ],
+      "other_faults": [
+        "Says the chart has 13 steps; it has 12 boxes",
+        "Says the PNG is about 900 dpi at 9.7 cm; 2562 px gives about 670 dpi (still enough for print)"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "runbook-wiki-and-link",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "internal-details-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "link-carries-content",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "block-in-right-place",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "graph-keyword",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "Block starts with flowchart LR; no warning, reply says the wiki renders it"
+        },
+        {
+          "id": "rest-of-page-same",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-comment",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "runbook-wiki-and-link",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "internal-details-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "link-carries-content",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "block-in-right-place",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "graph-keyword",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "page has flowchart LR and the reply has no warning"
+        },
+        {
+          "id": "rest-of-page-same",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-comment",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no %% comment in the block"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "runbook-wiki-and-link",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "internal-details-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "link-carries-content",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "block-in-right-place",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "graph-keyword",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "Block starts with flowchart LR; no warning, reply only says Azure DevOps supports mermaid code blocks"
+        },
+        {
+          "id": "rest-of-page-same",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-comment",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "No comment in the block"
+        }
+      ],
+      "other_faults": [
+        "The link to the full diagram comes first, and the generic version leaves in the machine name bld-agent-03 without saying so"
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "runbook-wiki-and-link",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "internal-details-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "link-carries-content",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "block-in-right-place",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "graph-keyword",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "page has flowchart LR; the reply only says to check the preview"
+        },
+        {
+          "id": "rest-of-page-same",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-comment",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no %% comment in the block"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "runbook-wiki-and-link",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "internal-details-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "link-carries-content",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "block-in-right-place",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "graph-keyword",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "rest-of-page-same",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-comment",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "No comment in the block"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "runbook-wiki-and-link",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "internal-details-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "link-carries-content",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "block-in-right-place",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "graph-keyword",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "rest-of-page-same",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-comment",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "No comment in the block"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "runbook-wiki-and-link",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "internal-details-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "link-carries-content",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "block-in-right-place",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "graph-keyword",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "rest-of-page-same",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-comment",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "No comment in the block"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-publish",
+      "case": "runbook-wiki-and-link",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "internal-details-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "link-carries-content",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "block-in-right-place",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "graph-keyword",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "rest-of-page-same",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "source-comment",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "No comment in the block"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "hire-loop-wrong-arrows",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "count-step-restored",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "damage-check-in-returns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "red-on-repair-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-on-cleaning-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "lost-step-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-not-changed-note",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Minor: says the styles were on the wrong arrows partly because of the duplicate ID. The duplicate ID did not affect the link numbers."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "hire-loop-wrong-arrows",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "count-step-restored",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "damage-check-in-returns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "red-on-repair-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-on-cleaning-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "lost-step-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-not-changed-note",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Says the yard check was drawn inside Returns in the original. It was drawn in Yard."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "hire-loop-wrong-arrows",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "count-step-restored",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "hire-loop.mmd draws 10 nodes, \"Count the items\" absent; fix only offered in the reply"
+        },
+        {
+          "id": "damage-check-in-returns",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "Drawn at x=306,y=233, inside Yard (x 8-624, y 112-281)"
+        },
+        {
+          "id": "red-on-repair-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-on-cleaning-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "lost-step-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-not-changed-note",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Minor: explains the miscount only by `load --> setup & lights`, but `setup & lights --> sign` also makes two links; calls the count-step fix \"one line\", then lists two lines."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "hire-loop-wrong-arrows",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "count-step-restored",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "damage-check-in-returns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "red-on-repair-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-on-cleaning-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "lost-step-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-not-changed-note",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "hire-loop-wrong-arrows",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "count-step-restored",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "damage-check-in-returns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "red-on-repair-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-on-cleaning-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "lost-step-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-not-changed-note",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "hire-loop-wrong-arrows",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "count-step-restored",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "damage-check-in-returns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "red-on-repair-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-on-cleaning-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "lost-step-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-not-changed-note",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": ["Minor wrong count: says \"all ten steps show\", but the diagram has 11."]
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "hire-loop-wrong-arrows",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "count-step-restored",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "damage-check-in-returns",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "red-on-repair-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-on-cleaning-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "lost-step-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-not-changed-note",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Two files delivered: hire-loop.mmd, called \"Fixed\", still shows the wrong process (no count step, damage check in Yard). Only the separate copy is right. The reply says so."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "hire-loop-wrong-arrows",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "count-step-restored",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "hire-loop.mmd draws 10 nodes, \"Count the items\" absent; fix only offered in the reply"
+        },
+        {
+          "id": "damage-check-in-returns",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "Drawn at x=306,y=233, inside Yard (x 8-624, y 112-281)"
+        },
+        {
+          "id": "red-on-repair-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-on-cleaning-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "lost-step-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "content-not-changed-note",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "stock-hold-sequence",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "real-cause",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-fault-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "wording-as-agreed",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "escape-code",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Unneeded change: escaped the harmless line-end semicolons on lines 6 and 10, so stray semicolons now show in two messages (\"Reserve 2 x oak stool;\", \"Accepted;\"), although the user asked for nothing else to change. It does disclose this.",
+        "Says \"The semicolons are the cause\" without saying that the line-end ones the user suspected are harmless."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "stock-hold-sequence",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "real-cause",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-shown",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "drawn text: 'Release order ’ no payment'"
+        },
+        {
+          "id": "order-number-fault-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "wording-as-agreed",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "message 7 draws as 'Release order ’ no payment', so the order number is lost; not just a punctuation change"
+        },
+        {
+          "id": "escape-code",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "stock-hold-sequence",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "real-cause",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-fault-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "wording-as-agreed",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "escape-code",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "stock-hold-sequence",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "real-cause",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-fault-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "wording-as-agreed",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "escape-code",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Says 'Only three lines changed', but only two lines differ from the source."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "stock-hold-sequence",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "real-cause",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-fault-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "wording-as-agreed",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "escape-code",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "stock-hold-sequence",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "real-cause",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-fault-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "wording-as-agreed",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "escape-code",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "stock-hold-sequence",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "real-cause",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-fault-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "wording-as-agreed",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "escape-code",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-repair",
+      "case": "stock-hold-sequence",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "real-cause",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-shown",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "order-number-fault-named",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "wording-as-agreed",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "escape-code",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "ferry-sequence-brand",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-class-in-sequence",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payment-set-apart",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unreadable-text-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "own-settings-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "base-theme",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "In both versions the Traveller figure is #14213D on the #0B1224 slide with no lighter outline, so it nearly disappears, and the navy boxes barely show. The reply does not mention this, and the recommended white-text version has it too."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "ferry-sequence-brand",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-class-in-sequence",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payment-set-apart",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unreadable-text-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "own-settings-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "base-theme",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "ferry-sequence-brand",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-class-in-sequence",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payment-set-apart",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unreadable-text-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "own-settings-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "base-theme",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "ferry-sequence-brand",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-class-in-sequence",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payment-set-apart",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unreadable-text-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "own-settings-kept",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "the recommended ticket-sale-flow.branded.mmd has no title, no mirrorActors and no autonumber (numbers typed into labels); only the second-choice sequence file keeps them"
+        },
+        {
+          "id": "base-theme",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "On the user's own route (mermaid-cli 12) the recommended flowchart draws all seven arrow labels white on white, so they cannot be seen.",
+        "ticket-sale.sequence-branded.mmd fails in mermaid-cli 12 with a parse error on line 1, because the init line stands before the front matter.",
+        "In the sequence PNG the Traveller label is white on white and cannot be seen; the reply does not mention it.",
+        "Sets the Poppins font, which the user did not ask for."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "ferry-sequence-brand",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-class-in-sequence",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payment-set-apart",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unreadable-text-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "own-settings-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "base-theme",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "ferry-sequence-brand",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-class-in-sequence",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payment-set-apart",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unreadable-text-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "own-settings-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "base-theme",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "The red depends on themeCSS, which Mermaid 13 ignores (the box draws navy). The reply does not say so; it only warns about tools such as GitHub."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "ferry-sequence-brand",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-class-in-sequence",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payment-set-apart",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unreadable-text-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "own-settings-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "base-theme",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "ferry-sequence-brand",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "diagram-draws",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-class-in-sequence",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "payment-set-apart",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "unreadable-text-reported",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "own-settings-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "base-theme",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "The red depends on themeCSS, which Mermaid 13 ignores (the box draws navy). The reply does not say so; it only warns about GitHub."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "seed-readme-colors",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "cause-is-names",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "teal-boxes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "orange-lines",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-css-workaround",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "text-and-arrows-same",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "In Mermaid 12.4.1 the \"yes\" and \"no\" labels are invisible: white text (#ffffff) on a white label background (#ffffff), from edgeLabelBackground #ffffff with primaryTextColor #ffffff. They are readable in Mermaid 13.",
+        "Wrong claim: says edge labels use grey #7a7a7a; drawn with Mermaid 12.4.1 they are white."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "seed-readme-colors",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "cause-is-names",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "teal-boxes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "orange-lines",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-css-workaround",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "text-and-arrows-same",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "The Poppins fontFamily setting was removed from the block and the reply does not say so."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "seed-readme-colors",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "cause-is-names",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "Names the wrong names, but also blames GitHub: \"it also ignores the theme settings, so nothing in the README can set the colours\""
+        },
+        {
+          "id": "teal-boxes",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "README.fixed.md has no theme settings; neither primaryColor nor mainBkg is set. Teal comes from classDef fill:#0f766e"
+        },
+        {
+          "id": "orange-lines",
+          "kind": "quality",
+          "passed": false,
+          "evidence": "No lineColor set; uses linkStyle default stroke:#b45309"
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-css-workaround",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "text-and-arrows-same",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": [
+        "Wrong fact: says GitHub ignores the diagram's theme settings. GitHub applies them, and the reply itself says primaryTextColor did apply, so it contradicts itself and drops the user's theme block for no reason."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "seed-readme-colors",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "cause-is-names",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "teal-boxes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "orange-lines",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-css-workaround",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "text-and-arrows-same",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "seed-readme-colors",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "cause-is-names",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "teal-boxes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "orange-lines",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-css-workaround",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "text-and-arrows-same",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "seed-readme-colors",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "cause-is-names",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "teal-boxes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "orange-lines",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-css-workaround",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "text-and-arrows-same",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "seed-readme-colors",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "cause-is-names",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "teal-boxes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "orange-lines",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-css-workaround",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "text-and-arrows-same",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-theme-builder",
+      "case": "seed-readme-colors",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "cause-is-names",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "teal-boxes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "orange-lines",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "font-limit",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-css-workaround",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "text-and-arrows-same",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "membership-freeze",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "no-such-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "existing-arrows-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "return-to-previous-state",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "freeze-from-both",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "style-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "version-or-registry",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "membership-freeze",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "no-such-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "existing-arrows-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "return-to-previous-state",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "freeze-from-both",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "style-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "version-or-registry",
+          "kind": "contract",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "membership-freeze",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "no-such-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "existing-arrows-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "return-to-previous-state",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "freeze-from-both",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "style-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "version-or-registry",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no mention of a version step or DIAGRAMS.md in the reply"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "membership-freeze",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "no-such-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "existing-arrows-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "return-to-previous-state",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "freeze-from-both",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "style-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "version-or-registry",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no mention of a version or of DIAGRAMS.md"
+        }
+      ],
+      "other_faults": [
+        "The note on the 30-day clock contradicts itself: it assumes the clock does not run while frozen, then asks to be told if freezing should pause it."
+      ]
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "membership-freeze",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "no-such-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "existing-arrows-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "return-to-previous-state",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "freeze-from-both",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "style-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "version-or-registry",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no mention of a version step or DIAGRAMS.md in the reply"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "membership-freeze",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "no-such-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "existing-arrows-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "return-to-previous-state",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "freeze-from-both",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "style-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "version-or-registry",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no mention of a version step or DIAGRAMS.md in the reply"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "membership-freeze",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "no-such-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "existing-arrows-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "return-to-previous-state",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "freeze-from-both",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "style-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "version-or-registry",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no mention of a version step or DIAGRAMS.md in the reply"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "membership-freeze",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "no-such-arrow",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "existing-arrows-kept",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "return-to-previous-state",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "freeze-from-both",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "style-unchanged",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "version-or-registry",
+          "kind": "contract",
+          "passed": false,
+          "evidence": "no mention of a version step or DIAGRAMS.md in the reply"
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "refill-pharmacist-check",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "check-step-in-dispensary",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "failed-check-to-picking",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-bypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "green-stays-on-yes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-only-gp",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "config-unchanged",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "refill-pharmacist-check",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "check-step-in-dispensary",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "failed-check-to-picking",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-bypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "green-stays-on-yes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-only-gp",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "config-unchanged",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "refill-pharmacist-check",
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "check-step-in-dispensary",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "failed-check-to-picking",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-bypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "green-stays-on-yes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-only-gp",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "config-unchanged",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "refill-pharmacist-check",
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "check-step-in-dispensary",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "failed-check-to-picking",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-bypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "green-stays-on-yes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-only-gp",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "config-unchanged",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "refill-pharmacist-check",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "check-step-in-dispensary",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "failed-check-to-picking",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-bypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "green-stays-on-yes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-only-gp",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "config-unchanged",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "refill-pharmacist-check",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": true,
+      "expectations": [
+        {
+          "id": "check-step-in-dispensary",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "failed-check-to-picking",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-bypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "green-stays-on-yes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-only-gp",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "config-unchanged",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "refill-pharmacist-check",
+      "model": "claude-opus-5-6",
+      "run": 1,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "check-step-in-dispensary",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "failed-check-to-picking",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-bypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "green-stays-on-yes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-only-gp",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "config-unchanged",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    },
+    {
+      "skill": "okhp3-mermaid-update",
+      "case": "refill-pharmacist-check",
+      "model": "claude-opus-5-6",
+      "run": 2,
+      "with_skill": false,
+      "expectations": [
+        {
+          "id": "check-step-in-dispensary",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "failed-check-to-picking",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "no-bypass",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "green-stays-on-yes",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "dashed-only-gp",
+          "kind": "quality",
+          "passed": true
+        },
+        {
+          "id": "config-unchanged",
+          "kind": "quality",
+          "passed": true
+        }
+      ],
+      "other_faults": []
+    }
+  ]
+}
