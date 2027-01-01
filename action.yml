@@ -1,0 +1,22 @@
+name: Mermaid theme check
+description: Find the Mermaid diagrams in a repository that lost the team's theme, and mark each one in the pull request.
+author: Jamie Hill
+
+branding:
+  icon: check-circle
+  color: orange
+
+inputs:
+  theme:
+    description: A theme file exported from Mermaid Theme Builder, such as team.theme.json, or the id of a built-in palette, such as ocean-depth.
+    required: true
+  paths:
+    description: Files and folders to check, one per line.
+    default: "."
+  renderer:
+    description: The destination the diagrams were themed for, such as github. Leave it empty if you chose none.
+    default: ""
+
+runs:
+  using: node24
+  main: scripts/check-theme-action.mjs

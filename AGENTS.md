@@ -221,6 +221,7 @@ Do not delete the artifact registration or its supporting package files.
 |-- LAUNCH.md                 launch checklist and copy
 |-- LICENSE
 |-- README.md
+|-- action.yml                the GitHub Action, run by scripts/check-theme-action.mjs
 |-- artifacts/
 |   |-- mermaid-theme-builder/
 |   |   |-- .replit-artifact/

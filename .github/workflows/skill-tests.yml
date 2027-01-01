@@ -30,6 +30,33 @@ jobs:
         working-directory: skills/okhp3-mermaid-theme-builder
         run: node --test tests/*.test.mjs
 
+      - name: Test the GitHub Action's script
+        run: node --test scripts/check-theme-action.test.mjs
+
+      - name: Write one diagram with the theme and one without
+        run: |
+          mkdir -p "$RUNNER_TEMP/diagrams" && cd "$RUNNER_TEMP/diagrams"
+          printf 'flowchart LR\n  A --> B\n' | tee plain.mmd > themed.mmd
+          node "$GITHUB_WORKSPACE/skills/okhp3-mermaid-theme-builder/scripts/check-drift.mjs" --theme ocean-depth --fix themed.mmd
+
+      - name: Run the action on the themed diagram
+        uses: ./
+        with:
+          theme: ocean-depth
+          paths: ${{ runner.temp }}/diagrams/themed.mmd
+
+      - name: Run the action on the plain diagram
+        id: plain
+        continue-on-error: true
+        uses: ./
+        with:
+          theme: ocean-depth
+          paths: ${{ runner.temp }}/diagrams/plain.mmd
+
+      - name: The action must reject the plain diagram
+        if: steps.plain.outcome != 'failure'
+        run: exit 1
+
       - name: Test the render script of the publish skill
         run: bash skills/okhp3-mermaid-publish/tests/render-pipeline.test.sh
 
