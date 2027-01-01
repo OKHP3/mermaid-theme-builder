@@ -35,7 +35,7 @@ const EXPORTS = {
     "GOVERNANCE_PROFILE_TYPE",
   ],
   "lib/theme-library": ["parseThemeImport", "paletteToCompleteTheme", "completeThemeToPalette"],
-  "lib/contrast": ["contrastRatio"],
+  "lib/contrast": ["contrastRatio", "contrastRatioOf"],
   "data/renderer-parity": [
     "RENDERER_PROFILES",
     "describeLongLine",

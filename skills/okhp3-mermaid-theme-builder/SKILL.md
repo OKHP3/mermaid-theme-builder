@@ -9,7 +9,8 @@ description: >
   renderer-safe output for GitHub, GitLab, Obsidian, Notion, Confluence, or
   the Mermaid CLI; when they want to make Mermaid output renderer-safe or
   renderer-compatible; when they mention Mermaid colors, palettes, CSS
-  variables, diagram cleanup, or on-brand diagrams; or when they want to
+  variables, diagram cleanup, or on-brand diagrams; when they want CI or a pull
+  request check to fail on diagrams that are off theme; or when they want to
   extract and re-theme existing styled Mermaid code.
 license: MIT
 compatibility: >
