@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+### Changed
+- The BPMN diagram skill (okhp3-mermaid-bpmn 0.5.1) says in its description that it also covers personal and household processes, such as a morning routine, a move or trip planning.
+
 ### Added
 - Open Apply or Compose straight from the icon of the installed app.
 - Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.

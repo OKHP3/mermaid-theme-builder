@@ -60,7 +60,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-bpmn",
     displayName: "BPMN / Business Process",
-    version: "0.5.0",
+    version: "0.5.1",
     role: "domain",
     description:
       "BPMN-informed business process modeling — workflows, approval chains, swim lanes, cross-department handoffs, and decision gateways in Mermaid syntax.",
