@@ -53,7 +53,8 @@ export interface ProfileDetailsPanelProps {
   onDelete: (id: string) => void;
   onShowToast: (msg: ReactNode) => void;
   /** Copy a shareable URL for this profile to the clipboard. */
-  onCopyShareLink?: (id: string) => void;
+  /** Resolves to false when the link was not copied. */
+  onCopyShareLink?: (id: string) => Promise<boolean>;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -440,9 +441,9 @@ export function ProfileDetailsPanel({
             {onCopyShareLink && (
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   if (copyShareTimerRef.current) clearTimeout(copyShareTimerRef.current);
-                  onCopyShareLink(slot.id);
+                  if (!(await onCopyShareLink(slot.id))) return;
                   setCopiedShareLink(true);
                   copyShareTimerRef.current = setTimeout(() => setCopiedShareLink(false), 2000);
                 }}

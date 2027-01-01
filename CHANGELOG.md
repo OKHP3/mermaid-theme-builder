@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+### Fixed
+- Say that a copy failed when the browser refuses it. Most copy buttons said "Copied" anyway. The message now names another way to get the text.
+- Stop announcing every automatic save to screen readers while you type. A save that you ask for is still announced.
+- Give the Reference tables names, column headings and row headings for screen readers. The buttons that expand the code editor and the preflight report now say if they are open.
+
+### Changed
+- Gather the evidence that the v1.0.0 readiness review asked for on core journeys, palettes and saved profiles, with new browser tests. The release cadence gate now starts at 0.17.0.
+
 ---
 
 ## [0.17.0] - 2026-12-31

@@ -258,3 +258,38 @@ not change the decision in section 9. The machine-readable record stays frozen.
 The tag already exists when the release check runs. A failed check stops the
 screenshot step and shows red on the tag. It cannot take the tag back, and the
 site deploys from `main`, not from the tag.
+
+## 11. Status addendum, 2027-01-01
+
+This addendum covers gates C and E and the claims CLM-08, CLM-09 and CLM-10. It was
+checked against version `0.17.0` with Mermaid 13.0.0, in Chromium. Like section 10, it
+gathers evidence for the second review. It does not change the decision in section 9,
+and the machine-readable record stays frozen.
+
+The cases come from the exit conditions in section 6. The old task numbers there point
+to a queue outside this repository, so this table follows the wording of the gates.
+
+| Gate and case | Evidence | Result |
+| ------------- | -------- | ------ |
+| C, Extract routing and history | `e2e/tab-hash-navigation.spec.ts` | Passes |
+| C, first use | `e2e/route-selector.spec.ts` | Passes |
+| C, share links | `e2e/profile-share.spec.ts`, `e2e/complete-theme-library.spec.ts`, `e2e/reference-distribution.spec.ts` | Passes, in a new browser session too |
+| C, export preview and copy | `e2e/export-preview.spec.ts`, `e2e/apply-tab-pipeline.spec.ts` | Passes |
+| C, stale state | `e2e/readiness-journeys.spec.ts` copies right after an edit. `e2e/no-class-def-badge.spec.ts` checks the prompt after a change | Did not reproduce |
+| C, empty input | `e2e/apply-tab-pipeline.spec.ts`, `e2e/reference-distribution.spec.ts` | Passes |
+| C, refused clipboard | `e2e/readiness-journeys.spec.ts` | **Reproduced, then fixed.** Most copy buttons said "Copied" after the browser refused |
+| C, all eight downloads (CLM-09) | `e2e/readiness-journeys.spec.ts` opens each file for a flowchart and a Sankey diagram | Passes |
+| C, prompt follows the source (CLM-10) | `e2e/no-class-def-badge.spec.ts` | Passes |
+| E, names | `e2e/compose-tab-custom-name.spec.ts`, `e2e/apply-tab-pipeline.spec.ts` | Passes |
+| E, saved themes and their order | `e2e/my-theme-slots.spec.ts`, `e2e/complete-theme-library.spec.ts` | Passes |
+| E, imports | `e2e/import-as-new-slot.spec.ts`, `e2e/import-warn-banner.spec.ts` | Passes |
+| E, saved output format | `e2e/renderer-output-format.spec.ts` | Passes |
+| E, syntax tips | `e2e/syntax-hint-persistence.spec.ts` | Passes |
+| E, full round trip (CLM-08) | `e2e/readiness-journeys.spec.ts` copies a theme as `%%{init}%%` and as YAML, extracts it and compares every theme variable | Passes for one built-in theme |
+
+What is left for the second review:
+
+- Repeat these tests on the release candidate. The release check on the tag does that.
+- Gate D: no result from Notion, Confluence, Loop or self-hosted GitLab is recorded.
+- Gate B: a person still has to do the [screen reader script](accessibility-audit.md#screen-reader-script).
+- These tests run in Chromium only. Firefox and Safari are not covered.

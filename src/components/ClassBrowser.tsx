@@ -8,6 +8,7 @@ import {
   highlightClassDefBlock,
 } from "@/lib/syntax-highlight";
 import { PREVIEW_MODE_KEY, loadStoredPreviewMode, saveStoredPreviewMode } from "@/lib/persistence";
+import { writeToClipboard } from "@/lib/clipboard";
 
 // Re-export so that consumers and tests that import from ClassBrowser continue
 // to resolve without any import-path changes.
@@ -54,7 +55,7 @@ function parseFontStyle(extra: string): string | undefined {
   return m ? m[1] : undefined;
 }
 
-type CopiedState = { name: string; kind: "usage" | "classdef" | "all" | "used" } | null;
+type CopiedState = { name: string; kind: "usage" | "classdef" | "all" | "used" | "failed" } | null;
 
 function ClassNode({
   def,
@@ -225,35 +226,24 @@ export function ClassBrowser({
     return [...used, ...unused];
   }, [classDefs, usedClassNames]);
 
-  const writeToClipboard = useCallback(async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const el = document.createElement("textarea");
-      el.value = text;
-      document.body.appendChild(el);
-      el.select();
-      document.execCommand("copy");
-      document.body.removeChild(el);
-    }
+  const copy = useCallback(async (text: string, copied: NonNullable<CopiedState>) => {
+    const done = await writeToClipboard(text);
+    setCopiedState(done ? copied : { name: "", kind: "failed" });
+    setTimeout(() => setCopiedState(null), done ? 1800 : 4000);
   }, []);
 
   const handleCopyUsage = useCallback(
     async (name: string) => {
-      await writeToClipboard(`:::${name}`);
-      setCopiedState({ name, kind: "usage" });
-      setTimeout(() => setCopiedState(null), 1800);
+      await copy(`:::${name}`, { name, kind: "usage" });
     },
-    [writeToClipboard]
+    [copy]
   );
 
   const handleCopyClassDef = useCallback(
     async (def: ClassDef) => {
-      await writeToClipboard(buildClassDefString(def));
-      setCopiedState({ name: def.name, kind: "classdef" });
-      setTimeout(() => setCopiedState(null), 1800);
+      await copy(buildClassDefString(def), { name: def.name, kind: "classdef" });
     },
-    [writeToClipboard]
+    [copy]
   );
 
   const handleCopyAll = useCallback(async () => {
@@ -263,10 +253,8 @@ export function ClassBrowser({
     // not affect the copied block — users should be able to drop it straight into
     // exported code without a diff.
     const block = classDefs.map((def) => buildClassDefString(def)).join("\n");
-    await writeToClipboard(block);
-    setCopiedState({ name: String(classDefs.length), kind: "all" });
-    setTimeout(() => setCopiedState(null), 1800);
-  }, [classDefs, writeToClipboard]);
+    await copy(block, { name: String(classDefs.length), kind: "all" });
+  }, [classDefs, copy]);
 
   const handleCopyUsed = useCallback(async () => {
     if (!usedClassNames || usedClassNames.size === 0) return;
@@ -275,10 +263,8 @@ export function ClassBrowser({
     // sortedClassDefs uses a visual used-first sort that must not affect the copy.
     const usedDefs = classDefs.filter((def) => usedClassNames.has(def.name));
     const block = usedDefs.map((def) => buildClassDefString(def)).join("\n");
-    await writeToClipboard(block);
-    setCopiedState({ name: String(usedDefs.length), kind: "used" });
-    setTimeout(() => setCopiedState(null), 1800);
-  }, [classDefs, usedClassNames, writeToClipboard]);
+    await copy(block, { name: String(usedDefs.length), kind: "used" });
+  }, [classDefs, usedClassNames, copy]);
 
   // Preview block mirrors what "Copy all" copies: definition order (classDefs),
   // not the visual sort order (sortedClassDefs), so the preview is a true preview.
@@ -343,7 +329,9 @@ export function ClassBrowser({
           ? `Copied classDef ${copiedState.name}`
           : copiedState?.kind === "usage"
             ? `Copied :::${copiedState.name}`
-            : null;
+            : copiedState?.kind === "failed"
+              ? "Copy failed. Open the preview and copy the text yourself."
+              : null;
 
   return (
     <div

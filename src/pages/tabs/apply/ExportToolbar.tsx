@@ -144,7 +144,10 @@ export function ExportToolbar({
   }, [resetToken]);
 
   const handlePreviewCopy = useCallback(async () => {
-    await writeToClipboard(effectiveExportCode);
+    if (!(await writeToClipboard(effectiveExportCode))) {
+      onShowToast("Copy failed. Select the text in the preview and copy it yourself.");
+      return;
+    }
     if (codeProblem) onShowToast(`Copied, but ${codeProblem}`);
     setPreviewCopied(true);
     setTimeout(() => setPreviewCopied(false), 1800);
@@ -164,7 +167,10 @@ export function ExportToolbar({
       if (type === "code") text = effectiveExportCode;
       else if (type === "markdown")
         text = generateMarkdownExport(effectiveExportCode, selectedPalette, exportOptions);
-      await writeToClipboard(text);
+      if (!(await writeToClipboard(text))) {
+        onShowToast("Copy failed. Use Download to save it instead.");
+        return;
+      }
       if (codeProblem) onShowToast(`Copied, but ${codeProblem}`);
       setCopiedType(type);
       setTimeout(() => setCopiedType(null), 2000);

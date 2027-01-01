@@ -18,6 +18,7 @@ import {
 import { generateThemedCode } from "@/lib/theme-engine";
 import { detectDiagram } from "@/lib/detector";
 import type { AppTab } from "@/App";
+import { writeToClipboard } from "@/lib/clipboard";
 
 const PALETTE_KEY_ORDER = [
   "primaryColor",
@@ -34,19 +35,6 @@ const PALETTE_KEY_ORDER = [
   "edgeLabelBackground",
   "fontFamily",
 ];
-
-async function writeToClipboard(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const el = document.createElement("textarea");
-    el.value = text;
-    document.body.appendChild(el);
-    el.select();
-    document.execCommand("copy");
-    document.body.removeChild(el);
-  }
-}
 
 function labelForKey(key: string): string {
   return COLOR_LABELS[key] ?? key;
@@ -227,7 +215,10 @@ export function ExtractTab({
 
   const handleCopyCode = useCallback(async () => {
     if (!rethemedCode) return;
-    await writeToClipboard(rethemedCode);
+    if (!(await writeToClipboard(rethemedCode))) {
+      onShowToast("Copy failed. Select the code and copy it yourself.");
+      return;
+    }
     onShowToast("Copied!");
     setCopiedCode(true);
     if (copyCodeTimeoutRef.current) clearTimeout(copyCodeTimeoutRef.current);

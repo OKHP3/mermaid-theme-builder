@@ -17,6 +17,7 @@ import {
   THEME_CONFIDENCE_STYLES,
   NOTATION_COMPLIANCE_LABELS,
 } from "@/data/mermaid-capabilities";
+import { writeToClipboard } from "@/lib/clipboard";
 
 /** A chip for examples of a type that is still in beta. */
 function BadgeChip({ badge }: { badge?: string }) {
@@ -26,19 +27,6 @@ function BadgeChip({ badge }: { badge?: string }) {
       Beta
     </span>
   );
-}
-
-async function writeToClipboard(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const el = document.createElement("textarea");
-    el.value = text;
-    document.body.appendChild(el);
-    el.select();
-    document.execCommand("copy");
-    document.body.removeChild(el);
-  }
 }
 
 interface ExamplesTabProps {
@@ -220,11 +208,14 @@ export function ExamplesTab({
 
   const handleCopyRaw = useCallback(async () => {
     if (selectedExample) {
-      await writeToClipboard(selectedExample.content);
+      if (!(await writeToClipboard(selectedExample.content))) {
+        onShowToast("Copy failed. Select the code and copy it yourself.");
+        return;
+      }
       setCopiedRaw(true);
       setTimeout(() => setCopiedRaw(false), 2000);
     }
-  }, [selectedExample]);
+  }, [selectedExample, onShowToast]);
 
   return (
     <div className="flex flex-col h-full overflow-hidden">

@@ -374,7 +374,7 @@ export function ApplyTab({
   const handleScaffoldCopy = useCallback(
     async (format: ScaffoldFormat) => {
       const text = generatePromptScaffoldWithFormat(selectedPalette, exportOptions, format);
-      await writeToClipboard(text);
+      return writeToClipboard(text);
     },
     [selectedPalette, exportOptions]
   );
@@ -538,6 +538,7 @@ export function ApplyTab({
                 onClick={() => setTextareaExpanded((v) => !v)}
                 className="workspace-text-button"
                 aria-label={textareaExpanded ? "Collapse code editor" : "Expand code editor"}
+                aria-expanded={textareaExpanded}
               >
                 {textareaExpanded ? "Collapse" : "Expand"}
               </button>

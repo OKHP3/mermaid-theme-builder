@@ -250,9 +250,9 @@ repeat it. A test stops the version from reaching 1.0.0 while a box is open.
 **Open**
 
 - [ ] **Accessibility, screen reader:** a person completes the [short screen reader script](accessibility-audit.md#screen-reader-script) and records the result.
-- [ ] **Release checks:** pushing a version tag runs typecheck, unit tests and the build on that commit. The workflow is built, with the browser tests and the link check too, and the first real tag is its first full run. See CLM-13 in the readiness review.
-- [ ] **Release cadence:** every version from 0.5.0 on has a Git tag and a GitHub release with its changelog notes. On 2026-12-31, versions 0.12.1, 0.13.0, 0.15.0, 0.16.0 and 0.16.1 had neither. Versions 0.6.2, 0.6.3 and 0.6.4 had a tag but no release.
-- [ ] **Second readiness review:** repeat the review on the release candidate. The first one also asked for evidence on the core journeys (gate C), palettes and saved profiles (gate E) and other Mermaid hosts. Its [addendum](equilibrium-review-v1-readiness.md#10-status-addendum-2026-12-31) has tests for network requests and for updating an installed app.
+- [ ] **Release checks:** pushing a version tag runs typecheck, unit tests and the build on that commit. The workflow is built, with the browser tests and the link check too, and the first real tag is its first full run. A [rehearsal](https://github.com/OKHP3/mermaid-theme-builder/actions/runs/53164105594) without a tag passed on 2027-01-01, from pull request #218. See CLM-13 in the readiness review.
+- [ ] **Release cadence:** every version from 0.17.0 on has a Git tag and a GitHub release with its changelog notes. Earlier gaps stay as they are: 0.12.1, 0.13.0, 0.15.0, 0.16.0 and 0.16.1 have neither, and 0.6.2, 0.6.3 and 0.6.4 have a tag but no release. A tag on one of those old commits would run the release workflow stored in that commit, and the changelog already says what each version changed.
+- [ ] **Second readiness review:** repeat the review on the release candidate. The evidence for the core journeys (gate C) and for palettes and saved profiles (gate E) is [ready](equilibrium-review-v1-readiness.md#11-status-addendum-2027-01-01). Results from other Mermaid hosts (gate D) are still missing. An earlier [addendum](equilibrium-review-v1-readiness.md#10-status-addendum-2026-12-31) has tests for network requests and for updating an installed app.
 
 ---
 

@@ -55,6 +55,7 @@ import {
 } from "@/lib/typography";
 import { loadWebFont } from "@/lib/web-fonts";
 import type { MyThemeSlot } from "@/lib/my-theme-slots";
+import { writeToClipboard } from "@/lib/clipboard";
 
 const FONT_FAMILY_OPTIONS = [
   { label: "DM Sans (default)", value: "DM Sans, system-ui, sans-serif" },
@@ -120,22 +121,6 @@ function FontFamilySelect({
       />
     </div>
   );
-}
-
-async function writeToClipboard(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const el = document.createElement("textarea");
-    el.value = text;
-    document.body.appendChild(el);
-    el.select();
-    try {
-      if (!document.execCommand("copy")) throw new Error("Copy failed. Download the JSON instead.");
-    } finally {
-      document.body.removeChild(el);
-    }
-  }
 }
 
 interface ComposeTabProps {
@@ -488,7 +473,10 @@ export function ComposeTab({
       diagramFamily: detectDiagram(sampleEntry.content).family,
     });
     const text = generateMarkdownExport(portableCode, selectedPalette, exportOptions);
-    await writeToClipboard(text);
+    if (!(await writeToClipboard(text))) {
+      onShowToast("Copy failed. Allow clipboard access for this site, then try again.");
+      return;
+    }
     const host = getRendererById(rendererTarget);
     const longLine = findLongLine(host, portableCode);
     if (host && longLine) onShowToast(`Copied, but ${describeLongLine(host, longLine)}`);
@@ -499,7 +487,7 @@ export function ComposeTab({
   const handleScaffoldCopy = useCallback(
     async (format: ScaffoldFormat) => {
       const text = generatePromptScaffoldWithFormat(selectedPalette, exportOptions, format);
-      await writeToClipboard(text);
+      return writeToClipboard(text);
     },
     [selectedPalette, exportOptions]
   );
@@ -513,7 +501,10 @@ export function ComposeTab({
   const handleCopyShareLink = useCallback(async () => {
     if (completeTheme) {
       try {
-        await writeToClipboard(buildProfileShareUrl(completeTheme));
+        if (!(await writeToClipboard(buildProfileShareUrl(completeTheme)))) {
+          onShowToast("Copy failed. Download the theme JSON instead.");
+          return;
+        }
         setCopiedShare(true);
         setTimeout(() => setCopiedShare(false), 2000);
         onShowToast("The complete theme is embedded in the link and visible to recipients.");
@@ -533,7 +524,10 @@ export function ComposeTab({
     const token = encodeShareableTheme(payload);
     const url = new URL(window.location.href);
     url.searchParams.set("theme", token);
-    await writeToClipboard(url.toString());
+    if (!(await writeToClipboard(url.toString()))) {
+      onShowToast("Copy failed. Download the theme JSON instead.");
+      return;
+    }
     setCopiedShare(true);
     setTimeout(() => setCopiedShare(false), 2000);
   }, [selectedPalette, customThemeName, look, rendererTarget, completeTheme, onShowToast]);

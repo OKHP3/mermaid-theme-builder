@@ -73,14 +73,15 @@ interface ReferenceTabProps {
   outputFormat?: "init-directive" | "frontmatter";
   /**
    * Copy the themed export code, formatted correctly for the given renderer, to
-   * the clipboard.  The callback handles format selection and toast notification.
+   * the clipboard.  The callback handles format selection and toast notification,
+   * and resolves to false when nothing was copied.
    */
-  onCopyForRenderer?: (rendererId: string) => Promise<void>;
+  onCopyForRenderer?: (rendererId: string) => Promise<boolean>;
   /**
    * Copy the active profile's share URL to the clipboard.  Provided only when
    * an active slot exists so the button can be conditionally disabled/hidden.
    */
-  onCopyShareLink?: () => Promise<void>;
+  onCopyShareLink?: () => Promise<boolean>;
 }
 
 const TAXONOMY_DOCS_URL =
@@ -316,7 +317,7 @@ export function ReferenceTab({
   const handleDistributeCopy = useCallback(
     async (rendererId: string) => {
       if (!onCopyForRenderer) return;
-      await onCopyForRenderer(rendererId);
+      if (!(await onCopyForRenderer(rendererId))) return;
       setCopiedForRenderer(rendererId);
       // Clear after a short delay; guard against fast double-clicks on other
       // buttons by comparing the id before clearing.
@@ -327,7 +328,7 @@ export function ReferenceTab({
 
   const handleClickShareLink = useCallback(async () => {
     if (!onCopyShareLink) return;
-    await onCopyShareLink();
+    if (!(await onCopyShareLink())) return;
     setShareLinked(true);
     setTimeout(() => setShareLinked(false), 1800);
   }, [onCopyShareLink]);
@@ -436,15 +437,22 @@ export function ReferenceTab({
             <ChevronIcon />
           </summary>
           <div className="border-t border-border overflow-x-auto">
-            <table className="w-full text-[10px] border-collapse min-w-[640px]">
+            <table
+              className="w-full text-[10px] border-collapse min-w-[640px]"
+              aria-label="Renderer Parity Matrix"
+            >
               <thead>
                 <tr className="bg-muted/40 sticky top-0 z-10">
-                  <th className="text-left px-3 py-1.5 font-semibold text-muted-foreground border-b border-border whitespace-nowrap">
+                  <th
+                    scope="col"
+                    className="text-left px-3 py-1.5 font-semibold text-muted-foreground border-b border-border whitespace-nowrap"
+                  >
                     Renderer
                   </th>
                   {LOOK_COLS.map((c) => (
                     <th
                       key={c.key}
+                      scope="col"
                       className="text-center px-2 py-1.5 font-semibold text-muted-foreground border-b border-border whitespace-nowrap"
                     >
                       {c.label}
@@ -454,13 +462,17 @@ export function ReferenceTab({
                   {CAPABILITY_COLS.map((c) => (
                     <th
                       key={c.key}
+                      scope="col"
                       className="text-center px-2 py-1.5 font-semibold text-muted-foreground border-b border-border whitespace-nowrap"
                       title={c.label}
                     >
                       {c.abbrev}
                     </th>
                   ))}
-                  <th className="text-left px-2 py-1.5 font-semibold text-muted-foreground border-b border-border whitespace-nowrap">
+                  <th
+                    scope="col"
+                    className="text-left px-2 py-1.5 font-semibold text-muted-foreground border-b border-border whitespace-nowrap"
+                  >
                     Version
                   </th>
                 </tr>
@@ -471,7 +483,10 @@ export function ReferenceTab({
                     key={renderer.id}
                     className={`border-b border-border/50 hover:bg-muted/20 transition-colors ${i % 2 === 1 ? "bg-muted/10" : ""}`}
                   >
-                    <td className="px-3 py-1.5 font-medium text-foreground whitespace-nowrap">
+                    <th
+                      scope="row"
+                      className="px-3 py-1.5 text-left font-medium text-foreground whitespace-nowrap"
+                    >
                       <a
                         href={renderer.url}
                         target="_blank"
@@ -489,7 +504,7 @@ export function ReferenceTab({
                           *
                         </span>
                       )}
-                    </td>
+                    </th>
                     {LOOK_COLS.map((c) => (
                       <td key={c.key} className="px-2 py-1.5 text-center">
                         <SupportBadge support={renderer.looksSupported[c.key]} />
