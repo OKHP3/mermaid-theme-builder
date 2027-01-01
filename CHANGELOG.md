@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+### Changed
+- Draw every format in the publish skill, now 0.5.0, without a browser. PNG used mermaid-cli, which downloads one and cannot draw a type that is new in Mermaid 13. The script also draws `process-map` diagrams, ELK layouts, the Hand-Drawn look and math, and fetches a package only when the diagram needs it. Its third argument, a browser config, is ignored with a note.
+
+### Fixed
+- Write plain colors into the publish skill's SVG files. They held CSS variables, so LibreOffice, `rsvg-convert` and other programs that are not browsers drew black shapes. `--live-colors` keeps the variables for a web page that changes them.
+
 ---
 
 ## [0.17.0] - 2026-12-31

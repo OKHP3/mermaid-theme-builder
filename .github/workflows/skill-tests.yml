@@ -33,6 +33,9 @@ jobs:
       - name: Test the render script of the publish skill
         run: bash skills/okhp3-mermaid-publish/tests/render-pipeline.test.sh
 
+      - name: Draw real diagrams with the publish skill
+        run: node --test skills/okhp3-mermaid-publish/tests/render.test.mjs
+
       - name: Setup stable Python for support utilities
         uses: actions/setup-python@v7
         with:

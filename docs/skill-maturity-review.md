@@ -29,12 +29,13 @@ Read the total with care. Many contract expectations test a convention that only
 
 `okhp3-skill-promotion` was not part of this run. It has its own cases and structural checks, and no live comparison.
 
-Five skills changed after their run. Their records are marked historical, and the results above are not results for the text that ships now:
+Six skills changed after their run. Their records are marked historical, and the results above are not results for the text that ships now:
 
 | Skill | Ships as | What changed since the version tested |
 | --- | --- | --- |
 | `okhp3-mermaid-data` | 0.4.1 | The evaluation section only |
 | `okhp3-mermaid-governance` | 1.3.1 | How a look other than Classic is compared with the profile |
+| `okhp3-mermaid-publish` | 0.5.0 | The render script needs no browser, writes plain colors and draws `process-map` diagrams |
 | `okhp3-mermaid-repair` | 0.7.0 | Two more faults that only show in the picture, and a check of the picture after every repair |
 | `okhp3-mermaid-theme-builder` | 0.7.8 | Script output for Notion, Microsoft 365, diagrams inside a diagram and harmful theme names. The scripts also refuse unknown settings |
 | `okhp3-mermaid-update` | 0.5.1 | Rules for `linkStyle` numbers and for arrows that leave a subgraph |
