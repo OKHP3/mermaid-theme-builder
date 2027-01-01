@@ -26,6 +26,7 @@
     "update:foundation": "node scripts/update-foundation.mjs --apply",
     "check:doc-truth": "node --test scripts/check-doc-truth.test.mjs && node scripts/check-doc-truth.mjs",
     "check:older-mermaid": "node scripts/check-older-mermaid.mjs",
+    "check:real-diagrams": "node scripts/check-real-diagrams.mjs",
     "test:forge-tokens-sync": "node --test scripts/sync-forge-tokens.test.mjs",
     "check:skills-catalog": "node --test scripts/sync-skills-catalog.test.mjs && node scripts/sync-skills-catalog.mjs --check",
     "sync:skills-catalog": "node scripts/sync-skills-catalog.mjs",
