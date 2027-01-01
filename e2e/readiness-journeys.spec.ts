@@ -10,6 +10,17 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const FLOWCHART = "flowchart TD\n  A[Start] --> B[Finish]";
 const SANKEY = "sankey-beta\n\nCoal,Power,25\nWind,Power,10";
 
+/** Keep copies in the page. Firefox and WebKit don't grant clipboard access to a test. */
+async function recordCopies(page: Page): Promise<() => Promise<string>> {
+  await page.addInitScript(() => {
+    Object.assign(window, { copied: "" });
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (text: string) => void Object.assign(window, { copied: text }) },
+    });
+  });
+  return () => page.evaluate(() => (window as unknown as { copied: string }).copied);
+}
+
 async function open(page: Page, tab: string, inputCode = FLOWCHART): Promise<void> {
   await page.addInitScript((code) => {
     localStorage.clear();
@@ -109,17 +120,15 @@ for (const [family, source, line] of [
   });
 }
 
-test("a copy right after an edit holds the edited diagram", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("a copy right after an edit holds the edited diagram", async ({ page }) => {
+  const clipboard = await recordCopies(page);
   await open(page, "apply");
   const source = page.getByRole("textbox", { name: "Mermaid diagram code input" });
   const copy = page.getByRole("button", { name: /^Copy code$/ });
   for (const word of ["First", "Second", "Third"]) {
     await source.fill(`flowchart TD\n  A[Start] --> B[${word}]`);
     await copy.click();
-    await expect
-      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-      .toContain(`B[${word}]`);
+    await expect.poll(clipboard).toContain(`B[${word}]`);
   }
 });
 
@@ -239,9 +248,8 @@ test.describe("When the browser refuses to copy", () => {
 });
 
 for (const format of ["%%{init}%%", "YAML"] as const) {
-  test(`every theme variable survives a ${format} copy and Extract`, async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  test(`every theme variable survives a ${format} copy and Extract`, async ({ page }) => {
+    const clipboard = await recordCopies(page);
     const formats = page.getByRole("group", { name: "Theme directive format" });
     const copyAs = async (name: string) => {
       await formats.getByRole("button", { name }).click();

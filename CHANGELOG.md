@@ -8,6 +8,10 @@
 ### Changed
 - Gather the evidence that the v1.0.0 readiness review asked for on core journeys, palettes and saved profiles, with new browser tests. The release cadence gate now starts at 0.17.0.
 
+### Added
+- Open Apply or Compose straight from the icon of the installed app.
+- Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.
+
 ---
 
 ## [0.17.0] - 2026-12-31

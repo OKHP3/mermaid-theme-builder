@@ -292,4 +292,4 @@ What is left for the second review:
 - Repeat these tests on the release candidate. The release check on the tag does that.
 - Gate D: no themed diagram has been drawn and recorded in Notion, Confluence, Loop or self-hosted GitLab. The Mermaid versions they run are [recorded where known](renderer-compatibility.md).
 - Gate B: a person still has to do the [screen reader script](accessibility-audit.md#screen-reader-script).
-- These tests run in Chromium only. Firefox and Safari are not covered.
+- These results come from Chromium. Firefox and WebKit, the engine of Safari, joined the GitHub checks on 2027-01-01 and do not pass yet.
