@@ -241,6 +241,8 @@ describe("a centered pie legend", () => {
     readsOnSlices(inConfluence("11.16.0"), CONTRAST_AA_NORMAL);
     readsOnSlices(inConfluence("13.0.0"), CONTRAST_AA_NORMAL);
     expect(inConfluence("11.15.9")).toEqual(inConfluence());
+    // The page there can be light or dark in any version.
+    expect(inConfluence("13.0.0")).toEqual(inConfluence("12.1.0"));
   });
 
   it.each(BUILTIN_PALETTES)("reads on every slice in $name", (theme) => {

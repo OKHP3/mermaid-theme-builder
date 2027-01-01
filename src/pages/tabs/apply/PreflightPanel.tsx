@@ -225,10 +225,7 @@ export function buildPreflightReport(opts: {
   if (unreadable) hasIssues = true;
 
   const background = selectedPalette.colors.find((c) => c.key === "background")?.value;
-  const target = resolveMermaidConfigTarget({
-    rendererTarget: rendererProfile?.id,
-    hostVersion: rendererProfile?.mermaidVersion,
-  });
+  const target = resolveMermaidConfigTarget({ rendererTarget: rendererProfile?.id });
   if (target === "legacy" && readsOnAnyPage(family)) {
     items.push({
       status: "preserved",

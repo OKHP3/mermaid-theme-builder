@@ -4,7 +4,7 @@ import { useMenuKeyboard } from "@/hooks/useMenuKeyboard";
 import { DIAGRAM_CAPABILITIES, type DiagramFamily } from "@/data/mermaid-capabilities";
 import { RENDERER_PROFILES, type RendererProfile } from "@/data/renderer-parity";
 import type { DetectionResult } from "@/lib/detector";
-import { resolveMermaidConfigTarget, type MermaidLook } from "@/lib/theme-engine";
+import type { MermaidLook } from "@/lib/theme-engine";
 
 interface DiagramDetectHeaderProps {
   detection: DetectionResult;
@@ -48,7 +48,7 @@ export function DiagramDetectHeader({
   const lookNote = {
     classic: "",
     neo:
-      resolveMermaidConfigTarget({ rendererTarget, hostVersion }) === "mermaid-13"
+      rendererTarget === "mermaid-live"
         ? "Shows in Mermaid 13."
         : "Shows in Mermaid 11.14 to 12. For 13, choose Mermaid Live.",
     handDrawn: "Shows from Mermaid 11. Version 13 needs its hand-drawn plugin.",

@@ -189,6 +189,16 @@ describe("Document themes", () => {
       evidence: "entered",
     });
   });
+  it("asks for the older agentflow name before Mermaid 12.4", () => {
+    const check = (rendererTarget: string, hostVersion = "") =>
+      run('```mermaid\nagentflow LR\n  a["A"]\n```', { ...options, rendererTarget, hostVersion })[0]
+        .destination;
+    expect(check("confluence", "12.3.0")).toMatchObject({ reason: "needs-beta-declaration" });
+    expect(check("notion")).toMatchObject({ reason: "needs-beta-declaration" });
+    expect(check("confluence", "12.4.0")).toMatchObject({ status: "version-compatible" });
+    expect(check("github")).toMatchObject({ status: "version-compatible" });
+    expect(check("gitlab")).toMatchObject({ reason: "declaration-unverified" });
+  });
   it("recognizes its own header when a host's line limit splits it", () => {
     const loop = { ...options, rendererTarget: "m365-loop" };
     const [row] = run(example, loop);

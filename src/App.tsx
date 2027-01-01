@@ -1188,6 +1188,7 @@ export function AppShell() {
       effectiveCustomThemeName,
       outputFormat,
       strokeWidth,
+      hostVersions,
     ]
   );
 

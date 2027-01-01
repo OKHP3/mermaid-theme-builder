@@ -711,6 +711,7 @@ export function ApplyTab({
         onCopy={handleScaffoldCopy}
         generatePreview={handleScaffoldPreview}
         rendererTarget={rendererTarget}
+        hostVersion={hostVersion}
         onRendererTargetChange={onRendererTargetChange}
       />
     </div>

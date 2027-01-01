@@ -4037,8 +4037,7 @@ function resolveMermaidConfigTarget(options) {
 	const { configTarget, rendererTarget } = options;
 	if (configTarget) return configTarget;
 	if (!rendererTarget) return "any-version";
-	const version = getHost(options)?.mermaidVersion ?? "";
-	return rendererTarget === "mermaid-live" || parseInt(version) >= 13 ? "mermaid-13" : "legacy";
+	return rendererTarget === "mermaid-live" ? "mermaid-13" : "legacy";
 }
 DIAGRAM_CAPABILITIES.filter(({ classDef }) => classDef === "full").map(({ id }) => id);
 function buildThemeVars(palette) {

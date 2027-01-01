@@ -35,6 +35,13 @@ test("remembers the Mermaid version of a Confluence app and themes a centered pi
   expect(await legendInk()).toBe("#ffffff");
   expect(unknown).not.toBe("#ffffff");
 
+  await page.getByRole("button", { name: "Open Confluence export card in Reference" }).click();
+  await page.getByRole("button", { name: /^Copy .*code for Confluence$/ }).click();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain('"pieLegendTextColor": "#ffffff"');
+  await page.getByRole("tab", { name: "Apply" }).click();
+
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("mtb.state.v2")))
     .toMatch(/"confluence":"v12\.1\.0"/);

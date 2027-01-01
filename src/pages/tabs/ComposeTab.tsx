@@ -1983,6 +1983,7 @@ export function ComposeTab({
         onCopy={handleScaffoldCopy}
         generatePreview={handleScaffoldPreview}
         rendererTarget={rendererTarget}
+        hostVersion={hostVersion}
         onRendererTargetChange={onRendererTargetChange}
       />
 

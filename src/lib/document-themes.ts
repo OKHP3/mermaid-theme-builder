@@ -102,9 +102,16 @@ function assessDestination(
   const c4Beta = family === "c4Diagram" && declaration.c4Beta;
   // Markdown preserves the declaration. A family's minimum version may require its older spelling.
   const plain = declaration.hasOlderBetaName;
-  const needsBeta =
-    plain && !["block", "packet", "sankey", "xychart", "agentflow"].includes(family);
-  const minimumVersion = c4Beta || needsBeta ? "13.0.0" : (capability?.minMermaidVersion ?? null);
+  // The first version that reads the name without -beta. Agentflow was drawn in 12.3.0 and 12.4.0.
+  const plainSince = ["block", "packet", "sankey", "xychart"].includes(family)
+    ? undefined
+    : family === "agentflow"
+      ? "12.4.0"
+      : "13.0.0";
+  const needsBeta = plain && plainSince !== undefined;
+  const minimumVersion = c4Beta
+    ? "13.0.0"
+    : (needsBeta && plainSince) || (capability?.minMermaidVersion ?? null);
   // GitHub and the CLI reported their version. Notion's and Loop's was read from the code they serve.
   const checkedOn: Record<string, string> = {
     github: "2026-12-23",
