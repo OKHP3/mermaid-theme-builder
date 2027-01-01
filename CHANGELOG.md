@@ -4,6 +4,10 @@
 - Open Apply or Compose straight from the icon of the installed app.
 - Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.
 
+### Fixed
+- Tell people with Safari to reload the page when a new release has replaced a file that an old tab needs. They saw Safari's raw error.
+- Show the same focus outline on the renderer list as on the other controls.
+
 ---
 
 ## [0.17.0] - 2026-12-31

@@ -195,6 +195,8 @@ pnpm test:e2e
 
 `pnpm test:e2e` invokes `scripts/run-e2e.mjs`, which on Windows runs Playwright directly (bypassing the NixOS-specific `LD_LIBRARY_PATH` setup in `scripts/run-e2e.sh` that is only relevant on Replit/NixOS).
 
+`pnpm test:e2e` uses Chromium. CI also runs the tests that depend on the browser in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. A release runs every test in Firefox and WebKit.
+
 ---
 
 ## Tech Stack
