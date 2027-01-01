@@ -9,6 +9,7 @@
 - Gather the evidence that the v1.0.0 readiness review asked for on core journeys, palettes and saved profiles, with new browser tests. The release cadence gate now starts at 0.17.0.
 
 ### Added
+- Test the nine Mermaid skills as they ship on 18 new requests, twice on each of two models, and test whether the right skill gets chosen. The skills help the smaller model most. Requests, grades and limits are in `docs/skill-release-test/`, and `docs/skill-maturity-review.md` sums them up.
 - Check a change to the theme engine, or a Mermaid update, on about 4,500 real diagrams with `pnpm check:real-diagrams`. It draws those whose code changed, before and after, and lists the ones that got worse.
 - Open Apply or Compose straight from the icon of the installed app.
 - Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.
@@ -19,6 +20,17 @@
 ---
 
 ## [0.17.0] - 2026-12-31
+
+**What's new**
+
+- Class names now say what a step is, such as `step`, `decision` and `external`. The Class Library finds old names in a saved diagram and renames three of them, each with one click.
+- Extract splits a diagram into a content file and a style file. Change the colors, then rejoin the two with the content untouched.
+- A theme now reaches diagrams inside other diagrams, where some labels used to disappear.
+- Microsoft Loop accepts the exports. It used to refuse every one, because of a line that was too long.
+- Menus and dialogs work from the keyboard, and phones can zoom in.
+- A shared theme can no longer put a script in an SVG download.
+
+[Open the app](https://okhp3.github.io/mermaid-theme-builder/) or try the [visual guide](https://okhp3.github.io/mermaid-theme-builder/guide/).
 
 Versions 0.15.0 to 0.16.1 were published without tags, so the comparison link starts at 0.14.0.
 
