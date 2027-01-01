@@ -186,6 +186,7 @@ for (const [name, key, value] of [
     );
     for (const tab of ["compose", "apply", "examples"]) {
       await page.goto(`./#${tab}`);
+      await expect(page.locator(`#tabpanel-${tab}`).first()).toBeVisible();
       await page.reload();
       await expect(page.locator(`#tabpanel-${tab}`).first()).toBeVisible();
     }
@@ -194,14 +195,20 @@ for (const [name, key, value] of [
 }
 
 test("a tab left open across a release says to reload, and then draws again", async ({
-  page,
-  context,
+  browser,
 }) => {
+  // WebKit lets the service worker answer first, and the missing files would load after all.
+  const context = await browser.newContext({
+    baseURL: APP,
+    serviceWorkers: "block",
+    storageState: test.info().project.use.storageState,
+  });
+  const page = await context.newPage();
   await page.goto("./#apply");
   await expect(page.locator('[id^="mermaid-preview-"] svg').first()).toBeVisible();
   // The new release replaced every hashed file that this tab has not loaded yet.
   await context.route(/\/assets\/[^/]+\.js$/, (route) =>
-    // GitHub Pages answers with a page, and Safari's error is about the type of that page.
+    // GitHub Pages answers with a page.
     route.fulfill({ status: 404, contentType: "text/html", body: "Not found" })
   );
   const input = page.getByLabel("Mermaid diagram code input");
@@ -214,4 +221,5 @@ test("a tab left open across a release says to reload, and then draws again", as
   await page.reload();
   await expect(input).toHaveValue(/title Kept/);
   await expect(page.locator('[id^="mermaid-preview-"] svg').first()).toContainText("Kept");
+  await context.close();
 });

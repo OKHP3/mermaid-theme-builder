@@ -1,6 +1,5 @@
 /**
- * Only Chromium lets a test grant clipboard access, and only there can a page read the clipboard
- * back without asking. Elsewhere the page still makes the real copy, with the browser's own rules
+ * Only Chromium lets a test grant both clipboard permissions. Elsewhere the page still makes the real copy, with the browser's own rules
  * on when a page may copy, and reading returns the last text that the browser accepted.
  */
 import type { BrowserContext, Page } from "@playwright/test";

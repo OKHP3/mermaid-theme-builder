@@ -57,7 +57,7 @@ Run it with:
 ## Keyboard, zoom and high contrast
 
 axe-core reads the page. It does not press keys, zoom, or notice where focus
-goes. `e2e/keyboard-and-zoom.spec.ts` does, in Chromium:
+goes. `e2e/keyboard-and-zoom.spec.ts` does, in Chromium, Firefox and WebKit:
 
 | Check          | What it covers                                                                                                             | WCAG 2.1        |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------- |
@@ -122,7 +122,7 @@ findings in every covered theme/layout combination.
 ## Boundaries and follow-up
 
 This automated gate is a release-blocker check, not a complete accessibility
-certification. The keyboard and zoom checks above run in Chromium only, and none
+certification. The keyboard and zoom checks above run in Chromium, Firefox and WebKit, and none
 of this replaces a person using a screen reader. Moderate and Minor axe findings do not fail
 this gate and should be triaged when they appear. The dark and mobile modes covered
 here are the app's explicit theme and viewport states; arbitrary viewport sizes and

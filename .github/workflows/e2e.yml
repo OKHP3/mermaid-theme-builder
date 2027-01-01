@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -116,7 +116,7 @@ jobs:
       matrix:
         browser: [firefox, webkit, iphone]
     env:
-      # A release tag or a manual run uses every spec. Pull requests use the browser-dependent ones.
+      # A release tag or a manual run uses every spec. Everything else uses the browser-dependent ones.
       E2E_BROWSERS: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && 'full' || 'core' }}
       PORT: "4173"
       BASE_PATH: /mermaid-theme-builder/
