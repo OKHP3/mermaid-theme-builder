@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { HostVersionField } from "@/components/HostVersionField";
 import { useMenuKeyboard } from "@/hooks/useMenuKeyboard";
 import { DIAGRAM_CAPABILITIES, type DiagramFamily } from "@/data/mermaid-capabilities";
 import { RENDERER_PROFILES, type RendererProfile } from "@/data/renderer-parity";
 import type { DetectionResult } from "@/lib/detector";
-import type { MermaidLook } from "@/lib/theme-engine";
+import { resolveMermaidConfigTarget, type MermaidLook } from "@/lib/theme-engine";
 
 interface DiagramDetectHeaderProps {
   detection: DetectionResult;
@@ -14,6 +15,8 @@ interface DiagramDetectHeaderProps {
   onLookChange: (v: MermaidLook) => void;
   rendererTarget: string;
   onRendererTargetChange: (v: string) => void;
+  hostVersion: string;
+  onHostVersionChange: (hostId: string, version: string) => void;
   onNavigateToRendererExport?: (rendererId: string) => void;
   rendererProfile: RendererProfile | undefined;
   rendererLookWarning: string | null;
@@ -33,6 +36,8 @@ export function DiagramDetectHeader({
   onLookChange,
   rendererTarget,
   onRendererTargetChange,
+  hostVersion,
+  onHostVersionChange,
   onNavigateToRendererExport,
   rendererProfile,
   rendererLookWarning,
@@ -43,7 +48,7 @@ export function DiagramDetectHeader({
   const lookNote = {
     classic: "",
     neo:
-      rendererTarget === "mermaid-live"
+      resolveMermaidConfigTarget({ rendererTarget, hostVersion }) === "mermaid-13"
         ? "Shows in Mermaid 13."
         : "Shows in Mermaid 11.14 to 12. For 13, choose Mermaid Live.",
     handDrawn: "Shows from Mermaid 11. Version 13 needs its hand-drawn plugin.",
@@ -213,6 +218,13 @@ export function DiagramDetectHeader({
                 <span aria-hidden="true">→</span>
                 Use in…
               </button>
+            )}
+            {rendererProfile?.versionVaries && (
+              <HostVersionField
+                profile={rendererProfile}
+                value={hostVersion}
+                onChange={(version) => onHostVersionChange(rendererProfile.id, version)}
+              />
             )}
           </div>
         )}

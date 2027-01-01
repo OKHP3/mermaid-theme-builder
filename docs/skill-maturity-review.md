@@ -36,7 +36,7 @@ Five skills changed after their run. Their records are marked historical, and th
 | `okhp3-mermaid-data` | 0.4.1 | The evaluation section only |
 | `okhp3-mermaid-governance` | 1.3.1 | How a look other than Classic is compared with the profile |
 | `okhp3-mermaid-repair` | 0.7.0 | Two more faults that only show in the picture, and a check of the picture after every repair |
-| `okhp3-mermaid-theme-builder` | 0.7.8 | Script output for Notion, Microsoft 365, diagrams inside a diagram and harmful theme names. The scripts also refuse unknown settings |
+| `okhp3-mermaid-theme-builder` | 0.7.9 | Script output for Notion, Microsoft 365, diagrams inside a diagram and harmful theme names. The scripts also refuse unknown settings and take the Mermaid version of a host |
 | `okhp3-mermaid-update` | 0.5.1 | Rules for `linkStyle` numbers and for arrows that leave a subgraph |
 
 **Weakest case for keeping a skill: publish.** A capable model already renders locally, keeps the source and refuses to upload an internal diagram. What the skill adds is the tested render script, and these cases do not measure that against a host where rendering is hard.

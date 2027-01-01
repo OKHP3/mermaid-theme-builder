@@ -2,7 +2,7 @@ import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
 import {
   describeLongLine,
   findLongLine,
-  getRendererById,
+  getHost,
   runsOlderMermaid,
   type RendererProfile,
 } from "@/data/renderer-parity";
@@ -46,7 +46,7 @@ export interface DocumentDestination {
   targetId: string | null;
   minimumVersion: string | null;
   hostVersion: string | null;
-  evidence: "observed" | "documented" | null;
+  evidence: "observed" | "documented" | "entered" | null;
   checkedOn: string | null;
   /** Why the host refuses the diagram because of a line that is too long. */
   lineProblem?: string;
@@ -88,7 +88,7 @@ function originalBody(code: string) {
 export function headerTarget(options: ExportOptions) {
   const target = resolveMermaidConfigTarget(options);
   if (target === "mermaid-13") return "Mermaid 13";
-  const host = getRendererById(options.rendererTarget ?? "");
+  const host = getHost(options);
   return target === "legacy" && host ? host.displayName : "Mermaid 10 to 13";
 }
 
@@ -113,14 +113,23 @@ function assessDestination(
     "m365-loop": "2026-12-31",
   };
   const observed = host ? checkedOn[host.id] : undefined;
-  const documented = host?.id === "gitlab" || host?.id === "obsidian";
+  const entered = host?.versionEntered;
+  // GitLab.com documents a major version. An entered one is exact.
+  const majorOnly = host?.id === "gitlab" && !entered;
+  const documented = majorOnly || host?.id === "obsidian";
   const hostVersion = host?.mermaidVersion ?? null;
   const hostMajor = hostVersion?.split(".")[0] ?? null;
   const details = {
     targetId: host?.id ?? null,
     minimumVersion: declaration.bpmnPlugin ? null : minimumVersion,
-    hostVersion: host?.id === "gitlab" ? hostMajor : hostVersion,
-    evidence: observed ? ("observed" as const) : documented ? ("documented" as const) : null,
+    hostVersion: majorOnly ? hostMajor : hostVersion,
+    evidence: entered
+      ? ("entered" as const)
+      : observed
+        ? ("observed" as const)
+        : documented
+          ? ("documented" as const)
+          : null,
     checkedOn: observed ?? null,
   };
 
@@ -133,11 +142,10 @@ function assessDestination(
   }
   if (!minimumVersion)
     return { ...details, status: "unverified", reason: "family-minimum-unknown" };
-  // GitLab documents a major version. A higher minimum in that same major needs a host check.
   // Obsidian's stated syntax version is for Pele, which has its own coverage.
   if (!host || !hostMajor || host.id === "obsidian")
     return { ...details, status: "unverified", reason: "host-version-unknown" };
-  if (family === "agentflow" && plain && host.id === "gitlab")
+  if (family === "agentflow" && plain && majorOnly)
     return { ...details, status: "unverified", reason: "declaration-unverified" };
   if (runsOlderMermaid(host, minimumVersion)) {
     if (
@@ -146,7 +154,8 @@ function assessDestination(
       !runsOlderMermaid(host, capability.minMermaidVersion)
     )
       return { ...details, status: "unsupported", reason: "needs-beta-declaration" };
-    if (host.id === "gitlab" && minimumVersion.startsWith(`${hostMajor}.`))
+    // A higher minimum in that same major needs a host check.
+    if (majorOnly && minimumVersion.startsWith(`${hostMajor}.`))
       return { ...details, status: "unverified", reason: "host-version-unknown" };
     return { ...details, status: "unsupported", reason: "host-version-too-old" };
   }
@@ -155,7 +164,7 @@ function assessDestination(
 
 export function planDocument(diagrams: MarkdownDiagram[], options: ExportOptions): DocumentRow[] {
   const canvas = declaredCanvas(options.palette.colors) ?? LIGHT_PAGE;
-  const host = getRendererById(options.rendererTarget ?? "");
+  const host = getHost(options);
   return diagrams.map((diagram) => {
     const body = originalBody(diagram.code);
     const detection = detectDiagram(body);
@@ -330,7 +339,7 @@ export function buildDocumentReport(rows: DocumentRow[], options: ExportOptions)
     mermaid: MERMAID_VERSION_VERIFIED,
     config: resolveMermaidConfigTarget(options),
     format: options.outputFormat ?? "init-directive",
-    targetId: getRendererById(options.rendererTarget ?? "")?.id ?? null,
+    targetId: getHost(options)?.id ?? null,
     scope:
       "Contrast measurements use the local Mermaid renderer. Destination compatibility uses known version and diagram support evidence. Lines refer to input Markdown.",
     diagrams: rows.map((row) => {

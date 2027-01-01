@@ -2,7 +2,9 @@ import { describe, it, expect } from "vitest";
 import {
   RENDERER_PROFILES,
   buildRendererHeaderComment,
+  getHost,
   getRendererById,
+  readMermaidVersion,
   runsOlderMermaid,
   supportColor,
   supportLabel,
@@ -174,6 +176,31 @@ describe("getRendererById", () => {
     for (const r of RENDERER_PROFILES) {
       expect(getRendererById(r.id)?.id).toBe(r.id);
     }
+  });
+});
+
+describe("getHost", () => {
+  it.each([
+    ["12.1.0", "12.1.0"],
+    [" v11.16.1 ", "11.16.1"],
+    ["12", undefined],
+    ["12.1", undefined],
+    ["12.1.0-rc.1", undefined],
+    ["", undefined],
+  ])("reads the version %j as %j", (text, version) => {
+    expect(readMermaidVersion(text)).toBe(version);
+  });
+
+  it("uses an entered version only where it depends on the reader's setup", () => {
+    const versionOf = (rendererTarget: string, hostVersion?: string) =>
+      getHost({ rendererTarget, hostVersion })?.mermaidVersion;
+    expect(versionOf("confluence", "12.1.0")).toBe("12.1.0");
+    expect(versionOf("confluence", "12")).toBeUndefined();
+    expect(versionOf("gitlab", "11.4.0")).toBe("11.4.0");
+    expect(versionOf("gitlab")).toBe("12.0.0");
+    expect(versionOf("github", "10.0.0")).toBe("12.4.1");
+    expect(getHost({ hostVersion: "12.1.0" })).toBeUndefined();
+    expect(getRendererById("confluence")?.mermaidVersion).toBeUndefined();
   });
 });
 

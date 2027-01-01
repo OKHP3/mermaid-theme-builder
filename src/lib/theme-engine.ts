@@ -20,7 +20,7 @@ import {
 import { readableInk } from "./contrast";
 import { withoutEarlierExport } from "./earlier-export";
 import { sanitizeFontFamily, type TypographySettings } from "./typography";
-import { getRendererById } from "../data/renderer-parity";
+import { getHost } from "../data/renderer-parity";
 import { DIAGRAM_CAPABILITIES, MERMAID_VERSION_VERIFIED } from "../data/mermaid-capabilities";
 import {
   BUILDER_BADGE_STYLE,
@@ -131,6 +131,8 @@ export interface ExportOptions {
   fontSize?: string;
   typography?: TypographySettings;
   rendererTarget?: string;
+  /** The version the reader entered for a destination where it depends on their setup. */
+  hostVersion?: string;
   /** Write for this reader, whatever the destination is. */
   configTarget?: MermaidConfigTarget;
   /** The export as Mermaid 13 draws it, without the settings it no longer has. */
@@ -161,12 +163,13 @@ export const TOOL_URL = "https://overkillhill.com/projects/mermaid-theme-builder
 const TOOL_VERSION = "0.17.0";
 
 export function resolveMermaidConfigTarget(
-  options: Pick<ExportOptions, "rendererTarget" | "configTarget">
+  options: Pick<ExportOptions, "rendererTarget" | "hostVersion" | "configTarget">
 ): MermaidConfigTarget {
   const { configTarget, rendererTarget } = options;
   if (configTarget) return configTarget;
   if (!rendererTarget) return "any-version";
-  return rendererTarget === "mermaid-live" ? "mermaid-13" : "legacy";
+  const version = getHost(options)?.mermaidVersion ?? "";
+  return rendererTarget === "mermaid-live" || parseInt(version) >= 13 ? "mermaid-13" : "legacy";
 }
 
 export const CLASSDEF_CAPABLE_FAMILIES: DiagramFamily[] = DIAGRAM_CAPABILITIES.filter(
@@ -278,11 +281,9 @@ function resolveThemeVariables(
   authorConfig: SettingMap
 ): Record<string, ThemeVariableValue> {
   const { palette, diagramFamily: family, look, fontSize, typography, forPreview } = options;
-  const { diagram, rendererTarget } = options;
+  const { diagram } = options;
   // The preview is drawn here, by the bundled Mermaid, whatever the host runs.
-  const version = forPreview
-    ? MERMAID_VERSION_VERIFIED
-    : rendererTarget && getRendererById(rendererTarget)?.mermaidVersion;
+  const version = forPreview ? MERMAID_VERSION_VERIFIED : getHost(options)?.mermaidVersion;
   const baseVars = buildThemeVars(palette);
   const overlay = {
     ...familyThemeOverlay(palette, family, configTarget, diagram, authorConfig, version),
@@ -358,6 +359,7 @@ type ThemeOptions = Pick<
   | "advancedMermaidConfig"
   | "forPreview"
   | "rendererTarget"
+  | "hostVersion"
 > & {
   /** The code to theme. Some colors depend on what it draws. */
   diagram?: string;
@@ -525,7 +527,7 @@ export function generateThemeHeader(source: DiagramSource, options: ExportOption
   );
   return options.outputFormat === "frontmatter"
     ? toFrontmatter(settings, source.settings.frontmatter)
-    : toInitDirective(settings, getRendererById(options.rendererTarget ?? "")?.maxLineLength);
+    : toInitDirective(settings, getHost(options)?.maxLineLength);
 }
 
 export function generateThemedCode(originalCode: string, options: ExportOptions): string {

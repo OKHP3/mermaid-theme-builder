@@ -235,6 +235,14 @@ describe("a centered pie legend", () => {
     }
   };
 
+  it.each(BUILTIN_PALETTES)("reads in Confluence once its version is known: $name", (theme) => {
+    const inConfluence = (hostVersion?: string) =>
+      colorsOf(theme, CENTERED, { rendererTarget: "confluence", hostVersion });
+    readsOnSlices(inConfluence("11.16.0"), CONTRAST_AA_NORMAL);
+    readsOnSlices(inConfluence("13.0.0"), CONTRAST_AA_NORMAL);
+    expect(inConfluence("11.15.9")).toEqual(inConfluence());
+  });
+
   it.each(BUILTIN_PALETTES)("reads on every slice in $name", (theme) => {
     const slices = familyThemeOverlay(theme, "pie", "mermaid-13");
     const sources = [

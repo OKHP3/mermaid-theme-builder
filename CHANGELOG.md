@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Added
+- Enter the Mermaid version that your Confluence app or self-managed GitLab runs, under Target in Apply or in the document review. A centered pie legend then gets a color that can be read there, and the checks for diagram types use that version. A diagram that holds only `info` shows the version on any Mermaid host. The app remembers it in this browser only and leaves it out of themes and share links.
+- Take the same version in the theme builder skill, now 0.7.9: `--mermaid-version` for `check-drift.mjs`, and a fourth argument for `apply-theme.mjs`.
+
 ---
 
 ## [0.17.0] - 2026-12-31
