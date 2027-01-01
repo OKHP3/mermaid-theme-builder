@@ -249,7 +249,7 @@ Declare, check, and audit modes must return the profile path or proposed profile
 
 ## Evaluation and release
 
-The test cases are in `evals/evals.json`, and the results, versions and limits are in `benchmarks/benchmark.json`. The live comparison with and without this skill ran on version 1.3.0, one run per setup, so read it as a small sample, not as proof. Version 1.3.1 changes how a look other than Classic is compared, and the cases were not run again.
+The test cases are in `evals/evals.json`, and the results, versions and limits are in `benchmarks/benchmark.json`. The latest replies with this skill are compared with earlier replies without it, one run per setup, so read the comparison as a small sample, not as proof.
 
 ## About
 
