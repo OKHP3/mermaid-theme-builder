@@ -85,9 +85,15 @@ export function main(env) {
   if (paths.length === 0) paths.push(".");
 
   // File names come from the pull request. Keep the runner from reading the report as commands.
+  const reasons = [];
+  const logError = console.error;
   const token = randomUUID();
   console.log(`::stop-commands::${token}`);
   let code;
+  console.error = (text) => {
+    reasons.push(String(text));
+    logError(text);
+  };
   try {
     code = runCheck([
       "--theme",
@@ -97,10 +103,13 @@ export function main(env) {
       ...paths,
     ]);
   } finally {
+    console.error = logError;
     console.log(`::${token}::`);
   }
   if (code === 2) {
-    console.log("::error title=Mermaid theme::The check could not run. The log says why.");
+    console.log(
+      `::error title=Mermaid theme::${message(`The check could not run. ${reasons[0]}`)}`
+    );
     return code;
   }
 
@@ -113,7 +122,13 @@ export function main(env) {
       "::warning title=Mermaid theme::No Mermaid diagrams were found. Check the paths input."
     );
   }
-  if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, jobSummary(outcome));
+  if (env.GITHUB_STEP_SUMMARY) {
+    try {
+      appendFileSync(env.GITHUB_STEP_SUMMARY, jobSummary(outcome));
+    } catch {
+      console.log("::warning title=Mermaid theme::The job summary could not be written.");
+    }
+  }
   return code;
 }
 

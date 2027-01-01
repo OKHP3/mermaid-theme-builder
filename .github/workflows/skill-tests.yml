@@ -45,7 +45,7 @@ jobs:
           theme: ocean-depth
           paths: ${{ runner.temp }}/diagrams/themed.mmd
 
-      - name: Run the action on the plain diagram
+      - name: Run the action on the plain diagram (the error here is expected)
         id: plain
         continue-on-error: true
         uses: ./
@@ -56,6 +56,14 @@ jobs:
       - name: The action must reject the plain diagram
         if: steps.plain.outcome != 'failure'
         run: exit 1
+
+      - name: The reason must be the missing theme
+        env:
+          INPUT_THEME: ocean-depth
+          INPUT_PATHS: ${{ runner.temp }}/diagrams/plain.mmd
+        run: |
+          node scripts/check-theme-action.mjs > "$RUNNER_TEMP/plain.log" && exit 1
+          grep -q "flowchart  no theme" "$RUNNER_TEMP/plain.log"
 
       - name: Test the render script of the publish skill
         run: bash skills/okhp3-mermaid-publish/tests/render-pipeline.test.sh

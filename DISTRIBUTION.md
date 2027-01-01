@@ -110,7 +110,8 @@ Lists the [theme check](docs/theme-check-action.md) as a GitHub Action, which is
 | Field | Value |
 |-------|-------|
 | **Where** | Draft a release on GitHub and tick the box that publishes the action to the GitHub Marketplace |
-| **Needs** | The Marketplace agreement accepted by the repository owner, two-factor sign-in, and a name nobody else uses |
+| **Needs** | The Marketplace agreement accepted by the repository owner, two-factor sign-in, and a name that no other action, GitHub account or Marketplace category uses |
+| **Decide first** | GitHub asks that the repository hold only what the action needs, and this one holds the whole app. If that is a problem, a small separate repository for the action is the alternative |
 | **Name** | Mermaid theme check |
 | **Category** | Code quality |
 | **Before publishing** | Change `@main` to the release tag in `docs/theme-check-action.md` |

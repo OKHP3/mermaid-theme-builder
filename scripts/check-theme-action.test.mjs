@@ -72,7 +72,7 @@ test("fails with a reason when an input is wrong", () => {
     ]) {
       const result = run(inputs);
       assert.equal(result.status, 2);
-      assert.match(result.stdout, /could not run/);
+      assert.match(result.stdout, /^::error title=Mermaid theme::The check could not run\. \S/m);
       assert.notEqual(result.stderr, "");
     }
   });

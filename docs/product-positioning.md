@@ -1,6 +1,6 @@
 # Product Positioning — Mermaid Theme Builder
 
-**Last updated:** 2026-12-31
+**Last updated:** 2027-01-01
 **Derived from:** Market Research (`docs/market-research.md`), three independent research sessions
 
 > **Research freshness:** This positioning preserves the June proposal. Its
