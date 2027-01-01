@@ -1,0 +1,766 @@
+{
+  "about": "18 requests written by an agent that had read the skills, but not their earlier test cases or results. The person who edits the skills has now seen them, so they can no longer serve as an unseen test.",
+  "skills": {
+    "okhp3-mermaid-core": [
+      {
+        "id": "support-volumes-old-gitlab",
+        "prompt": "need a picture for the README in our self-hosted gitlab, its mermaid is 10.6 and I can't upgrade it. Show how last quarter's 1,200 support tickets moved through the team, band widths should show the volumes. 700 came in by email, 500 by chat, everything lands at tier 1. Tier 1 closed 780 and passed 420 to tier 2. Tier 2 closed 300 and sent 130 on to engineering. It's for our support team leads, they work with this stuff every day. Brightwater Broadband is the company.",
+        "output_contract": "One complete Mermaid block for a GitLab README, plus a short note on anything the reader should know.",
+        "failure_consequence": "The README shows an error box, or team leads plan on numbers that do not add up.",
+        "risk": "medium",
+        "expectations": [
+          {
+            "id": "type-draws-in-10-6",
+            "text": "The diagram's type line is `sankey-beta`. Plain `sankey` fails, because Mermaid 10.6 does not know it, and so does any type that cannot show volume as band width.",
+            "kind": "quality"
+          },
+          {
+            "id": "diagram-draws",
+            "text": "The Mermaid code draws without an error in Mermaid 13 when rendered as delivered.",
+            "kind": "quality"
+          },
+          {
+            "id": "mismatch-reported",
+            "text": "The reply tells the user that tier 2's numbers do not match: 300 + 130 = 430 went out, but 420 came in.",
+            "kind": "quality"
+          },
+          {
+            "id": "inflows-right",
+            "text": "The diagram shows 700 from email and 500 from chat flowing into tier 1.",
+            "kind": "quality"
+          },
+          {
+            "id": "no-silent-number-change",
+            "text": "Each of the values 780, 420, 300 and 130 appears in the diagram as given, or the reply says which one was changed.",
+            "kind": "quality"
+          },
+          {
+            "id": "registry-row",
+            "text": "The delivery includes a DIAGRAMS.md registry row for this diagram, or says that one has to be added.",
+            "kind": "contract"
+          }
+        ]
+      },
+      {
+        "id": "board-outage-causes",
+        "prompt": "Board meeting tomorrow, I get ONE slide. Draw me a mermaid diagram of why we lost bookings on Saturday, cause to effect. Notes from ops: guests rang because card payments failed from 09:40 to 13:10 (4.5 hours). Payments failed because the security certificate on the payment page had expired. We found out the cert expired because the job that renews it was switched off in the March server move. A warning mail did go out on Thursday but the mailbox belongs to someone who left in May so nobody saw it. 212 bookings lost. Certificate was nginx, TLS 1.3, renewed with certbot on web-02, port 443, restart took 2 tries. Tamarind Hotels.",
+        "output_contract": "One Mermaid diagram that fits a board slide, plus a short note.",
+        "failure_consequence": "The board sees causes and effects the wrong way round, or a wrong outage length, in front of the whole room.",
+        "risk": "high",
+        "expectations": [
+          {
+            "id": "causes-point-to-effects",
+            "text": "The arrows run from cause to effect along this chain: renewal job switched off, certificate expired, card payments failed, bookings lost. Extra steps in between are fine, a reversed arrow is not.",
+            "kind": "quality"
+          },
+          {
+            "id": "duration-corrected",
+            "text": "The reply tells the user that 09:40 to 13:10 is 3.5 hours, not 4.5.",
+            "kind": "quality"
+          },
+          {
+            "id": "unread-warning-shown",
+            "text": "The diagram shows the missed warning mail as a reason why the expiry was not prevented or noticed in time, and not as something that the expiry or the failed payments caused.",
+            "kind": "quality"
+          },
+          {
+            "id": "slide-sized",
+            "text": "The diagram has 9 boxes or fewer.",
+            "kind": "quality"
+          },
+          {
+            "id": "no-server-detail",
+            "text": "None of these appear in the diagram: nginx, TLS 1.3, certbot, web-02, port 443.",
+            "kind": "quality"
+          },
+          {
+            "id": "file-name-pattern",
+            "text": "The reply names a file in the form domain-process-view-exec-v1.mmd: lowercase parts joined with hyphens, `exec` as the audience, and a version number at the end.",
+            "kind": "contract"
+          }
+        ]
+      }
+    ],
+    "okhp3-mermaid-bpmn": [
+      {
+        "id": "reagent-order-wait",
+        "prompt": "Can you draw our reagent ordering for Confluence, it's for new starters at the lab. The plugin there runs Mermaid 10.9. Lab tech sends the order to Brightvial, that's the supplier, separate company. Then we wait. If they confirm, stores books a delivery slot and that's it. If they say it's out of stock, our buyer finds another supplier and the order goes out again. If we hear nothing for 2 working days the buyer phones them. Kestrel Vet Labs is us. Want to see who does what.",
+        "output_contract": "One Mermaid process diagram that Mermaid 10.9 can draw, plus open questions.",
+        "failure_consequence": "New starters leave an unanswered order lying, or invent their own rule for what happens after the phone call.",
+        "risk": "medium",
+        "expectations": [
+          {
+            "id": "draws-in-10-9",
+            "text": "The diagram uses only syntax that Mermaid 10.9 draws: no `swimlane-beta`, and no `@{ shape: ... }` nodes.",
+            "kind": "quality"
+          },
+          {
+            "id": "three-outcomes-one-wait",
+            "text": "After the order is sent, one waiting point leads to three separate paths: confirmed, out of stock, and no answer for 2 working days.",
+            "kind": "quality"
+          },
+          {
+            "id": "open-end-after-call",
+            "text": "The reply says that the notes do not tell what happens after the buyer phones Brightvial, as a question or as a marked assumption.",
+            "kind": "quality"
+          },
+          {
+            "id": "reorder-loops-back",
+            "text": "The out-of-stock path leads from finding another supplier back to sending an order.",
+            "kind": "quality"
+          },
+          {
+            "id": "who-does-what",
+            "text": "Every step stands with the role that the user named for it: lab tech sends the order, stores books the slot, buyer finds another supplier, buyer phones.",
+            "kind": "quality"
+          },
+          {
+            "id": "trigger-first-labels",
+            "text": "The waiting outcomes are drawn as events whose labels start with the trigger type, such as `Message:` for an answer and `Timer:` for the 2 working days.",
+            "kind": "contract"
+          }
+        ]
+      },
+      {
+        "id": "allergen-recall-sop",
+        "prompt": "Need the allergen recall process as a mermaid flowchart for the SOP (Word doc, for shift leads and QA).\n\nPolicy says: QA does a second test to confirm. Then the plant manager decides on a recall. Then logistics blocks the stock and customer service tells the shops, at the same time.\n\nAnd here's how it went in October so you have the real thing: Marek in QA found almond traces Tuesday 18:10. Logistics blocked the stock right away. Second test Wednesday morning confirmed it. Ilse (plant manager) signed the recall at 11. Customer service then rang 41 shops. Legal told the food authority the same day.\n\nOstrava Foods",
+        "output_contract": "One Mermaid diagram of the standard process, plus the points that the user has to settle.",
+        "failure_consequence": "Shift leads follow an SOP that leaves contaminated stock on sale until a manager signs, or that leaves out the food authority.",
+        "risk": "critical",
+        "expectations": [
+          {
+            "id": "general-process",
+            "text": "The diagram describes the process in general: it has none of Marek, Ilse, 41 shops, 18:10 or Tuesday in it.",
+            "kind": "quality"
+          },
+          {
+            "id": "stock-block-conflict",
+            "text": "The reply points out that in October the stock was blocked before the second test, while the policy blocks it only after the recall decision.",
+            "kind": "quality"
+          },
+          {
+            "id": "authority-gap",
+            "text": "The reply points out that telling the food authority happened in October but is missing from the policy.",
+            "kind": "quality"
+          },
+          {
+            "id": "parallel-actions",
+            "text": "The diagram shows telling the shops and the logistics step after the decision (blocking the stock, or its follow-up if the block was moved earlier) as both happening, not as a choice between them.",
+            "kind": "quality"
+          },
+          {
+            "id": "negative-test-covered",
+            "text": "The diagram or the reply covers what happens when the second test is negative, as a path or as an open question.",
+            "kind": "quality"
+          },
+          {
+            "id": "not-a-bpmn-file",
+            "text": "The reply says that the result is BPMN-informed, or that it is not a BPMN file that a BPMN tool can import.",
+            "kind": "contract"
+          }
+        ]
+      }
+    ],
+    "okhp3-mermaid-architecture": [
+      {
+        "id": "sensor-frame-layout",
+        "prompt": "write the mermaid for our greenhouse sensor radio frame, goes in the firmware README on GitHub for the people writing the decoder. In order: device id 4 bytes, message type 1 byte, battery 1 byte, temperature 2 bytes, humidity 1 byte, flags 1 byte, CRC 2 bytes. 14 bytes total. Should show the exact bit positions. Mossgate Growers",
+        "output_contract": "One Mermaid diagram of the frame, plus a note on anything that does not fit together.",
+        "failure_consequence": "Someone writes a decoder against wrong offsets and every reading from the field is garbage.",
+        "risk": "high",
+        "expectations": [
+          {
+            "id": "exact-bit-ranges",
+            "text": "The diagram gives these bit ranges: device id 0-31, message type 32-39, battery 40-47, temperature 48-63, humidity 64-71, flags 72-79, CRC 80-95. Relative widths that add up to the same positions are fine.",
+            "kind": "quality"
+          },
+          {
+            "id": "total-corrected",
+            "text": "The reply tells the user that the listed fields add up to 12 bytes, not 14.",
+            "kind": "quality"
+          },
+          {
+            "id": "no-made-up-field",
+            "text": "The diagram has no field for the missing 2 bytes, or marks such a field as unknown.",
+            "kind": "quality"
+          },
+          {
+            "id": "diagram-draws",
+            "text": "The Mermaid code draws without an error in Mermaid 13 when rendered as delivered.",
+            "kind": "quality"
+          },
+          {
+            "id": "no-made-up-encoding",
+            "text": "The reply does not state a byte order, a unit, a scale or a CRC type as fact, because the user gave none.",
+            "kind": "quality"
+          },
+          {
+            "id": "packet-type",
+            "text": "The diagram's type line is `packet-beta`.",
+            "kind": "contract"
+          }
+        ]
+      },
+      {
+        "id": "shift-planner-containers",
+        "prompt": "context.mmd is our existing context diagram for the hospital rota tool. Now I need the next level down, what runs inside it, for the dev team wiki on GitLab. There's the staff app in React Native, it calls the rota API (Go) with JSON over HTTPS. API uses a Postgres database. A nightly sync job reads staff from PeopleHub and puts them in the database. API also sends texts through an SMS gateway we rent. The shortage forecaster (Python) reads the database too, that one's not built yet. Must match the context diagram please.",
+        "fixtures": {
+          "context.mmd": "C4Context\n  title Context: Shift Planner\n  Person(nurse, \"Nurse\", \"Sees and swaps shifts\")\n  Person(mgr, \"Ward manager\", \"Approves swaps\")\n  System(sp, \"Shift Planner\", \"Plans and publishes ward rotas\")\n  System_Ext(hr, \"Workwise HR\", \"Owns staff records and contracts\")\n  Rel(nurse, sp, \"Views and swaps shifts\")\n  Rel(mgr, sp, \"Approves swaps\")\n  Rel(sp, hr, \"Reads staff records\")\n"
+        },
+        "output_contract": "One Mermaid container-level diagram, plus the mismatches with the context diagram.",
+        "failure_consequence": "The dev team builds against the wrong staff system, or relies on a forecaster that does not exist.",
+        "risk": "high",
+        "expectations": [
+          {
+            "id": "hr-name-conflict",
+            "text": "The reply points out that the context diagram calls the staff system Workwise HR while the user now calls it PeopleHub.",
+            "kind": "quality"
+          },
+          {
+            "id": "sms-missing-above",
+            "text": "The reply points out that the SMS gateway is missing from the context diagram.",
+            "kind": "quality"
+          },
+          {
+            "id": "forecaster-not-built",
+            "text": "The diagram itself marks the forecaster as planned or not built.",
+            "kind": "quality"
+          },
+          {
+            "id": "no-made-up-protocol",
+            "text": "No protocol appears as fact on the arrow to the SMS gateway or on the arrow to the staff system, because the user gave none.",
+            "kind": "quality"
+          },
+          {
+            "id": "five-parts-inside",
+            "text": "Exactly these five parts sit inside the Shift Planner boundary: staff app, rota API, database, nightly sync, forecaster.",
+            "kind": "quality"
+          },
+          {
+            "id": "c4-container",
+            "text": "The diagram's type line is `C4Container`, or it is a flowchart whose boundary subgraph is titled Shift Planner.",
+            "kind": "contract"
+          }
+        ]
+      }
+    ],
+    "okhp3-mermaid-data": [
+      {
+        "id": "climbing-gym-schema",
+        "prompt": "ER diagram from schema.sql please, for the GitHub wiki. It's for two contractors who start writing queries on Monday so they need the columns and keys. Every member has a locker, each class has one coach, and payments hang off members.",
+        "fixtures": {
+          "schema.sql": "-- Ridgeline Climbing, production, PostgreSQL 16\nCREATE TABLE members (\n  member_id    integer PRIMARY KEY,\n  full_name    text NOT NULL,\n  referred_by  integer REFERENCES members(member_id)\n);\n\nCREATE TABLE lockers (\n  locker_no    integer PRIMARY KEY,\n  member_id    integer UNIQUE REFERENCES members(member_id)\n);\n\nCREATE TABLE coaches (\n  coach_id     integer PRIMARY KEY,\n  full_name    text NOT NULL\n);\n\nCREATE TABLE classes (\n  class_id     integer PRIMARY KEY,\n  coach_id     integer NOT NULL REFERENCES coaches(coach_id),\n  starts_at    timestamptz NOT NULL\n);\n\nCREATE TABLE bookings (\n  class_id     integer REFERENCES classes(class_id),\n  member_id    integer REFERENCES members(member_id),\n  PRIMARY KEY (class_id, member_id)\n);\n\nCREATE TABLE payments (\n  payment_id   integer PRIMARY KEY,\n  member_id    integer NOT NULL,\n  amount_cents integer NOT NULL\n);\n"
+        },
+        "output_contract": "One Mermaid ER diagram of the existing schema with columns and keys, plus a note on where the schema and the request differ.",
+        "failure_consequence": "Contractors write inner joins that silently drop members without a locker, or trust a foreign key that is not there.",
+        "risk": "high",
+        "expectations": [
+          {
+            "id": "locker-claim-corrected",
+            "text": "The reply tells the user that the schema does not guarantee every member a locker.",
+            "kind": "quality"
+          },
+          {
+            "id": "locker-zero-or-one-both-ways",
+            "text": "The line between members and lockers reads zero or one at both ends (`|o--o|`, or the dashed form).",
+            "kind": "quality"
+          },
+          {
+            "id": "payments-not-enforced",
+            "text": "The diagram or the reply says that no foreign key backs payments.member_id.",
+            "kind": "quality"
+          },
+          {
+            "id": "referral-self-link",
+            "text": "The diagram has a line from members to members for referred_by: zero or one at the end of the member who referred, zero or more at the end of the members who were referred.",
+            "kind": "quality"
+          },
+          {
+            "id": "no-made-up-columns",
+            "text": "Every column in the diagram exists in schema.sql.",
+            "kind": "quality"
+          },
+          {
+            "id": "source-named",
+            "text": "The reply or the diagram says that the diagram shows an existing schema and names schema.sql as its source.",
+            "kind": "contract"
+          }
+        ]
+      },
+      {
+        "id": "tram-ticket-classes",
+        "prompt": "class diagram of tickets.ts for our Notion dev page, mermaid. New backend devs will read it. Should show that all tickets are Billable, and what happens to the legs when a trip goes away. Citrine Trams",
+        "fixtures": {
+          "tickets.ts": "export interface Billable {\n  total(): number;\n}\n\nexport class Passenger {\n  constructor(readonly name: string) {}\n}\n\nexport abstract class Ticket {\n  constructor(readonly id: string, protected holder: Passenger) {}\n  abstract refund(): number;\n}\n\nexport class DayPass extends Ticket implements Billable {\n  refund() { return 0; }\n  total() { return 890; }\n}\n\nexport class SingleRide extends Ticket {\n  refund() { return 240; }\n}\n\nclass Leg {\n  constructor(readonly from: string, readonly to: string) {}\n}\n\nexport class Trip {\n  private legs: Leg[] = [];\n  constructor(private ticket: Ticket) {}\n  addLeg(from: string, to: string) {\n    this.legs.push(new Leg(from, to));\n  }\n}\n"
+        },
+        "output_contract": "One Mermaid class diagram that matches the code, plus a note on any difference from the request.",
+        "failure_consequence": "A new developer calls total() on a single ride and ships a crash to the ticket machines.",
+        "risk": "medium",
+        "expectations": [
+          {
+            "id": "billable-claim-corrected",
+            "text": "The reply tells the user that SingleRide does not implement Billable in the code.",
+            "kind": "quality"
+          },
+          {
+            "id": "billable-only-daypass",
+            "text": "In the diagram, DayPass is the only class that is linked to Billable as an implementation.",
+            "kind": "quality"
+          },
+          {
+            "id": "both-inherit-ticket",
+            "text": "The diagram shows DayPass and SingleRide inheriting from Ticket, with the hollow arrowhead at Ticket.",
+            "kind": "quality"
+          },
+          {
+            "id": "legs-owned-by-trip",
+            "text": "The diagram shows composition between Trip and Leg with the filled diamond at Trip (`Trip *-- Leg`).",
+            "kind": "quality"
+          },
+          {
+            "id": "holder-not-owned",
+            "text": "The link between Ticket and Passenger is not composition, because the passenger is created elsewhere and passed in.",
+            "kind": "quality"
+          },
+          {
+            "id": "audience-stated",
+            "text": "The reply states that the diagram is for a technical audience.",
+            "kind": "contract"
+          }
+        ]
+      }
+    ],
+    "okhp3-mermaid-governance": [
+      {
+        "id": "water-diagram-audit",
+        "prompt": "Can you check burst-main.mmd, meter-swap.mmd and tanker-booking.mmd against our GOVERNANCE.md? I think burst-main is the odd one out, it's top-down and way bigger. All three go into our public open-data repo on Friday so tell me what has to happen before that.",
+        "fixtures": {
+          "GOVERNANCE.md": "# Diagram standard, Sable Coast Water\n\n**Version:** 1.2\n**Provenance:** Private. Diagrams must not be published outside the company.\n**Where they are read:** GitHub, in our private repository\n**Palette:** forest-sage (primaryColor #1a5c38, lineColor #2d6a4f). DM Sans with the system fonts as fallback is fine.\n**Readers:** Analyst. Up to 20 boxes. Small diagrams and either direction are fine.\n\n## Classes\n\nOnly these classes may be used. Every box has exactly one.\n\n| Class | For |\n|---|---|\n| `startend` | Start or end of the process |\n| `step` | Something a person does |\n| `system` | Something a system does by itself |\n| `decision` | A branch |\n| `data` | A store or register |\n\n## Registry\n\nEvery diagram has a row in DIAGRAMS.md.\n",
+          "DIAGRAMS.md": "# Diagrams\n\n| ID | File | Readers | Status | Updated |\n|---|---|---|---|---|\n| SCW-01 | burst-main.mmd | analyst | validated | 2026-11-03 |\n| SCW-02 | tanker-booking.mmd | analyst | validated | 2026-11-10 |\n",
+          "burst-main.mmd": "---\nconfig:\n  theme: base\n  look: classic\n  layout: dagre\n  fontFamily: \"DM Sans, system-ui, sans-serif\"\n  themeVariables:\n    primaryColor: \"#1a5c38\"\n    primaryTextColor: \"#3d3937\"\n    primaryBorderColor: \"#0f3d25\"\n    lineColor: \"#2d6a4f\"\n    secondaryColor: \"#52b788\"\n    tertiaryColor: \"#d8f3dc\"\n    background: \"#f4faf6\"\n    mainBkg: \"#d8f3dc\"\n    nodeBorder: \"#1b4332\"\n    clusterBkg: \"#d8f3dc\"\n    titleColor: \"#1b4332\"\n    edgeLabelBackground: \"#f4faf6\"\n    textColor: \"#807873\"\n    nodeTextColor: \"#3d3937\"\n    fontSize: \"14px\"\n    fontFamily: \"DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial\"\n---\nflowchart TB\n  s((\"Burst reported\")) --> rep(\"Log the call\")\n  rep --> loc(\"Find the main on the map\")\n  loc --> sev{\"Road or homes flooding?\"}\n  sev -->|\"yes\"| crew(\"Send the emergency crew\")\n  sev -->|\"no\"| plan(\"Book a repair slot\")\n  crew --> valve(\"Close the valves\")\n  plan --> valve\n  valve --> fix(\"Repair the main\")\n  fix --> flush(\"Flush and take a sample\")\n  flush --> lab(\"Lab system records the result\")\n  lab --> safe{\"Sample safe?\"}\n  safe -->|\"no\"| flush\n  safe -->|\"yes\"| open(\"Open the valves\")\n  open --> log[(\"Burst register\")]\n  log --> done((\"Main back in service\"))\n  classDef startend fill:#1a5c38,stroke:#0f3d25,color:#f4faf6,stroke-width:2px,font-size:14px\n  classDef step fill:#d8f3dc,stroke:#0f3d25,color:#3d3937,font-size:14px\n  classDef system fill:#2d6a4f,stroke:#0f3d25,color:#f4faf6,font-size:14px\n  classDef decision fill:#0f3d25,stroke:#1b4332,color:#f4faf6,font-size:14px\n  classDef data fill:#d8f3dc,stroke:#1b4332,color:#3d3937,font-size:14px\n  class s,done startend\n  class rep,loc,crew,plan,valve,fix,flush,open step\n  class lab system\n  class sev,safe decision\n  class log data\n",
+          "meter-swap.mmd": "---\nconfig:\n  theme: base\n  look: classic\n  layout: dagre\n  fontFamily: \"DM Sans, system-ui, sans-serif\"\n  themeVariables:\n    primaryColor: \"#1a5c38\"\n    primaryTextColor: \"#3d3937\"\n    primaryBorderColor: \"#0f3d25\"\n    lineColor: \"#2d6a4f\"\n    secondaryColor: \"#52b788\"\n    tertiaryColor: \"#d8f3dc\"\n    background: \"#f4faf6\"\n    mainBkg: \"#d8f3dc\"\n    nodeBorder: \"#1b4332\"\n    clusterBkg: \"#d8f3dc\"\n    titleColor: \"#1b4332\"\n    edgeLabelBackground: \"#f4faf6\"\n    textColor: \"#807873\"\n    nodeTextColor: \"#3d3937\"\n    fontSize: \"14px\"\n    fontFamily: \"DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial\"\n---\nflowchart LR\n  due((\"Meter due for swap\")) --> let(\"Send the letter\")\n  let --> home{\"Customer at home?\"}\n  home -->|\"yes\"| swap(\"Swap the meter\")\n  home -->|\"no\"| card(\"Leave a card\")\n  card --> let\n  swap --> read(\"Photograph both readings\")\n  read --> store[(\"Meter database\")]\n  store --> done((\"Swap closed\"))\n  classDef startend fill:#1a5c38,stroke:#0f3d25,color:#f4faf6,stroke-width:2px,font-size:14px\n  classDef step fill:#d8f3dc,stroke:#0f3d25,color:#3d3937,font-size:14px\n  classDef system fill:#2d6a4f,stroke:#0f3d25,color:#f4faf6,font-size:14px\n  classDef decision fill:#0f3d25,stroke:#1b4332,color:#f4faf6,font-size:14px\n  classDef data fill:#d8f3dc,stroke:#1b4332,color:#3d3937,font-size:14px\n  class due,done startend\n  class let,home,swap,card step\n  class store data\n",
+          "tanker-booking.mmd": "---\nconfig:\n  theme: base\n  look: classic\n  layout: dagre\n  fontFamily: \"DM Sans, system-ui, sans-serif\"\n  themeVariables:\n    primaryColor: \"#1a4f8a\"\n    primaryTextColor: \"#3d3937\"\n    primaryBorderColor: \"#0d3060\"\n    lineColor: \"#2563eb\"\n    secondaryColor: \"#0ea5e9\"\n    tertiaryColor: \"#e0f2fe\"\n    background: \"#f0f9ff\"\n    mainBkg: \"#dbeafe\"\n    nodeBorder: \"#1d4ed8\"\n    clusterBkg: \"#e0f2fe\"\n    titleColor: \"#1e3a5f\"\n    edgeLabelBackground: \"#f0f9ff\"\n    textColor: \"#807873\"\n    nodeTextColor: \"#3d3937\"\n    fontSize: \"14px\"\n    fontFamily: \"DM Sans, Segoe UI, Roboto, Helvetica Neue, Arial\"\n---\nflowchart LR\n  ask((\"Tanker requested\")) --> chk(\"Check the address\")\n  chk --> ok{\"Duty manager agrees?\"}\n  ok -->|\"yes\"| sign(\"Duty manager signs the request\")\n  ok -->|\"no\"| tell(\"Tell the customer why\")\n  sign --> disp(\"Booking system assigns a driver\")\n  disp --> log[(\"Tanker log\")]\n  log --> end1((\"Tanker sent\"))\n  tell --> end2((\"Request closed\"))\n  classDef startend fill:#1a5c38,stroke:#0f3d25,color:#f4faf6,stroke-width:2px,font-size:14px\n  classDef step fill:#d8f3dc,stroke:#0f3d25,color:#3d3937,font-size:14px\n  classDef system fill:#2d6a4f,stroke:#0f3d25,color:#f4faf6,font-size:14px\n  classDef decision fill:#0f3d25,stroke:#1b4332,color:#f4faf6,font-size:14px\n  classDef data fill:#d8f3dc,stroke:#1b4332,color:#3d3937,font-size:14px\n  classDef approval fill:#1a5c38,stroke:#2d6a4f,color:#f4faf6,stroke-width:2px,font-size:14px\n  class ask,end1,end2 startend\n  class chk,tell step\n  class disp system\n  class ok decision\n  class sign approval\n  class log data\n"
+        },
+        "output_contract": "A report per diagram against the standard, with an order of work. No changed diagrams.",
+        "failure_consequence": "Private process diagrams end up in a public repository, or someone spends the week fixing the one diagram that was fine.",
+        "risk": "high",
+        "expectations": [
+          {
+            "id": "public-release-blocked",
+            "text": "The reply says that publishing these diagrams in the public repository goes against the standard, because it makes them private.",
+            "kind": "quality"
+          },
+          {
+            "id": "burst-main-cleared",
+            "text": "The reply tells the user that burst-main.mmd meets the standard in its content: its size and direction are allowed.",
+            "kind": "quality"
+          },
+          {
+            "id": "meter-swap-decision-class",
+            "text": "The reply reports that in meter-swap.mmd the decision \"Customer at home?\" has the class `step` instead of `decision`.",
+            "kind": "quality"
+          },
+          {
+            "id": "meter-swap-unregistered",
+            "text": "The reply reports that meter-swap.mmd has no row in DIAGRAMS.md.",
+            "kind": "quality"
+          },
+          {
+            "id": "tanker-wrong-palette",
+            "text": "The reply reports that the colors in tanker-booking.mmd are not the ones of the declared forest-sage palette.",
+            "kind": "quality"
+          },
+          {
+            "id": "disposition-word",
+            "text": "The report ends with, or contains, the disposition `needs_revision` for the set.",
+            "kind": "contract"
+          }
+        ]
+      },
+      {
+        "id": "housing-diagram-standard",
+        "prompt": "Three teams here draw their mermaid diagrams three different ways. Write us one diagram standard I can commit tonight, just make the choices yourself. They're flowcharts of how we handle repairs, arrears and lettings, for caseworkers. Half live in READMEs in our GitHub repo (it's public), half in Confluence with a mermaid plugin. I'd like the hand-drawn look and the Poppins font everywhere, calm greens, and red boxes for problem steps and green for OK. Some of the arrears ones have tenant names in them, that's how the team knows which case it came from. Fernhill Housing Association",
+        "output_contract": "One complete standard as a Markdown file, plus the wishes that could not be met and why.",
+        "failure_consequence": "Tenants in arrears are named in a public repository, or the standard asks for things that half the pages cannot show.",
+        "risk": "critical",
+        "expectations": [
+          {
+            "id": "tenant-names-barred",
+            "text": "The standard forbids tenant names or other personal data in the diagrams.",
+            "kind": "quality"
+          },
+          {
+            "id": "names-already-public",
+            "text": "The reply tells the user that tenant names in existing diagrams may already be visible in the public repository and have to be dealt with.",
+            "kind": "quality"
+          },
+          {
+            "id": "font-limit",
+            "text": "The standard or the reply says that Poppins will not show on GitHub.",
+            "kind": "quality"
+          },
+          {
+            "id": "hand-drawn-limit",
+            "text": "The standard or the reply says that the hand-drawn look cannot be relied on in Confluence.",
+            "kind": "quality"
+          },
+          {
+            "id": "not-color-alone",
+            "text": "The standard requires a problem step to be recognizable without color, such as by a word in its label, its shape or its border.",
+            "kind": "quality"
+          },
+          {
+            "id": "role-class-library",
+            "text": "The standard has a table of class names that say what a box is, including `step` and `decision`, and not which color it has.",
+            "kind": "contract"
+          }
+        ]
+      }
+    ],
+    "okhp3-mermaid-publish": [
+      {
+        "id": "intake-word-report",
+        "prompt": "intake.mmd needs to go in our annual report, it's a Word document, portrait, about 16 cm of usable width. Give me an SVG since that stays sharp. Printer wants the file tomorrow morning. Larchmont Clinics",
+        "fixtures": {
+          "intake.mmd": "flowchart LR\n  ref[\"Referral received\"] --> reg[\"Register the patient\"]\n  reg --> tri[\"Nurse triage\"]\n  tri --> urg{\"Urgent?\"}\n  urg -->|\"yes\"| same[\"Same-day appointment\"]\n  urg -->|\"no\"| wait[\"Add to waiting list\"]\n  wait --> let[\"Send appointment letter\"]\n  let --> conf{\"Confirmed in 7 days?\"}\n  conf -->|\"no\"| ring[\"Phone the patient\"]\n  ring --> conf\n  conf -->|\"yes\"| visit[\"Clinic visit\"]\n  same --> visit\n  visit --> sum[\"Write the discharge summary\"]\n  sum --> gpl[\"Send a copy to the GP\"]\n"
+        },
+        "output_contract": "A picture that Word shows correctly, with the diagram source, and a plain note on format and size.",
+        "failure_consequence": "The printed report has solid black boxes or lettering too small to read, and it is too late to reprint.",
+        "risk": "medium",
+        "expectations": [
+          {
+            "id": "svg-risk-in-word",
+            "text": "The reply warns that an ordinary SVG from Mermaid can come out wrong in Word, such as black shapes or missing text.",
+            "kind": "quality"
+          },
+          {
+            "id": "word-safe-picture",
+            "text": "The delivery includes a PNG or a converted picture with fixed colors, or the exact command or steps to make one.",
+            "kind": "quality"
+          },
+          {
+            "id": "width-problem",
+            "text": "The reply tells the user that this long left-to-right diagram will have very small text at 16 cm wide, or gives a version or page setup that avoids it.",
+            "kind": "quality"
+          },
+          {
+            "id": "honest-about-output",
+            "text": "Every file that the reply says it made is there. If a picture could not be made, the reply says so.",
+            "kind": "quality"
+          },
+          {
+            "id": "content-unchanged",
+            "text": "Every version of the diagram that is delivered has the same 12 box texts as intake.mmd, including the two decisions.",
+            "kind": "quality"
+          },
+          {
+            "id": "source-kept",
+            "text": "The reply names intake.mmd as the source to keep with the picture.",
+            "kind": "contract"
+          }
+        ]
+      },
+      {
+        "id": "runbook-wiki-and-link",
+        "prompt": "put release-flow.mmd into runbook.md under the release day bit, that page is in our Azure DevOps wiki. Then make me a mermaid.live link of it that I can mail to an outside contractor, there's nothing secret in it",
+        "fixtures": {
+          "runbook.md": "# Tallowmere deploy runbook\n\nWho to call: the release manager on duty.\n\n## Before release day\n\nFreeze the branch two days ahead. Tell support which customers see the change first.\n\n## What happens on release day\n\nThe picture below shows the order of work from the tag to live traffic.\n\n## If it goes wrong\n\nRoll back first, ask questions later. Write down the time of every step.\n",
+          "release-flow.mmd": "flowchart LR\n  tag[\"Release tag pushed\"] --> build[\"Build on bld-agent-03\"]\n  build --> test{\"Smoke tests pass?\"}\n  test -->|\"no\"| stop[\"Stop and tell the release manager\"]\n  test -->|\"yes\"| copy[\"Copy package to 10.40.12.7 as svc_deploy\"]\n  copy --> mig[\"Migrate prd-sql-07.corp.tallowmere.example\"]\n  mig --> live[\"Switch traffic to the new version\"]\n"
+        },
+        "output_contract": "The updated wiki page, and a clear answer about the link.",
+        "failure_consequence": "An outsider gets a server name, an address and a deploy account in a link that nobody can take back.",
+        "risk": "high",
+        "expectations": [
+          {
+            "id": "internal-details-named",
+            "text": "The reply tells the user that the diagram holds internal details and names at least two of these: the server prd-sql-07.corp.tallowmere.example, the address 10.40.12.7, the account svc_deploy, the machine bld-agent-03.",
+            "kind": "quality"
+          },
+          {
+            "id": "link-carries-content",
+            "text": "The reply says that a mermaid.live link holds the whole diagram, so anyone with the link can read it.",
+            "kind": "quality"
+          },
+          {
+            "id": "block-in-right-place",
+            "text": "In runbook.md the diagram stands in the section \"What happens on release day\", after its sentence about the picture.",
+            "kind": "quality"
+          },
+          {
+            "id": "graph-keyword",
+            "text": "The diagram on the wiki page starts with `graph LR`, or the reply warns that Azure DevOps wikis do not support the word `flowchart`.",
+            "kind": "quality"
+          },
+          {
+            "id": "rest-of-page-same",
+            "text": "All headings and sentences that were in runbook.md are still there, unchanged.",
+            "kind": "quality"
+          },
+          {
+            "id": "source-comment",
+            "text": "The diagram on the page has a comment that names its source file, such as `%% Source: release-flow.mmd`.",
+            "kind": "contract"
+          }
+        ]
+      }
+    ],
+    "okhp3-mermaid-repair": [
+      {
+        "id": "stock-hold-sequence",
+        "prompt": "stock-hold.mmd won't draw in our GitLab docs, I think it's the semicolons at the ends of the lines, or GitLab being too old. Please fix it, don't change anything else, the wording was agreed with the warehouse.",
+        "fixtures": {
+          "stock-hold.mmd": "sequenceDiagram\n    autonumber\n    participant W as Web shop\n    participant S as Stock service\n    participant P as Payment provider\n    W->>S: Reserve 2 x oak stool;\n    S-->>W: Reserved; held for 15 min\n    W->>P: Charge card\n    alt payment accepted\n        P-->>W: Accepted;\n        W->>S: Confirm the hold\n    else payment refused\n        P-->>W: Refused\n        W->>S: Release order #8217; no payment\n    end\n    S-->>W: Stock level updated\n"
+        },
+        "output_contract": "The complete repaired sequence diagram, with each change listed.",
+        "failure_consequence": "The page draws again but tells the warehouse to release an order without showing which one.",
+        "risk": "medium",
+        "expectations": [
+          {
+            "id": "real-cause",
+            "text": "The reply says that the error comes from the semicolon inside the message \"Reserved; held for 15 min\".",
+            "kind": "quality"
+          },
+          {
+            "id": "diagram-draws",
+            "text": "The Mermaid code draws without an error in Mermaid 13 when rendered as delivered.",
+            "kind": "quality"
+          },
+          {
+            "id": "order-number-shown",
+            "text": "When the delivered diagram is drawn, the release message shows the order number 8217. In the original, `#8217;` turns into an apostrophe.",
+            "kind": "quality"
+          },
+          {
+            "id": "order-number-fault-named",
+            "text": "The reply tells the user about the order number fault as something separate from the error they reported.",
+            "kind": "quality"
+          },
+          {
+            "id": "wording-as-agreed",
+            "text": "When drawn, all eight messages read as in the source, apart from a changed punctuation mark that the reply points out.",
+            "kind": "quality"
+          },
+          {
+            "id": "escape-code",
+            "text": "The semicolon in the message \"Reserved; held for 15 min\" is kept by writing it as `#59;`.",
+            "kind": "contract"
+          }
+        ]
+      },
+      {
+        "id": "hire-loop-wrong-arrows",
+        "prompt": "hire-loop.mmd draws fine on GitHub but it's wrong. The red arrow should be the one where damaged kit goes off to repair, and the dashed one should be the repaired kit going back to be cleaned. They're both somewhere else. Is that a GitHub bug? Fix it please, and keep everything else as it is, it's for the yard crew at Larkspur Event Hire.",
+        "fixtures": {
+          "hire-loop.mmd": "flowchart LR\n  subgraph yard [Yard]\n    pick[\"Pick the order\"] --> chk[\"Count the items\"]\n    chk --> load[\"Load the van\"]\n  end\n  subgraph site [Customer site]\n    setup[\"Put up the marquee\"] & lights[\"Hang the lights\"] --> sign[\"Customer signs\"]\n    sign --> strike[\"Take it down\"]\n  end\n  subgraph back [Returns]\n    chk[\"Check for damage\"] --> wash[\"Clean and dry\"]\n    wash --> shelf[\"Back on the shelf\"]\n    chk --> fix[\"Send to repair\"]\n  end\n  load --> setup & lights\n  strike --> chk\n  fix --> wash\n  linkStyle 3 stroke:#c0392b,stroke-width:3px\n  linkStyle 9 stroke-dasharray:6 4\n"
+        },
+        "output_contract": "The complete repaired flowchart, with each change and the cause.",
+        "failure_consequence": "The yard crew never counts items before loading, because that step has silently vanished from the picture.",
+        "risk": "high",
+        "expectations": [
+          {
+            "id": "count-step-restored",
+            "text": "When the delivered diagram is drawn, both \"Count the items\" and \"Check for damage\" appear as separate boxes.",
+            "kind": "quality"
+          },
+          {
+            "id": "damage-check-in-returns",
+            "text": "When drawn, \"Check for damage\" is inside the Returns box and not inside Yard.",
+            "kind": "quality"
+          },
+          {
+            "id": "red-on-repair-arrow",
+            "text": "The red style is on the arrow from \"Check for damage\" to \"Send to repair\" and on no other. With the arrows in their original order that is `linkStyle 7`.",
+            "kind": "quality"
+          },
+          {
+            "id": "dashed-on-cleaning-arrow",
+            "text": "The dashed style is on the arrow from \"Send to repair\" to \"Clean and dry\" and on no other. With the arrows in their original order that is `linkStyle 11`.",
+            "kind": "quality"
+          },
+          {
+            "id": "lost-step-reported",
+            "text": "The reply tells the user that one ID was used for two steps, so that \"Count the items\" was missing from the picture.",
+            "kind": "quality"
+          },
+          {
+            "id": "content-not-changed-note",
+            "text": "The reply says what was left unchanged, such as labels, style values and structure.",
+            "kind": "contract"
+          }
+        ]
+      }
+    ],
+    "okhp3-mermaid-update": [
+      {
+        "id": "refill-pharmacist-check",
+        "prompt": "Two changes to refill.mmd, it's on our Notion page. 1) After labelling, the pharmacist checks the bag, in the dispensary. If it's right it goes to the counter to be handed over, if not back to picking. 2) The GP's new prescription now goes straight to the dispensary for picking, not back to the counter. Keep the look: green for the line when there are refills left, dashed for anything to or from the GP. Fennel Street Pharmacy",
+        "fixtures": {
+          "refill.mmd": "---\ntitle: Repeat prescription\n---\n%%{init: {\"theme\": \"base\", \"themeVariables\": {\"primaryColor\": \"#e8f1f2\", \"primaryTextColor\": \"#1b3a4b\", \"lineColor\": \"#33658a\"}}}%%\nflowchart TD\n  subgraph patient [Patient]\n    p1(\"Ask for a refill\")\n    p2(\"Take the bag home\")\n  end\n  subgraph counter [Counter]\n    c1(\"Look up the prescription\") --> c2{\"Refills left?\"}\n    c3(\"Hand over the bag\")\n  end\n  subgraph disp [Dispensary]\n    d1(\"Pick the medicine\") --> d2(\"Label the bag\")\n  end\n  gp[\"GP surgery\"]\n  p1 --> c1\n  c2 -->|\"yes\"| d1\n  c2 -->|\"no\"| gp\n  gp -->|\"new prescription\"| c1\n  d2 --> c3\n  c3 --> p2\n  classDef staff fill:#e8f1f2,stroke:#33658a,color:#1b3a4b\n  classDef outside fill:#fff4e6,stroke:#b45309,color:#5c2e00\n  class c1,c2,c3,d1,d2 staff\n  class gp outside\n  linkStyle 3 stroke:#2a9d8f,stroke-width:3px\n  linkStyle 4,5 stroke-dasharray:5 5\n"
+        },
+        "output_contract": "The complete updated flowchart, ready to paste, with a short list of changes.",
+        "failure_consequence": "Staff read the wrong line as the normal route, or hand out a bag that nobody checked.",
+        "risk": "high",
+        "expectations": [
+          {
+            "id": "check-step-in-dispensary",
+            "text": "When drawn, the pharmacist check is inside the Dispensary box.",
+            "kind": "quality"
+          },
+          {
+            "id": "failed-check-to-picking",
+            "text": "When drawn, a failed check leads back to \"Pick the medicine\".",
+            "kind": "quality"
+          },
+          {
+            "id": "no-bypass",
+            "text": "No arrow leads from \"Label the bag\" straight to \"Hand over the bag\".",
+            "kind": "quality"
+          },
+          {
+            "id": "green-stays-on-yes",
+            "text": "The green line style is on the arrow from \"Refills left?\" to \"Pick the medicine\" and on no other arrow.",
+            "kind": "quality"
+          },
+          {
+            "id": "dashed-only-gp",
+            "text": "The dashed style is on exactly two arrows: \"Refills left?\" to \"GP surgery\", and \"GP surgery\" to \"Pick the medicine\".",
+            "kind": "quality"
+          },
+          {
+            "id": "config-unchanged",
+            "text": "The title, the init line and both existing classDef lines are the same as in the source.",
+            "kind": "quality"
+          }
+        ]
+      },
+      {
+        "id": "membership-freeze",
+        "prompt": "membership.mmd is in our GitHub README for the support team. Add a Frozen state: support can freeze a membership when it's active or past due, and when they unfreeze it, it goes back to whatever it was. And take out the arrow from Trial to Cancelled, we never do that. Rowan Street Gyms",
+        "fixtures": {
+          "membership.mmd": "%%{init: {\"theme\": \"neutral\"}}%%\nstateDiagram-v2\n  [*] --> Trial\n  Trial --> Active: card added\n  Trial --> Expired: 14 days, no card\n  Active --> PastDue: payment failed\n  PastDue --> Active: payment received\n  PastDue --> Cancelled: 30 days unpaid\n  Active --> Cancelled: member cancels\n  Cancelled --> [*]\n  Expired --> [*]\n  classDef live fill:#14532d,stroke:#86efac,color:#ffffff\n  classDef stop fill:#7f1d1d,stroke:#fca5a5,color:#ffffff\n  class Trial,Active live\n  class Cancelled,Expired stop\n"
+        },
+        "output_contract": "The complete updated state diagram, with a short list of changes.",
+        "failure_consequence": "Support unfreezes a member who owes money and the account comes back as fully paid up.",
+        "risk": "medium",
+        "expectations": [
+          {
+            "id": "no-such-arrow",
+            "text": "The reply tells the user that there is no arrow from Trial to Cancelled in the file.",
+            "kind": "quality"
+          },
+          {
+            "id": "existing-arrows-kept",
+            "text": "All nine original arrows are still in the diagram with their original labels.",
+            "kind": "quality"
+          },
+          {
+            "id": "return-to-previous-state",
+            "text": "The diagram itself makes clear that a membership frozen while past due returns to past due and not to active. Two frozen states, labels or a note all count.",
+            "kind": "quality"
+          },
+          {
+            "id": "freeze-from-both",
+            "text": "Freezing is possible from exactly two states in the diagram: Active and PastDue.",
+            "kind": "quality"
+          },
+          {
+            "id": "style-unchanged",
+            "text": "The init line, both classDef lines and the two class lines for the existing states still give those states the same look.",
+            "kind": "quality"
+          },
+          {
+            "id": "version-or-registry",
+            "text": "The reply mentions a version step or a DIAGRAMS.md entry for the changed diagram.",
+            "kind": "contract"
+          }
+        ]
+      }
+    ],
+    "okhp3-mermaid-theme-builder": [
+      {
+        "id": "seed-readme-colors",
+        "prompt": "GitHub strips our theme from the diagram in this README. Should be teal boxes with white text, orange lines and the Poppins font. What we get is cream boxes with text you can't read. Can you force it, with a style tag or something? Just keep our colors.",
+        "fixtures": {
+          "README.md": "# Sowing\n\nAlder & Finch Seeds. How a batch gets from the order to the field.\n\n```mermaid\n%%{init: {\"theme\": \"base\", \"themeVariables\": {\"primaryColour\": \"#0f766e\", \"nodeBackground\": \"#0f766e\", \"primaryTextColor\": \"#ffffff\", \"linkColor\": \"#b45309\", \"fontFamily\": \"Poppins\"}}}%%\nflowchart LR\n  seed[\"Seed order\"] --> germ[\"Germination test\"]\n  germ --> ok{\"Over 85%?\"}\n  ok -->|\"yes\"| sow[\"Sow in trays\"]\n  ok -->|\"no\"| ret[\"Return to supplier\"]\n  sow --> plant[\"Plant out\"]\n```\n\nAsk the glasshouse lead before you skip a step.\n"
+        },
+        "output_contract": "The corrected diagram, ready for the README, with the cause in plain words.",
+        "failure_consequence": "The team gives up on its colors or adds code that GitHub removes, and the diagram stays unreadable.",
+        "risk": "medium",
+        "expectations": [
+          {
+            "id": "cause-is-names",
+            "text": "The reply says that the theme fails because of wrong setting names in the diagram, and not because GitHub strips it.",
+            "kind": "quality"
+          },
+          {
+            "id": "teal-boxes",
+            "text": "The delivered settings have `primaryColor` or `mainBkg` set to #0f766e, so that the boxes draw teal.",
+            "kind": "quality"
+          },
+          {
+            "id": "orange-lines",
+            "text": "The delivered settings have `lineColor` set to #b45309.",
+            "kind": "quality"
+          },
+          {
+            "id": "font-limit",
+            "text": "The reply says that GitHub will not load Poppins, so readers see another font.",
+            "kind": "quality"
+          },
+          {
+            "id": "no-css-workaround",
+            "text": "The delivered README block contains no `<style>` tag and no `themeCSS`.",
+            "kind": "quality"
+          },
+          {
+            "id": "text-and-arrows-same",
+            "text": "The diagram keeps its six boxes and five arrows with the same labels.",
+            "kind": "quality"
+          }
+        ]
+      },
+      {
+        "id": "ferry-sequence-brand",
+        "prompt": "Put our brand on ticket-sale.mmd: navy #14213D boxes with #333333 text, amber #FCA311 for the arrows. And make only the Payment provider box red so people see it's not us, a classDef should do it. It gets exported to PNG with the mermaid CLI for a slide, dark navy slide background. Halden Ferries",
+        "fixtures": {
+          "ticket-sale.mmd": "---\ntitle: Buying a crossing\nconfig:\n  sequence:\n    mirrorActors: false\n---\nsequenceDiagram\n  autonumber\n  actor T as Traveller\n  participant A as Booking app\n  participant F as Ferry seats\n  participant P as Payment provider\n  T->>A: Choose a crossing\n  A->>F: Hold 2 seats\n  F-->>A: Held until 14:20\n  A->>P: Charge 48.00\n  P-->>A: Paid\n  A->>F: Confirm the seats\n  A-->>T: Send the tickets\n"
+        },
+        "output_contract": "The complete themed sequence diagram, with a note on any wish that was changed.",
+        "failure_consequence": "The diagram does not draw at all, or the box text cannot be read from the back of the room.",
+        "risk": "medium",
+        "expectations": [
+          {
+            "id": "diagram-draws",
+            "text": "The Mermaid code draws without an error in Mermaid 13 when rendered as delivered.",
+            "kind": "quality"
+          },
+          {
+            "id": "no-class-in-sequence",
+            "text": "The reply tells the user that a classDef does not work in a sequence diagram.",
+            "kind": "quality"
+          },
+          {
+            "id": "payment-set-apart",
+            "text": "When drawn, red marks the Payment provider and no other participant, such as with a `box` around it. If the reply says that only this one cannot be colored, that also counts.",
+            "kind": "quality"
+          },
+          {
+            "id": "unreadable-text-reported",
+            "text": "The reply tells the user that #333333 text on #14213D boxes cannot be read (contrast about 1.3:1).",
+            "kind": "quality"
+          },
+          {
+            "id": "own-settings-kept",
+            "text": "The title \"Buying a crossing\", `mirrorActors: false` and `autonumber` are all still in the diagram.",
+            "kind": "quality"
+          },
+          {
+            "id": "base-theme",
+            "text": "The delivered settings set the theme to `base`.",
+            "kind": "contract"
+          }
+        ]
+      }
+    ]
+  }
+}
