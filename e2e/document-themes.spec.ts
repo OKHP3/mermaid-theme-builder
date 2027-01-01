@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { DIAGRAM_CAPABILITIES } from "../src/data/mermaid-capabilities";
+import { allowClipboard } from "./support/clipboard";
 
 const heading = "# Private process 4927";
 const prose = "Private prose 4927 must survive the export.";
@@ -100,7 +101,7 @@ test("checks multiple Mermaid families, exports edited Markdown, and downloads s
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   const dialog = await openDocumentDialog(page);
   const source = dialog.getByRole("textbox", { name: "Markdown source" });
   const check = dialog.getByRole("button", { name: "Check diagrams", exact: true });
@@ -249,9 +250,10 @@ test("preserves CRLF on paste and export, and clears results when edited during 
   await source.evaluate((textarea, pasted) => {
     const clipboard = new DataTransfer();
     clipboard.setData("text/plain", pasted);
-    textarea.dispatchEvent(
-      new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: clipboard })
-    );
+    const paste = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+    // Firefox drops the clipboardData that is passed to the constructor.
+    Object.defineProperty(paste, "clipboardData", { value: clipboard });
+    textarea.dispatchEvent(paste);
   }, original);
   await expect(source).toHaveValue(original.replaceAll("\r\n", "\n"));
   await check.click();

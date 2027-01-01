@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 import axe from "axe-core";
+import { allowClipboard } from "./support/clipboard";
 
 test("Reference opens the guide with a working sample, brief and agent instructions", async ({
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   await page.goto("./#reference");
   const [guide] = await Promise.all([
     context.waitForEvent("page"),
