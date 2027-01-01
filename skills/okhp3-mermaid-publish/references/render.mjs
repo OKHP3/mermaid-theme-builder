@@ -76,9 +76,14 @@ async function picture(svg, file) {
   const [width, height] = /viewBox="[^"]*?([\d.]+)[ ,]+([\d.]+)"/.exec(svg).slice(1).map(Number);
   const zoom = Math.min(SCALE, LONGEST / Math.max(width, height));
   if (zoom < 1) warn("The drawing is too long for a PNG at full size, so its text can be hard to read. Use SVG, or turn the diagram.");
-  const drawing = new Resvg(svg, { background: "white", fitTo: { mode: "zoom", value: zoom }, font });
-  const missing = drawing.imagesToResolve();
-  if (missing.length) warn(`The PNG leaves out linked pictures: ${missing.join(", ")}. Use SVG in a browser to see them.`);
+  // The converter fetches nothing, and would look for a file in the current folder instead of the diagram's.
+  const linked = [];
+  const closed = svg.replace(/(<image\b[^>]*?)\s(?:xlink:)?href="(?!data:)([^"]*)"/g, (_, start, link) => {
+    linked.push(link);
+    return start;
+  });
+  const drawing = new Resvg(closed, { background: "white", fitTo: { mode: "zoom", value: zoom }, font });
+  if (linked.length) warn(`The PNG leaves out linked pictures: ${linked.join(", ")}. Use SVG in a browser to see them.`);
   writeFileSync(file, drawing.render().asPng());
 }
 
