@@ -20,7 +20,8 @@ SH
 chmod +x "$TEST_DIR/bin/npx"
 
 export RENDER_ARGS_FILE="$TEST_DIR/args.txt"
-export PATH="$TEST_DIR/bin:$PATH"
+# Without the folders where a package script would find installed tools.
+export PATH="$TEST_DIR/bin:$(tr ':' '\n' <<<"$PATH" | grep -v 'node_modules/\.bin$' | paste -sd:)"
 PIPELINE="$TEST_DIR/package/references/render-pipeline.sh"
 pin() { node -p 'require(process.argv[1]).devDependencies[process.argv[2]]' "$PACKAGE_DIR/package.json" "$1"; }
 fail() { echo "$1" >&2; exit 1; }

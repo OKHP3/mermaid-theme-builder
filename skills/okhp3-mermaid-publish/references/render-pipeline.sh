@@ -47,6 +47,10 @@ if [[ ! -d "$(dirname -- "$OUTPUT")" ]]; then
   echo "ERROR: the output folder does not exist: $(dirname -- "$OUTPUT")" >&2
   exit 1
 fi
+if [[ -d "$OUTPUT" ]]; then
+  echo "ERROR: the output is a folder: $OUTPUT" >&2
+  exit 1
+fi
 if [[ "$INPUT" -ef "$OUTPUT" ]]; then
   echo "ERROR: the output would overwrite the diagram source: $OUTPUT" >&2
   exit 1
