@@ -30,7 +30,7 @@ Read the total with care. Many contract expectations test a convention that only
 
 `okhp3-skill-promotion` was not part of this run. It has its own cases and structural checks, and no live comparison.
 
-Five skills changed after this run. Governance (1.3.1), repair (0.7.0) and update (0.5.1) answered the same requests again on January 1, 2027, and their records are live again: 15 of 16, 15 of 15 and 12 of 12. In its audit case, governance now scores the same with and without the skill, 4 of 5. Two records stay historical:
+Five skills changed after this run. Governance (1.3.1), repair (0.7.0) and update (0.5.1) answered the same requests again with the skill on January 1, 2027. The replies without it are still those of December. Their records are live again: 15 of 16, 15 of 15 and 12 of 12. In its audit case, governance now scores the same with and without the skill, 4 of 5. Two records stay historical:
 
 | Skill                         | Ships as | What changed since the version tested                                                                                                                                                                                                                                                  |
 | ----------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
