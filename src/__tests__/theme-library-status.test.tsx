@@ -19,7 +19,6 @@ it("queues an explicit save during draft persistence without disabling the user'
       destination=""
       dirty
       saved
-      busy
       error=""
       warnings={[]}
       recovered={false}
@@ -32,8 +31,10 @@ it("queues an explicit save during draft persistence without disabling the user'
   );
   const button = screen.getByRole("button", { name: "Save changes" });
   expect(button.hasAttribute("disabled")).toBe(false);
+  expect(screen.queryByText("Saving to this browser")).toBeNull();
   fireEvent.click(button);
   expect(onSave).toHaveBeenCalledOnce();
+  expect(screen.getByText("Saving to this browser")).toBeTruthy();
   expect(button.hasAttribute("disabled")).toBe(true);
   await act(async () => finish(true));
   expect(button.hasAttribute("disabled")).toBe(false);
