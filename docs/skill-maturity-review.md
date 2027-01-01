@@ -6,10 +6,10 @@ This review replaces the analytical one from August 1, 2026, which covered eight
 
 ## Verdict
 
-- **The skills do what they promise in these cases.** With the skill, all 131 expectations passed. Without it, 99 of 131. The skills were corrected against the same cases, so expect less on new ones: the first run, before any correction, passed 127, and the release test shows the drop.
+- **The skills do what they promise in these cases.** In December, all 131 expectations passed with the skill. Without it, 99 of 131. When governance answered again in January, one of its 16 failed. The skills were corrected against the same cases, so expect less on new ones: the first run, before any correction, passed 127, and the release test shows the drop.
 - **They do not make a capable model draw better diagrams.** On the 27 expectations about general quality, such as "it draws" and "the arrows are right", both setups passed all 27.
 - **The gain is in the contract.** File names, registry rows, real palette values, lane and class conventions, host limits and honest statements about what was checked: 104 of 104 with the skill, 72 of 104 without.
-- **They help a smaller model more.** On new requests that no skill was tuned for, the larger model went from 181 to 184 of 184 on general quality, and the smaller one from 167 to 178.
+- **They help a smaller model more.** On new requests that no skill was tuned for, the larger model went from 181 to 184 of 184 on general quality, and the smaller one from 167 to 178. The smaller model also made mistakes with a skill that it did not make without.
 - **No skill is proven for release.** None is ready to be called "validated". See [What is missing](#what-is-missing).
 
 Read the total with care. Many contract expectations test a convention that only the skill can teach, such as the name of a sibling skill. An agent without the skill cannot pass those, so part of the gain is by design.
@@ -30,7 +30,7 @@ Read the total with care. Many contract expectations test a convention that only
 
 `okhp3-skill-promotion` was not part of this run. It has its own cases and structural checks, and no live comparison.
 
-Five skills changed after this run. Governance (1.3.1), repair (0.7.0) and update (0.5.1) answered the same requests again on January 1, 2027, and their records are live again: 15 of 16, 15 of 15 and 12 of 12. Two records stay historical:
+Five skills changed after this run. Governance (1.3.1), repair (0.7.0) and update (0.5.1) answered the same requests again on January 1, 2027, and their records are live again: 15 of 16, 15 of 15 and 12 of 12. In its audit case, governance now scores the same with and without the skill, 4 of 5. Two records stay historical:
 
 | Skill                         | Ships as | What changed since the version tested                                                                                                                                                                                                                                                  |
 | ----------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -41,7 +41,7 @@ Five skills changed after this run. Governance (1.3.1), repair (0.7.0) and updat
 
 ## Release test, January 1, 2027
 
-The first run used requests that the skills were later corrected against. This one did not. An agent that had seen neither the earlier cases nor the results wrote 18 new requests with 108 expectations. The nine skills ran exactly as they ship, and nothing in them was changed for the test.
+The first run used requests that the skills were later corrected against. This one did not. An agent that had read the skills, but neither the earlier cases nor the results, wrote 18 new requests with 108 expectations. The nine skills ran exactly as they ship, and nothing in them was changed for the test.
 
 | Setup                                        | General quality | Skill conventions | All        |
 | -------------------------------------------- | --------------- | ----------------- | ---------- |
@@ -52,12 +52,14 @@ The first run used requests that the skills were later corrected against. This o
 
 Each row adds up two runs. What it shows:
 
-- **With a skill, the smaller model does about as well as the larger one.** Without it, its mistakes were ones a reader would be misled by: a wrong duration on a board slide, a picture that turns black in Word, and the claim that GitHub ignores themes.
-- **The larger model hardly needs the skills for quality.** Its three misses without a skill were a limit of the Hand-Drawn look that it did not mention, and a duplicate step that it reported but did not fix.
-- **Conventions are followed less often than the first run suggested:** 22 of 32, not all of them. Ten misses come from five rules, each missed in both runs: saying who a diagram is for, naming the source file in the page and in the reply, mentioning the version or registry after a change, and saying that a BPMN-style flowchart is not a BPMN file. The graders called three of the five unfair, for example because the request never mentions BPMN.
-- **Still wrong with a skill, smaller model only:** it wrote `flowchart` on an Azure DevOps wiki page without a warning in both runs, repeated a wrong duration once, marked a correct diagram down once, and lost an order number in a sequence message once.
+- **The smaller model gains most.** On the total, it matches the larger one when it has a skill (205 and 206). On quality alone it stays behind: 178, against 181 for the larger model without a skill. Without a skill, it told a user that GitHub ignores themes, and delivered a picture for Word that drew as black boxes in LibreOffice.
+- **The larger model hardly needs the skills for quality.** It had three misses without one. Once it did not mention a limit of the Hand-Drawn look. The other two are one fault: it reported a duplicate step, with a fix, and asked before changing it.
+- **Conventions are followed less often than in December:** 22 of 32 for the larger model and 27 for the smaller, against 104 of 104 then. The larger model's ten misses come from five rules, each missed in both runs: saying who a diagram is for, naming the source file in the page and in the reply, mentioning the version or registry after a change, and saying that a BPMN-style flowchart is not a BPMN file. The graders called three of the five unfair, for example because the request never mentions BPMN.
+- **Misses with a skill, smaller model only.** Two faults did not occur without the skill. It left an order number unreadable in a sequence message once, and reported it. It marked a correct diagram down once. Two others were as common without the skill: `flowchart` on an Azure DevOps wiki page without a warning, in both runs, and a wrong duration, once each.
+- **The expectations miss some faults.** One themed README passed all six with the skill, yet its arrow labels are invisible in Mermaid 12.4.1: white text on a white background. `validate-theme.mjs` gives no warning for that. Such faults are listed under `other_faults` in the results.
+- **Some quality expectations are disputed too.** Graders questioned four of them. They account for two of the larger model's three misses without a skill, and for four of the smaller model's 17.
 
-**Does the right skill get chosen?** Mostly. Agents saw the names and descriptions of 18 skills and 45 messages. The larger model chose the right one for 44 and 43 messages, the smaller one for 45 twice. The one clear gap: nothing in the theme builder's description says that it can fail a pull request when a diagram has the wrong colors. The smaller model also loaded a skill for two or three messages that needed none.
+**Does the right skill get chosen?** Mostly. Agents saw the names and descriptions of 18 skills and 45 messages, three of which need no skill. The larger model chose right for 44 and 43 messages, the smaller one for 43 and 42. They err differently. The larger model missed a fitting skill: in both runs it did not pick the theme builder for failing a pull request on wrong colors, which that skill's description does not mention. The smaller model loaded a skill where none was needed.
 
 The requests, the grade of every expectation and the choices are in [docs/skill-release-test](skill-release-test/README.md).
 
@@ -84,7 +86,7 @@ The second round and a review of it found more, all in the governance skill. Ask
 - Round 1 ran all nine skills: 127 of 131 with the skill, 96 without. Round 2 ran six skills after the fixes. Round 3 ran repair and governance again after the review.
 - The replies without a skill were written once, and graded again whenever the skill was tested again. The exception is governance, which got new ones in round 2 because its audit case got fully themed diagrams.
 - Seven expectations were reworded after round 1, because a grader or the reviewer found them unfair or wrong. The new wording and the new governance replies moved the total without a skill from 96 to 99.
-- Every result, with the reason for each miss, is in `benchmarks/benchmark.json` of the skill.
+- The latest results, with the reason for each miss, are in `benchmarks/benchmark.json` of the skill. Earlier rounds are there as totals.
 
 ## What is missing
 

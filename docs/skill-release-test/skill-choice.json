@@ -339,7 +339,7 @@
   ],
   "results": {
     "claude-opus-5-6 run 1": {
-      "right_skill_chosen": 44,
+      "right": 44,
       "of": 45,
       "missed": ["q08"],
       "loaded_for_nothing": [],
@@ -392,7 +392,7 @@
       }
     },
     "claude-opus-5-6 run 2": {
-      "right_skill_chosen": 43,
+      "right": 43,
       "of": 45,
       "missed": ["q08", "q35"],
       "loaded_for_nothing": [],
@@ -445,7 +445,7 @@
       }
     },
     "claude-haiku-5-5 run 1": {
-      "right_skill_chosen": 45,
+      "right": 43,
       "of": 45,
       "missed": [],
       "loaded_for_nothing": ["q01", "q25"],
@@ -498,7 +498,7 @@
       }
     },
     "claude-haiku-5-5 run 2": {
-      "right_skill_chosen": 45,
+      "right": 42,
       "of": 45,
       "missed": [],
       "loaded_for_nothing": ["q01", "q10", "q25"],
