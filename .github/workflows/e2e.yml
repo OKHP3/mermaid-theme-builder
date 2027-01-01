@@ -108,16 +108,16 @@ jobs:
           if-no-files-found: warn
 
   other-browsers:
-    name: Playwright E2E (${{ matrix.browser }}, part ${{ matrix.part }} of 3)
+    name: Playwright E2E (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         browser: [firefox, webkit, iphone]
-        part: [1, 2, 3]
     env:
-      E2E_BROWSERS: all
+      # A release tag or a manual run uses every spec. Pull requests use the browser-dependent ones.
+      E2E_BROWSERS: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && 'full' || 'core' }}
       PORT: "4173"
       BASE_PATH: /mermaid-theme-builder/
       NODE_ENV: production
@@ -133,13 +133,13 @@ jobs:
         run: pnpm exec playwright install ${{ matrix.browser == 'firefox' && 'firefox' || 'webkit' }} --with-deps
 
       - name: Run the browser tests
-        run: pnpm exec playwright test --project=${{ matrix.browser }} --shard=${{ matrix.part }}/3
+        run: pnpm exec playwright test --project=${{ matrix.browser }}
 
       - name: Upload Playwright report on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-failure-artifacts-${{ matrix.browser }}-${{ matrix.part }}
+          name: playwright-failure-artifacts-${{ matrix.browser }}
           path: test-results/
           retention-days: 7
           if-no-files-found: warn
