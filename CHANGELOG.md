@@ -10,6 +10,7 @@
 - The BPMN diagram skill (okhp3-mermaid-bpmn 0.5.1) says in its description that it also covers personal and household processes, such as a morning routine, a move or trip planning.
 
 ### Added
+- Test the nine Mermaid skills as they ship on 18 new requests, twice on each of two models, and test whether the right skill gets chosen. The skills help the smaller model most. Requests, grades and limits are in `docs/skill-release-test/`, and `docs/skill-maturity-review.md` sums them up.
 - Check a change to the theme engine, or a Mermaid update, on about 4,500 real diagrams with `pnpm check:real-diagrams`. It draws those whose code changed, before and after, and lists the ones that got worse.
 - Open Apply or Compose straight from the icon of the installed app.
 - Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.
