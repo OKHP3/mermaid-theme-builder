@@ -77,7 +77,7 @@ Versions 0.15.0 to 0.16.1 were published without tags, so the comparison link st
 - Open the app when a saved preference has the wrong type. It stopped on an error page that a reload could not clear.
 - Say to reload the page when a preview needs a file that a newer release replaced.
 - Reject a theme link that is too long before decoding it.
-- Run CI, the browser tests and the link check on every release tag, and check that the tag matches the version. The release check looked at the changelog only.
+- Run CI, the browser tests, the link check and the skill tests on every release tag, and check that the tag matches the version. The release check looked at the changelog only. It can now be rehearsed before the tag, drafts the GitHub release from the changelog, and opens a screenshot pull request only when the tag has no picture.
 - Color diagrams inside a flowchart, swimlane or state node. They took only the outer diagram's colors, so labels in 15 types could disappear. The theme builder skill does the same. The type name on a folded block reads too.
 - Keep an init directive inside an embedded diagram there. It used to move to the outer diagram and change every other one.
 - Keep a diagram whole when the diagrams inside it are not indented. The app split it into broken pieces.
