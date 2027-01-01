@@ -119,6 +119,7 @@ test("a called workflow has to run its tests", () => {
   for (const [name, command] of [
     ["e2e", "pnpm test:e2e"],
     ["link-check", "bash scripts/check-links.sh"],
+    ["skill-tests", "node --test tests/*.test.mjs"],
   ]) {
     const run = `        run: ${command}`;
     assert.ok(called[name].includes(run));
@@ -135,26 +136,101 @@ test("the release gate keeps its own checks and its tag pattern", () => {
     gateErrors(release.replace("run: bash scripts/check-changelog.sh", "run: echo")),
     /does not check the changelog/
   );
-  const compare = 'if [[ "$GITHUB_REF_NAME" != "$version" ]]; then';
+  const compare = 'if [[ "$TAG" != "$version" ]]; then';
   assert.ok(release.includes(compare));
   assert.match(gateErrors(release.replace(compare, "if false; then")), /does not compare the tag/);
 });
 
 test("no release job can run before the checks pass", () => {
-  const needs = "    needs: [changelog-check, ci, e2e, links]\n";
-  assert.ok(release.includes(needs));
-  const withNeeds = (text) => gateErrors(release.replace(needs, text));
+  const needs = "    needs: [changelog-check, ci, e2e, links, skills]\n";
+  assert.equal(release.split(needs).length, 3);
+  for (const job of ["draft-release", "capture-screenshot"]) {
+    const start = release.indexOf(`  ${job}:\n`);
+    const withNeeds = (text) =>
+      gateErrors(release.slice(0, start) + release.slice(start).replace(needs, text));
+    assert.match(
+      withNeeds(""),
+      new RegExp(`"${job}" does not wait for changelog-check, ci, e2e, links, skills`)
+    );
+    assert.match(
+      withNeeds("    needs: [ci, e2e, links, skills]\n"),
+      /does not wait for changelog-check/
+    );
+    assert.match(
+      withNeeds(`${needs}    if: always()\n`),
+      /condition that can run it after a failed check/
+    );
+    const list =
+      "    needs:\n      - changelog-check\n      - ci\n      - e2e\n      - links\n      - skills\n";
+    assert.equal(withNeeds(list), "");
+  }
+});
+
+/** What the release gate may change on GitHub. A new write needs a new line here. */
+const RELEASE_WRITES = [
+  'gh release create "$TAG" --draft --verify-tag --title "Mermaid Theme Builder $TAG" --notes-file "$RUNNER_TEMP/release-notes.md"',
+  'git push --set-upstream origin "$branch"',
+  "gh pr create",
+  "gh pr merge",
+];
+
+test("the release gate saves a draft and writes nothing else unexpected", () => {
+  const commands = release
+    .replace(/\\\n\s*/g, "")
+    .split("\n")
+    .flatMap(
+      (line) =>
+        line.match(
+          /\b(?:gh (?!release view)|git (?:-.* )?(?:push|tag)|curl (?!-sf http:\/\/localhost)).*/
+        ) ?? []
+    )
+    .map((line) => line.replace(/^(gh pr \w+).*/, "$1").trim());
+  assert.deepEqual(commands, RELEASE_WRITES);
+
+  // An action can write too, so each one is named here.
+  const actions = new Set(release.match(/(?<=\buses: ).*/g).filter((use) => !use.startsWith("./")));
+  assert.deepEqual([...actions].sort(), [
+    "actions/cache@v6",
+    "actions/checkout@v7",
+    "actions/upload-artifact@v7",
+  ]);
+});
+
+test("a rehearsal is possible and changes nothing", () => {
   assert.match(
-    withNeeds(""),
-    /"capture-screenshot" does not wait for changelog-check, ci, e2e, links/
+    release,
+    /\n {2}workflow_dispatch:\n {4}inputs:\n {6}tag:\n(?: {8}.*\n)*? {8}required: true\n/
   );
-  assert.match(withNeeds("    needs: [ci, e2e, links]\n"), /does not wait for changelog-check/);
-  assert.match(
-    withNeeds(`${needs}    if: always()\n`),
-    /condition that can run it after a failed check/
-  );
-  const list = "    needs:\n      - changelog-check\n      - ci\n      - e2e\n      - links\n";
-  assert.equal(withNeeds(list), "");
+  assert.ok(release.includes("\n  TAG: ${{ inputs.tag || github.ref_name }}\n"));
+  assert.match(release, /- name: Save the draft\n {8}if: github\.event_name == 'push'\n/);
+
+  // The screenshot step stops before its push when the picture exists, and in a rehearsal.
+  const step = release.slice(release.indexOf("        id: screenshot\n"));
+  const push = step.indexOf("git push");
+  for (const guard of [
+    /if git cat-file -e "HEAD:docs\/screenshot-\$TAG\.jpg" 2> \/dev\/null; then\n(?: {12}echo .*\n)+ {12}exit 0\n {10}fi\n/,
+    /if \[\[ "\$GITHUB_EVENT_NAME" != "push" \]\]; then\n(?: {12}echo .*\n)+ {12}exit 0\n {10}fi\n/,
+  ]) {
+    const at = step.search(guard);
+    assert.ok(at !== -1 && at < push, `missing or after the push: ${guard}`);
+  }
+  assert.match(release, /"release not found"\* \]\]; then\n {12}echo .*\n {12}exit 1\n {10}fi\n/);
+  for (const name of [
+    "Open screenshot update pull request",
+    "Queue screenshot update for automatic merge",
+  ]) {
+    const later = release.slice(release.indexOf(`- name: ${name}\n`)).split("\n      - name:")[0];
+    assert.match(later, /\n {8}if: steps\.screenshot\.outputs\.changed == 'true'\n/);
+  }
+});
+
+test("shell steps read the version from a variable, never from an expression", () => {
+  for (const script of release.split(/\n {8}run: /).slice(1)) {
+    const body = script.split(/\n {0,8}\S/)[0];
+    for (const expression of body.match(/\$\{\{.*?\}\}/g) ?? []) {
+      assert.match(expression, /^\$\{\{ steps\.screenshot(?:-pr)?\.outputs\.\w+ \}\}$/);
+    }
+  }
 });
 
 test("release screenshot commits cannot suppress post-merge validation", () => {
