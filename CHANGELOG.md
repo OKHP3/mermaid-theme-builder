@@ -11,6 +11,7 @@
 - Draw every format in the publish skill, now 0.5.0, without a browser. PNG used mermaid-cli, which downloads one and cannot draw a type that is new in Mermaid 13. The script also draws `process-map` diagrams, ELK layouts, the Hand-Drawn look and math, and fetches a package only when the diagram needs it. Its third argument, a browser config, is ignored with a note.
 
 ### Added
+- Test the nine Mermaid skills as they ship on 18 new requests, twice on each of two models, and test whether the right skill gets chosen. The skills help the smaller model most. Requests, grades and limits are in `docs/skill-release-test/`, and `docs/skill-maturity-review.md` sums them up.
 - Check a change to the theme engine, or a Mermaid update, on about 4,500 real diagrams with `pnpm check:real-diagrams`. It draws those whose code changed, before and after, and lists the ones that got worse.
 - Open Apply or Compose straight from the icon of the installed app.
 - Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.
