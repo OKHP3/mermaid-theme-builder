@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+### Added
+- Test the nine Mermaid skills as they ship on 18 new requests, twice on each of two models, and test whether the right skill gets chosen. The skills help the smaller model most. Requests, grades and limits are in `docs/skill-release-test/`, and `docs/skill-maturity-review.md` sums them up.
+
 ---
 
 ## [0.17.0] - 2026-12-31

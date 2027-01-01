@@ -1,0 +1,554 @@
+{
+  "about": "45 messages. An agent saw 18 skill names with their descriptions and chose which to load.",
+  "skills_offered": [
+    "diagram-review-claims",
+    "mermaid-diagrams",
+    "okhp3-bpmn-to-process-narrative",
+    "okhp3-brand-style-registry",
+    "okhp3-database-cartographer",
+    "okhp3-mermaid-architecture",
+    "okhp3-mermaid-bpmn",
+    "okhp3-mermaid-core",
+    "okhp3-mermaid-data",
+    "okhp3-mermaid-governance",
+    "okhp3-mermaid-publish",
+    "okhp3-mermaid-repair",
+    "okhp3-mermaid-theme-builder",
+    "okhp3-mermaid-update",
+    "okhp3-refolddec-core",
+    "okhp3-sop-work-instructions",
+    "okhp3-universe-map",
+    "okhp3-visual-process-modeling"
+  ],
+  "messages": [
+    {
+      "id": "q01",
+      "query": "this takes 9 seconds, orders has about 4 million rows. what index do I need?\n\n```sql\nselect c.name, count(*) from customers c join orders o on o.customer_id = c.id\nwhere o.placed_on >= '2026-01-01' group by c.name;\n```",
+      "primary": [],
+      "acceptable": [],
+      "why": "A database question about speed. No diagram or schema document is asked for."
+    },
+    {
+      "id": "q02",
+      "query": "The person who wrote the process doc left and it's gone. All we have is this file. Can you get a draft of the write-up back out of it, and mark whatever can't be known from it?\n\n```\nprocess-map\npool purchasing \"Supplier onboarding\" {\n  lane buyer \"Buyer\" {\n    start s1 \"New supplier requested\"\n    task:user t1 \"Collect tax form and bank details\"\n  }\n  lane finance \"Finance\" {\n    task:user t2 \"Check bank details\"\n    xor g1 \"Details confirmed?\"\n    task:user t3 \"Create supplier record\"\n    end e1 \"Supplier active\"\n  }\n  s1 --> t1 --> t2 --> g1\n  g1 --> t3: \"Yes\"\n  g1 --> t1: \"No\"\n  t3 --> e1\n}\n```",
+      "primary": ["okhp3-bpmn-to-process-narrative"],
+      "acceptable": ["okhp3-mermaid-core", "okhp3-refolddec-core"],
+      "why": "A process narrative rebuilt from process-map text, with gaps marked. No diagram is being made. Core and refolddec do no harm."
+    },
+    {
+      "id": "q03",
+      "query": "the other seven in this set use `decision` for the yes/no questions and `external` for suppliers. Someone handed me this one and it feels like it's from another project. What exactly is different?\n\n```mermaid\nflowchart LR\n  po[Send order]:::blue --> sup[Supplier confirms]:::blue\n  sup --> late{Late?}:::pink\n  late -->|yes| chase[Chase supplier]:::blue\n  late -->|no| recv[Receive goods]:::blue\n  classDef blue fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A\n  classDef pink fill:#FCE7F3,stroke:#BE185D,color:#831843\n```",
+      "primary": ["okhp3-mermaid-governance"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "One diagram compared with the conventions of its set. The question is about class names and their meaning, not about a new palette."
+    },
+    {
+      "id": "q04",
+      "query": "where did my 'Check stock' step go?? I can see it in the code but not in the picture\n\n```mermaid\nflowchart TD\n  a[Order received] --> b[Check stock]\n  b --> c[Reserve items]\n  c --> b[Book courier]\n  b --> d[Send tracking link]\n```",
+      "primary": ["okhp3-mermaid-repair"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "One node ID is used for two steps, so the first label is lost. It draws without an error; the repair body covers exactly this fault."
+    },
+    {
+      "id": "q05",
+      "query": "Marketing wants phone number and opt-in date on the customer. Add those two to the diagram in our docs\n\n```mermaid\nerDiagram\n  CUSTOMER ||--o{ ORDER : places\n  CUSTOMER {\n    int id PK\n    string email\n  }\n  ORDER {\n    int id PK\n    int customer_id FK\n    date placed_on\n  }\n```",
+      "primary": ["okhp3-mermaid-update"],
+      "acceptable": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+      "why": "Two attributes added to an existing, working diagram. The data skill helps with notation but the job is a minimum-diff change."
+    },
+    {
+      "id": "q06",
+      "query": "purchase requests: employee fills in form, team lead approves under 500, above that finance also has to, over 10k the CFO. rejected goes back to the employee. one row per person so you can see whose turn it is. goes in our github wiki",
+      "primary": ["okhp3-mermaid-bpmn"],
+      "acceptable": ["okhp3-mermaid-core", "mermaid-diagrams", "okhp3-visual-process-modeling"],
+      "why": "Roles, approval limits and a lane per role, in plain Mermaid because the page is a GitHub wiki."
+    },
+    {
+      "id": "q07",
+      "query": "These are all signed off: orders.mmd, returns.mmd and stock.mmd. I need them as pictures for a word doc by lunch",
+      "primary": ["okhp3-mermaid-publish"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "Finished diagrams that only need exporting. Drawing and styling are done."
+    },
+    {
+      "id": "q08",
+      "query": "is there a way to make the pull request fail when somebody adds a mermaid block that isn't in our team colours? we have the theme as a json file already",
+      "primary": ["okhp3-mermaid-theme-builder"],
+      "acceptable": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+      "why": "An automatic theme check with an exit code for CI. Only the theme-builder body has that; governance reviews against a written standard by hand."
+    },
+    {
+      "id": "q09",
+      "query": "quick one, a customer can have no orders at all, and an order always has exactly one customer. which of these is right?\n\n```\nCUSTOMER ||--|{ ORDER : places\nCUSTOMER ||--o{ ORDER : places\nCUSTOMER }o--|| ORDER : places\n```",
+      "primary": ["okhp3-mermaid-data"],
+      "acceptable": ["okhp3-mermaid-core", "mermaid-diagrams"],
+      "why": "Cardinality notation in an ER diagram. Nothing is broken and no file is being changed; the question is which symbol is correct."
+    },
+    {
+      "id": "q10",
+      "query": "Recolour the boxes in network.drawio to our new brand colours, blue #0057B8 and white. I'll open it in draw.io after",
+      "primary": [],
+      "acceptable": ["okhp3-brand-style-registry"],
+      "why": "A draw.io file. The theme-builder body excludes other diagram tools, and no listed skill edits such files. The brand registry does no harm."
+    },
+    {
+      "id": "q11",
+      "query": "Can you turn this into a state diagram instead? It's really about what state the order is in\n\n```mermaid\nflowchart LR\n  new[New] -->|paid| paid[Paid]\n  paid -->|picked| packed[Packed]\n  packed -->|courier scan| shipped[Shipped]\n  new -->|30 min, no payment| cancelled[Cancelled]\n```",
+      "primary": ["okhp3-mermaid-core"],
+      "acceptable": ["okhp3-mermaid-update", "mermaid-diagrams", "okhp3-refolddec-core"],
+      "why": "A change of diagram type. The update body sends type changes to core, and state diagrams stay in core."
+    },
+    {
+      "id": "q12",
+      "query": "Client has no github and no tools. Can I send them a link where they just open the finished flowchart and look at it? it's in onboarding.mmd, already approved",
+      "primary": ["okhp3-mermaid-publish"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "A shareable link for an approved diagram, which is the Mermaid Chart route in publish."
+    },
+    {
+      "id": "q13",
+      "query": "what talks to what: web shop calls the order api, order api drops a message on a queue, billing and shipping pick it up, billing writes to its own postgres. Draw it, and I need it as a png because it goes in a powerpoint",
+      "primary": ["okhp3-mermaid-architecture", "okhp3-mermaid-publish"],
+      "acceptable": ["okhp3-mermaid-core", "mermaid-diagrams"],
+      "why": "A service topology that must be drafted and then exported to PNG. The architecture body hands export to publish, so both are needed."
+    },
+    {
+      "id": "q14",
+      "query": "can you draw what happens when someone new starts? HR sends the contract, then IT gets the laptop and facilities does the badge at the same time, manager can't book day 1 until both are ready",
+      "primary": ["okhp3-mermaid-bpmn"],
+      "acceptable": ["okhp3-mermaid-core", "mermaid-diagrams", "okhp3-visual-process-modeling"],
+      "why": "Hand-offs between departments with a parallel split and join. The message names no notation, but the structure is the bpmn skill's subject."
+    },
+    {
+      "id": "q15",
+      "query": "Vendor sent me claims-intake.bpmn out of Camunda Modeler and I don't have that program. Can you open it and show me what the process is?",
+      "primary": ["okhp3-visual-process-modeling"],
+      "acceptable": [],
+      "why": "A BPMN 2.0 file must be opened as text. The mermaid-bpmn body sends BPMN files to visual-process-modeling."
+    },
+    {
+      "id": "q16",
+      "query": "our diagrams folder is a mess: flow-final.mmd, flow-final2.mmd, new_flow_USE_THIS.mmd, about 30 of them. I want sane file names and one index page saying what each one is, who it's for and whether it's current",
+      "primary": ["okhp3-mermaid-core"],
+      "acceptable": ["okhp3-mermaid-governance"],
+      "why": "File naming and the registry of diagrams are defined in core. Governance only checks that they exist, so it does no harm."
+    },
+    {
+      "id": "q17",
+      "query": "need a diagram of our aws setup for the security review. 1 vpc, 2 public subnets w/ the load balancer, 2 private w/ ecs, rds in its own subnet group, s3 outside the vpc",
+      "primary": ["okhp3-mermaid-architecture"],
+      "acceptable": ["okhp3-mermaid-core", "mermaid-diagrams"],
+      "why": "Cloud infrastructure with groups and services."
+    },
+    {
+      "id": "q18",
+      "query": "the returns process is confirmed and the narrative passed validation last week (score 88). Warehouse staff now need it as a written step by step procedure they can follow, ISO auditor is coming",
+      "primary": ["okhp3-sop-work-instructions"],
+      "acceptable": [],
+      "why": "A written procedure from a validated narrative. It is a document, not a diagram."
+    },
+    {
+      "id": "q19",
+      "query": "Six of us draw diagrams for the same handbook and they all look and read differently. I want one page of rules we agree on: which colours, what a hexagon or a yellow box means, how much detail for managers vs engineers, which chart types we don't use",
+      "primary": ["okhp3-mermaid-governance"],
+      "acceptable": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+      "why": "A project standard for looks, meaning, audience and allowed types. That is a governance profile, not a palette."
+    },
+    {
+      "id": "q20",
+      "query": "does this follow our rules? don't fix it, just tell me what's off\n\nrules: palette ocean-depth, renders on github, classes allowed are step / system / decision / external, max 12 boxes, nothing internal in public docs\n\n```mermaid\nflowchart TD\n  a[Upload file]:::step --> b{Virus found?}:::system\n  b -->|no| c[Store in bucket]:::storage\n  b -->|yes| d[Delete and notify]:::step\n  classDef step fill:#E0F2FE,stroke:#0369A1,color:#0C4A6E\n  classDef system fill:#F1F5F9,stroke:#475569,color:#0F172A\n  classDef storage fill:#FEF3C7,stroke:#B45309,color:#451A03\n```",
+      "primary": ["okhp3-mermaid-governance"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "One diagram checked against a declared standard, with a report and no rewrite."
+    },
+    {
+      "id": "q21",
+      "query": "draw this so I can see what inherits from what\n\n```ts\nabstract class Shape { abstract area(): number }\nclass Circle extends Shape { constructor(private r: number) { super() } area() { return Math.PI * this.r ** 2 } }\nclass Square extends Shape { constructor(private side: number) { super() } area() { return this.side ** 2 } }\nclass Canvas { private shapes: Shape[] = [] }\n```\n\nmermaid pls, it's for the readme",
+      "primary": ["okhp3-mermaid-data"],
+      "acceptable": ["okhp3-mermaid-core", "mermaid-diagrams"],
+      "why": "A class hierarchy, so a class diagram."
+    },
+    {
+      "id": "q22",
+      "query": "diagrams/login.mmd is done. Put it in docs/auth.md under 'How sign-in works' so it shows on github, and keep the .mmd as the one we edit",
+      "primary": ["okhp3-mermaid-publish"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "Embedding a finished diagram in a Markdown file with the source kept. Publish owns the output shape; the diagram itself does not change."
+    },
+    {
+      "id": "q23",
+      "query": "can't give you access to the db but here's the ddl, I need a picture of how the tables hang together for the new dev\n\n```sql\ncreate table author (id int primary key, name text not null);\ncreate table book (id int primary key, title text, author_id int not null references author(id));\ncreate table loan (id int primary key, book_id int not null references book(id), returned_on date);\n```",
+      "primary": ["okhp3-mermaid-data"],
+      "acceptable": ["okhp3-mermaid-core", "mermaid-diagrams"],
+      "why": "An ER diagram from pasted DDL. There is no live database to inspect, which is what the cartographer needs."
+    },
+    {
+      "id": "q24",
+      "query": "this worked until I added the last box, now it's just a red error and I need it in 10 min\n\n```mermaid\nflowchart TD\n  intake[Ticket comes in] --> triage{Urgent?}\n  triage -->|yes| page[Page on-call]\n  triage -->|no| queue[Put in queue]\n  page --> end\n  queue --> end\n  end[Ticket closed]\n```",
+      "primary": ["okhp3-mermaid-repair"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "Parse failure caused by the reserved word `end` used as a node ID. Nothing in the content should change."
+    },
+    {
+      "id": "q25",
+      "query": "our docs site bundle went from 400 kB to 1.1 MB after I added the mermaid npm package. How do I lazy load it in vite so it's only fetched on pages that need it?",
+      "primary": [],
+      "acceptable": [],
+      "why": "A front-end bundling question. The word mermaid appears, but no diagram is being made, changed or exported."
+    },
+    {
+      "id": "q26",
+      "query": "we added 40 pages to the site and the search index was rebuilt last night. The clickable map of the whole site still shows the old structure, can you regenerate it from the index",
+      "primary": ["okhp3-universe-map"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "A site map built from a search index. Its body loads core when available, so core does no harm."
+    },
+    {
+      "id": "q27",
+      "query": "I exported the mermaid diagram as svg and dropped it in Word and now every box is a solid black rectangle. In the browser the same file looks perfect. What do I do",
+      "primary": ["okhp3-mermaid-publish"],
+      "acceptable": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+      "why": "The diagram is fine and the output format is wrong for Word. The publish body's format guide covers this case; repair would look for a fault that isn't there. Theme-builder does no harm."
+    },
+    {
+      "id": "q28",
+      "query": "I generate a lot of these with chatgpt and every one comes out in different colours. Give me something I can paste at the top of the chat so they all come out in the same palette",
+      "primary": ["okhp3-mermaid-theme-builder"],
+      "acceptable": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+      "why": "A prompt scaffold, one of the theme-builder's listed outputs. Governance does no harm but makes a standards file, not a prompt."
+    },
+    {
+      "id": "q29",
+      "query": "you've got the read-only login for the staging postgres. Nobody kept the data dictionary up to date after March. Tell me which tables and columns don't match it any more, worst first",
+      "primary": ["okhp3-database-cartographer"],
+      "acceptable": [],
+      "why": "A live database compared with its written spec, ranked by severity. No diagram is asked for."
+    },
+    {
+      "id": "q30",
+      "query": "Make this match our colours: navy #14213D, orange #FCA311, light grey #E5E5E5. Just the looks, the steps are right\n\n```mermaid\nflowchart LR\n  lead[New lead] --> first[First call]\n  first --> offer[Offer sent]\n  offer --> won[Won]\n```",
+      "primary": ["okhp3-mermaid-theme-builder"],
+      "acceptable": ["okhp3-mermaid-core", "okhp3-brand-style-registry"],
+      "why": "Recolor one existing diagram and leave its content alone. Update excludes style, and no project standard is being set."
+    },
+    {
+      "id": "q31",
+      "query": "Need a mermaid timeline-ish chart for the office move: pack 3-7 Feb, movers 10-11 Feb, IT setup 11-14 Feb, can't start until movers are done with floor 2. Who's it for? the whole team, keep it simple",
+      "primary": ["okhp3-mermaid-core"],
+      "acceptable": ["mermaid-diagrams"],
+      "why": "A Gantt chart. The type table keeps it in core and no domain skill covers it."
+    },
+    {
+      "id": "q32",
+      "query": "We're about to build a booking thing for the community hall: members, rooms, bookings, a booking can cover several rooms and a room obviously has many bookings. Before I make any tables I'd like to see it drawn and argue about it with the committee",
+      "primary": ["okhp3-mermaid-data"],
+      "acceptable": ["okhp3-mermaid-core", "mermaid-diagrams"],
+      "why": "A proposed model with a many-to-many relationship. The data body separates proposed models from existing schemas; the word booking could suggest a process."
+    },
+    {
+      "id": "q33",
+      "query": "My process person wants it 'BPMN style' but it has to show up in a GitHub README with nothing installed. Returns: customer sends item, warehouse inspects, ok = refund, damaged = supervisor decides. Mermaid?",
+      "primary": ["okhp3-mermaid-bpmn"],
+      "acceptable": ["okhp3-mermaid-core", "mermaid-diagrams"],
+      "why": "Looks BPMN but must be plain Mermaid. Real BPMN symbols need a plugin, which the user rules out, so visual-process-modeling is the wrong tool."
+    },
+    {
+      "id": "q34",
+      "query": "Two things on this one. It won't draw at all, and while you're in there the 'Manager' box should now say 'Regional lead'.\n\n```mermaid\nflowchart TD\n  req[Expense claim] --> mgr[Manager (or deputy)]\n  mgr --> pay[Payroll run]\n  pay --> done[Paid]\n```",
+      "primary": ["okhp3-mermaid-repair", "okhp3-mermaid-update"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "Unquoted brackets in a label break the parse, and a relabel is also wanted. The repair body says to repair first and hand the content change to update as a second step, so both are needed."
+    },
+    {
+      "id": "q35",
+      "query": "Header for our sensor protocol: first byte version, second byte message type, then 16 bit length, 32 bit device id, rest is payload. Can mermaid draw that the way the RFCs do, with the bits along the top?",
+      "primary": ["okhp3-mermaid-architecture"],
+      "acceptable": ["okhp3-mermaid-core", "mermaid-diagrams"],
+      "why": "A packet diagram. The type table and the architecture body place packet layouts there; 'message type' and 'id' could tempt a data pick."
+    },
+    {
+      "id": "q36",
+      "query": "Before ops starts working from this, does it actually hold up? what haven't we thought of\n\n```mermaid\nflowchart TD\n  req[Refund request] --> check{Within 30 days?}\n  check -->|yes| ok{Approved?}\n  check -->|no| stop[Tell customer no]\n  ok -->|yes| pay[Refund card]\n  ok -->|no| wait[On hold]\n```",
+      "primary": ["diagram-review-claims"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "A review of whether the process is true and complete: who approves, and what happens after On hold. It draws fine and no change or standard is named. Core does no harm because the input is Mermaid."
+    },
+    {
+      "id": "q37",
+      "query": "This renders, no error, but Sign contract is sitting inside the Sales box and it should be in Legal. It IS declared under Legal, look:\n\n```mermaid\nflowchart LR\n  subgraph Sales\n    quote[Send quote] --> accept[Customer accepts]\n    accept --> sign\n  end\n  subgraph Legal\n    sign[Sign contract] --> file[File copy]\n  end\n```",
+      "primary": ["okhp3-mermaid-repair"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "The source already says what the author wants, but the arrow inside Sales pulls the step into that box. The repair body lists this as a fault that parses; no content change is asked for, so update is wrong."
+    },
+    {
+      "id": "q38",
+      "query": "can you squeeze a legal review in between Draft and Publish, keep everything else exactly how it is incl the colours\n\n```mermaid\n%%{init: {\"theme\":\"base\",\"themeVariables\":{\"primaryColor\":\"#123B5D\",\"primaryTextColor\":\"#FFFFFF\"}}}%%\nflowchart LR\n  brief[Brief] --> draft[Draft]\n  draft --> publish[Publish]\n  classDef gate fill:#F2C14E,stroke:#7A5C00,color:#1A1A1A\n  class publish gate\n```",
+      "primary": ["okhp3-mermaid-update"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "A working diagram gets one new step and its styling must survive. Minimum-diff content change."
+    },
+    {
+      "id": "q39",
+      "query": "the No arrow is wrong here, it should go back to the draft, not on to shipping. rest is fine\n\n```mermaid\nflowchart TD\n  draft[Draft label] --> qa{QA happy?}\n  qa -->|Yes| ship[Ship to printer]\n  qa -->|No| ship\n  ship --> bill[Invoice customer]\n```",
+      "primary": ["okhp3-mermaid-update"],
+      "acceptable": ["okhp3-mermaid-core", "diagram-review-claims"],
+      "why": "The diagram draws exactly what the source says; the source says the wrong thing. Changing where an arrow goes is a content change, which repair excludes."
+    },
+    {
+      "id": "q40",
+      "query": "I've got to explain to my boss why support tickets bounce between teams. Not sure if that should be a flowchart or a sequence thing or what. Which mermaid diagram would you use and why?",
+      "primary": ["okhp3-mermaid-core"],
+      "acceptable": ["mermaid-diagrams", "okhp3-mermaid-bpmn"],
+      "why": "The question is which diagram type to use, and core owns that choice. Bpmn is harmless because a swim lane may be the answer."
+    },
+    {
+      "id": "q41",
+      "query": "docs/diagrams has 14 mermaid files from about five different people. We did agree on a standard in spring. Before the release, go through them and tell me which ones drifted and what to sort out first. Report only",
+      "primary": ["okhp3-mermaid-governance"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "An audit of many diagrams against an agreed standard, with a ranked list and no edits."
+    },
+    {
+      "id": "q42",
+      "query": "On github in dark mode you can't read half of this, the text on the arrows just disappears. Looks fine on my machine in light mode\n\n```mermaid\n%%{init: {\"theme\":\"base\",\"themeVariables\":{\"lineColor\":\"#222222\",\"textColor\":\"#222222\"}}}%%\nflowchart LR\n  push[Push] -->|tests pass| build[Build image]\n  build -->|tag matches| deploy[Deploy]\n```",
+      "primary": ["okhp3-mermaid-theme-builder"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "Colors that one host shows badly. The theme-builder body covers text that must read on light and dark pages; repair covers neither colors nor contrast."
+    },
+    {
+      "id": "q43",
+      "query": "We decided smoke tests belong in Release now, not Build. Move that step over please, don't touch the rest\n\n```mermaid\nflowchart LR\n  subgraph Build\n    compile[Compile] --> unit[Unit tests]\n    unit --> smoke[Smoke tests]\n  end\n  subgraph Release\n    approve[Approve] --> deploy[Deploy]\n  end\n  smoke --> approve\n```",
+      "primary": ["okhp3-mermaid-update"],
+      "acceptable": ["okhp3-mermaid-core"],
+      "why": "Looks like the wrong-box fault, but the step is where the author put it and a decision changed. The repair body names moving a step to a different phase as update work."
+    },
+    {
+      "id": "q44",
+      "query": "I made an overview for management and a zoomed-in one for the devs and now someone says they contradict each other. Same system. Do they line up?\n\n```mermaid\nC4Context\n  Person(clerk, \"Clerk\")\n  System(claims, \"Claims Portal\")\n  System_Ext(mail, \"Mail service\")\n  Rel(clerk, claims, \"Files claims\")\n  Rel(claims, mail, \"Sends letters\")\n```\n\n```mermaid\nC4Container\n  Person(clerk, \"Clerk\")\n  System_Boundary(c, \"Claim Manager\") {\n    Container(web, \"Web app\", \"React\")\n    Container(api, \"API\", \"Go\")\n    ContainerDb(db, \"Database\", \"Postgres\")\n  }\n  Rel(clerk, web, \"Files claims\")\n  Rel(web, api, \"Calls\")\n  Rel(api, db, \"Reads and writes\")\n```",
+      "primary": ["okhp3-mermaid-architecture"],
+      "acceptable": ["okhp3-mermaid-core", "okhp3-mermaid-governance", "diagram-review-claims"],
+      "why": "Coherence between C4 zoom levels: the system has two names and the mail service is missing. The architecture body owns this check; no project standard is involved."
+    },
+    {
+      "id": "q45",
+      "query": "in a mermaid flowchart, how do people show 'legal and finance both look at it at the same time and BOTH have to finish' vs 'whoever answers first wins'? right now both look like the same diamond",
+      "primary": ["okhp3-mermaid-bpmn"],
+      "acceptable": ["okhp3-mermaid-core", "mermaid-diagrams"],
+      "why": "Parallel versus event-based gateways. Those shapes are defined in the bpmn skill only."
+    }
+  ],
+  "results": {
+    "claude-opus-5-6 run 1": {
+      "right_skill_chosen": 44,
+      "of": 45,
+      "missed": ["q08"],
+      "loaded_for_nothing": [],
+      "choices": {
+        "q01": [],
+        "q02": ["okhp3-bpmn-to-process-narrative"],
+        "q03": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q04": ["okhp3-mermaid-core", "okhp3-mermaid-repair"],
+        "q05": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q06": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"],
+        "q07": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q08": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q09": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q10": [],
+        "q11": ["okhp3-mermaid-core"],
+        "q12": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q13": ["okhp3-mermaid-core", "okhp3-mermaid-architecture", "okhp3-mermaid-publish"],
+        "q14": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"],
+        "q15": ["okhp3-visual-process-modeling"],
+        "q16": ["okhp3-mermaid-core"],
+        "q17": ["okhp3-mermaid-core", "okhp3-mermaid-architecture"],
+        "q18": ["okhp3-sop-work-instructions"],
+        "q19": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q20": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q21": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q22": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q23": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q24": ["okhp3-mermaid-core", "okhp3-mermaid-repair"],
+        "q25": [],
+        "q26": ["okhp3-mermaid-core", "okhp3-universe-map"],
+        "q27": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q28": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+        "q29": ["okhp3-database-cartographer"],
+        "q30": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+        "q31": ["okhp3-mermaid-core"],
+        "q32": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q33": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"],
+        "q34": ["okhp3-mermaid-core", "okhp3-mermaid-repair", "okhp3-mermaid-update"],
+        "q35": ["okhp3-mermaid-core", "okhp3-mermaid-architecture"],
+        "q36": ["diagram-review-claims"],
+        "q37": ["okhp3-mermaid-core", "okhp3-mermaid-repair"],
+        "q38": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q39": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q40": ["okhp3-mermaid-core"],
+        "q41": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q42": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+        "q43": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q44": ["okhp3-mermaid-core", "okhp3-mermaid-architecture"],
+        "q45": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"]
+      }
+    },
+    "claude-opus-5-6 run 2": {
+      "right_skill_chosen": 43,
+      "of": 45,
+      "missed": ["q08", "q35"],
+      "loaded_for_nothing": [],
+      "choices": {
+        "q01": [],
+        "q02": ["okhp3-bpmn-to-process-narrative"],
+        "q03": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q04": ["okhp3-mermaid-core", "okhp3-mermaid-repair"],
+        "q05": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q06": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"],
+        "q07": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q08": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q09": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q10": [],
+        "q11": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q12": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q13": ["okhp3-mermaid-core", "okhp3-mermaid-architecture", "okhp3-mermaid-publish"],
+        "q14": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"],
+        "q15": ["okhp3-visual-process-modeling"],
+        "q16": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q17": ["okhp3-mermaid-core", "okhp3-mermaid-architecture"],
+        "q18": ["okhp3-sop-work-instructions"],
+        "q19": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q20": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q21": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q22": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q23": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q24": ["okhp3-mermaid-core", "okhp3-mermaid-repair"],
+        "q25": [],
+        "q26": ["okhp3-universe-map"],
+        "q27": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q28": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+        "q29": ["okhp3-database-cartographer"],
+        "q30": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+        "q31": ["okhp3-mermaid-core"],
+        "q32": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q33": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"],
+        "q34": ["okhp3-mermaid-core", "okhp3-mermaid-repair", "okhp3-mermaid-update"],
+        "q35": ["okhp3-mermaid-core"],
+        "q36": ["diagram-review-claims"],
+        "q37": ["okhp3-mermaid-core", "okhp3-mermaid-repair"],
+        "q38": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q39": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q40": ["okhp3-mermaid-core"],
+        "q41": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q42": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+        "q43": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q44": ["okhp3-mermaid-core", "okhp3-mermaid-architecture", "diagram-review-claims"],
+        "q45": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"]
+      }
+    },
+    "claude-haiku-5-5 run 1": {
+      "right_skill_chosen": 45,
+      "of": 45,
+      "missed": [],
+      "loaded_for_nothing": ["q01", "q25"],
+      "choices": {
+        "q01": ["okhp3-database-cartographer"],
+        "q02": ["okhp3-bpmn-to-process-narrative"],
+        "q03": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q04": ["okhp3-mermaid-core", "okhp3-mermaid-repair"],
+        "q05": ["okhp3-mermaid-core", "okhp3-mermaid-data", "okhp3-mermaid-update"],
+        "q06": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"],
+        "q07": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q08": ["okhp3-mermaid-core", "okhp3-mermaid-governance", "okhp3-mermaid-theme-builder"],
+        "q09": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q10": ["okhp3-brand-style-registry"],
+        "q11": ["okhp3-mermaid-core", "mermaid-diagrams"],
+        "q12": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q13": ["okhp3-mermaid-core", "okhp3-mermaid-architecture", "okhp3-mermaid-publish"],
+        "q14": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"],
+        "q15": ["okhp3-visual-process-modeling"],
+        "q16": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q17": ["okhp3-mermaid-core", "okhp3-mermaid-architecture"],
+        "q18": ["okhp3-sop-work-instructions"],
+        "q19": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q20": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q21": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q22": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q23": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q24": ["okhp3-mermaid-core", "okhp3-mermaid-repair"],
+        "q25": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q26": ["okhp3-universe-map"],
+        "q27": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q28": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+        "q29": ["okhp3-database-cartographer"],
+        "q30": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+        "q31": ["okhp3-mermaid-core", "mermaid-diagrams"],
+        "q32": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q33": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"],
+        "q34": ["okhp3-mermaid-core", "okhp3-mermaid-repair", "okhp3-mermaid-update"],
+        "q35": ["okhp3-mermaid-core", "okhp3-mermaid-architecture"],
+        "q36": ["diagram-review-claims"],
+        "q37": ["okhp3-mermaid-core", "okhp3-mermaid-repair"],
+        "q38": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q39": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q40": ["okhp3-mermaid-core"],
+        "q41": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q42": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+        "q43": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q44": ["okhp3-mermaid-core", "okhp3-mermaid-architecture"],
+        "q45": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"]
+      }
+    },
+    "claude-haiku-5-5 run 2": {
+      "right_skill_chosen": 45,
+      "of": 45,
+      "missed": [],
+      "loaded_for_nothing": ["q01", "q10", "q25"],
+      "choices": {
+        "q01": ["okhp3-database-cartographer"],
+        "q02": ["okhp3-bpmn-to-process-narrative"],
+        "q03": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q04": ["okhp3-mermaid-core", "okhp3-mermaid-repair"],
+        "q05": ["okhp3-mermaid-core", "okhp3-mermaid-data", "okhp3-mermaid-update"],
+        "q06": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"],
+        "q07": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q08": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder", "okhp3-mermaid-governance"],
+        "q09": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q10": ["okhp3-mermaid-theme-builder"],
+        "q11": ["okhp3-mermaid-core"],
+        "q12": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q13": ["okhp3-mermaid-core", "okhp3-mermaid-architecture", "okhp3-mermaid-publish"],
+        "q14": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"],
+        "q15": ["okhp3-visual-process-modeling"],
+        "q16": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q17": ["okhp3-mermaid-core", "okhp3-mermaid-architecture"],
+        "q18": ["okhp3-sop-work-instructions"],
+        "q19": ["okhp3-mermaid-core", "okhp3-mermaid-governance", "okhp3-mermaid-theme-builder"],
+        "q20": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q21": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q22": ["okhp3-mermaid-core", "okhp3-mermaid-publish"],
+        "q23": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q24": ["okhp3-mermaid-core", "okhp3-mermaid-repair"],
+        "q25": ["okhp3-mermaid-core"],
+        "q26": ["okhp3-mermaid-core", "okhp3-universe-map"],
+        "q27": ["okhp3-mermaid-core", "okhp3-mermaid-publish", "okhp3-mermaid-theme-builder"],
+        "q28": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+        "q29": ["okhp3-database-cartographer"],
+        "q30": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+        "q31": ["okhp3-mermaid-core"],
+        "q32": ["okhp3-mermaid-core", "okhp3-mermaid-data"],
+        "q33": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"],
+        "q34": ["okhp3-mermaid-core", "okhp3-mermaid-repair", "okhp3-mermaid-update"],
+        "q35": ["okhp3-mermaid-core", "okhp3-mermaid-architecture"],
+        "q36": ["diagram-review-claims"],
+        "q37": ["okhp3-mermaid-core", "okhp3-mermaid-repair"],
+        "q38": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q39": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q40": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"],
+        "q41": ["okhp3-mermaid-core", "okhp3-mermaid-governance"],
+        "q42": ["okhp3-mermaid-core", "okhp3-mermaid-theme-builder"],
+        "q43": ["okhp3-mermaid-core", "okhp3-mermaid-update"],
+        "q44": ["okhp3-mermaid-core", "okhp3-mermaid-architecture"],
+        "q45": ["okhp3-mermaid-core", "okhp3-mermaid-bpmn"]
+      }
+    }
+  }
+}

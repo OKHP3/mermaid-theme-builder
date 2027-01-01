@@ -1,14 +1,15 @@
 # Skill maturity review
 
-**Date:** December 31, 2026. **Scope:** the ten packages in `skills/`.
+**Date:** December 31, 2026, with the [release test](#release-test-january-1-2027) of January 1, 2027. **Scope:** the ten packages in `skills/`.
 
 This review replaces the analytical one from August 1, 2026, which covered eight skills and ran none of them. The nine Mermaid skills have now been run against the same requests with and without the skill. The method is the evaluation part of `okhp3-skill-foundry`, published in [OKHP3/skillz](https://github.com/OKHP3/skillz).
 
 ## Verdict
 
-- **The skills do what they promise in these cases.** With the skill, all 131 expectations passed. Without it, 99 of 131. The skills were corrected against the same cases, so expect less on new ones: the first run, before any correction, passed 127.
+- **The skills do what they promise in these cases.** With the skill, all 131 expectations passed. Without it, 99 of 131. The skills were corrected against the same cases, so expect less on new ones: the first run, before any correction, passed 127, and the release test shows the drop.
 - **They do not make a capable model draw better diagrams.** On the 27 expectations about general quality, such as "it draws" and "the arrows are right", both setups passed all 27.
 - **The gain is in the contract.** File names, registry rows, real palette values, lane and class conventions, host limits and honest statements about what was checked: 104 of 104 with the skill, 72 of 104 without.
+- **They help a smaller model more.** On new requests that no skill was tuned for, the larger model went from 181 to 184 of 184 on general quality, and the smaller one from 167 to 178.
 - **No skill is proven for release.** None is ready to be called "validated". See [What is missing](#what-is-missing).
 
 Read the total with care. Many contract expectations test a convention that only the skill can teach, such as the name of a sibling skill. An agent without the skill cannot pass those, so part of the gain is by design.
@@ -29,17 +30,36 @@ Read the total with care. Many contract expectations test a convention that only
 
 `okhp3-skill-promotion` was not part of this run. It has its own cases and structural checks, and no live comparison.
 
-Five skills changed after their run. Their records are marked historical, and the results above are not results for the text that ships now:
+Five skills changed after this run. Governance (1.3.1), repair (0.7.0) and update (0.5.1) answered the same requests again on January 1, 2027, and their records are live again: 15 of 16, 15 of 15 and 12 of 12. Two records stay historical:
 
-| Skill | Ships as | What changed since the version tested |
-| --- | --- | --- |
-| `okhp3-mermaid-data` | 0.4.1 | The evaluation section only |
-| `okhp3-mermaid-governance` | 1.3.1 | How a look other than Classic is compared with the profile |
-| `okhp3-mermaid-repair` | 0.7.0 | Two more faults that only show in the picture, and a check of the picture after every repair |
-| `okhp3-mermaid-theme-builder` | 0.7.8 | Script output for Notion, Microsoft 365, diagrams inside a diagram and harmful theme names. The scripts also refuse unknown settings |
-| `okhp3-mermaid-update` | 0.5.1 | Rules for `linkStyle` numbers and for arrows that leave a subgraph |
+| Skill                         | Ships as | What changed since the version tested                                                                                                                                                                                                                                                  |
+| ----------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `okhp3-mermaid-data`          | 0.4.1    | The evaluation section only                                                                                                                                                                                                                                                            |
+| `okhp3-mermaid-theme-builder` | 0.7.8    | Script output for Notion, Microsoft 365, diagrams inside a diagram and harmful theme names. The scripts also refuse unknown settings. Its second run passed 13 of 15: both misses expect an older rule about the Hand-Drawn look in Notion, so the case needs an update, not the skill |
 
 **Weakest case for keeping a skill: publish.** A capable model already renders locally, keeps the source and refuses to upload an internal diagram. What the skill adds is the tested render script, and these cases do not measure that against a host where rendering is hard.
+
+## Release test, January 1, 2027
+
+The first run used requests that the skills were later corrected against. This one did not. An agent that had seen neither the earlier cases nor the results wrote 18 new requests with 108 expectations. The nine skills ran exactly as they ship, and nothing in them was changed for the test.
+
+| Setup                                        | General quality | Skill conventions | All        |
+| -------------------------------------------- | --------------- | ----------------- | ---------- |
+| Larger model (Claude Opus 5.6), with skill   | 184 of 184      | 22 of 32          | 206 of 216 |
+| Larger model, without                        | 181 of 184      | 14 of 32          | 195 of 216 |
+| Smaller model (Claude Haiku 5.5), with skill | 178 of 184      | 27 of 32          | 205 of 216 |
+| Smaller model, without                       | 167 of 184      | 14 of 32          | 181 of 216 |
+
+Each row adds up two runs. What it shows:
+
+- **With a skill, the smaller model does about as well as the larger one.** Without it, its mistakes were ones a reader would be misled by: a wrong duration on a board slide, a picture that turns black in Word, and the claim that GitHub ignores themes.
+- **The larger model hardly needs the skills for quality.** Its three misses without a skill were a limit of the Hand-Drawn look that it did not mention, and a duplicate step that it reported but did not fix.
+- **Conventions are followed less often than the first run suggested:** 22 of 32, not all of them. Ten misses come from five rules, each missed in both runs: saying who a diagram is for, naming the source file in the page and in the reply, mentioning the version or registry after a change, and saying that a BPMN-style flowchart is not a BPMN file. The graders called three of the five unfair, for example because the request never mentions BPMN.
+- **Still wrong with a skill, smaller model only:** it wrote `flowchart` on an Azure DevOps wiki page without a warning in both runs, repeated a wrong duration once, marked a correct diagram down once, and lost an order number in a sequence message once.
+
+**Does the right skill get chosen?** Mostly. Agents saw the names and descriptions of 18 skills and 45 messages. The larger model chose the right one for 44 and 43 messages, the smaller one for 45 twice. The one clear gap: nothing in the theme builder's description says that it can fail a pull request when a diagram has the wrong colors. The smaller model also loaded a skill for two or three messages that needed none.
+
+The requests, the grade of every expectation and the choices are in [docs/skill-release-test](skill-release-test/README.md).
 
 ## What the first round found and what changed
 
@@ -68,10 +88,10 @@ The second round and a review of it found more, all in the governance skill. Ask
 
 ## What is missing
 
-1. **More runs.** One run per setup cannot separate a gain of one or two expectations from chance.
-2. **Unseen cases.** The cases that found the faults are also the cases that confirmed the fixes. A fair release test needs cases that the author of the skill has not seen.
-3. **Other models and hosts.** Everything ran on one Claude model in one host.
-4. **Trigger tests.** No case checks whether the right skill loads by itself.
+1. **A new unseen set for the next release.** The 18 requests are public now, so they count as regression cases.
+2. **More runs.** Two per setup show a direction. They do not settle a difference of one or two expectations in a single skill.
+3. **Other vendors and hosts.** Everything ran on two Claude models in one host.
+4. **A trigger test in a real host.** The choice test is a simulation: the agents read a list, and no host loaded anything.
 
 ## August work orders for Replit
 
