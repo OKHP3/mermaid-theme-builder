@@ -443,6 +443,77 @@ test("the Download menu stays on screen on a phone held sideways", async ({ page
   await expect(page.getByRole("menu", { name: "Download" })).toBeHidden();
 });
 
+test.describe("What a screen reader is told", () => {
+  test("editing a diagram reports the drawing and not every automatic save", async ({ page }) => {
+    await openTab(page, "apply");
+    await waitForPreview(page, "apply");
+    await page.evaluate(() => {
+      const spoken: string[] = [];
+      Object.assign(window, { spoken });
+      new MutationObserver((changes) => {
+        for (const { target } of changes) {
+          const el = target instanceof Element ? target : target.parentElement;
+          const region = el?.closest('[aria-live="polite"], [role="status"], [role="alert"]');
+          if (region?.textContent) spoken.push(region.textContent);
+        }
+      }).observe(document.body, { subtree: true, childList: true, characterData: true });
+    });
+    const spoken = () =>
+      page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.join("\n"));
+    const source = page.getByRole("textbox", { name: "Mermaid diagram code input" });
+    await source.fill("flowchart TD\n  A[Start --> B[Finish]");
+    await expect.poll(spoken).toContain("Render error on line 2");
+    await source.fill("flowchart TD\n  A[Start] --> C[Done]");
+    await expect.poll(spoken).toContain("Diagram rendered");
+    // The draft is stored by now, and that is the moment that used to be read out.
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem("mtb.state.v2") ?? ""))
+      .toContain("C[Done]");
+    expect(await spoken()).not.toContain("Saving");
+  });
+
+  test("Reference tables have names, and headings for columns and rows", async ({ page }) => {
+    await openTab(page, "reference");
+    for (const [section, tables] of [
+      ["Renderer Parity Matrix", ["Renderer Parity Matrix"]],
+      ["What each color controls", ["What each color controls"]],
+      ["Diagram Inventory", ["Mermaid families", "Capability gaps"]],
+    ] as const) {
+      await page
+        .locator("summary, button[aria-expanded]")
+        .filter({ hasText: section })
+        .first()
+        .click();
+      for (const name of tables) {
+        const table = page.getByRole("table", { name });
+        await expect(table).toBeVisible();
+        expect(await table.locator("thead th:not([aria-hidden]):not([scope=col])").count()).toBe(0);
+        expect(await table.getByRole("rowheader").count()).toBeGreaterThan(7);
+      }
+    }
+  });
+
+  test("the buttons that open the code editor and the report say if they are open", async ({
+    page,
+  }) => {
+    await openTab(page, "apply");
+    const expand = page.getByRole("button", { name: "Expand code editor" });
+    await expect(expand).toHaveAttribute("aria-expanded", "false");
+    await expand.click();
+    const collapse = page.getByRole("button", { name: "Collapse code editor" });
+    await expect(collapse).toHaveAttribute("aria-expanded", "true");
+    await collapse.click();
+
+    const report = page.getByRole("button", { name: "Expand preflight report details" });
+    await expect(report).toHaveAttribute("aria-expanded", "false");
+    await report.click();
+    await expect(page.getByRole("button", { name: "Collapse preflight report" })).toHaveAttribute(
+      "aria-expanded",
+      "true"
+    );
+  });
+});
+
 test("the page lets readers zoom in", async ({ page }) => {
   await openTab(page, "apply");
   const viewport = await page.locator('meta[name="viewport"]').getAttribute("content");

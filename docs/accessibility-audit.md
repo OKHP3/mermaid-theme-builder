@@ -1,6 +1,6 @@
 # Accessibility audit
 
-**Audit date:** 2026-12-31 (keyboard, zoom and high contrast), 2026-10-26 (axe scans)
+**Audit date:** 2027-01-01 (screen reader preparation), 2026-12-31 (keyboard, zoom and high contrast), 2026-10-26 (axe scans)
 **Status:** All automatic checks pass. The [screen reader script](#screen-reader-script) still needs a person.
 
 ## Automated scope
@@ -89,19 +89,26 @@ These problems were in version 0.16.1, and are fixed:
 
 ## Screen reader script
 
-Nobody has done this yet. It takes about 15 minutes. On a Mac, Cmd+F5 starts and
+Nobody has done this yet. On 2027-01-01 a script ran the ten steps and read what
+Chromium passes to a screen reader: names, roles, states and announcements. All ten
+worked after three fixes. Saving in the background is no longer announced after every
+edit. The Reference tables have names and headings. The buttons that expand the code
+editor and the preflight report say if they are open. This doesn't replace the pass
+below: only a person hears if the result makes sense.
+
+It takes about 15 minutes. On a Mac, Cmd+F5 starts and
 stops VoiceOver. On Windows, use NVDA with Chrome or Firefox. Leave the mouse alone.
 
-1. Open the live site in a private window. On the welcome screen, hear the heading and the choices, then choose Skip and reload.
+1. Open the live site in a private window. On the welcome screen, hear the heading "What would you like to do?" and the choices. Choose "Skip and go straight to Apply", then reload.
 2. Press Tab once and Enter. The skip link moves past the header.
 3. On Apply, reach the theme picker. Each theme is read with its name and whether it is selected. An arrow key changes the theme.
 4. Open the diagram type menu. The current choice is read as checked. Type `seq`, press Enter, and hear the new type on the button.
-5. Paste a diagram with a typing mistake. The error is read, or is easy to find after the editor.
+5. Paste a diagram with a typing mistake. You hear "Render error" with the line number. Type on, and no message about saving interrupts you.
 6. Open Download, move through the list, and press Escape. You are back on the Download button.
 7. Open Prompt Scaffold. The dialog title is read. Copy a format and hear that it was copied.
 8. On Compose, save a theme under a new name. The name field, the buttons and the result are read.
-9. On Extract, paste a themed diagram and choose Extract theme. The result is read or easy to find.
-10. On Reference, open one section and read one table. Column headings are read with the cells.
+9. On Extract, paste a themed diagram and choose Extract theme. You hear "Theme extracted" and how many colors and settings were found.
+10. On Reference, open Renderer Parity Matrix and move through the table. You hear its name, and the renderer and column with each cell.
 
 Record the date, the screen reader, the browser and any step that failed here.
 
