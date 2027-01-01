@@ -166,21 +166,61 @@ test("no release job can run before the checks pass", () => {
   }
 });
 
-test("the release gate drafts a release and never publishes one", () => {
-  const creates = release.match(/gh release .*/g).filter((line) => !line.includes("release view"));
-  assert.equal(creates.length, 1);
-  assert.match(creates[0], /^gh release create "\$TAG" --draft --verify-tag/);
-  assert.match(
-    release,
-    /- name: Save the draft\n {8}if: github\.event_name == 'push'\n/,
-    "a rehearsal must not save a draft"
-  );
+/** What the release gate may change on GitHub. A new write needs a new line here. */
+const RELEASE_WRITES = [
+  'gh release create "$TAG" --draft --verify-tag --title "Mermaid Theme Builder $TAG" --notes-file "$RUNNER_TEMP/release-notes.md"',
+  'git push --set-upstream origin "$branch"',
+  "gh pr create",
+  "gh pr merge",
+];
+
+test("the release gate saves a draft and writes nothing else unexpected", () => {
+  const commands = release
+    .replace(/\\\n\s*/g, "")
+    .split("\n")
+    .flatMap((line) => line.match(/\b(?:gh (?!release view)|git (?:push|tag)|curl -X).*/) ?? [])
+    .map((line) => line.replace(/^(gh pr \w+).*/, "$1").trim());
+  assert.deepEqual(commands, RELEASE_WRITES);
 });
 
-test("no shell step pastes the version into its own text", () => {
+test("a rehearsal is possible and changes nothing", () => {
+  assert.match(
+    release,
+    /\n {2}workflow_dispatch:\n {4}inputs:\n {6}tag:\n(?: {8}.*\n)*? {8}required: true\n/
+  );
+  assert.ok(release.includes("\n  TAG: ${{ inputs.tag || github.ref_name }}\n"));
+  assert.match(release, /- name: Save the draft\n {8}if: github\.event_name == 'push'\n/);
+
+  // The screenshot step stops before its push when the picture exists, and in a rehearsal.
+  const step = release.slice(release.indexOf("        id: screenshot\n"));
+  const order = [
+    'if git cat-file -e "HEAD:docs/screenshot-$TAG.jpg" 2> /dev/null; then',
+    "exit 0",
+    'if [[ "$GITHUB_EVENT_NAME" != "push" ]]; then',
+    "exit 0",
+    "git push",
+  ];
+  let from = 0;
+  for (const text of order) {
+    const at = step.indexOf(text, from);
+    assert.notEqual(at, -1, `missing or out of order: ${text}`);
+    from = at + text.length;
+  }
+  for (const name of [
+    "Open screenshot update pull request",
+    "Queue screenshot update for automatic merge",
+  ]) {
+    const later = release.slice(release.indexOf(`- name: ${name}\n`)).split("\n      - name:")[0];
+    assert.match(later, /\n {8}if: steps\.screenshot\.outputs\.changed == 'true'\n/);
+  }
+});
+
+test("shell steps read the version from a variable, never from an expression", () => {
   for (const script of release.split(/\n {8}run: /).slice(1)) {
     const body = script.split(/\n {0,8}\S/)[0];
-    assert.doesNotMatch(body, /\$\{\{ *(?:env\.TAG|inputs\.|github\.ref_name)/);
+    for (const expression of body.match(/\$\{\{.*?\}\}/g) ?? []) {
+      assert.match(expression, /^\$\{\{ steps\.screenshot(?:-pr)?\.outputs\.\w+ \}\}$/);
+    }
   }
 });
 

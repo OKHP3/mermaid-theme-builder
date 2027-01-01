@@ -77,9 +77,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "$TAG" > /dev/null 2>&1; then
+          if found="$(gh release view "$TAG" 2>&1)"; then
             echo "::notice::$TAG already has a release. It was not changed."
             exit 0
+          elif [[ "$found" != *"release not found"* ]]; then
+            echo "::error::Could not check for an existing $TAG release: $found"
+            exit 1
           fi
           gh release create "$TAG" --draft --verify-tag \
             --title "Mermaid Theme Builder $TAG" \

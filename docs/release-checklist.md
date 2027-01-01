@@ -192,7 +192,7 @@ settings. The job never pushes to `main`.
 ## Release: tag and deploy
 
 - [ ] Run CHANGELOG gate locally: `bash scripts/check-changelog.sh v{major}.{minor}.{patch}` — must exit 0 before tagging
-- [ ] Rehearse the release: open [Release gate](https://github.com/OKHP3/mermaid-theme-builder/actions/workflows/release-gate.yml), choose **Run workflow** on `main` and enter the version, such as `v0.17.0`. It runs every check below, shows the release notes in the run summary, and creates no tag, pull request or release. Wait until the other checks on `main` have finished, because a rehearsal cancels the ones still running
+- [ ] Rehearse the release: open [Release gate](https://github.com/OKHP3/mermaid-theme-builder/actions/workflows/release-gate.yml), choose **Run workflow** on `main` and enter the version, such as `v0.17.0`. It runs every check below, shows the release notes in the run summary, and creates no tag, pull request or release. Start it when the other checks on `main` have finished, and don't merge until it ends. A rehearsal and a push to `main` cancel each other's checks. Tag the commit that you rehearsed
 - [ ] Create a git tag: `git tag v{major}.{minor}.{patch}`
 - [ ] Push tag to GitHub: `git push origin v{major}.{minor}.{patch}`
 - [ ] Wait for **Release gate** to pass on the tag. It checks the CHANGELOG entry and the version in `package.json`, then runs CI, the browser tests, the link check and the skill tests on the tagged commit. It can't take back a tag that fails
