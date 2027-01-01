@@ -4,27 +4,37 @@ on:
   push:
     tags:
       - 'v[0-9]*'
+  # A rehearsal: every check, with no tag, no pull request and no release.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version to rehearse, such as v0.17.0
+        required: true
+        type: string
 
 permissions:
   contents: read
 
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
 jobs:
   changelog-check:
-    name: Verify CHANGELOG entry for ${{ github.ref_name }}
+    name: Verify CHANGELOG entry for ${{ inputs.tag || github.ref_name }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Check CHANGELOG has versioned entry for ${{ github.ref_name }}
-        run: bash scripts/check-changelog.sh "$GITHUB_REF_NAME"
+      - name: Check CHANGELOG has versioned entry for ${{ env.TAG }}
+        run: bash scripts/check-changelog.sh "$TAG"
 
       - name: Check that the tag names the version in package.json
         run: |
           version="v$(node -p 'JSON.parse(require("fs").readFileSync("package.json", "utf8")).version')"
-          if [[ "$GITHUB_REF_NAME" != "$version" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match package.json, which is at $version."
+          if [[ "$TAG" != "$version" ]]; then
+            echo "::error::Tag $TAG does not match package.json, which is at $version."
             exit 1
           fi
 
@@ -41,9 +51,46 @@ jobs:
     name: Links on the tagged commit
     uses: ./.github/workflows/link-check.yml
 
+  skills:
+    name: Skill tests on the tagged commit
+    uses: ./.github/workflows/skill-tests.yml
+
+  draft-release:
+    name: Draft the GitHub release
+    needs: [changelog-check, ci, e2e, links, skills]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Write the release notes from CHANGELOG.md
+        run: |
+          node scripts/release-notes.mjs "$TAG" > "$RUNNER_TEMP/release-notes.md"
+          cat "$RUNNER_TEMP/release-notes.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # A person publishes the draft. A release that already exists stays as it is.
+      - name: Save the draft
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if found="$(gh release view "$TAG" 2>&1)"; then
+            echo "::notice::$TAG already has a release. It was not changed."
+            exit 0
+          elif [[ "$found" != *"release not found"* ]]; then
+            echo "::error::Could not check for an existing $TAG release: $found"
+            exit 1
+          fi
+          gh release create "$TAG" --draft --verify-tag \
+            --title "Mermaid Theme Builder $TAG" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
+
   capture-screenshot:
     name: Capture README screenshot
-    needs: [changelog-check, ci, e2e, links]
+    needs: [changelog-check, ci, e2e, links, skills]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -52,7 +99,7 @@ jobs:
     env:
       PORT: "4173"
       BASE_PATH: /mermaid-theme-builder/
-      RELEASE_TAG: ${{ github.ref_name }}
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -95,19 +142,29 @@ jobs:
       - name: Upload screenshot artifact
         uses: actions/upload-artifact@v7
         with:
-          name: readme-screenshot-${{ github.ref_name }}
+          name: readme-screenshot-${{ env.TAG }}
           path: |
-            docs/screenshot-${{ github.ref_name }}.jpg
+            docs/screenshot-${{ env.TAG }}.jpg
             docs/screenshot-latest.jpg
           retention-days: 30
 
       - name: Commit refreshed screenshot on an automation branch
         id: screenshot
         run: |
+          if git cat-file -e "HEAD:docs/screenshot-$TAG.jpg" 2> /dev/null; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "This commit already has its $TAG screenshot, no PR is needed."
+            exit 0
+          fi
+          if [[ "$GITHUB_EVENT_NAME" != "push" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::docs/screenshot-$TAG.jpg is missing. Commit it before the tag, or the tag opens a pull request for it."
+            exit 0
+          fi
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add \
-            "docs/screenshot-${{ github.ref_name }}.jpg" \
+            "docs/screenshot-$TAG.jpg" \
             docs/screenshot-latest.jpg
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -116,7 +173,7 @@ jobs:
           fi
           branch="automation/refresh-readme-screenshot-${GITHUB_RUN_ID}"
           git switch -c "$branch"
-          git commit -m "chore: refresh README screenshot for ${{ github.ref_name }}"
+          git commit -m "chore: refresh README screenshot for $TAG"
           git push --set-upstream origin "$branch"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
           echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -130,8 +187,8 @@ jobs:
           url="$(gh pr create \
             --base main \
             --head "${{ steps.screenshot.outputs.branch }}" \
-            --title "chore: refresh README screenshot for ${{ github.ref_name }}" \
-            --body "Automated screenshot refresh generated by the release gate for ${{ github.ref_name }}.")"
+            --title "chore: refresh README screenshot for $TAG" \
+            --body "Automated screenshot refresh generated by the release gate for $TAG.")"
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Queue screenshot update for automatic merge
