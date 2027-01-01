@@ -200,7 +200,10 @@ test("a tab left open across a release says to reload, and then draws again", as
   await page.goto("./#apply");
   await expect(page.locator('[id^="mermaid-preview-"] svg').first()).toBeVisible();
   // The new release replaced every hashed file that this tab has not loaded yet.
-  await context.route(/\/assets\/[^/]+\.js$/, (route) => route.fulfill({ status: 404, body: "" }));
+  await context.route(/\/assets\/[^/]+\.js$/, (route) =>
+    // GitHub Pages answers with a page, and Safari's error is about the type of that page.
+    route.fulfill({ status: 404, contentType: "text/html", body: "Not found" })
+  );
   const input = page.getByLabel("Mermaid diagram code input");
   await input.fill("gantt\n  title Kept\n  section One\n  Task :a, 2026-01-01, 3d");
   await expect(page.getByText("Reload the page to try again.").first()).toBeVisible();

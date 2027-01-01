@@ -7,6 +7,7 @@
  */
 
 import { test, expect } from "@playwright/test";
+import { allowClipboard } from "./support/clipboard";
 
 const PALETTE_ID = "overkill-hill";
 const PALETTE_NAME = "OKHP3";
@@ -16,7 +17,7 @@ test("custom theme name matching the palette name is preserved in Markdown expor
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
 
   await page.addInitScript((firstVisitKey: string) => {
     window.localStorage.clear();

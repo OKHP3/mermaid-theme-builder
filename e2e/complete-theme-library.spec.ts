@@ -7,6 +7,7 @@ import {
   parseThemeLibrary,
   type ThemeLibrary,
 } from "../src/lib/theme-library";
+import { allowClipboard } from "./support/clipboard";
 
 const source = "\nflowchart LR\n  A[Keep source] --> B[Exactly]\n";
 const a = createGovernanceProfile({
@@ -202,7 +203,7 @@ test("Apply JSON and Compose share links carry every complete theme field", asyn
   context,
   browser,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   await seed(page);
   await page.getByRole("tab", { name: "Apply", exact: true }).click();
   await page.getByRole("button", { name: "Download", exact: true }).click();

@@ -75,6 +75,7 @@ describe("describeRenderError", () => {
     "Failed to fetch dynamically imported module: https://example.com/assets/a.js",
     "error loading dynamically imported module: https://example.com/assets/a.js",
     "Importing a module script failed.",
+    "'text/html' is not a valid JavaScript MIME type.",
   ])("says to reload when a file of the app is gone: %s", (message) => {
     expect(describeRenderError(new TypeError(message), "").summary).toMatch(/Reload the page/);
   });

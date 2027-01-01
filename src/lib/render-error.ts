@@ -62,7 +62,12 @@ export function describeRenderError(
         ? error.message
         : String(error);
   // A tab left open across a release asks for files that the new release replaced.
-  if (/dynamically imported module|importing a module script failed/i.test(message)) {
+  // Safari complains about the type of the "not found" page that it gets instead.
+  if (
+    /dynamically imported module|importing a module script failed|not a valid JavaScript MIME type/i.test(
+      message
+    )
+  ) {
     return {
       summary:
         "The app could not load a file that it needs to draw this. It may have been updated, or you may be offline. Reload the page to try again.",
