@@ -1,6 +1,15 @@
 ## [Unreleased]
 
+### Fixed
+- Say that a copy failed when the browser refuses it. Most copy buttons said "Copied" anyway. The message now says what to do instead.
+- Stop announcing every automatic save to screen readers while you type. A save that you ask for is still announced.
+- Give the Reference tables names, column headings and row headings for screen readers. The buttons that expand the code editor and the preflight report now say if they are open.
+
+### Changed
+- Gather the evidence that the v1.0.0 readiness review asked for on core journeys, palettes and saved profiles, with new browser tests. The release cadence gate now starts at 0.17.0.
+
 ### Added
+- Check a change to the theme engine, or a Mermaid update, on about 4,500 real diagrams with `pnpm check:real-diagrams`. It draws those whose code changed, before and after, and lists the ones that got worse.
 - Open Apply or Compose straight from the icon of the installed app.
 - Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.
 

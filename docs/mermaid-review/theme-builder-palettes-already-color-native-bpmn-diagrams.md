@@ -118,6 +118,20 @@ On December 31, 2026 the test was repeated with plugin 0.4.0 from npm, whose dia
 
 Since that date Apply, Extract and document review name the plugin and link to it. On the same day the owner chose to offer palettes for these diagrams as a header to copy, which Apply now does. Theme Builder still doesn't draw them, and document review still leaves them alone. Publishing plugin 0.3.0 is no longer needed, because npm has 0.4.0.
 
+### Retest on plugin 0.4.1
+
+Plugin 0.4.1 reached npm on December 31, 2026 with a darker outline for pools and lanes. On January 1, 2027 the same sixteen diagrams were drawn with it. The label counts match 0.4.0: none below 4.5:1 on a palette's own background, with 9.36:1 as the lowest. The outlines now pass 3:1 on every palette's own background. In 0.4.0 four palettes were at 1.48 to 1.57, from a separate measurement on December 31 that is not in the results file. On a white page, Slate Ember's outlines still miss it, at 2.87.
+
+| Palette | Lowest pool or lane outline on its own background |
+|---|---:|
+| Violet Mist | 3.54 |
+| Ocean Depth | 3.59 |
+| Forest Sage | 3.67 |
+| Glee-fully | 3.78 |
+| OverKill Hill | 4.60 |
+| AskJamie | 5.11 |
+| Slate Ember | 6.17 |
+
 ## Decisions and rationale
 
 - **Offer the palette as a header, decided December 31, 2026.** Apply writes the header alone, and the plugin's own hosts draw the result. Before that the exclusion was deliberate.
@@ -135,11 +149,11 @@ Since that date Apply, Extract and document review name the plugin and link to i
 |---|---|---|---|---|
 | Decide on palettes for `process-map` in Apply | user | done | None | Yes, as a header to copy, December 31, 2026 |
 | Say which page a theme is made for | agent | done | The decision above | Apply shows it beside the header |
-| Name the sister plugin in the BPMN 2.0 entry | agent | ready | None | The entry links to BPMN for Mermaid and still says it is outside Mermaid core |
-| Fix the empty folder sentence in `okhp3-mermaid-bpmn` | agent | ready | Version bump, then the Skillz mirror | Both copies match |
-| Merge the two `[Unreleased]` headings | agent | ready | Open pull requests that edit the change log | One heading, no lost entries |
-| Update the Skillz copy of `okhp3-visual-process-modeling` | agent | ready | Work in the Skillz repository | The surface check reports a match |
-| Tag past versions and publish plugin 0.3.0 | user | proposed | Release approval | Tags and npm agree with the source |
+| Name the sister plugin in the BPMN 2.0 entry | agent | done | None | The entry links to BPMN for Mermaid and still says it is outside Mermaid core |
+| Fix the empty folder sentence in `okhp3-mermaid-bpmn` | agent | done | Version bump, then the Skillz mirror | Both copies match |
+| Merge the two `[Unreleased]` headings | agent | done | Open pull requests that edit the change log | One heading, no lost entries |
+| Update the Skillz copy of `okhp3-visual-process-modeling` | agent | done | Work in the Skillz repository | The surface check reports a match |
+| Tag past versions | user | proposed | Release approval | Tags agree with the source. npm is ahead of plugin 0.3.0 already |
 
 ## Reusable methods and assets
 
@@ -153,7 +167,7 @@ To repeat the test:
 
 ## Open questions and limits
 
-- Outline and line contrast was not measured in the drawing. The declared `nodeBorder` and `lineColor` of every palette reach at least 3.6:1 against the palette's page, node and pool colors. Pool and lane frames use a derived color that was not checked.
+- Outline and line contrast was not measured in the drawing. The declared `nodeBorder` and `lineColor` of every palette reach at least 3.6:1 against the palette's page, node and pool colors. Pool and lane frames use a derived color. The results file has their contrast for plugin 0.4.1 only.
 - Only Chromium was used. No host other than a local page was tested, so support in Mermaid Live, GitHub or Notion is unknown. A host must register the plugin before it can draw `bpmn-beta`.
 - Custom palettes were not tested.
 - Finding F2 was checked with one palette by comparing text output. The measured counts agree for all seven.

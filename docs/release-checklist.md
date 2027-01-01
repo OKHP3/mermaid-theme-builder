@@ -24,6 +24,7 @@ Use this checklist before tagging and deploying any release.
 - [ ] `docs/mermaid-capability-registry.md` table updated to match
 - [ ] Record the review date in the capability registry and its documentation
 - [ ] `pnpm check:older-mermaid` passes. It draws every example with a theme in the last releases of Mermaid 10, 11 and 12, and in the versions and settings of Notion and Loop. It needs the network and takes about half a minute
+- [ ] `pnpm check:real-diagrams --mermaid <old>,<new>` shows nothing unexpected. It draws about 4,500 diagrams from Mermaid's own repository in both versions. See [legibility](legibility.md#check-a-change-on-real-diagrams)
 
 ---
 

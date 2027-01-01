@@ -154,8 +154,11 @@ export function PageThemePanel({
           type="button"
           className={themeActionClass}
           onClick={async () => {
-            await writeToClipboard(css());
-            onShowToast("Copied the page theme CSS.");
+            onShowToast(
+              (await writeToClipboard(css()))
+                ? "Copied the page theme CSS."
+                : "Copy failed. Download the .css file instead."
+            );
           }}
         >
           Copy CSS
