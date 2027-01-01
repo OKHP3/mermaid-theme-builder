@@ -24,6 +24,7 @@
 
 import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
+import { allowClipboard, seedClipboard } from "./support/clipboard";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -109,7 +110,7 @@ test("clipboard contains %%{init}%% themed Mermaid block after 'Styled Code' cli
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   await gotoApply(page);
   await pasteDiagram(page, FLOWCHART);
 
@@ -135,7 +136,7 @@ test("switching palette changes the themed output copied to clipboard", async ({
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   await gotoApply(page);
   await pasteDiagram(page, FLOWCHART);
 
@@ -214,7 +215,7 @@ test("'Markdown' copy button copies a ```mermaid fenced block with %%{init}%% to
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   await gotoApply(page);
   await pasteDiagram(page, FLOWCHART);
 
@@ -252,7 +253,7 @@ test("'Markdown' copy preserves YAML frontmatter when the YAML format is selecte
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   await gotoApply(page);
   await pasteDiagram(page, FLOWCHART);
 
@@ -512,7 +513,7 @@ test("'Markdown' copy carries the custom theme name and shows 'Custom — based 
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
 
   const CUSTOM_NAME = "My Custom Theme";
 
@@ -576,7 +577,7 @@ test("Compose exact palette name stays custom when Markdown is copied from Apply
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
 
   const PALETTE_ID = "overkill-hill";
   const PALETTE_NAME = "OKHP3";
@@ -655,7 +656,7 @@ test("Ctrl+Shift+C does not copy empty input and copies styled code for a flowch
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   await gotoApply(page);
 
   const textarea = page.getByLabel("Mermaid diagram code input");
@@ -665,7 +666,7 @@ test("Ctrl+Shift+C does not copy empty input and copies styled code for a flowch
   // Seed the clipboard so a no-op is observable, then clear the default
   // diagram. Focus the Apply tab before pressing the shortcut so the
   // textarea's typing guard does not intentionally swallow the event.
-  await page.evaluate((value) => navigator.clipboard.writeText(value), sentinel);
+  await seedClipboard(page, sentinel);
   await textarea.fill("");
   await expect(textarea).toHaveValue("");
   for (const shortcut of ["Control+Shift+C", "Meta+Shift+C"]) {
@@ -701,13 +702,13 @@ test("Ctrl+Shift+C does not interrupt the Apply, preview, or color editors", asy
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   await gotoApply(page);
   await pasteDiagram(page, FLOWCHART);
 
   const sentinel = "clipboard must remain unchanged while editing";
   const styledCodeBtn = page.getByRole("button", { name: "Styled Code" });
-  await page.evaluate((value) => navigator.clipboard.writeText(value), sentinel);
+  await seedClipboard(page, sentinel);
 
   // The source editor is a textarea. The global shortcut must not copy the
   // themed export or change the toolbar's copied state while users edit it.

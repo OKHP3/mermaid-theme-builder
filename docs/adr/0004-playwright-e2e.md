@@ -75,6 +75,10 @@ Playwright tests run in Chromium only in local development and CI to keep
 the feedback loop manageable. Cross-browser coverage can be enabled via the
 `projects` array in `playwright.config.ts`.
 
+**Updated 2027-01-01:** CI now also runs the browser-dependent specs in Firefox and WebKit, and a
+phone-size set in WebKit. A release tag or a manual run uses every spec in Firefox and WebKit. A
+plain `pnpm test:e2e` still uses Chromium.
+
 ## Consequences
 
 ### Positive

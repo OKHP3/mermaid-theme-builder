@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { allowClipboard } from "./support/clipboard";
 
 for (const width of [320, 390, 1280]) {
   test(`Theme-first workspace keeps preview and source usable at ${width}px`, async ({ page }) => {
@@ -81,7 +82,7 @@ test("Mobile studio presents a preview before the inspector", async ({ page }) =
 });
 
 test("Promoted copy action exports the current styled code", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   await page.goto("./#apply");
   const source = page.getByLabel("Mermaid diagram code input");
   await source.fill("flowchart LR\n A[Review] --> B[Reuse]");
