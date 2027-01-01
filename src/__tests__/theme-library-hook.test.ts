@@ -61,7 +61,9 @@ describe("library write queue", () => {
     expect(result.current.busy).toBe(false);
 
     // The action still waits for the background save, and is busy from the click on.
+    let first: Promise<unknown>;
     await act(async () => {
+      first = result.current.update((state) => state);
       done = result.current.update((state) => state);
     });
     expect(release).toHaveLength(1);
@@ -70,10 +72,17 @@ describe("library write queue", () => {
       release[0]();
       await vi.waitFor(() => expect(release).toHaveLength(2));
       release[1]();
+      await first;
+    });
+    // The second action is still waiting for its turn.
+    expect(result.current.busy).toBe(true);
+    await act(async () => {
+      await vi.waitFor(() => expect(release).toHaveLength(3));
+      release[2]();
       await done;
     });
     expect(result.current.busy).toBe(false);
-    expect(result.current.state?.revision).toBe(2);
+    expect(result.current.state?.revision).toBe(3);
   });
 
   it("keeps canonical state unchanged when a write fails", async () => {

@@ -48,7 +48,7 @@ export function useThemeLibrary() {
   const [error, setError] = useState(initial.ok ? "" : initial.error);
   const stopped = useRef(!initial.ok);
   const tail = useRef<Promise<unknown>>(Promise.resolve());
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState(0);
   const recovery = useRef<ThemeLibrary | null>(state);
   const conflictRecoveryKey = useRef<string | null>(null);
 
@@ -101,10 +101,10 @@ export function useThemeLibrary() {
           return null;
         }
       };
-      if (!background) setBusy(true);
+      if (!background) setPending((count) => count + 1);
       const next = tail.current.then(operation, operation);
       tail.current = next;
-      return background ? next : next.finally(() => setBusy(false));
+      return background ? next : next.finally(() => setPending((count) => count - 1));
     },
     []
   );
@@ -133,5 +133,5 @@ export function useThemeLibrary() {
     []
   );
 
-  return { initial, state, stateRef, update, error, busy, recover };
+  return { initial, state, stateRef, update, error, busy: pending > 0, recover };
 }
