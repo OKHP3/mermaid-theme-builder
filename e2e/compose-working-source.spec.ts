@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { allowClipboard } from "./support/clipboard";
 
 const privateLabel = "Draft7289";
 const source = `flowchart LR\n a[${privateLabel}] --> b[Original destination]`;
@@ -72,7 +73,7 @@ test("Compose keeps the current diagram out of bootstrap and prompt clipboard ou
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   await sourceInput(page).fill(source);
   await tab(page, "Compose").click();
   await picker(page).selectOption(currentValue);

@@ -176,7 +176,7 @@ export function DiagramDetectHeader({
         <select
           value={rendererTarget}
           onChange={(e) => onRendererTargetChange(e.target.value)}
-          className="min-w-0 min-h-7 w-full text-xs bg-background border border-border rounded-md px-1.5 py-0.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
+          className="min-w-0 min-h-7 w-full text-xs bg-background border border-border rounded-md px-1.5 py-0.5 text-foreground cursor-pointer"
           aria-label="Select target renderer"
         >
           <option value="">Generic (most compatible)</option>
