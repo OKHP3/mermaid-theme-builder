@@ -2,6 +2,8 @@
 
 ### Added
 - Check a change to the theme engine, or a Mermaid update, on about 4,500 real diagrams with `pnpm check:real-diagrams`. It draws those whose code changed, before and after, and lists the ones that got worse.
+- Open Apply or Compose straight from the icon of the installed app.
+- Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.
 
 ---
 
