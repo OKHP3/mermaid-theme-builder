@@ -1,7 +1,7 @@
 ## [Unreleased]
 
 ### Added
-- Check a change to the theme engine, or a Mermaid update, on about 4,500 real diagrams with `pnpm check:real-diagrams`. It draws each one before and after, and lists those that got worse.
+- Check a change to the theme engine, or a Mermaid update, on about 4,500 real diagrams with `pnpm check:real-diagrams`. It draws those whose code changed, before and after, and lists the ones that got worse.
 
 ---
 

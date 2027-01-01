@@ -5,8 +5,12 @@
  * somebody else wrote.
  *
  *   node scripts/check-real-diagrams.mjs                          this checkout against origin/main
- *   node scripts/check-real-diagrams.mjs --against v0.14.0        against another commit, branch or tag
+ *   node scripts/check-real-diagrams.mjs --against HEAD~1         against another commit, branch or tag
  *   node scripts/check-real-diagrams.mjs --mermaid 13.0.0,13.1.0  one Mermaid version against another
+ *
+ * It reads the built engine, so run `node scripts/build-skill-core.mjs` after a change in src/lib. It
+ * stops if that is out of date. Version 0.15.0 is the oldest it can compare with, and Mermaid 11 the
+ * oldest that draws most of these diagrams.
  *
  *   --palettes ocean-depth,slate-ember   themes to use (the default is one light and one dark)
  *   --limit 300                          an even sample, for a quick look
@@ -44,6 +48,14 @@ const { values: options } = parseArgs({
   },
 });
 
+/** Stop with one line that says what to change. */
+function stop(message) {
+  console.error(message);
+  process.exit(1);
+}
+
+const list = (value) => value.split(",").map((item) => item.trim());
+
 const git = (folder, ...args) =>
   execFileSync("git", ["-C", folder, ...args], { encoding: "utf8", maxBuffer: 2 ** 28 });
 
@@ -76,12 +88,30 @@ function readDiagrams(folder) {
   );
 }
 
+const quietGit = (...args) =>
+  execFileSync("git", ["-C", ROOT, ...args], {
+    encoding: "utf8",
+    maxBuffer: 2 ** 28,
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+
 /** The theme engine as another commit has it. */
 async function engineAt(ref) {
-  const commit = git(ROOT, "rev-parse", "--verify", `${ref}^{commit}`).trim();
+  let commit;
+  try {
+    commit = quietGit("rev-parse", "--verify", `${ref}^{commit}`).trim();
+  } catch {
+    stop(`There is no commit, branch or tag called ${ref} here. Fetch it first.`);
+  }
   const file = join(CACHE, `theme-core-${commit}.mjs`);
   mkdirSync(CACHE, { recursive: true });
-  if (!existsSync(file)) writeFileSync(file, git(ROOT, "show", `${commit}:${CORE}`));
+  if (!existsSync(file)) {
+    try {
+      writeFileSync(file, quietGit("show", `${commit}:${CORE}`));
+    } catch {
+      stop(`${ref} has no built theme engine. Version 0.15.0 is the first that does.`);
+    }
+  }
   return { name: `${ref} (${commit.slice(0, 7)})`, ...(await import(pathToFileURL(file).href)) };
 }
 
@@ -90,11 +120,18 @@ async function mermaidBundle(version) {
   if (!existsSync(file)) {
     const url = `https://registry.npmjs.org/mermaid/-/mermaid-${version}.tgz`;
     const response = await fetch(url);
-    if (!response.ok) throw new Error(`${url} answered ${response.status}`);
-    const code = execFileSync("tar", ["-xzO", "-f", "-", "package/dist/mermaid.min.js"], {
-      input: Buffer.from(await response.arrayBuffer()),
-      maxBuffer: 2 ** 28,
-    });
+    if (!response.ok) stop(`${url} answered ${response.status}`);
+    const archive = Buffer.from(await response.arrayBuffer());
+    let code;
+    try {
+      code = execFileSync("tar", ["-xzO", "-f", "-", "package/dist/mermaid.min.js"], {
+        input: archive,
+        maxBuffer: 2 ** 28,
+        stdio: ["pipe", "pipe", "ignore"],
+      });
+    } catch {
+      stop(`Mermaid ${version} has no single browser file.`);
+    }
     mkdirSync(CACHE, { recursive: true });
     writeFileSync(file, code);
   }
@@ -136,11 +173,12 @@ async function draw({ code, canvasColor }) {
     const report = globalThis.legibility.measureSvgLegibility(document.querySelector("svg"), {
       canvasColor,
     });
-    const ratios = report.labels.map(({ ratio }) => ratio);
     return {
-      labels: report.total + report.unmeasured,
-      failing: report.failing,
-      lowest: ratios.length ? Math.min(...ratios) : 21,
+      labels: report.labels.map(({ text, ratio, level }) => ({
+        text,
+        ratio,
+        fails: level === "fail",
+      })),
       unmeasured: report.unmeasured,
     };
   } catch (error) {
@@ -151,11 +189,40 @@ async function draw({ code, canvasColor }) {
   }
 }
 
+/** A diagram that never yields also blocks the timer in the page, so this one runs outside it. */
+async function drawIn(page, job, code) {
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${job.where} never finished`)), 40_000);
+  });
+  try {
+    return await Promise.race([page.evaluate(draw, { code, canvasColor: job.canvasColor }), late]);
+  } catch (error) {
+    return stop(String(error.message));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+try {
+  execFileSync(process.execPath, [join(ROOT, "scripts/build-skill-core.mjs"), "--check"], {
+    stdio: ["ignore", "ignore", "pipe"],
+    encoding: "utf8",
+  });
+} catch (error) {
+  stop(`The built theme engine does not match src/lib.\n${error.stderr}`);
+}
+
+const limit = Number(options.limit ?? 0);
+if (options.limit !== undefined && !(Number.isInteger(limit) && limit > 0)) {
+  stop("--limit takes a whole number above zero");
+}
+
 const installed = JSON.parse(
   readFileSync(join(ROOT, "node_modules/mermaid/package.json"), "utf8")
 ).version;
-const versions = options.mermaid?.split(",") ?? [installed, installed];
-if (versions.length !== 2) throw new Error("--mermaid takes two versions, such as 13.0.0,13.1.0");
+const versions = options.mermaid ? list(options.mermaid) : [installed, installed];
+if (versions.length !== 2) stop("--mermaid takes two versions, such as 13.0.0,13.1.0");
 
 const current = {
   name: "this checkout",
@@ -164,20 +231,21 @@ const current = {
 // Two Mermaid versions are compared with one engine, so only Mermaid differs.
 const previous = options.mermaid ? current : await engineAt(options.against);
 
-const palettes = options.palettes.split(",").map((id) => {
+const palettes = list(options.palettes).map((id) => {
   const pair = [previous, current].map((engine) =>
     engine.BUILTIN_PALETTES.find((palette) => palette.id === id)
   );
-  if (!pair[1]) throw new Error(`There is no theme called ${id}`);
+  if (!pair[1]) stop(`There is no theme called ${id}`);
+  if (!pair[0]) console.log(`${previous.name} has no ${id}, so its engine uses the current one.`);
   // Labels outside every shape sit on the page that the theme is made for.
   const page = pair[1].colors.find(({ key }) => key === "background")?.value;
-  if (!page) throw new Error(`The theme ${id} names no page color`);
+  if (!page) stop(`The theme ${id} names no page color`);
   return { id, page, before: pair[0] ?? pair[1], after: pair[1] };
 });
 
 const all = readDiagrams(options.diagrams ? resolve(options.diagrams) : downloadDiagrams());
-const diagrams = sample(all, Number(options.limit ?? 0));
-if (diagrams.length === 0) throw new Error("No diagrams found");
+const diagrams = sample(all, limit);
+if (diagrams.length === 0) stop("No diagrams found");
 
 const themed = (engine, palette, code) =>
   engine.generateThemedCode(code, {
@@ -210,12 +278,14 @@ console.log(
 
 const problems = [];
 let refused = 0;
+let repaired = 0;
 let improved = 0;
 if (jobs.length > 0) {
   const browser = await chromium.launch({ executablePath: findChromiumExecutablePath() });
   const legibility = await legibilityBundle();
   const bundles = await Promise.all(versions.map(mermaidBundle));
   const queue = [...jobs];
+  const failing = ({ labels }) => labels.filter(({ fails }) => fails).length;
 
   async function openPage(bundle) {
     const page = await browser.newPage();
@@ -237,13 +307,13 @@ if (jobs.length > 0) {
       const pages = [await openPage(bundles[0])];
       pages.push(versions[0] === versions[1] ? pages[0] : await openPage(bundles[1]));
       for (let job = queue.shift(); job; job = queue.shift()) {
-        const { canvasColor } = job;
-        const before = await pages[0].evaluate(draw, { code: job.before, canvasColor });
-        const after = await pages[1].evaluate(draw, { code: job.after, canvasColor });
+        const before = await drawIn(pages[0], job, job.before);
+        const after = await drawIn(pages[1], job, job.after);
         if (before.error && after.error) refused++;
+        else if (before.error) repaired++;
         const worse = regressions(before, after);
         if (worse.length > 0) problems.push(`${job.where}, ${job.palette}: ${worse.join(", ")}`);
-        else if (!after.error && (before.error || after.failing < before.failing)) improved++;
+        else if (!before.error && !after.error && failing(after) < failing(before)) improved++;
       }
     })
   );
@@ -253,8 +323,17 @@ if (jobs.length > 0) {
 problems.sort();
 for (const problem of problems.slice(0, LISTED)) console.error(problem);
 if (problems.length > LISTED) console.error(`and ${problems.length - LISTED} more`);
-console.log(
-  `${jobs.length} cases drawn twice: ${problems.length} worse, ${improved} better, ` +
-    `${refused} that Mermaid refuses both times.`
-);
+if (jobs.length === 0) {
+  console.log("Both engines write the same code, so there was nothing to draw.");
+} else {
+  console.log(
+    `${jobs.length} cases drawn twice: ${problems.length} worse, ${improved} better, ` +
+      `${repaired} that only draw after, ${refused} that Mermaid refuses both times.`
+  );
+}
 process.exitCode = problems.length === 0 ? 0 : 1;
+// Mermaid's fixtures hold some broken diagrams on purpose, but never this many.
+if (options.mermaid && refused + repaired > jobs.length / 2) {
+  console.error(`Mermaid ${versions[0]} drew less than half of them, so this says little.`);
+  process.exitCode = 1;
+}

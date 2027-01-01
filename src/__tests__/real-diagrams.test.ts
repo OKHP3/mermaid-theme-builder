@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
 import { diagramsIn, regressions, sample, unique } from "../../scripts/lib/real-diagrams.mjs";
 
-const drawing = { labels: 5, failing: 0, lowest: 7, unmeasured: 0 };
+const label = (text: string, ratio: number) => ({ text, ratio, fails: ratio < 4.5 });
+const drawing = { labels: [label("a", 7), label("b", 9)], unmeasured: 0 };
+const drawn = (...labels: ReturnType<typeof label>[]) => ({ labels, unmeasured: 0 });
 
 it("finds diagrams in Markdown, with the line they start on", () => {
   const text =
@@ -44,21 +46,44 @@ it("reports a diagram that stops drawing, and not one that never drew", () => {
 });
 
 it("reports labels that got unreadable, vanished or can no longer be measured", () => {
-  expect(regressions(drawing, { ...drawing, failing: 2, lowest: 1.5 })).toEqual([
-    "labels below the contrast target 0 to 2",
-    "lowest contrast 7.00 to 1.50",
+  expect(regressions(drawing, drawn(label("a", 1.5), label("b", 4)))).toEqual([
+    '2 harder to read, such as "a" 7.00 to 1.50',
   ]);
-  expect(regressions(drawing, { ...drawing, labels: 4 })).toEqual(["labels 5 to 4"]);
-  expect(regressions(drawing, { ...drawing, unmeasured: 1 })).toEqual([
+  expect(regressions(drawing, drawn(label("a", 7)))).toEqual(["labels 2 to 1"]);
+  expect(regressions(drawing, { labels: [label("a", 7)], unmeasured: 1 })).toEqual([
     "labels that cannot be measured 0 to 1",
   ]);
 });
 
-it("reports a label that already failed and got worse", () => {
-  const poor = { ...drawing, failing: 1, lowest: 3 };
-  expect(regressions(poor, { ...poor, lowest: 2 })).toEqual(["lowest contrast 3.00 to 2.00"]);
+it("reports a label that breaks while another one is repaired", () => {
+  expect(
+    regressions(drawn(label("a", 1), label("b", 9)), drawn(label("a", 9), label("b", 2)))
+  ).toEqual(['1 harder to read, such as "b" 9.00 to 2.00']);
+});
+
+it("reports a failing label that got worse, even below a worse one", () => {
+  expect(
+    regressions(drawn(label("a", 1), label("b", 4.4)), drawn(label("a", 1), label("b", 1.5)))
+  ).toEqual(['1 harder to read, such as "b" 4.40 to 1.50']);
+});
+
+it("compares labels with the same text in order of contrast", () => {
+  expect(
+    regressions(drawn(label("a", 2), label("a", 9)), drawn(label("a", 9), label("a", 2)))
+  ).toEqual([]);
+  expect(
+    regressions(drawn(label("a", 2), label("a", 9)), drawn(label("a", 2), label("a", 3)))
+  ).toEqual(['1 harder to read, such as "a" 9.00 to 3.00']);
+});
+
+it("accepts failing text that is only split differently, and reports it beyond that", () => {
+  const whole = drawn(label("a b", 2), label("c", 9));
+  expect(regressions(whole, drawn(label("a", 2), label("b", 9), label("c", 9)))).toEqual([]);
+  expect(regressions(drawing, drawn(label("new", 2), label("a", 7), label("b", 9)))).toEqual([
+    '1 harder to read, such as "new" at 2.00',
+  ]);
 });
 
 it("accepts less contrast while every label still passes", () => {
-  expect(regressions(drawing, { ...drawing, lowest: 5 })).toEqual([]);
+  expect(regressions(drawing, drawn(label("a", 5), label("b", 9)))).toEqual([]);
 });

@@ -8,7 +8,7 @@ This continues the [December 30 gap check](theme-builder-palettes-already-color-
 
 ## Status on January 1, 2027
 
-Every finding was checked again against the current code on December 31, 2026. F17, F21 and the plugin's outlines were checked once more on January 1, 2027. Themed code was generated for the same 6,432 diagrams, before and after, in four palettes. It changed for 416 of them, and those were drawn both ways. No diagram stopped drawing.
+Every finding except F17 was checked again against the current code on December 31, 2026. F17 was checked again on January 1, 2027, and so were F21 and the plugin's outlines. Themed code was generated for the same 6,432 diagrams, before and after, in four palettes. It changed for 416 of them, and those were drawn both ways. No diagram stopped drawing.
 
 In code for GitHub on a white page, 19 diagrams have a few more labels just under 4.5:1, at about 4.3:1. That is the price of one color for light and dark pages.
 
@@ -25,9 +25,9 @@ In code for GitHub on a white page, 19 diagrams have a few more labels just unde
 | F19, F20 | Fixed in `mermaid-diagram-bpmn` |
 | F21 | Fixed. Only 3 of the links needed it, two to a missing license file and one to a missing skill. The rest are in archived files or are placeholders in templates |
 
-The December 31 check found one more problem, in the BPMN plugin. In versions 0.2.0 to 0.4.0, the outlines of pools and lanes stayed below 3:1 in Ocean Depth, Forest Sage, Slate Ember and Violet Mist, at 1.48 to 1.57. Version 0.4.1 fixes it: they now reach at least 3.54:1 in all seven palettes. See the [retest](theme-builder-palettes-already-color-native-bpmn-diagrams.md#retest-on-plugin-041).
+The December 31 check found one more problem, in the BPMN plugin. In versions 0.2.0 to 0.4.0, the outlines of pools and lanes stayed below 3:1 in Ocean Depth, Forest Sage, Slate Ember and Violet Mist, at 1.48 to 1.57. Version 0.4.1 fixes it: on each palette's own background they now reach at least 3.54:1 in all seven. On a white page, Slate Ember's outlines are still at 2.87. See the [retest](theme-builder-palettes-already-color-native-bpmn-diagrams.md#retest-on-plugin-041).
 
-To repeat this kind of check after a change, run `pnpm check:real-diagrams`. It draws about 4,500 diagrams from Mermaid's own repository before and after. See [legibility](../legibility.md#check-a-change-on-real-diagrams).
+To repeat this kind of check after a change, run `pnpm check:real-diagrams`. It compares about 4,500 diagrams from Mermaid's own repository before and after. See [legibility](../legibility.md#check-a-change-on-real-diagrams).
 
 ## What was run
 

@@ -158,16 +158,19 @@ never stored and never applied to copied code or downloads.
 
 The examples here are few and tidy. `pnpm check:real-diagrams` uses about 4,500
 diagrams from Mermaid's own test fixtures and documentation, themes each one with
-the old and the new engine, and draws only those whose code changed. It lists every
-diagram that got worse: one that no longer draws, lost a label, or has more labels
-below the contrast target.
+the old and the new engine, and draws only those whose code changed. It lists the
+diagrams that got worse: one that no longer draws, lost a label, or has a label below
+the contrast target that read better before.
 
 | To check | Run |
 | --- | --- |
 | A change to the theme engine, against `origin/main` | `node scripts/build-skill-core.mjs`, then `pnpm check:real-diagrams` |
-| The same, against a release | `pnpm check:real-diagrams --against v0.14.0` |
+| The same, against another commit, branch or tag | `pnpm check:real-diagrams --against HEAD~1` |
 | A Mermaid update | `pnpm check:real-diagrams --mermaid 13.0.0,13.1.0` |
 | Your own diagrams | add `--diagrams <folder>` |
+
+The built engine must match `src/lib`, or the check stops. Version 0.15.0 is the oldest
+it can compare with, and Mermaid 11 the oldest that draws most of these diagrams.
 
 It measures the version-independent code on the page each theme is made for, in one
 light and one dark theme. `--palettes` picks others. It does not test a real host, and

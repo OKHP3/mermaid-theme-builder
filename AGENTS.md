@@ -672,7 +672,7 @@ text and fill pairings at WCAG AA, with the helpers in `src/lib/contrast.ts` and
 the engine; derived family variables are the engine's to keep readable. After any
 Mermaid upgrade, run the rendered sweep in `e2e/legibility.spec.ts`,
 `pnpm check:older-mermaid` and `pnpm check:real-diagrams`. Run the last one after
-any change to the theme engine too. See `docs/legibility.md`. Check release and Pages
+any change to the theme engine too, once the skill core is rebuilt. See `docs/legibility.md`. Check release and Pages
 status separately.
 
 Version 0.12.0 was published from d9ece8f. Pages run 51126365292 and Replit

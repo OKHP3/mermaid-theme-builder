@@ -120,7 +120,7 @@ Since that date Apply, Extract and document review name the plugin and link to i
 
 ### Retest on plugin 0.4.1
 
-Plugin 0.4.1 reached npm on December 31, 2026 with a darker outline for pools and lanes. On January 1, 2027 the same sixteen diagrams were drawn with it. The label counts match 0.4.0: none below 4.5:1 on a palette's own background, with 9.36:1 as the lowest. The outlines now pass 3:1 on every palette's own background. In 0.4.0 four palettes were at 1.48 to 1.57.
+Plugin 0.4.1 reached npm on December 31, 2026 with a darker outline for pools and lanes. On January 1, 2027 the same sixteen diagrams were drawn with it. The label counts match 0.4.0: none below 4.5:1 on a palette's own background, with 9.36:1 as the lowest. The outlines now pass 3:1 on every palette's own background. In 0.4.0 four palettes were at 1.48 to 1.57, from a separate measurement on December 31 that is not in the results file. On a white page, Slate Ember's outlines still miss it, at 2.87.
 
 | Palette | Lowest pool or lane outline on its own background |
 |---|---:|
@@ -167,7 +167,7 @@ To repeat the test:
 
 ## Open questions and limits
 
-- Outline and line contrast was not measured in the drawing. The declared `nodeBorder` and `lineColor` of every palette reach at least 3.6:1 against the palette's page, node and pool colors. Pool and lane frames use a derived color, measured from plugin 0.4.1 on.
+- Outline and line contrast was not measured in the drawing. The declared `nodeBorder` and `lineColor` of every palette reach at least 3.6:1 against the palette's page, node and pool colors. Pool and lane frames use a derived color. The results file has their contrast for plugin 0.4.1 only.
 - Only Chromium was used. No host other than a local page was tested, so support in Mermaid Live, GitHub or Notion is unknown. A host must register the plugin before it can draw `bpmn-beta`.
 - Custom palettes were not tested.
 - Finding F2 was checked with one palette by comparing text output. The measured counts agree for all seven.

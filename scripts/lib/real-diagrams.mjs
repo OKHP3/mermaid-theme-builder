@@ -43,22 +43,57 @@ export function sample(diagrams, limit) {
 
 /**
  * What got worse between two drawings of one diagram. A drawing is `{ error }` or
- * `{ labels, failing, lowest, unmeasured }`.
+ * `{ labels: [{ text, ratio, fails }], unmeasured }`. Labels are matched by their text, so one that
+ * breaks still shows when another one is repaired.
  */
 export function regressions(before, after) {
   if (after.error) return before.error ? [] : [`no longer draws: ${after.error}`];
   if (before.error) return [];
   const problems = [];
-  if (after.failing > before.failing) {
-    problems.push(`labels below the contrast target ${before.failing} to ${after.failing}`);
+  const harder = harderLabels(before.labels, after.labels);
+  if (harder.length > 0) {
+    const [{ text, from, to }] = harder;
+    const name = text.length > 30 ? `${text.slice(0, 30)}...` : text;
+    problems.push(
+      `${harder.length} harder to read, such as "${name}" ` +
+        (from === undefined ? `at ${to.toFixed(2)}` : `${from.toFixed(2)} to ${to.toFixed(2)}`)
+    );
   }
-  // A label that failed before can also get harder to read.
-  if (after.failing > 0 && after.lowest < before.lowest - 0.1) {
-    problems.push(`lowest contrast ${before.lowest.toFixed(2)} to ${after.lowest.toFixed(2)}`);
-  }
-  if (after.labels < before.labels) problems.push(`labels ${before.labels} to ${after.labels}`);
+  const count = ({ labels, unmeasured }) => labels.length + unmeasured;
+  if (count(after) < count(before)) problems.push(`labels ${count(before)} to ${count(after)}`);
   if (after.unmeasured > before.unmeasured) {
     problems.push(`labels that cannot be measured ${before.unmeasured} to ${after.unmeasured}`);
   }
   return problems;
+}
+
+/** Labels that miss the contrast target now and read better before, the worst first. */
+export function harderLabels(before, after) {
+  const earlier = byText(before);
+  const harder = [];
+  const unmatched = [];
+  for (const [text, labels] of byText(after)) {
+    const old = earlier.get(text) ?? [];
+    earlier.delete(text);
+    labels.forEach(({ ratio, fails }, index) => {
+      if (!fails) return;
+      if (!old[index]) unmatched.push({ text, to: ratio });
+      else if (!old[index].fails || ratio < old[index].ratio - 0.1) {
+        harder.push({ text, from: old[index].ratio, to: ratio });
+      }
+    });
+  }
+  // Two versions can split the same words differently. A new text that fails is only worse when no
+  // failing text has gone.
+  const gone = [...earlier.values()].flat().filter(({ fails }) => fails).length;
+  unmatched.sort((a, b) => b.to - a.to);
+  harder.push(...unmatched.slice(gone));
+  return harder.sort((a, b) => a.to - b.to);
+}
+
+function byText(labels) {
+  const groups = new Map();
+  for (const label of labels) groups.set(label.text, [...(groups.get(label.text) ?? []), label]);
+  for (const group of groups.values()) group.sort((a, b) => a.ratio - b.ratio);
+  return groups;
 }
