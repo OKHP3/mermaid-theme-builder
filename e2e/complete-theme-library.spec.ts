@@ -149,10 +149,11 @@ test("two tabs cannot silently overwrite each other's drafts", async ({ page, co
   const second = await context.newPage();
   await second.goto("./#compose");
   await expect(second.getByRole("region", { name: "Theme library status" })).toBeVisible();
-  await Promise.all([
-    page.getByText("Typography", { exact: true }).click(),
-    second.getByText("Typography", { exact: true }).click(),
-  ]);
+  // One at a time: Firefox can lose a click when two tabs are clicked at once. The edits overlap.
+  for (const tab of [page, second]) {
+    await tab.getByText("Typography", { exact: true }).click();
+    await expect(tab.getByLabel("Custom font size", { exact: true })).toBeVisible();
+  }
   await Promise.all([
     page.getByLabel("Custom font size", { exact: true }).fill("27px"),
     second.getByLabel("Custom font size", { exact: true }).fill("29px"),
