@@ -2,9 +2,13 @@ import { expect, test } from "@playwright/test";
 
 test("remembers the Mermaid version of a Confluence app and themes a centered pie for it", async ({
   page,
-  context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  // Firefox and WebKit have no permission for reading the clipboard, so keep what the app writes.
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = async (text) => {
+      document.documentElement.dataset.copied = text;
+    };
+  });
   await page.goto("/mermaid-theme-builder/#apply");
   await page
     .getByLabel("Mermaid diagram code input")
@@ -21,7 +25,7 @@ test("remembers the Mermaid version of a Confluence app and themes a centered pi
       .getByRole("button", { name: /^Copy code/i })
       .first()
       .click();
-    const code = await page.evaluate(() => navigator.clipboard.readText());
+    const code = await page.evaluate(() => document.documentElement.dataset.copied ?? "");
     return code.match(/"pieLegendTextColor": "([^"]+)"/)?.[1];
   };
   const unknown = await legendInk();
@@ -38,7 +42,7 @@ test("remembers the Mermaid version of a Confluence app and themes a centered pi
   await page.getByRole("button", { name: "Open Confluence export card in Reference" }).click();
   await page.getByRole("button", { name: /^Copy .*code for Confluence$/ }).click();
   await expect
-    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .poll(() => page.evaluate(() => document.documentElement.dataset.copied ?? ""))
     .toContain('"pieLegendTextColor": "#ffffff"');
   await page.getByRole("tab", { name: "Apply" }).click();
 
