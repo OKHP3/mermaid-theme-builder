@@ -24,6 +24,7 @@ Use this checklist before tagging and deploying any release.
 - [ ] `docs/mermaid-capability-registry.md` table updated to match
 - [ ] Record the review date in the capability registry and its documentation
 - [ ] `pnpm check:older-mermaid` passes. It draws every example with a theme in the last releases of Mermaid 10, 11 and 12, and in the versions and settings of Notion and Loop. It needs the network and takes about half a minute
+- [ ] `pnpm check:real-diagrams --mermaid <old>,<new>` shows nothing unexpected. It draws about 4,500 diagrams from Mermaid's own repository in both versions. See [legibility](legibility.md#check-a-change-on-real-diagrams)
 
 ---
 
@@ -158,16 +159,12 @@ pnpm run capture-screenshot
 #       git commit -m "chore: refresh README screenshot for vX.Y.Z"
 ```
 
-Alternatively, the `capture-screenshot` job in `release-gate.yml` runs on
-every version tag after the other release checks pass, uploads the refreshed image as a GitHub Actions artifact
-(retained 30 days), and opens a pull request when the image changed. It attempts
-to queue that PR for automatic squash merge, so protected `main` rules remain in
-effect and the release job never pushes to `main`.
-
-If the repository does not allow automatic merges, the queue attempt is
-non-blocking and the PR remains available for a maintainer to review and merge
-manually. Enable GitHub's **Allow auto-merge** repository setting to let these
-updates merge automatically after required checks and approvals pass.
+The `capture-screenshot` job in `release-gate.yml` also takes the picture on
+every version tag and keeps it as a GitHub Actions artifact for 30 days. When the
+tagged commit already has `docs/screenshot-vX.Y.Z.jpg`, that's all it does. When
+the file is missing, it opens a pull request to add it. That pull request needs
+a maintainer to merge it, unless **Allow auto-merge** is on in the repository
+settings. The job never pushes to `main`.
 
 - [ ] `docs/screenshot-vX.Y.Z.jpg` visually reflects the release UI and preserves prior release screenshots
 - [ ] README.md `![screenshot]` link resolves through `docs/screenshot-latest.jpg`
@@ -196,9 +193,11 @@ updates merge automatically after required checks and approvals pass.
 ## Release: tag and deploy
 
 - [ ] Run CHANGELOG gate locally: `bash scripts/check-changelog.sh v{major}.{minor}.{patch}` — must exit 0 before tagging
+- [ ] Rehearse the release: open [Release gate](https://github.com/OKHP3/mermaid-theme-builder/actions/workflows/release-gate.yml), choose **Run workflow** on `main` and enter the version, such as `v0.17.0`. It runs every check below, shows the release notes in the run summary, and creates no tag, pull request or release. Start it when the other checks on `main` have finished, and don't merge until it ends. A rehearsal and a push to `main` cancel each other's checks. Tag the commit that you rehearsed
 - [ ] Create a git tag: `git tag v{major}.{minor}.{patch}`
 - [ ] Push tag to GitHub: `git push origin v{major}.{minor}.{patch}`
-- [ ] Wait for **Release gate** to pass on the tag. It checks the CHANGELOG entry and the version in `package.json`, then runs CI, the browser tests and the link check on the tagged commit. It can't take back a tag that fails
+- [ ] Wait for **Release gate** to pass on the tag. It checks the CHANGELOG entry and the version in `package.json`, then runs CI, the browser tests, the link check and the skill tests on the tagged commit. It can't take back a tag that fails
+- [ ] Open the draft in [Releases](https://github.com/OKHP3/mermaid-theme-builder/releases), read it and publish it. The release gate writes it from the CHANGELOG entry and never publishes it. To see the same text locally, run `node scripts/release-notes.mjs v{major}.{minor}.{patch}`
 - [ ] Deploy build to hosting target
 - [ ] Verify health check (see `docs/deployment.md`)
 

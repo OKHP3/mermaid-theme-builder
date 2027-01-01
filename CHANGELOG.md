@@ -1,14 +1,19 @@
 ## [Unreleased]
 
+### Fixed
+- Say that a copy failed when the browser refuses it. Most copy buttons said "Copied" anyway. The message now says what to do instead.
+- Stop announcing every automatic save to screen readers while you type. A save that you ask for is still announced.
+- Give the Reference tables names, column headings and row headings for screen readers. The buttons that expand the code editor and the preflight report now say if they are open.
+- Write plain colors into the publish skill's SVG files. They held CSS variables, so LibreOffice, `rsvg-convert` and other programs that are not browsers drew black shapes. `--live-colors` keeps the variables for a web page that changes them.
+
 ### Changed
+- Gather the evidence that the v1.0.0 readiness review asked for on core journeys, palettes and saved profiles, with new browser tests. The release cadence gate now starts at 0.17.0.
 - Draw every format in the publish skill, now 0.5.0, without a browser. PNG used mermaid-cli, which downloads one and cannot draw a type that is new in Mermaid 13. The script also draws `process-map` diagrams, ELK layouts, the Hand-Drawn look and math, and fetches a package only when the diagram needs it. Its third argument, a browser config, is ignored with a note.
 
 ### Added
+- Check a change to the theme engine, or a Mermaid update, on about 4,500 real diagrams with `pnpm check:real-diagrams`. It draws those whose code changed, before and after, and lists the ones that got worse.
 - Open Apply or Compose straight from the icon of the installed app.
 - Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.
-
-### Fixed
-- Write plain colors into the publish skill's SVG files. They held CSS variables, so LibreOffice, `rsvg-convert` and other programs that are not browsers drew black shapes. `--live-colors` keeps the variables for a web page that changes them.
 
 ---
 
@@ -80,7 +85,7 @@ Versions 0.15.0 to 0.16.1 were published without tags, so the comparison link st
 - Open the app when a saved preference has the wrong type. It stopped on an error page that a reload could not clear.
 - Say to reload the page when a preview needs a file that a newer release replaced.
 - Reject a theme link that is too long before decoding it.
-- Run CI, the browser tests and the link check on every release tag, and check that the tag matches the version. The release check looked at the changelog only.
+- Run CI, the browser tests, the link check and the skill tests on every release tag, and check that the tag matches the version. The release check looked at the changelog only. It can now be rehearsed before the tag, drafts the GitHub release from the changelog, and opens a screenshot pull request only when the tag has no picture.
 - Color diagrams inside a flowchart, swimlane or state node. They took only the outer diagram's colors, so labels in 15 types could disappear. The theme builder skill does the same. The type name on a folded block reads too.
 - Keep an init directive inside an embedded diagram there. It used to move to the outer diagram and change every other one.
 - Keep a diagram whole when the diagrams inside it are not indented. The app split it into broken pieces.
