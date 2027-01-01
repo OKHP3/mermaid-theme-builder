@@ -62,7 +62,8 @@ const FORMAT_OPTIONS: FormatOption[] = [
 interface PromptScaffoldModalProps {
   open: boolean;
   onClose: () => void;
-  onCopy: (format: ScaffoldFormat) => Promise<void>;
+  /** Resolves to false when the browser refuses the copy. */
+  onCopy: (format: ScaffoldFormat) => Promise<boolean>;
   generatePreview: (format: ScaffoldFormat) => string;
   rendererTarget: string;
   onRendererTargetChange: (v: string) => void;
@@ -84,6 +85,7 @@ export function PromptScaffoldModal({
   onRendererTargetChange,
 }: PromptScaffoldModalProps) {
   const [copiedFormat, setCopiedFormat] = useState<ScaffoldFormat | null>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [lastUsedFormat, setLastUsedFormat] = useState<ScaffoldFormat | null>(null);
   const [openPreview, setOpenPreview] = useState<ScaffoldFormat | null>(null);
@@ -98,6 +100,7 @@ export function PromptScaffoldModal({
     if (open) {
       setLastUsedFormat(readLastFormat());
       setOpenPreview(null);
+      setCopyFailed(false);
     }
   }, [open]);
 
@@ -134,10 +137,19 @@ export function PromptScaffoldModal({
       if (copiedFormat || isClosing || copying.current) return;
       const startedIn = session.current;
       copying.current = true;
+      setCopyFailed(false);
+      let copied = false;
       try {
-        await onCopy(format);
+        copied = await onCopy(format);
       } finally {
         copying.current = false;
+      }
+      if (!copied) {
+        if (startedIn === session.current) {
+          setCopyFailed(true);
+          setOpenPreview(format);
+        }
+        return;
       }
       saveScaffoldFormat(format);
       if (startedIn !== session.current) return;
@@ -425,6 +437,8 @@ export function PromptScaffoldModal({
                 {isPreviewing &&
                   (() => {
                     const previewLines = previews[opt.format].split("\n");
+                    // After a failed copy the reader needs all of it, to select by hand.
+                    const shown = copyFailed ? previewLines.length : PREVIEW_LINES;
                     return (
                       <div className="border-t border-border/40">
                         <pre
@@ -433,9 +447,9 @@ export function PromptScaffoldModal({
                           tabIndex={0}
                           aria-label={`Scaffold preview for ${opt.label}`}
                         >
-                          {previewLines.slice(0, PREVIEW_LINES).join("\n")}
-                          {previewLines.length > PREVIEW_LINES &&
-                            `\n…  (${previewLines.length - PREVIEW_LINES} more lines)`}
+                          {previewLines.slice(0, shown).join("\n")}
+                          {previewLines.length > shown &&
+                            `\n…  (${previewLines.length - shown} more lines)`}
                         </pre>
                         <div className="flex justify-end px-2 py-1.5 bg-[var(--okh-forge-code-bg)] border-t border-white/10">
                           <button
@@ -493,8 +507,15 @@ export function PromptScaffoldModal({
           <p className="text-[10px] text-muted-foreground text-center leading-snug">
             The scaffold never leaves your browser — all processing is local.
           </p>
-          <p role="status" className="sr-only">
-            {copiedFormat && "Prompt copied"}
+          <p
+            role="status"
+            className={
+              copyFailed ? "pt-1 text-xs text-center text-destructive leading-snug" : "sr-only"
+            }
+          >
+            {copyFailed
+              ? "Copy failed. Select the text in the preview and copy it yourself."
+              : copiedFormat && "Prompt copied"}
           </p>
         </div>
       </div>

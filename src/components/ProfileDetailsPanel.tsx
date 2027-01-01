@@ -53,7 +53,8 @@ export interface ProfileDetailsPanelProps {
   onDelete: (id: string) => void;
   onShowToast: (msg: ReactNode) => void;
   /** Copy a shareable URL for this profile to the clipboard. */
-  onCopyShareLink?: (id: string) => void;
+  /** Resolves to false when the link was not copied. */
+  onCopyShareLink?: (id: string) => Promise<boolean>;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -117,6 +118,8 @@ export function ProfileDetailsPanel({
   const nameInputRef = useRef<HTMLInputElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const slotIdRef = useRef(slot?.id);
+  slotIdRef.current = slot?.id;
   const copyShareTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   /**
    * The element that had focus immediately before the panel opened.
@@ -440,9 +443,12 @@ export function ProfileDetailsPanel({
             {onCopyShareLink && (
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   if (copyShareTimerRef.current) clearTimeout(copyShareTimerRef.current);
-                  onCopyShareLink(slot.id);
+                  setCopiedShareLink(false);
+                  const copied = await onCopyShareLink(slot.id);
+                  // The panel can show another theme by now.
+                  if (!copied || slotIdRef.current !== slot.id) return;
                   setCopiedShareLink(true);
                   copyShareTimerRef.current = setTimeout(() => setCopiedShareLink(false), 2000);
                 }}
