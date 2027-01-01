@@ -10,13 +10,13 @@ type WithCopied = typeof globalThis & { copied?: string };
 const isChromium = (context: BrowserContext) =>
   context.browser()?.browserType().name() === "chromium";
 
-/** Call this before the page opens. */
+/** Covers the pages that are open now and every page after them. */
 export async function allowClipboard(context: BrowserContext): Promise<void> {
   if (isChromium(context)) {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     return;
   }
-  await context.addInitScript(() => {
+  const keepCopies = () => {
     const { clipboard } = navigator;
     if (!clipboard) return;
     const write = clipboard.writeText.bind(clipboard);
@@ -25,7 +25,9 @@ export async function allowClipboard(context: BrowserContext): Promise<void> {
       (globalThis as WithCopied).copied = text;
     };
     clipboard.readText = async () => (globalThis as WithCopied).copied ?? "";
-  });
+  };
+  await context.addInitScript(keepCopies);
+  for (const page of context.pages()) await page.evaluate(keepCopies);
 }
 
 /** Puts text on the clipboard without a click, which only Chromium allows. */
