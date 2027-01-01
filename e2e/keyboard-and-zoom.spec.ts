@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { allowClipboard } from "./support/clipboard";
 
 /**
  * Keyboard, zoom, high-contrast and reduced-motion checks for the v1.0.0
@@ -172,7 +173,7 @@ test.describe("Keyboard use of the Apply menus and dialogs", () => {
     page,
     context,
   }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await allowClipboard(context);
     await openTab(page, "apply");
     await page.getByRole("button", { name: "Prompt Scaffold", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Generate Prompt Pattern" });

@@ -6,12 +6,13 @@
  */
 
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
+import { allowClipboard } from "./support/clipboard";
 
 const NODE_LABEL_INPUT = "Node Label font family override";
 const PIPE_FONT_FAMILY = "Roboto | Fallback";
 
 async function grantClipboard(context: BrowserContext): Promise<void> {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
 }
 
 async function openScaffoldModal(page: Page): Promise<void> {

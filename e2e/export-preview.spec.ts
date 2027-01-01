@@ -8,6 +8,7 @@
  */
 
 import { expect, test, type Page } from "@playwright/test";
+import { allowClipboard } from "./support/clipboard";
 
 const FLOWCHART = "flowchart TD\n  A[Start] --> B[End]";
 const EXPORT_PREVIEW_OPEN_KEY = "mtb.exportPreview.open";
@@ -44,7 +45,7 @@ test.describe("Apply export preview", () => {
   });
 
   test("copies the exact preview code and flashes Copied!", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await allowClipboard(context);
     await gotoApply(page);
     await page.getByLabel("Mermaid diagram code input").fill(FLOWCHART);
     await openPreview(page);

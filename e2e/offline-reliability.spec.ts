@@ -80,7 +80,14 @@ test("a warmed workspace reloads offline and returns online without losing theme
   ).toEqual(saved.themes);
 });
 
-test("a new release replaces the cached one and then opens offline", async ({ page, context }) => {
+test("a new release replaces the cached one and then opens offline", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  // Elsewhere Playwright answers before the service worker does, so the worker never sees the
+  // second release. The offline test above runs in every browser.
+  test.skip(browserName !== "chromium", "Only Chromium routes a service worker's requests");
   await page.goto("./#apply");
   await expect
     .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
