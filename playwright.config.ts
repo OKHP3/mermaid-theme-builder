@@ -22,12 +22,10 @@ const PREVIEW_URL = `http://localhost:${PREVIEW_PORT}${PREVIEW_BASE}`;
 // Copying, downloads, offline use, keyboard focus and strict Mermaid output depend on the browser.
 // A release runs every spec in Firefox and WebKit: E2E_BROWSERS=full.
 const everySpec = process.env.E2E_BROWSERS === "full";
-const PHONE =
-  /(apply-tab-pipeline|document-themes|hostile-diagrams|offline-reliability|profile-share|style-files)\.spec\.ts$/;
-const BROWSER_DEPENDENT = [
-  PHONE,
-  /(complete-theme-library|export-preview|keyboard-and-zoom|reference-distribution|tab-hash-navigation)\.spec\.ts$/,
-];
+const BROWSER_DEPENDENT =
+  /(apply-tab-pipeline|complete-theme-library|document-themes|export-preview|hostile-diagrams|keyboard-and-zoom|offline-reliability|phone-journey|profile-share|reference-distribution|style-files|tab-hash-navigation)\.spec\.ts$/;
+// The other specs follow the wide layout, where the code and the preview show side by side.
+const PHONE = /(document-themes|offline-reliability|phone-journey|style-files)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -101,7 +99,6 @@ export default defineConfig({
             use: { ...devices["Desktop Safari"] },
             ...(everySpec ? {} : { testMatch: BROWSER_DEPENDENT }),
           },
-          // The other specs are about keyboards and wide screens.
           { name: "iphone", use: { ...devices["iPhone 15"] }, testMatch: PHONE },
         ]
       : []),
