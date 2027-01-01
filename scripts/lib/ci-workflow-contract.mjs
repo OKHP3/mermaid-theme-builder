@@ -15,15 +15,16 @@ export const REQUIRED_COMMANDS = [
 ];
 
 /** Workflows that the release gate runs on the tagged commit. */
-export const RELEASE_WORKFLOWS = ["ci", "e2e", "link-check"];
+export const RELEASE_WORKFLOWS = ["ci", "e2e", "link-check", "skill-tests"];
 
 /** The job and the command that make a called workflow worth waiting for. CI has its own list. */
 const RELEASE_COMMANDS = {
   e2e: ["e2e", "pnpm test:e2e"],
   "link-check": ["internal-links", "bash scripts/check-links.sh"],
+  "skill-tests": ["skill-tests", "node --test tests/*.test.mjs"],
 };
-const CHANGELOG_COMMAND = 'bash scripts/check-changelog.sh "$GITHUB_REF_NAME"';
-const VERSION_TEST = 'if [[ "$GITHUB_REF_NAME" != "$version" ]]; then';
+const CHANGELOG_COMMAND = 'bash scripts/check-changelog.sh "$TAG"';
+const VERSION_TEST = 'if [[ "$TAG" != "$version" ]]; then';
 
 function indentation(line) {
   return line.match(/^ */)?.[0].length ?? 0;

@@ -44,7 +44,6 @@ interface ThemeLibraryStatusProps {
   dirty: boolean;
   saved: boolean;
   recovered: boolean;
-  busy: boolean;
   error: string;
   warnings: string[];
   onSave: () => Promise<boolean>;
@@ -69,7 +68,9 @@ export function ThemeLibraryStatus(props: ThemeLibraryStatusProps) {
   const [readError, setReadError] = useState("");
   const status = props.error
     ? "Not saved"
-    : props.busy
+    : // Only for a save that the reader asked for. Drafts save after every edit, and a
+      // screen reader would speak over the typing.
+      savingTheme
       ? "Saving to this browser"
       : props.dirty
         ? props.recovered

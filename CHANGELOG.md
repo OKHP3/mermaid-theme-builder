@@ -1,12 +1,33 @@
 ## [Unreleased]
 
+### Fixed
+- Say that a copy failed when the browser refuses it. Most copy buttons said "Copied" anyway. The message now says what to do instead.
+- Stop announcing every automatic save to screen readers while you type. A save that you ask for is still announced.
+- Give the Reference tables names, column headings and row headings for screen readers. The buttons that expand the code editor and the preflight report now say if they are open.
+
+### Changed
+- Gather the evidence that the v1.0.0 readiness review asked for on core journeys, palettes and saved profiles, with new browser tests. The release cadence gate now starts at 0.17.0.
+
 ### Added
+- Test the nine Mermaid skills as they ship on 18 new requests, twice on each of two models, and test whether the right skill gets chosen. The skills help the smaller model most. Requests, grades and limits are in `docs/skill-release-test/`, and `docs/skill-maturity-review.md` sums them up.
+- Check a change to the theme engine, or a Mermaid update, on about 4,500 real diagrams with `pnpm check:real-diagrams`. It draws those whose code changed, before and after, and lists the ones that got worse.
 - Open Apply or Compose straight from the icon of the installed app.
 - Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.
 
 ---
 
 ## [0.17.0] - 2026-12-31
+
+**What's new**
+
+- Class names now say what a step is, such as `step`, `decision` and `external`. The Class Library finds old names in a saved diagram and renames three of them, each with one click.
+- Extract splits a diagram into a content file and a style file. Change the colors, then rejoin the two with the content untouched.
+- A theme now reaches diagrams inside other diagrams, where some labels used to disappear.
+- Microsoft Loop accepts the exports. It used to refuse every one, because of a line that was too long.
+- Menus and dialogs work from the keyboard, and phones can zoom in.
+- A shared theme can no longer put a script in an SVG download.
+
+[Open the app](https://okhp3.github.io/mermaid-theme-builder/) or try the [visual guide](https://okhp3.github.io/mermaid-theme-builder/guide/).
 
 Versions 0.15.0 to 0.16.1 were published without tags, so the comparison link starts at 0.14.0.
 
@@ -74,7 +95,7 @@ Versions 0.15.0 to 0.16.1 were published without tags, so the comparison link st
 - Open the app when a saved preference has the wrong type. It stopped on an error page that a reload could not clear.
 - Say to reload the page when a preview needs a file that a newer release replaced.
 - Reject a theme link that is too long before decoding it.
-- Run CI, the browser tests and the link check on every release tag, and check that the tag matches the version. The release check looked at the changelog only.
+- Run CI, the browser tests, the link check and the skill tests on every release tag, and check that the tag matches the version. The release check looked at the changelog only. It can now be rehearsed before the tag, drafts the GitHub release from the changelog, and opens a screenshot pull request only when the tag has no picture.
 - Color diagrams inside a flowchart, swimlane or state node. They took only the outer diagram's colors, so labels in 15 types could disappear. The theme builder skill does the same. The type name on a folded block reads too.
 - Keep an init directive inside an embedded diagram there. It used to move to the outer diagram and change every other one.
 - Keep a diagram whole when the diagrams inside it are not indented. The app split it into broken pieces.
