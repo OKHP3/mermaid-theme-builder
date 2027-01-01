@@ -77,5 +77,14 @@ export default defineConfig({
           : {}),
       },
     },
+    // CI runs these in jobs of their own. They need browsers that most machines don't have, so a
+    // plain `pnpm test:e2e` stays with Chromium.
+    ...(process.env.E2E_BROWSERS === "all"
+      ? [
+          { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+          { name: "webkit", use: { ...devices["Desktop Safari"] } },
+          { name: "iphone", use: { ...devices["iPhone 15"] } },
+        ]
+      : []),
   ],
 });
