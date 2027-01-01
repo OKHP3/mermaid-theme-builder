@@ -174,6 +174,7 @@ settings. The job never pushes to `main`.
 ## Pre-release: documentation
 
 - [ ] **CHANGELOG.md** — move all items from `[Unreleased]` into a new `## [x.y.z] — YYYY-MM-DD` section; add the comparison link in the footer block (e.g. `[x.y.z]: https://github.com/OKHP3/mermaid-theme-builder/compare/vPREV...vNEXT`); confirm an empty `[Unreleased]` section remains for future development items
+- [ ] When the entry is long, start it with a short **What's new** list for readers who won't read it all. It becomes the top of the release notes
 - [ ] README.md reflects current feature list
 - [ ] `docs/roadmap.md` updated with released / deferred items
 - [ ] docs/mermaid-capability-registry.md version tag updated
@@ -191,6 +192,10 @@ settings. The job never pushes to `main`.
 ---
 
 ## Release: tag and deploy
+
+Every version gets a tag and a GitHub release, starting with 0.17.0. Versions
+0.5.0 to 0.16.1 that have no tag stay without one. Don't tag them later: a tag
+runs the release workflow stored in the tagged commit, which is an old one there.
 
 - [ ] Run CHANGELOG gate locally: `bash scripts/check-changelog.sh v{major}.{minor}.{patch}` — must exit 0 before tagging
 - [ ] Rehearse the release: open [Release gate](https://github.com/OKHP3/mermaid-theme-builder/actions/workflows/release-gate.yml), choose **Run workflow** on `main` and enter the version, such as `v0.17.0`. It runs every check below, shows the release notes in the run summary, and creates no tag, pull request or release. Start it when the other checks on `main` have finished, and don't merge until it ends. A rehearsal and a push to `main` cancel each other's checks. Tag the commit that you rehearsed
