@@ -24,7 +24,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { parseArgs } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { build } from "vite";
 import { findChromiumExecutablePath } from "./find-chromium.mjs";
@@ -190,13 +190,13 @@ async function draw({ code, canvasColor }) {
 }
 
 /** A diagram that never yields also blocks the timer in the page, so this one runs outside it. */
-async function drawIn(page, job, code) {
+async function drawIn(page, where, drawing) {
   let timer;
   const late = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`${job.where} never finished`)), 40_000);
+    timer = setTimeout(() => reject(new Error(`${where} never finished`)), 40_000);
   });
   try {
-    return await Promise.race([page.evaluate(draw, { code, canvasColor: job.canvasColor }), late]);
+    return await Promise.race([page.evaluate(draw, drawing), late]);
   } catch (error) {
     return stop(String(error.message));
   } finally {
@@ -237,10 +237,12 @@ const palettes = list(options.palettes).map((id) => {
   );
   if (!pair[1]) stop(`There is no theme called ${id}`);
   if (!pair[0]) console.log(`${previous.name} has no ${id}, so its engine uses the current one.`);
-  // Labels outside every shape sit on the page that the theme is made for.
-  const page = pair[1].colors.find(({ key }) => key === "background")?.value;
-  if (!page) stop(`The theme ${id} names no page color`);
-  return { id, page, before: pair[0] ?? pair[1], after: pair[1] };
+  const [before, after] = [pair[0] ?? pair[1], pair[1]].map((palette) => {
+    // Labels outside every shape sit on the page that the theme is made for.
+    const page = palette.colors.find(({ key }) => key === "background")?.value;
+    return page ? { palette, page } : stop(`The theme ${id} names no page color`);
+  });
+  return { id, before, after };
 });
 
 const all = readDiagrams(options.diagrams ? resolve(options.diagrams) : downloadDiagrams());
@@ -257,15 +259,14 @@ const themed = (engine, palette, code) =>
 
 const jobs = [];
 for (const { where, code } of diagrams) {
-  for (const { id, page, before, after } of palettes) {
+  for (const { id, before, after } of palettes) {
     const job = {
       where,
       palette: id,
-      canvasColor: page,
-      before: themed(previous, before, code),
-      after: themed(current, after, code),
+      before: { code: themed(previous, before.palette, code), canvasColor: before.page },
+      after: { code: themed(current, after.palette, code), canvasColor: after.page },
     };
-    if (versions[0] !== versions[1] || job.before !== job.after) jobs.push(job);
+    if (versions[0] !== versions[1] || !isDeepStrictEqual(job.before, job.after)) jobs.push(job);
   }
 }
 console.log(
@@ -307,8 +308,8 @@ if (jobs.length > 0) {
       const pages = [await openPage(bundles[0])];
       pages.push(versions[0] === versions[1] ? pages[0] : await openPage(bundles[1]));
       for (let job = queue.shift(); job; job = queue.shift()) {
-        const before = await drawIn(pages[0], job, job.before);
-        const after = await drawIn(pages[1], job, job.after);
+        const before = await drawIn(pages[0], job.where, job.before);
+        const after = await drawIn(pages[1], job.where, job.after);
         if (before.error && after.error) refused++;
         else if (before.error) repaired++;
         const worse = regressions(before, after);
@@ -324,7 +325,7 @@ problems.sort();
 for (const problem of problems.slice(0, LISTED)) console.error(problem);
 if (problems.length > LISTED) console.error(`and ${problems.length - LISTED} more`);
 if (jobs.length === 0) {
-  console.log("Both engines write the same code, so there was nothing to draw.");
+  console.log("Both sides write the same code, so there was nothing to draw.");
 } else {
   console.log(
     `${jobs.length} cases drawn twice: ${problems.length} worse, ${improved} better, ` +
