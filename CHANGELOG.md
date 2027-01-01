@@ -2,6 +2,8 @@
 
 ### Added
 - Test the nine Mermaid skills as they ship on 18 new requests, twice on each of two models, and test whether the right skill gets chosen. The skills help the smaller model most. Requests, grades and limits are in `docs/skill-release-test/`, and `docs/skill-maturity-review.md` sums them up.
+- Open Apply or Compose straight from the icon of the installed app.
+- Run the browser tests in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. They ran in Chromium only.
 
 ---
 
