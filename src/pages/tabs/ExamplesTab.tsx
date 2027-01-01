@@ -208,8 +208,9 @@ export function ExamplesTab({
 
   const handleCopyRaw = useCallback(async () => {
     if (selectedExample) {
+      setCopiedRaw(false);
       if (!(await writeToClipboard(selectedExample.content))) {
-        onShowToast("Copy failed. Select the code and copy it yourself.");
+        onShowToast("Copy failed. Allow clipboard access for this site, then try again.");
         return;
       }
       setCopiedRaw(true);

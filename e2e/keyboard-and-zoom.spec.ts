@@ -499,7 +499,14 @@ test.describe("What a screen reader is told", () => {
     const expand = page.getByRole("button", { name: "Expand code editor" });
     await expect(expand).toHaveAttribute("aria-expanded", "false");
     await expand.click();
-    await expect(page.getByRole("button", { name: "Collapse code editor" })).toHaveAttribute(
+    const collapse = page.getByRole("button", { name: "Collapse code editor" });
+    await expect(collapse).toHaveAttribute("aria-expanded", "true");
+    await collapse.click();
+
+    const report = page.getByRole("button", { name: "Expand preflight report details" });
+    await expect(report).toHaveAttribute("aria-expanded", "false");
+    await report.click();
+    await expect(page.getByRole("button", { name: "Collapse preflight report" })).toHaveAttribute(
       "aria-expanded",
       "true"
     );

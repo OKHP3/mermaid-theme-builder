@@ -317,6 +317,7 @@ export function ReferenceTab({
   const handleDistributeCopy = useCallback(
     async (rendererId: string) => {
       if (!onCopyForRenderer) return;
+      setCopiedForRenderer(null);
       if (!(await onCopyForRenderer(rendererId))) return;
       setCopiedForRenderer(rendererId);
       // Clear after a short delay; guard against fast double-clicks on other
@@ -328,6 +329,7 @@ export function ReferenceTab({
 
   const handleClickShareLink = useCallback(async () => {
     if (!onCopyShareLink) return;
+    setShareLinked(false);
     if (!(await onCopyShareLink())) return;
     setShareLinked(true);
     setTimeout(() => setShareLinked(false), 1800);

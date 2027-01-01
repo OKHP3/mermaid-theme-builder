@@ -473,6 +473,7 @@ export function ComposeTab({
       diagramFamily: detectDiagram(sampleEntry.content).family,
     });
     const text = generateMarkdownExport(portableCode, selectedPalette, exportOptions);
+    setCopiedBootstrap(false);
     if (!(await writeToClipboard(text))) {
       onShowToast("Copy failed. Allow clipboard access for this site, then try again.");
       return;
@@ -499,6 +500,7 @@ export function ComposeTab({
   );
 
   const handleCopyShareLink = useCallback(async () => {
+    setCopiedShare(false);
     if (completeTheme) {
       try {
         if (!(await writeToClipboard(buildProfileShareUrl(completeTheme)))) {

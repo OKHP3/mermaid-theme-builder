@@ -278,18 +278,18 @@ to a queue outside this repository, so this table follows the wording of the gat
 | C, stale state | `e2e/readiness-journeys.spec.ts` copies right after an edit. `e2e/no-class-def-badge.spec.ts` checks the prompt after a change | Did not reproduce |
 | C, empty input | `e2e/apply-tab-pipeline.spec.ts`, `e2e/reference-distribution.spec.ts` | Passes |
 | C, refused clipboard | `e2e/readiness-journeys.spec.ts` | **Reproduced, then fixed.** Most copy buttons said "Copied" after the browser refused |
-| C, all eight downloads (CLM-09) | `e2e/readiness-journeys.spec.ts` opens each file for a flowchart and a Sankey diagram | Passes |
-| C, prompt follows the source (CLM-10) | `e2e/no-class-def-badge.spec.ts` | Passes |
+| C, all eight downloads (CLM-09) | `e2e/readiness-journeys.spec.ts` opens each file for a flowchart and a Sankey diagram, and reads the message of a failed download | Passes |
+| C, prompt follows the source and the theme (CLM-10) | `e2e/no-class-def-badge.spec.ts`, `e2e/readiness-journeys.spec.ts` | Passes |
 | E, names | `e2e/compose-tab-custom-name.spec.ts`, `e2e/apply-tab-pipeline.spec.ts` | Passes |
 | E, saved themes and their order | `e2e/my-theme-slots.spec.ts`, `e2e/complete-theme-library.spec.ts` | Passes |
 | E, imports | `e2e/import-as-new-slot.spec.ts`, `e2e/import-warn-banner.spec.ts` | Passes |
 | E, saved output format | `e2e/renderer-output-format.spec.ts` | Passes |
 | E, syntax tips | `e2e/syntax-hint-persistence.spec.ts` | Passes |
-| E, full round trip (CLM-08) | `e2e/readiness-journeys.spec.ts` copies a theme as `%%{init}%%` and as YAML, extracts it and compares every theme variable | Passes for one built-in theme |
+| E, full round trip (CLM-08) | `e2e/readiness-journeys.spec.ts` copies a theme as `%%{init}%%` and as YAML, switches to another theme, extracts the copy and compares every theme variable | Passes for one built-in theme. Look, layout and font size are not compared |
 
 What is left for the second review:
 
 - Repeat these tests on the release candidate. The release check on the tag does that.
-- Gate D: no result from Notion, Confluence, Loop or self-hosted GitLab is recorded.
+- Gate D: no themed diagram has been drawn and recorded in Notion, Confluence, Loop or self-hosted GitLab. The Mermaid versions they run are [recorded where known](renderer-compatibility.md).
 - Gate B: a person still has to do the [screen reader script](accessibility-audit.md#screen-reader-script).
 - These tests run in Chromium only. Firefox and Safari are not covered.

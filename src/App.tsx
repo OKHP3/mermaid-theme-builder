@@ -1155,7 +1155,7 @@ export function AppShell() {
         strokeWidth,
       });
       if (!(await writeToClipboard(code))) {
-        showToast("Copy failed. Open Apply and use Download to save the code.");
+        showToast("Copy failed. Allow clipboard access for this site, then try again.");
         return false;
       }
       const longLine = findLongLine(renderer, code);

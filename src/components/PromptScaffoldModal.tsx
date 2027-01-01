@@ -437,6 +437,8 @@ export function PromptScaffoldModal({
                 {isPreviewing &&
                   (() => {
                     const previewLines = previews[opt.format].split("\n");
+                    // After a failed copy the reader needs all of it, to select by hand.
+                    const shown = copyFailed ? previewLines.length : PREVIEW_LINES;
                     return (
                       <div className="border-t border-border/40">
                         <pre
@@ -445,9 +447,9 @@ export function PromptScaffoldModal({
                           tabIndex={0}
                           aria-label={`Scaffold preview for ${opt.label}`}
                         >
-                          {previewLines.slice(0, PREVIEW_LINES).join("\n")}
-                          {previewLines.length > PREVIEW_LINES &&
-                            `\n…  (${previewLines.length - PREVIEW_LINES} more lines)`}
+                          {previewLines.slice(0, shown).join("\n")}
+                          {previewLines.length > shown &&
+                            `\n…  (${previewLines.length - shown} more lines)`}
                         </pre>
                         <div className="flex justify-end px-2 py-1.5 bg-[var(--okh-forge-code-bg)] border-t border-white/10">
                           <button

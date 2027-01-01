@@ -349,6 +349,16 @@ describe("ProfileDetailsPanel — slot changes while open", () => {
     closeAfterAnimation(props.onClose);
   });
 
+  it("drops the copied message when a second copy fails", async () => {
+    const onCopyShareLink = vi.fn().mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    render(<ProfileDetailsPanel {...makeProps({ onCopyShareLink })} />);
+    const button = screen.getByRole("button", { name: "Copy share link for this profile" });
+    await act(async () => void fireEvent.click(button));
+    expect(screen.getByText("Link Copied!")).toBeDefined();
+    await act(async () => void fireEvent.click(button));
+    expect(screen.queryByText("Link Copied!")).toBeNull();
+  });
+
   it("resets copied-link feedback and copies the replacement slot's link", async () => {
     vi.useFakeTimers();
     const props = makeProps({ onCopyShareLink: vi.fn().mockResolvedValue(true) });

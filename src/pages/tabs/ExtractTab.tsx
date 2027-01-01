@@ -215,8 +215,9 @@ export function ExtractTab({
 
   const handleCopyCode = useCallback(async () => {
     if (!rethemedCode) return;
+    setCopiedCode(false);
     if (!(await writeToClipboard(rethemedCode))) {
-      onShowToast("Copy failed. Select the code and copy it yourself.");
+      onShowToast("Copy failed. Allow clipboard access for this site, then try again.");
       return;
     }
     onShowToast("Copied!");

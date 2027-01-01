@@ -226,10 +226,18 @@ export function ClassBrowser({
     return [...used, ...unused];
   }, [classDefs, usedClassNames]);
 
+  // One timer, so that an earlier message can't clear a later one.
+  const messageTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(messageTimer.current), []);
   const copy = useCallback(async (text: string, copied: NonNullable<CopiedState>) => {
+    clearTimeout(messageTimer.current);
+    setCopiedState(null);
     const done = await writeToClipboard(text);
-    setCopiedState(done ? copied : { name: "", kind: "failed" });
-    setTimeout(() => setCopiedState(null), done ? 1800 : 4000);
+    setCopiedState(
+      done ? copied : { name: copied.kind === "usage" ? copied.name : "", kind: "failed" }
+    );
+    clearTimeout(messageTimer.current);
+    messageTimer.current = setTimeout(() => setCopiedState(null), done ? 1800 : 4000);
   }, []);
 
   const handleCopyUsage = useCallback(
@@ -330,7 +338,9 @@ export function ClassBrowser({
           : copiedState?.kind === "usage"
             ? `Copied :::${copiedState.name}`
             : copiedState?.kind === "failed"
-              ? "Copy failed. Open the preview and copy the text yourself."
+              ? copiedState.name
+                ? `Copy failed. Type :::${copiedState.name} after a node yourself.`
+                : "Copy failed. Open the preview and copy the text yourself."
               : null;
 
   return (
