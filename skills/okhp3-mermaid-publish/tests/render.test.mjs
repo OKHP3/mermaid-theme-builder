@@ -58,6 +58,15 @@ test("ELK, hand-drawn and math are drawn, not skipped with a warning", () => {
   assert.doesNotMatch(log, /Warning/);
 });
 
+test("a PNG warns about what it leaves out", () => {
+  const linked = draw("linked.png", 'flowchart LR\n  A --> B@{ img: "https://example.com/logo.png", label: "Logo", w: 60, h: 60 }\n');
+  assert.equal(linked.status, 0, linked.log);
+  assert.match(linked.log, /Warning: .*example\.com\/logo\.png/);
+  const long = draw("long.png", `flowchart LR\n  ${Array.from({ length: 120 }, (_, i) => `n${i}[Step number ${i}]`).join(" --> ")}\n`);
+  assert.equal(long.status, 0, long.log);
+  assert.match(long.log, /Warning: .*too long/);
+});
+
 test("text output shows the labels", () => {
   const { status, log, file } = draw("flow.txt", FLOW);
   assert.equal(status, 0, log);

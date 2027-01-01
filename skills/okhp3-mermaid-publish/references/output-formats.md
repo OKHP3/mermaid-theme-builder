@@ -22,9 +22,9 @@ To check an SVG from elsewhere, search it for `var(--`. If that is there, draw i
 
 ## PNG
 
-- Twice the size of the drawing, on white. The longest side stops at 12,000 pixels.
-- Compared with Chromium on 94 diagrams, two things differ: soft shadows are left out, and emoji have one color.
-- It uses the fonts of the computer that draws it. Without any font, the script stops and says so.
+- Twice the size of the drawing, on white. The longest side stops at 12,000 pixels, and the script warns when that makes the text small.
+- Three things differ from a browser: soft shadows are left out, emoji have one color, and linked pictures are missing. The script warns about the pictures.
+- It uses the fonts of the computer that draws it. Without any font, the script stops and says so. A character that no font has becomes an empty box, so look at the picture.
 
 ## In Markdown
 

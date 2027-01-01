@@ -43,6 +43,10 @@ if [[ ! "$OUTPUT" =~ \.(svg|txt|png)$ ]]; then
   echo "ERROR: the output must end in .svg, .txt or .png: $OUTPUT" >&2
   exit 1
 fi
+if [[ ! -d "$(dirname -- "$OUTPUT")" ]]; then
+  echo "ERROR: the output folder does not exist: $(dirname -- "$OUTPUT")" >&2
+  exit 1
+fi
 if [[ "$INPUT" -ef "$OUTPUT" ]]; then
   echo "ERROR: the output would overwrite the diagram source: $OUTPUT" >&2
   exit 1
@@ -58,6 +62,10 @@ if ! command -v node >/dev/null 2>&1 || ! command -v npx >/dev/null 2>&1; then
 fi
 
 RENDER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/render.mjs"
+if [[ ! -f "$RENDER" || ! -f "${RENDER%/*}/../package.json" ]]; then
+  echo "ERROR: render.mjs or package.json is missing. Run the script from its own skill folder, not from a copy or a link to the file." >&2
+  exit 2
+fi
 MISSING="$(node "$RENDER" --packages "$INPUT" "$OUTPUT")"
 RUN=(node "$RENDER")
 if [[ -n "$MISSING" ]]; then

@@ -48,6 +48,8 @@ const folderOf = (name) =>
     return existsSync(manifest) && JSON.parse(readFileSync(manifest, "utf8")).version === pins[name];
   });
 
+const warn = (message) => console.error(`Warning: ${message}`);
+
 async function load(name) {
   const folder = folderOf(name);
   if (!folder) throw new Problem(2, `${name} ${pins[name]} is not installed. Start this through render-pipeline.sh.`);
@@ -61,18 +63,23 @@ function entryOf(folder, name) {
   return join(folder, name, pick(exports?.["."]) ?? main ?? "index.js");
 }
 
+const FONT_PROBE =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><text x="8" y="30" font-size="24" font-family="\'trebuchet ms\', verdana, arial, sans-serif">A</text></svg>';
+
 async function picture(svg, file) {
   const { Resvg } = await load(PNG);
-  const draw = (text) => {
-    const [width, height] = /viewBox="[^"]*?([\d.]+)[ ,]+([\d.]+)"/.exec(text).slice(1).map(Number);
-    const zoom = Math.min(SCALE, LONGEST / Math.max(width, height));
-    return new Resvg(text, { background: "white", fitTo: { mode: "zoom", value: zoom }, font: { loadSystemFonts: true } }).render();
-  };
-  const image = draw(svg);
+  const font = { loadSystemFonts: true };
   // Without a font, the converter leaves the words out and reports nothing.
-  if (/<text[^>]*>(\s|<(?!\/text)[^>]*>)*[^\s<]/.test(svg) && Buffer.compare(image.pixels, draw(svg.replace(/<text[\s\S]*?<\/text>/g, "")).pixels) === 0)
-    throw new Problem(2, "This computer has no font for the labels, so the picture has no words. Install one, such as Liberation Sans or Arial.");
-  writeFileSync(file, image.asPng());
+  if (new Resvg(FONT_PROBE, { font }).render().pixels.every((value) => value === 0))
+    throw new Problem(2, "This computer has no font for the labels, so the picture would have no words. Install one, such as Liberation Sans or Arial.");
+
+  const [width, height] = /viewBox="[^"]*?([\d.]+)[ ,]+([\d.]+)"/.exec(svg).slice(1).map(Number);
+  const zoom = Math.min(SCALE, LONGEST / Math.max(width, height));
+  if (zoom < 1) warn("The drawing is too long for a PNG at full size, so its text can be hard to read. Use SVG, or turn the diagram.");
+  const drawing = new Resvg(svg, { background: "white", fitTo: { mode: "zoom", value: zoom }, font });
+  const missing = drawing.imagesToResolve();
+  if (missing.length) warn(`The PNG leaves out linked pictures: ${missing.join(", ")}. Use SVG in a browser to see them.`);
+  writeFileSync(file, drawing.render().asPng());
 }
 
 async function main() {
@@ -97,10 +104,10 @@ async function main() {
   // Mermaid writes colors as CSS variables unless it is told not to. Only browsers read those.
   mermaid.initialize({ startOnLoad: false, output: { cssVariables: !isPng && has("--live-colors") } });
 
-  const partial = `${output}.partial`;
+  const partial = `${output}.${process.pid}.partial`;
   try {
     const result = await mermaid.render("diagram", source, output.endsWith(".txt") ? { format: "ascii" } : {});
-    for (const warning of result.warnings ?? []) console.error(`Warning: ${warning.message ?? warning}`);
+    for (const warning of result.warnings ?? []) warn(warning.message ?? warning);
     if (isPng) await picture(result.svg, partial);
     else writeFileSync(partial, output.endsWith(".txt") ? `${result.text}\n` : result.svg);
     // Through a second file, so that a failure keeps an earlier render.

@@ -77,6 +77,9 @@ RENDER_FAILS=2 exits 2 render "$PLAIN" "$TEST_DIR/out.svg"
 
 exits 1 render "$PLAIN" "$TEST_DIR/out.gif"
 exits 1 render "$PLAIN" --unknown
+exits 1 render "$PLAIN" "$TEST_DIR/no such folder/out.svg"
+ln -s "$PIPELINE" "$TEST_DIR/link.sh"
+exits 2 bash "$TEST_DIR/link.sh" "$TEST_DIR/my diagram.mmd" 2>/dev/null
 cp "$TEST_DIR/my diagram.mmd" "$TEST_DIR/source.txt"
 exits 1 bash "$PIPELINE" "$TEST_DIR/source.txt" "$TEST_DIR/source.txt" 2>/dev/null
 grep -q flowchart "$TEST_DIR/source.txt" || fail 'The source was overwritten'
