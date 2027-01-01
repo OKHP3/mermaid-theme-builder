@@ -197,7 +197,7 @@ Do not delete the artifact registration or its supporting package files.
 |   |   |-- e2e.yml                   Playwright end-to-end tests
 |   |   |-- foundation-updates.yml    exact-pin update proposals
 |   |   |-- link-check.yml            internal Markdown links and source references
-|   |   |-- release-gate.yml          CHANGELOG, version, CI, E2E and link checks, then the README screenshot, on tag push
+|   |   |-- release-gate.yml          CHANGELOG, version, CI, E2E, link and skill checks, then a draft release and the README screenshot, on tag push. Run by hand, it rehearses a release
 |   |   |-- skill-tests.yml           Node.js skill package tests
 |   |   |-- sync-forge-tokens.yml     weekly upstream token check (see Section 9.5)
 |   |   |-- technology-version-audit.yml scheduled dependency and runtime audit
@@ -825,7 +825,7 @@ Tag a new version after every sprint that ships at least one user-visible featur
 - `v0.x.0` minor: any shipped user-visible feature or capability.
 - `v1.0.0`: earned only when every box under "v1.0.0" in `docs/roadmap.md` is checked. That list is the only copy of the gates. Do not tag v1.0.0 before then.
 
-**Workflow for agents:** Before marking a task that touches user-visible behavior as complete, check whether a version bump is warranted. If yes: update `package.json`, add a `CHANGELOG.md` entry under a new dated version header (never fold into [Unreleased] if you're shipping a tag), commit, create the annotated tag (`git tag -a vX.Y.Z -m "..."`), and push the tag to GitHub (`git push origin vX.Y.Z`). Create a GitHub release for any new minor version, using the CHANGELOG entry as the release body.
+**Workflow for agents:** Before marking a task that touches user-visible behavior as complete, check whether a version bump is warranted. If yes: update `package.json`, add a `CHANGELOG.md` entry under a new dated version header (never fold into [Unreleased] if you're shipping a tag), commit, create the annotated tag (`git tag -a vX.Y.Z -m "..."`), and push the tag to GitHub (`git push origin vX.Y.Z`). The release gate then drafts the GitHub release from the CHANGELOG entry. The owner publishes it. Before you tag, rehearse the gate with its manual run (see `docs/release-checklist.md`).
 
 The detailed version policy rationale is in `docs/roadmap.md` "Version Policy" section.
 
