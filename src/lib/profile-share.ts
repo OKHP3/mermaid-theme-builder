@@ -135,28 +135,3 @@ export function clearProfileShareToken(): void {
     // ignore — replaceState is best-effort
   }
 }
-
-// ─── Clipboard helper ─────────────────────────────────────────────────────────
-
-/**
- * Write `text` to the system clipboard.  Falls back to the deprecated
- * `execCommand` path for browsers that block `navigator.clipboard`.
- */
-export async function writeToClipboard(text: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const el = document.createElement("textarea");
-    el.value = text;
-    el.style.position = "fixed";
-    el.style.opacity = "0";
-    document.body.appendChild(el);
-    el.select();
-    try {
-      if (!document.execCommand("copy"))
-        throw new Error("Clipboard access failed. Download the theme JSON instead.");
-    } finally {
-      document.body.removeChild(el);
-    }
-  }
-}

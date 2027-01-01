@@ -55,6 +55,8 @@ function StabilityDot({ stability }: { stability: DiagramCapability["stability"]
     <span
       className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${stability === "beta" ? "bg-sky-400" : "bg-emerald-400"}`}
       title={STABILITY_LABELS[stability]}
+      role="img"
+      aria-label={STABILITY_LABELS[stability]}
     />
   );
 }
@@ -64,7 +66,7 @@ function CapabilityRow({ cap }: { cap: DiagramCapability }) {
   return (
     <>
       <tr className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
-        <td className="px-3 py-2.5 align-top">
+        <th scope="row" className="px-3 py-2.5 text-left font-normal align-top">
           <div className="flex items-center gap-1.5">
             <StabilityDot stability={cap.stability} />
             <span className="text-xs font-medium text-foreground whitespace-nowrap">
@@ -72,7 +74,7 @@ function CapabilityRow({ cap }: { cap: DiagramCapability }) {
             </span>
           </div>
           <div className="text-[10px] text-muted-foreground mt-0.5 font-mono">{cap.id}</div>
-        </td>
+        </th>
         <td className="px-3 py-2.5 align-top">
           <StatusBadge status={cap.supportStatus} />
         </td>
@@ -141,12 +143,12 @@ function GapRow({ gap }: { gap: GapEntry }) {
   return (
     <>
       <tr className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
-        <td className="px-3 py-2.5 align-top">
+        <th scope="row" className="px-3 py-2.5 text-left font-normal align-top">
           <span className="text-xs font-medium text-foreground whitespace-nowrap">
             {gap.displayName}
           </span>
           <div className="text-[10px] text-muted-foreground mt-0.5 font-mono">{gap.id}</div>
-        </td>
+        </th>
         <td className="px-3 py-2.5 align-top">
           <StatusBadge status={gap.supportStatus} />
         </td>
@@ -275,25 +277,43 @@ export function DiagramInventory({
   const tableHeader = (
     <thead>
       <tr className="border-b border-border bg-muted/40">
-        <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground w-36">
+        <th
+          scope="col"
+          className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground w-36"
+        >
           Diagram Type
         </th>
-        <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground w-24">
+        <th
+          scope="col"
+          className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground w-24"
+        >
           Support
         </th>
-        <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground w-28">
+        <th
+          scope="col"
+          className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground w-28"
+        >
           Theme Confidence
         </th>
-        <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hidden md:table-cell">
+        <th
+          scope="col"
+          className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hidden md:table-cell"
+        >
           Notation
         </th>
-        <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hidden lg:table-cell">
+        <th
+          scope="col"
+          className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hidden lg:table-cell"
+        >
           Description
         </th>
-        <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground w-20">
+        <th
+          scope="col"
+          className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground w-20"
+        >
           Example
         </th>
-        <th className="px-3 py-2 w-6" aria-label="Details" />
+        <th scope="col" className="px-3 py-2 w-6" aria-label="Details" />
       </tr>
     </thead>
   );
@@ -414,7 +434,7 @@ export function DiagramInventory({
                   </span>
                 </div>
                 <div className="border border-border rounded-lg overflow-hidden">
-                  <table className="w-full text-left relative">
+                  <table className="w-full text-left relative" aria-label="Mermaid families">
                     {tableHeader}
                     <tbody>
                       {filteredCapabilities.map((cap) => (
@@ -440,7 +460,7 @@ export function DiagramInventory({
                   </span>
                 </div>
                 <div className="border border-border rounded-lg overflow-hidden">
-                  <table className="w-full text-left relative">
+                  <table className="w-full text-left relative" aria-label="Capability gaps">
                     {tableHeader}
                     <tbody>
                       {filteredGaps.map((gap) => (
