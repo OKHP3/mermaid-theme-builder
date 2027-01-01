@@ -811,7 +811,7 @@ export function AppShell() {
           else drafts.set(profile.id, profile);
         }
         return { ...state, drafts: [...drafts.values()], editorSession: session };
-      });
+      }, true);
     }, 300);
     return () => clearTimeout(timer);
   }, [hydrated, firstVisitComplete, currentProfile, myThemeSlots, session, updateLibrary]);
