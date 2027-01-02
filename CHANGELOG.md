@@ -13,6 +13,7 @@
 - Shorten `AGENTS.md`. The folder map is now in `docs/repo-map.md`, and the project snapshot and release notes are in `docs/project-context.md`. No rule changed.
 - Gather the evidence that the v1.0.0 readiness review asked for on core journeys, palettes and saved profiles, with new browser tests. The release cadence gate now starts at 0.17.0.
 - Draw every format in the publish skill, now 0.5.0, without a browser. PNG used mermaid-cli, which downloads one and cannot draw a type that is new in Mermaid 13. The script also draws `process-map` diagrams, ELK layouts, the Hand-Drawn look and math, and fetches a package only when the diagram needs it. Its third argument, a browser config, is ignored with a note.
+- The BPMN diagram skill (okhp3-mermaid-bpmn 0.5.1) says in its description that it also covers personal and household processes, such as a morning routine, a move or trip planning.
 
 ### Added
 - Check the theme of every diagram in a pull request with a GitHub Action. It marks each diagram that has no theme or another one, and lists them in the job summary. See `docs/theme-check-action.md`.
