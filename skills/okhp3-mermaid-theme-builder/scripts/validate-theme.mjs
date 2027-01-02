@@ -8,12 +8,11 @@ import { isMain, readText, runScript } from "./lib/cli.mjs";
 import {
   BUILTIN_PALETTES,
   contrastRatioOf,
-  detectDiagram,
   DIAGRAM_CAPABILITIES,
   generateThemedCode,
   KNOWN_COLOR_KEYS,
 } from "./lib/theme-core.mjs";
-import { readThemeSettings } from "./lib/theme.mjs";
+import { identifyDiagram, readThemeSettings } from "./lib/theme.mjs";
 
 const HEX_RE = /^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$/;
 const PX_RE = /^\d+(\.\d+)?px$/;
@@ -104,7 +103,7 @@ export function validateTheme(input) {
   const colorOf = (name) => values.get("themeVariables." + name);
   const ink = colorOf("nodeTextColor") ?? colorOf("primaryTextColor");
   const behind = colorOf("edgeLabelBackground");
-  if (detectDiagram(code).family === "flowchart" && ink && behind) {
+  if (identifyDiagram(code).family === "flowchart" && ink && behind) {
     const ratio = contrastRatioOf(String(ink), String(behind));
     if (ratio !== null && ratio < 4.5) {
       warnings.push(

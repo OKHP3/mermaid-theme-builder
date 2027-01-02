@@ -118,3 +118,16 @@ test("--list prints every family in the registry", async () => {
   assert.match(stdout, new RegExp(DIAGRAM_CAPABILITIES.length + " families"));
   for (const { id } of DIAGRAM_CAPABILITIES) assert.ok(stdout.includes("\n" + id + " | "), id);
 });
+
+test("names a diagram that only the BPMN plugin draws, as the app does", () => {
+  for (const word of ["process-map", "bpmn-beta"]) {
+    // A step named like a family must not hide the word.
+    const code = "---\ntitle: Go\n---\n" + word + ' LR\n  task info "Inform"\n  info --> e';
+    const { family, keyword, confidence, warnings } = detectDiagramFamily(code);
+    assert.deepEqual([family, keyword, confidence], [word, word, "high"]);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /needs the BPMN for Mermaid plugin/);
+  }
+  assert.equal(detectDiagramFamily("flowchart LR\n  process-map --> B").family, "flowchart");
+  assert.equal(detectDiagramFamily("process-mapping\n  a --> b").family, "unknown");
+});

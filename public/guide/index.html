@@ -100,7 +100,7 @@ flowchart LR
           </div>
           <p class="fine">
             This guide follows version 0.17. If a control is missing, compare the version in the app
-            header.
+            header. On a phone it is at the bottom of Reference.
             <span class="screen"
               >Choose a picture to enlarge it. App links and pictures open a new tab.</span
             >
@@ -141,7 +141,8 @@ flowchart LR
               <strong>Choose a palette, then a target.</strong> For this example select
               <strong>Ocean Depth</strong>, <strong>GitHub</strong> and <strong>Classic</strong>.
               Keep the recommended format for the first check. Open <strong>Details</strong> if a
-              warning appears.
+              warning appears. Each theme keeps its own target. If you switch palettes, the app asks
+              what to do with your changes. Then check <strong>Target</strong> again.
             </li>
             <li>
               <strong>Compare.</strong> Switch between <strong>Original</strong> and
@@ -293,16 +294,16 @@ flowchart LR
           </p>
           <ol class="steps">
             <li>
-              <strong>Open Apply → Theme a document.</strong> Paste the
-              <a href="review.md">practice chapter</a>, choose <strong>GitHub</strong> as the
-              document destination and select <strong>Check diagrams</strong>. The dialog works on a
-              separate copy.
+              <strong>Open Apply → Theme a document.</strong> Choose your theme in Apply first.
+              Paste the <a href="review.md">practice chapter</a>, choose <strong>GitHub</strong> as
+              the document destination and select <strong>Check diagrams</strong>. The dialog works
+              on a separate copy.
             </li>
             <li>
               <strong>Review each result.</strong> Open <strong>Preview change</strong> on the
               flowchart. Use <strong>Needs attention</strong> to find the appendix. Clear
-              <strong>Include</strong> to preserve any eligible diagram. A protected block keeps its
-              own settings.
+              <strong>Include</strong> to preserve any eligible diagram. A diagram that already has
+              a theme or other settings at the top is left alone.
             </li>
             <li>
               <strong>Save Markdown</strong> before closing. Check that only the first block gained
@@ -383,8 +384,9 @@ flowchart LR
               <tr>
                 <th scope="row">Style other diagrams</th>
                 <td>
-                  Export <code>.theme.json</code> from Compose. Review the import as a copy. A
-                  palette bundle carries colors and omits complete theme settings.
+                  Choose <strong>Export JSON</strong> in Compose. The file is named like
+                  <code>ocean-depth-theme.json</code>. Review the import as a copy. A palette bundle
+                  carries colors and omits complete theme settings.
                 </td>
               </tr>
               <tr>
@@ -486,14 +488,15 @@ flowchart LR
           </div>
           <h3>For agents that work in a repository</h3>
           <p>
-            From <code>skills/okhp3-mermaid-theme-builder</code>, run these commands on the four
-            lines from the first lesson saved as <code>review.mmd</code>. Use an unused output
+            Save the four lines from the first lesson as <code>review.mmd</code>. Run these commands
+            in the same folder, with the path to the skill on your computer. Use an unused output
             filename and a UTF-8 shell.
           </p>
           <pre class="terminal">
-node scripts/detect-diagram.mjs review.mmd
-node scripts/apply-theme.mjs ocean-depth review.mmd github &gt; styled.mmd
-node scripts/validate-theme.mjs styled.mmd</pre>
+S=/path/to/okhp3-mermaid-theme-builder/scripts
+node $S/detect-diagram.mjs review.mmd
+node $S/apply-theme.mjs ocean-depth review.mmd github &gt; styled.mmd
+node $S/validate-theme.mjs styled.mmd</pre>
           <p class="fine">
             Find exact routes, inputs and checks in the
             <a
@@ -520,8 +523,9 @@ node scripts/validate-theme.mjs styled.mmd</pre>
             <dt>The host ignores my settings.</dt>
             <dd>
               Try Classic and the recommended format. Read the renderer warnings. A host may lack a
-              particular plugin, family or font. If appearance is essential, check an image export
-              and keep the editable source.
+              particular plugin, family or font. Obsidian 1.15 and later takes only series colors,
+              such as pie slices. If appearance is essential, check an image export and keep the
+              editable source.
             </dd>
             <dt>My text edit is missing from the image.</dt>
             <dd>
@@ -538,9 +542,10 @@ node scripts/validate-theme.mjs styled.mmd</pre>
             <dt>I have a <code>process-map</code> or <code>bpmn-beta</code> process.</dt>
             <dd>
               Use <a href="https://okhp3.github.io/mermaid-diagram-bpmn/">BPMN for Mermaid</a> or a
-              host with its plugin. Document review preserves this block. A reminder lets work
-              continue. A deadline can interrupt it. Confirm the timer behavior as well as the line
-              style before approving a picture.
+              host with its plugin. To give it your colors, paste it in Apply and choose
+              <strong>Copy header</strong>. Document review preserves this block. A reminder lets
+              work continue. A deadline can interrupt it. Confirm the timer behavior as well as the
+              line style before approving a picture.
             </dd>
           </dl>
           <div class="columns">
@@ -555,7 +560,11 @@ node scripts/validate-theme.mjs styled.mmd</pre>
             <div>
               <h3>Use a phone or keyboard</h3>
               <p>
-                On small screens, switch between Theme, Preview and Code in Apply. Tab to a preview
+                On small screens, Apply has three views. <strong>Theme</strong> holds the palettes,
+                <strong>Code</strong> holds the source, Target, Look and warnings, and
+                <strong>Preview</strong> holds the picture. In Compose, edit under
+                <strong>Theme</strong> and compare samples under <strong>Preview</strong>.
+                <strong>Library backup</strong> is called <strong>Library</strong>. Tab to a preview
                 tab, then use Left, Right, Home or End. Save dialog edits before Escape.
               </p>
             </div>

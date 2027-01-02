@@ -1,13 +1,20 @@
 /**
  * apply-theme.mjs
  * Apply a palette or app theme to Mermaid diagram code.
- * Usage: node scripts/apply-theme.mjs <theme id or .theme.json> <diagram file> [renderer] [Mermaid version there]
+ * Usage: node scripts/apply-theme.mjs <palette or theme file> <diagram file> [renderer] [Mermaid version there]
  */
 
 import { isMain, readText, runScript, UsageError } from "./lib/cli.mjs";
 import { findDiagrams, splitLines } from "./lib/markdown.mjs";
-import { describeLongLine, detectDiagram, findLongLine } from "./lib/theme-core.mjs";
-import { hostProfile, loadTheme, readThemeSettings, themedCode, toTheme } from "./lib/theme.mjs";
+import { bpmnPluginNote, describeLongLine, findLongLine } from "./lib/theme-core.mjs";
+import {
+  hostProfile,
+  identifyDiagram,
+  loadTheme,
+  readThemeSettings,
+  themedCode,
+  toTheme,
+} from "./lib/theme.mjs";
 
 const REQUIRED_VARS = [
   "primaryColor",
@@ -25,7 +32,7 @@ const REQUIRED_VARS = [
  * the author wrote are kept; only theme settings are replaced.
  *
  * @param {string} code - Mermaid diagram code
- * @param {Object|string} palette - Palette ID, palette with themeVariables, or app theme
+ * @param {Object|string} palette - Palette ID or name, palette with themeVariables, or app theme
  * @param {Object} [options]
  * @param {string} [options.renderer] - Renderer profile ID. Omit for code that works on Mermaid 10 to 13.
  * @param {string} [options.hostVersion] - Mermaid version there, for Confluence or self-managed GitLab
@@ -47,14 +54,14 @@ export function applyTheme(code, palette, options = {}) {
       "applyTheme: the diagram has front matter or an init directive that cannot be read. Fix it first, or its settings would be lost."
     );
   }
-  return themedCode(code, theme, detectDiagram(code).family, options);
+  return themedCode(code, theme, options);
 }
 
 function main() {
   const [themeArg, file, renderer, hostVersion] = process.argv.slice(2);
   if (!themeArg || !file) {
     throw new UsageError(
-      "Usage: node apply-theme.mjs <theme id or .theme.json> <diagram> [renderer] [Mermaid version there]"
+      "Usage: node apply-theme.mjs <palette or theme file> <diagram> [renderer] [Mermaid version there]"
     );
   }
   const theme = loadTheme(themeArg);
@@ -67,7 +74,12 @@ function main() {
     );
   }
   const themed = applyTheme(code, theme, { renderer, hostVersion });
-  if (detectDiagram(code).family === "unknown") {
+  const { family, bpmnPlugin } = identifyDiagram(code);
+  if (bpmnPlugin) {
+    console.error(
+      "Note: the theme is added. " + bpmnPluginNote(bpmnPlugin) + " Look at the result there."
+    );
+  } else if (family === "unknown") {
     console.error("Warning: no known diagram type found. Check that the file holds Mermaid code.");
   }
   const longLine = findLongLine(host, themed);

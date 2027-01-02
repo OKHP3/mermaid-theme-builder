@@ -13,7 +13,7 @@ Mermaid Theme Builder is the visual governance layer: how a diagram looks, not w
 - **Typography**: font family and size hierarchy across title, subgraph, node label, and edge label tiers
 - **Look**: Classic, Neo, or Hand-Drawn
 - **Renderer profile**: the constraints of the place the diagram will be shown
-- **Lifecycle modes**: Apply, Extract, Compose, Update, Repair, and Export
+- **Lifecycle modes**: Apply, Extract, Compose, Update, Repair, and Export. Update and Repair are ways of working, not tabs
 - **Output contract**: the structural rules for AI-generated Mermaid code, in [`diagram-output-contract.md`](diagram-output-contract.md)
 
 It is a static browser tool with no backend and no login. See [`governance-profiles.md`](governance-profiles.md) for the Governance Profile concept.

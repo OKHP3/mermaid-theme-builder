@@ -1,10 +1,12 @@
 # Visual guide
 
-**Last reviewed:** 2026-12-31 for Mermaid Theme Builder 0.17.0 and Mermaid 13.0.0.
+**Last reviewed:** 2027-01-02 for Mermaid Theme Builder 0.17.0 and Mermaid 13.0.0.
 
-In the app, open **Reference → Visual guide** for the
-[interactive lessons](../public/guide/index.html). In a checkout, open that file
-in a browser. Choose **Print / PDF** for an eight-page field guide.
+Open the [interactive lessons](https://okhp3.github.io/mermaid-theme-builder/guide/).
+In the app, they are under **Reference → Visual guide**. If a welcome screen
+opens first, choose **Skip and go straight to Apply** to see the tabs. In a
+checkout, open `public/guide/index.html` in a browser. Choose **Print / PDF**
+for an eight-page field guide.
 
 For automation, see the [agent quickstart](agent-quickstart.md) and
 [short instructions](../public/llms.txt).
@@ -26,8 +28,13 @@ flowchart LR
 ```
 
 Choose **Ocean Depth**, **GitHub** and **Classic**. Follow Yes forward to
-Publish and Revise back to Draft. Switch to Forest Sage. The colors change,
-and both arrows should still leave the decision.
+Publish and Revise back to Draft.
+
+Switch to Forest Sage. The app asks **Keep your theme changes?** because the
+destination is saved with the theme. Choose **Discard draft and switch**. Your
+diagram stays. The colors change, and both arrows should still leave the
+decision. **Target** is now back at **Generic**, so choose **GitHub** again
+before you copy.
 
 ![Ocean Depth with a Yes path to Publish and a Revise path back to Draft](../public/guide/ocean.jpg)
 
@@ -37,7 +44,8 @@ and both arrows should still leave the decision.
   the preview picker and **Compare samples**. Save a copy and export JSON.
 - **To preserve local styles**, try the [paired-file exercise](style-files.md).
   Keep the matching files together. Save the combined diagram to share it.
-- **To review a chapter**, copy the raw [practice Markdown](../public/guide/review.md)
+- **To review a chapter**, choose your theme in Apply first. The dialog has no
+  theme picker. Copy the raw [practice Markdown](../public/guide/review.md)
   into **Apply → Theme a document**. Choose GitHub and **Check diagrams**.
   The recorded destination check in this build leaves the JSON appendix alone.
   Confirm only the flowchart gets a new header. [See the review screen](../public/guide/document.jpg).
@@ -116,9 +124,10 @@ flowchart LR
 | A diagram to restyle without reauthoring it | **Extract → Separate style** | [Paired content and style files](style-files.md) and a combined Mermaid export |
 | Your own diagram to test while designing a theme | **Compose → Preview diagram → Current Apply diagram** | A live preview using a copy of the diagram in Apply |
 | An AI assistant that drifts off style | **Prompt Scaffold** export | A thread opener that states your rules |
-| A native `process-map` process, or an older `bpmn-beta` one | [BPMN for Mermaid](https://okhp3.github.io/mermaid-diagram-bpmn/) or a host with the plugin | A process diagram rendered by the BPMN plugin. Document review keeps native BPMN source unchanged. |
+| A native `process-map` process, or an older `bpmn-beta` one | [BPMN for Mermaid](https://okhp3.github.io/mermaid-diagram-bpmn/) or a host with the plugin | A process diagram drawn by the plugin. Paste it in Apply and choose **Copy header** to give it your theme's colors. Document review leaves it unchanged. |
 | No diagram at all | **Examples** | A working sample for any supported family |
 | A question about a destination | **Reference** | What that destination can and cannot render |
+| An agent that should use these methods | **Reference → Mermaid Agent Skills** | An install command for each skill |
 
 ---
 
@@ -168,8 +177,9 @@ flowchart TD
    Compare it with the original before you copy anything.
 3. **Check.** Open the contrast badge. Check failures and unmeasured labels.
    A result of **Contrast n/a** leaves readability unverified.
-4. **Export.** Copy **Styled Code**, **Markdown**, or a **Prompt Scaffold** from
-   the toolbar, or use the Download menu for eight file formats.
+4. **Export.** Copy **Styled Code** or **Markdown** from the toolbar, or use the
+   Download menu for eight file formats. **Prompt Scaffold** opens a dialog where
+   you choose the target and a format to copy.
 
 Step-by-step instructions for every control are in
 [`tab-instructions.md`](tab-instructions.md).
@@ -207,6 +217,10 @@ some. Inspect them with **Extract → Separate style**. **Code → Edit** overri
 text exports. To change the picture, edit the source in Apply or adjust the
 active theme, then preview it again.
 
+To give single steps a color on purpose, use the ready-made classes such as
+`step` and `decision` in **Reference → Class Library**. It can also rename three
+older class names in your diagram.
+
 ---
 
 ## 5. The legibility check
@@ -238,11 +252,13 @@ WCAG AA: 4.5 to 1 for normal text, 3 to 1 for large text.
 - **Page** shows the diagram on the theme's background, a light page, or a dark
   page. The badge measures against the one you choose.
 - **Contrast details** lists each pairing with its ratio.
-- **Outline low-contrast labels** draws a box around each label that fails.
-- The **contrast grid** in Compose shows every text color you declared against
-  every fill you declared, with a one-step fix for each failure.
-- **Simulate color vision** previews the diagram four ways. It is approximate
-  and never changes an export.
+- In the same panel, **Outline low-contrast labels** draws a box around each
+  label that fails. It is there only when one does.
+- **Simulate color vision**, also in that panel, previews the diagram four ways.
+  It is approximate and never changes an export.
+- The **contrast grid** is in Compose, under **Legibility**. It shows every text
+  color you declared against every fill you declared. Outlined pairings are the
+  ones a diagram normally draws. Each of those that fails has a one-step fix.
 
 When you apply a theme, the engine also adjusts colors it derives for specific
 diagram families so their labels stay readable. It never rewrites a color you
@@ -253,10 +269,19 @@ declared. Method and limits are in [`legibility.md`](legibility.md).
 ## 6. Which export goes where
 
 For a chapter with multiple diagrams, choose [Theme a document](document-themes.md)
-in Apply. Choose **Document destination**, check the diagrams and use
+in Apply. Choose the theme and format in Apply first, because the dialog uses
+them. Choose **Document destination**, check the diagrams and use
 **Needs attention** to review uncertain or incompatible blocks. Save Markdown to
 publish, the style brief to repeat the settings, or the JSON report to review
 the label measurements without sharing the diagram text.
+
+A diagram that already has a theme from **Styled Code**, or other settings at the
+top, is left alone there. To change it, delete those settings first, or style it
+by itself in Apply. An agent with the skill can give a whole file a new theme
+with `check-drift.mjs --fix`.
+
+To check every diagram in a pull request on GitHub, use the
+[theme check action](theme-check-action.md).
 
 | You want to | Use | Notes |
 |---|---|---|
@@ -264,7 +289,7 @@ the label measurements without sharing the diagram text.
 | Hand someone a diagram with its palette listed | **Markdown** | Fenced code block plus palette reference |
 | Keep an AI assistant on style | **Prompt Scaffold** | Paste it as the first message of the thread |
 | Put a picture in a slide or email | `.svg` or `.png` | Check the downloaded image. One-off edits in Code apply to text exports. |
-| Move a theme to another browser or person | `.theme.json` | Import it from the theme library |
+| Move a theme to another browser or person | **Export JSON** in Compose, or `.theme.json` in the Download menu | The file is named like `ocean-depth-theme.json`. Import it from the theme library |
 | Back up saved themes | **Library backup** | Excludes diagram text and drafts. A palette bundle omits full theme settings. |
 | Theme a page you control | `.css` | Check the renderer and page styles at the destination. |
 
@@ -274,12 +299,12 @@ the label measurements without sharing the diagram text.
 | GitHub | YAML frontmatter | Classic, Neo, Hand-Drawn |
 | GitLab | `%%{init}%%` directive | Classic. The others are not tested |
 | Notion | `%%{init}%%` directive | Classic. The others are not tested |
-| Obsidian | YAML frontmatter | Classic. The others are not tested |
-| Confluence with a Mermaid plugin | `%%{init}%%` directive | Partly Classic |
+| Obsidian | YAML frontmatter | Classic. Obsidian 1.15 and later ignores a diagram's node, line and text colors and takes only series colors, such as pie slices. Use an `.svg` or `.png` there if the look matters |
+| Confluence with a Mermaid plugin | `%%{init}%%` directive | Classic only. Needs a Mermaid app. Colors can be partial |
 | Mermaid CLI | `%%{init}%%` directive | Classic, Neo, Hand-Drawn |
-| Microsoft Loop and M365 | `%%{init}%%` directive | Classic. The others are not tested |
+| Microsoft Loop and M365 | `%%{init}%%` directive | Classic. The others are not tested. Loop refuses a diagram with a line over 200 characters, and Apply warns about one |
 
-For Confluence or a self-managed GitLab, enter the Mermaid version that it runs under **Target** in Apply. To see the version, draw a diagram there that holds only the word `info`. A centered pie legend then gets a color that can be read there.
+For Confluence or a self-managed GitLab, enter the Mermaid version that it runs under **Target** in Apply. To see the version, draw a diagram there that holds only the word `info`. The version matters for a pie with a centered legend, which then gets a color that can be read there, and for checks on new diagram types. For other diagrams you can leave it empty.
 
 How each row was checked is in [`renderer-compatibility.md`](renderer-compatibility.md).
 
