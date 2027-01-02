@@ -91,6 +91,8 @@ Use `validate-theme.mjs` for one themed diagram only. It can't read Markdown. Ne
 
 ## “Theme this chapter”
 
+Use this whenever a file holds more than one diagram, or is Markdown. If someone says “the diagram” and there are several, ask which one. That is your one question. Give them the themed copy and leave their file as it was, unless they asked you to change it.
+
 With a browser, choose the theme and format in Apply, then open **Theme a document**. It asks which diagrams to include. It leaves alone a diagram that already has a theme or other settings at the top. Report how many were included and how many were preserved.
 
 Without a browser, work on a copy:
