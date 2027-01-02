@@ -28,7 +28,7 @@ and current state.
 
 ## Repository Hygiene Standard
 
-**Brand:** OverKill Hill P3 (Forge / Rust-orange) **Body scope class:** none -- this is the default brand; pages set no body class **Canonical stylesheet:** <https://raw.githubusercontent.com/OKHP3/OverKill-Hill/main/assets/css/theme.css> **Version:** 2.2
+**Brand:** OverKill Hill P3 (Forge / Rust-orange) **Body scope class:** none -- this is the default brand; pages set no body class **Canonical stylesheet:** <https://raw.githubusercontent.com/OKHP3/OverKill-Hill/main/assets/css/theme.css> **Version:** 2.3
 
 This section governs how files and folders are named, what structure all sibling
 repos share, what counts as detritus, and the brand contract this repo serves.
@@ -187,86 +187,25 @@ Replit platform registration file. The surrounding artifact directory also
 contains a package shell and preview asset, but no application source code.
 Do not delete the artifact registration or its supporting package files.
 
-```
-<repo-root>/
-|-- .agents/                  Replit Agent working memory (committed; canonical)
-|-- .github/
-|   |-- workflows/
-|   |   |-- ci.yml                    tests, typecheck, builds, formatting, doc and version checks
-|   |   |-- deploy-pages.yml          GitHub Pages build and deploy (active)
-|   |   |-- e2e.yml                   Playwright end-to-end tests
-|   |   |-- foundation-updates.yml    exact-pin update proposals
-|   |   |-- link-check.yml            internal Markdown links and source references
-|   |   |-- release-gate.yml          CHANGELOG, version, CI, E2E, link and skill checks, then a draft release and the README screenshot, on tag push. Run by hand, it rehearses a release
-|   |   |-- skill-tests.yml           Node.js skill package tests
-|   |   |-- sync-forge-tokens.yml     weekly upstream token check (see Section 9.5)
-|   |   |-- technology-version-audit.yml scheduled dependency and runtime audit
-|   |-- actions/setup-pnpm/   composite action the workflows share
-|   |-- dependabot.yml
-|   |-- FUNDING.yml
-|   +-- copilot-instructions.md
-|-- .gitignore
-|-- .node-version             CI Node.js pin
-|-- .npmrc
-|-- .prettierrc
-|-- .prettierignore
-|-- .python-version           CI Python pin
-|-- .replit
-|-- .replitignore
-|-- AGENTS.md                 this file
-|-- CHANGELOG.md
-|-- CONTRIBUTING.md
-|-- DECISIONS_NEEDED.md       owner decisions, open and settled
-|-- DISTRIBUTION.md           directory submissions and their status
-|-- LAUNCH.md                 launch checklist and copy
-|-- LICENSE
-|-- README.md
-|-- action.yml                the GitHub Action, run by scripts/check-theme-action.mjs
-|-- artifacts/
-|   |-- mermaid-theme-builder/
-|   |   |-- .replit-artifact/
-|   |   |   +-- artifact.toml         Replit platform registration only -- not source code
-|   |   |-- package.json              Replit workspace package shell
-|   |   +-- public/opengraph.jpg      Replit artifact preview asset
-|   +-- mermaid-theme-workbench/      separate workspace package
-|-- brand-styles/             brand style registry data (used by agent skills, not by the app)
-|-- .canvas/                  Replit Canvas asset metadata
-|-- docs/                     human-authored design, product, and process docs
-|-- e2e/                      Playwright end-to-end test specs
-|-- examples/                 .mmd authoring reference files (not compiled;
-|                             content is inlined into src/data/example-library.ts)
-|-- index.html                Vite entry point
-|-- package.json              app package (@workspace/mermaid-theme-builder)
-|-- playwright.config.ts
-|-- pnpm-lock.yaml
-|-- pnpm-workspace.yaml       Replit scaffold + catalog: version pins
-|-- public/                   static assets (copied verbatim into dist/public/ by Vite)
-|-- replit.md                 Replit-specific project notes
-|-- scripts/                  build and maintenance scripts
-|-- skills/                   distributable agent skills; okhp3-mermaid-theme-builder/
-|                             is the headless skill package for this app
-|-- src/                      APPLICATION SOURCE (all app code lives here)
-|   |-- __tests__/            unit and component tests (Vitest)
-|   |   +-- __snapshots__/    generated snapshots (regenerable; gitignore or accept)
-|   |-- components/           PascalCase React components
-|   |-- data/                 static data files (kebab-case)
-|   |-- hooks/                React hooks (camelCase useFoo.ts)
-|   |-- lib/                  pure logic modules (kebab-case)
-|   |-- pages/
-|   |   +-- tabs/             tab-level route components and sub-components
-|   |       +-- apply/        Apply tab sub-components
-|   |-- styles/
-|   |   +-- forge-tokens.css  synced from OKHP3/OverKill-Hill upstream; do not hand-edit
-|   |-- App.tsx
-|   |-- index.css
-|   |-- main.tsx
-|   +-- vite-env.d.ts
-|-- standards/                process standards and reference checklists
-|-- tsconfig.base.json        shared strict TypeScript defaults
-|-- tsconfig.json             app typecheck config (extends tsconfig.base.json)
-|-- vite.config.ts            base path injected via BASE_PATH env var; throws if missing
-+-- vitest.config.ts
-```
+The full folder tree, the purpose of each folder, and the workflow list are in
+[`docs/repo-map.md`](docs/repo-map.md). Read it before you add a folder or a
+workflow. For everyday edits, this table is enough.
+
+| What you are adding | Where it goes | Rule |
+| --- | --- | --- |
+| React component | `src/components/` | PascalCase `.tsx`. Tab views go in `src/pages/tabs/` |
+| React hook | `src/hooks/` | camelCase `useFoo.ts` |
+| Logic without UI | `src/lib/` | kebab-case `.ts` |
+| Static data | `src/data/` | kebab-case. Diagram family facts belong in `mermaid-capabilities.ts` |
+| Unit or component test | `src/__tests__/` | Vitest runs every `*.test.ts` and `*.test.tsx` under `src/` |
+| End-to-end test | `e2e/` | Playwright spec |
+| Design token | OverKill Hill's `theme.css` | `src/styles/forge-tokens.css` is a synced copy. Never hand-edit it |
+| Example diagram | `examples/` and `src/data/example-library.ts` | Update both |
+| Static web asset | `public/` | The icon PNGs are generated by `scripts/generate-icons.mjs` |
+| Distributable skill | `skills/` | `.agents/skills/` holds support skills for agents working here |
+| Document | `docs/` | Process standards go in `standards/` |
+| Maintenance script | `scripts/` | kebab-case |
+| Top-level folder or workflow | Root or `.github/workflows/` | Add it to `docs/repo-map.md`, or `pnpm check:doc-truth` fails |
 
 #### 2.1 Build output
 
@@ -284,41 +223,6 @@ artifact.toml`). The e2e workflow uses `PORT=4173`.
 Reserved for detritus and must not be used as legitimate folders: `_unused/`,
 `attached_assets/`, `attached-assets/`, `_drafts/`, `_scratch/`, `_old/`,
 `tmp/`, `temp/`, `unused/`, `build/`, `.next/`, `.vite/`.
-
-#### 2.2.1 Per-app directory inventory
-
-Surveyed 2026-12-31. This table has no file counts, because they went stale
-within days. `pnpm check:doc-truth` fails when a top-level folder is missing from
-it, when a workflow is missing from the tree above, or when a path named in the
-current guidance does not exist.
-
-| Directory | Current state | Notes |
-| ----------------------------- | --------------------------------------------- | --------------------------------------------------- |
-| `src/` | Full application source | All app code; see structure above |
-| `src/__tests__/` | Unit and component test files | Hand-authored. Put new tests here. Vitest runs every `*.test.ts` and `*.test.tsx` file under `src/` |
-| `src/__tests__/__snapshots__/` | Snapshot files | Generated; safe to delete and regenerate |
-| `src/components/` | React components | All PascalCase .tsx |
-| `src/data/` | TypeScript modules and JSON files | mermaid-capabilities.ts is the capability registry; semantic-classes.json is an unchanged copy of the ReFolDec role registry; the other JSON files are measured from Mermaid by tests |
-| `src/hooks/` | Hooks | useThemeMode.ts, useCodeEditorOverride.ts, useThemeLibrary.ts |
-| `src/lib/` | Logic modules | kebab-case; importErrorFormat.tsx is the camelCase exception. Includes the Markdown scanner, theme planner and document renderer |
-| `src/pages/tabs/` | Tab-level route components | ApplyTab, ComposeTab, ExamplesTab, ExtractTab, ReferenceTab |
-| `src/pages/tabs/apply/` | Apply tab sub-components | Includes DocumentThemes and PreflightPanel |
-| `src/styles/` | Stylesheets | Document styles are local. Never hand-edit synced `forge-tokens.css`. |
-| `docs/` | Top-level docs plus `adr/`, `gallery/`, `mermaid-review/` and `process-handoff/` | Human-authored product, design, process, and research documentation |
-| `e2e/` | Playwright spec files | Includes document export, privacy and keyboard checks |
-| `examples/` | `.mmd` files plus `emulated/` | All 35 registered families have a tested authoring reference. The gallery is separate. |
-| `public/` | Static web assets, including 3 generated PNGs | PNGs are generated by scripts/generate-icons.mjs |
-| `scripts/` | Maintenance scripts plus `lib/` | Includes the technology-version audit, skill core build, and E2E wrapper |
-| `.github/workflows/` | Workflows | CI, deployment, E2E, links, release gate, skill tests, token sync, updates, and version audit |
-| `skills/okhp3-mermaid-theme-builder/` | SKILL.md, tests, assets, references, scripts | Full headless skill package; tested via skill-tests.yml |
-| `standards/` | Markdown docs | mermaid-theme-builder-standard.md, render-safety-checklist.md |
-| `artifacts/mermaid-theme-builder/` | artifact registration, package shell, and preview asset | Replit platform metadata; not application source |
-| `artifacts/mermaid-theme-workbench/` | separate workspace package | Has its own tests (`test:workbench`) |
-| `.canvas/` | Tracked Canvas asset | Replit Canvas metadata; not application source |
-| `brand-styles/` | `registry.yaml` and `profiles/` | Brand style data for the `okhp3-brand-style-registry` skill. The app doesn't read it |
-| `.agents/` | Agent memory, prompts and support skills | Not part of the shipped app or of the `skills/` distribution |
-
----
 
 ### 3. Detritus (what does not belong in version control)
 
@@ -517,65 +421,19 @@ Replit Agent:
 
 ### 9. App-level governance
 
-#### 9.0 Project context snapshot
+#### 9.0 Project context
 
-Foundation release verified 2026-11-02 from repository evidence, PR #131 checks,
-GitHub Pages, and Replit Free acceptance. Increment 1 was approved for gated
-release on 2026-11-03. Architecture context retains the 2026-10-26 baseline.
+Mermaid Theme Builder is a static, browser-only tool. People paste Mermaid, apply
+a theme that suits their renderer, and export the result. The root package is the
+application. The dated project snapshot and release notes are in
+[`docs/project-context.md`](docs/project-context.md).
 
-- **Identity and purpose, confirmed:** Mermaid Theme Builder is a personal
-  OverKill Hill P3 browser tool for applying renderer-aware visual themes to
-  Mermaid diagrams and exporting usable Mermaid, Markdown, and prompt-scaffold
-  artifacts.
-- **Primary users and value, confirmed/inferred:** People authoring Mermaid by
-  hand or with AI use the tool to improve color governance, preview rendering,
-  and reduce repeated style-correction prompts. This user-value statement is
-  inferred from the README, product brief, and implemented workflow.
-- **Mission, inferred:** Make Mermaid diagram styling more deliberate and
-  portable across renderers without requiring server-side processing.
-- **Vision, inferred:** Serve as the visual governance layer in the OKHP3
-  Visual Language Stack while remaining a small, static, privacy-respecting
-  utility.
-- **Current status, confirmed:** The root package is version `0.17.0`, and the
-  application source plus CI and GitHub Pages deployment workflows are present.
-  Version `0.7.0` was published from `fd03013` after PR #131 passed its required
-  checks and Replit Free acceptance. Pages deployment and the live version were
-  verified. Versions `0.13.0` to `0.15.0` followed on 2026-12-23 and 24. Release
-  tags are made separately. Mermaid is pinned to `13.0.0`. Preview and image exports share
-  the ELK and hand-drawn plugins. The registry covers 35 entries. The post-release repeat-install policy
-  fix merged in PR #133. Version `0.8.0` packages the owner-approved theme-first
-  workspace without changing saved data or export contracts. Its package
-  version is not deployment evidence; verify the release tag and Pages run.
-  Broader Governance Profiles work and `1.0.0` remain planned.
-- **Architecture, confirmed:** The root package is the application. The
-  workspace also contains a thin Replit artifact package. Runtime diagram
-  processing is browser-only, with local browser persistence and no backend,
-  database, login, AI API, or analytics transport for pasted diagram content.
-- **Core workflow, confirmed:** paste Mermaid -> detect family -> select or edit
-  a palette and renderer profile -> preview original and themed output -> copy
-  or export.
-- **Known guidance gap:** The project-local `skills/` tree is the canonical
-  distribution source for the headless skill package. The `.agents/skills/`
-  tree contains agent support packages and a generated catalog. Do not assume
-  unrelated skill packages are synchronized. The link-check script scans every
-  tracked Markdown file.
-- **Maintenance rule:** When the package, runtime, workspace layout, workflow
-  names, skill path, or release status changes, update this snapshot and the
-  relevant inventory entries using verified repository evidence. Do not treat
-  inferred mission or vision statements as implementation guarantees.
-- **Technology audit, verified 2026-09-18:** `docs/technology-inventory.md`
-  records the deployed root app, the separate `artifacts/mermaid-theme-workbench/`
-  package, skill support scripts, runtimes, and action dependencies. The daily
-  technology workflow audits all tracked package manifests and lockfile entries.
-  `foundation-updates.yml` proposes npm, Node and Python updates. Dependabot
-  handles GitHub Actions updates and security fixes. Runtime and Mermaid
-  compatibility reviews remain required before release. A local edit is not evidence of hosted activation.
-  The current exact-pin proposal workflow is `foundation-updates.yml`; see
-  `docs/foundation-maintenance.md`. CI runtime pins are `.node-version` and
-  `.python-version`; Replit host selectors are separately verified.
-  On 2026-11-02, both hosted maintenance workflows completed successfully.
-  The updater proposed zero eligible changes; the audit retained the explicit
-  release-age and Replit host migration holds in review issue #83.
+When the package, runtime, workspace layout, workflow names, skill path, or
+release status changes, update that page and `docs/repo-map.md` from verified
+repository evidence. Do not treat inferred mission or vision statements as
+implementation guarantees. A local edit, a package version, or a merged pull
+request is not evidence of deployment. Check the release tag, the Pages run, and
+the Replit checkout separately.
 
 #### 9.1 Project identity and brand firewall
 
@@ -652,45 +510,23 @@ Any change that breaks this flow is a defect, regardless of other intent.
 
 #### 9.4 Mermaid dependency governance
 
-Version 0.16.0 adds destination checks to document review. Keep host evidence
-separate from local contrast and renderer measurements. Preserve incompatible
-blocks and require opt-in when selected host support is unverified. Check the
-package, release tag, Pages deployment and Replit checkout independently.
+**Rules from past releases.** `docs/project-context.md` has the background.
 
-Version 0.15.0 writes one of three kinds of code: for Mermaid 13, for any version
-from 10 to 13 (the default), or for a named host. See `resolveMermaidConfigTarget`
-in `src/lib/theme-engine.ts` and `docs/mermaid-theming-reference.md`.
-
-Version 0.14.0 adds [document themes](docs/document-themes.md). Check each
-eligible block locally before offering a change. Preserve authored configuration,
-diagram bodies and surrounding text. Keep reports free of labels, document text
-and renderer messages. Verify the tag, Pages and Replit independently.
-
-Version 0.13.0 added the legibility check and guard. Every preview measures
-label contrast from the rendered SVG. `src/lib/family-theming.ts` keeps derived
-text and fill pairings at WCAG AA, with the helpers in `src/lib/contrast.ts` and
-`src/lib/chart-colors.ts`. Rule: colors a palette declares are never rewritten by
-the engine; derived family variables are the engine's to keep readable. After any
-Mermaid upgrade, run the rendered sweep in `e2e/legibility.spec.ts`,
-`pnpm check:older-mermaid` and `pnpm check:real-diagrams`. Run the last one after
-any change to the theme engine too, once the skill core is rebuilt. See `docs/legibility.md`. Check release and Pages
-status separately.
-
-Version 0.12.0 was published from d9ece8f. Pages run 51126365292 and Replit
-main were verified. The 0.12.1 candidate repairs narrow guidance panes.
-Version 0.12.0 uses native ZenUML and separate Mermaid 13 and legacy export
-settings. See `docs/mermaid-13-review.md` for the compatibility boundaries.
-CI targets Node 26.15.1 and Python 3.15.3. Check release and Pages status separately.
-
-Increment 4 (v0.10.1) repairs application-scoped offline caching without changing
-theme storage or dependency pins. It preserves sibling caches and bypasses
-unversioned development modules. Offline use covers features warmed online, not
-every diagram family automatically. See `docs/offline-reliability.md`.
-
-Increment 3 (v0.10.0) adds on-demand cross-diagram comparison and repeat-use
-actions without changing storage or dependency pins. PR #139 merged as ded312b
-after required checks. Pages run 41790125567 and live v0.10.0-ded312b were verified
-on 2026-11-04. See `docs/cross-diagram-preview.md`.
+- Colors a palette declares are never rewritten by the engine. Derived family
+  variables are the engine's to keep readable, at WCAG AA. See `docs/legibility.md`.
+- After any Mermaid upgrade, run the rendered sweep in `e2e/legibility.spec.ts`,
+  `pnpm check:older-mermaid` and `pnpm check:real-diagrams`. Run the last one after
+  any change to the theme engine too, once the skill core is rebuilt.
+- Document themes: check each eligible block locally before offering a change.
+  Preserve authored configuration, diagram bodies and surrounding text. Keep
+  reports free of labels, document text and renderer messages.
+- Keep host evidence separate from local contrast and renderer measurements.
+  Preserve incompatible blocks, and require opt-in when support in the selected
+  host is unverified.
+- Generated code has three targets: Mermaid 13, versions 10 to 13 (the default), or
+  a named host. See `resolveMermaidConfigTarget` in `src/lib/theme-engine.ts`.
+- The `mtb.state.v2` library must preserve `mtb.state.v1`. Offline caching must
+  preserve sibling caches.
 
 **Guides for people and agents.** `docs/visual-guide.md` is the picture-first
 guide for people using the app. `docs/agent-quickstart.md` is the routing and
@@ -700,11 +536,6 @@ palette ids, renderer ids, and skill script signatures. When any of those
 change, update all three in the same change. Diagrams in the visual guide are
 engine output for the Overkill Hill P3 palette and the GitHub destination;
 regenerate them through `generateThemedCode` instead of editing colors by hand.
-
-Increment 2 (v0.9.0) was released on 2026-11-04 from PR #137, merge 3e4ef7b. Its
-additive `mtb.state.v2` library preserves `mtb.state.v1`, separates drafts from
-named saves. Pages run 41787273594 and live v0.9.0-3e4ef7b were verified.
-See `docs/complete-themes.md`. Mermaid and other dependency pins are unchanged.
 
 - Mermaid is used as an npm dependency (currently `13.0.0` -- pinned exactly).
   See `docs/mermaid-13-review.md` for compatibility and release boundaries.
@@ -788,27 +619,6 @@ tokens are stored but not shown. To show another one, change both functions.
 
 **Testing before PR:** Run the end-to-end test plan in `docs/release-checklist.md`
 before opening a pull request. All e2e test scenarios must pass.
-
-#### 9.6 Per-app directory inventory
-
-See Section 2.2.1 above.
-
-Notable docs in `docs/`:
-
-| File | Purpose |
-| --------------------------------------- | -------------------------------------------- |
-| `mermaid-capability-registry.md` | Required reading before any Mermaid upgrade |
-| `release-checklist.md` | Pre-release manual test gate |
-| `design-system.md` | OKH Forge UI System reference |
-| `mermaid-theming-reference.md` | How a theme gets into a diagram, and what the app writes |
-| `threat-model.md` | STRIDE threat model for this app |
-| `technical-debt-register.md` | Known tech debt items |
-| `roadmap.md` | Feature backlog with completion status |
-| `okhp3-visual-language-stack.md` | OKHP³ Visual Language Stack positioning reference |
-| `governance-profiles.md` | Governance Profile concept, lifecycle modes, semantic color governance |
-| `diagram-output-contract.md` | Structural contract for AI-generated Mermaid output |
-| `copilot-prompt-kit.md` | Microsoft 365 / Loop / Copilot renderer profile and prompt templates |
-| `legibility.md` | Measured contrast check, the engine's legibility guard, limits, and regression gates |
 
 #### 9.7 Deprecated files and workflows
 
