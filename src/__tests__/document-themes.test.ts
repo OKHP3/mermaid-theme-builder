@@ -172,6 +172,33 @@ describe("Document themes", () => {
       evidence: "documented",
     });
   });
+  it("checks a diagram against the version that the reader entered", () => {
+    const check = (rendererTarget: string, hostVersion: string) =>
+      run(json, { ...options, rendererTarget, hostVersion })[0].destination;
+    expect(check("confluence", "")).toMatchObject({ status: "unverified", evidence: null });
+    expect(check("confluence", "12.1.0")).toMatchObject({
+      status: "unsupported",
+      reason: "host-version-too-old",
+      hostVersion: "12.1.0",
+      evidence: "entered",
+      checkedOn: null,
+    });
+    expect(check("gitlab", "13.0.0")).toMatchObject({
+      status: "version-compatible",
+      hostVersion: "13.0.0",
+      evidence: "entered",
+    });
+  });
+  it("asks for the older agentflow name before Mermaid 12.4", () => {
+    const check = (rendererTarget: string, hostVersion = "") =>
+      run('```mermaid\nagentflow LR\n  a["A"]\n```', { ...options, rendererTarget, hostVersion })[0]
+        .destination;
+    expect(check("confluence", "12.3.0")).toMatchObject({ reason: "needs-beta-declaration" });
+    expect(check("notion")).toMatchObject({ reason: "needs-beta-declaration" });
+    expect(check("confluence", "12.4.0")).toMatchObject({ status: "version-compatible" });
+    expect(check("github")).toMatchObject({ status: "version-compatible" });
+    expect(check("gitlab")).toMatchObject({ reason: "declaration-unverified" });
+  });
   it("recognizes its own header when a host's line limit splits it", () => {
     const loop = { ...options, rendererTarget: "m365-loop" };
     const [row] = run(example, loop);

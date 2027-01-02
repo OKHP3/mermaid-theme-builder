@@ -64,7 +64,9 @@ node scripts/check-drift.mjs --theme slate-ember --renderer github ../../docs
 
 Use a UTF-8 shell and an unused output path. The redirection writes the result to `themed.mmd` for validation. `check-drift.mjs` is read-only unless `--fix` is supplied. Use `--fix` only when the person asked to change named files. For available families, palettes, and renderer IDs, run `node scripts/detect-diagram.mjs --list`.
 
-The functions can also be imported from the package scripts. `applyTheme(code, palette, { renderer })` returns Mermaid text. `detectDiagramFamily(code)` returns family, keyword, confidence, and warnings. `validateTheme(code)` returns validity, errors, and warnings. `generatePromptScaffold(palette, { targetRenderer, format, family })` returns Markdown. These functions do not draw diagrams or test a host.
+The Mermaid version in Confluence and self-managed GitLab depends on the app or server. A diagram that holds only `info` shows it there. Give it as the fourth argument, `node scripts/apply-theme.mjs slate-ember diagram.mmd confluence 12.1.0`, and as `--mermaid-version 12.1.0` next to `--renderer confluence` in `check-drift.mjs`. Ask for it, and never guess it.
+
+The functions can also be imported from the package scripts. `applyTheme(code, palette, { renderer, hostVersion })` returns Mermaid text. `detectDiagramFamily(code)` returns family, keyword, confidence, and warnings. `validateTheme(code)` returns validity, errors, and warnings. `generatePromptScaffold(palette, { targetRenderer, format, family })` returns Markdown. These functions do not draw diagrams or test a host.
 
 If Node or the package is unavailable, use the browser app. If the person has not supplied code, ask for it or load a built-in example. Do not invent a diagram, palette value, destination result, or renderer behavior.
 

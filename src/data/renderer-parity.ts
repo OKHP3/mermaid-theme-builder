@@ -22,6 +22,10 @@ export interface RendererProfile {
   mermaidVersionApprox: string;
   /** Set only when the version is confirmed. A type that needs a newer one is flagged. */
   mermaidVersion?: string;
+  /** True when the version depends on the reader's own app or server, so they can enter it. */
+  versionVaries?: boolean;
+  /** True when `mermaidVersion` was entered by the reader. */
+  versionEntered?: boolean;
   /** Set only when the host refuses a diagram that has a longer line. */
   maxLineLength?: number;
   /** True when the host's own theme changes the colors of a theme in YAML front matter. */
@@ -91,6 +95,7 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     customFontSupport: "none",
     mermaidVersionApprox: "12 on GitLab.com (documented)",
     mermaidVersion: "12.0.0",
+    versionVaries: true,
     caveats: [
       "CSS injection not supported",
       "Custom web fonts blocked by CSP, so a system font applies",
@@ -160,6 +165,7 @@ export const RENDERER_PROFILES: RendererProfile[] = [
     cssInjectionSupport: "none",
     customFontSupport: "none",
     mermaidVersionApprox: "varies by app (11.10 to 12.x in three checked)",
+    versionVaries: true,
     caveats: [
       "Third-party plugin required — not native Confluence functionality",
       "Plugin version determines Mermaid version and feature support",
@@ -274,6 +280,27 @@ export function getRendererById(id: string): RendererProfile | undefined {
   return RENDERER_PROFILES.find((r) => r.id === id);
 }
 
+/** "v12.1.0", as an `info` diagram shows it, or the number alone. Less than that proves too little. */
+export function readMermaidVersion(text = ""): string | undefined {
+  return text.trim().match(/^v?(\d{1,3}\.\d{1,3}\.\d{1,3})$/i)?.[1];
+}
+
+/** The chosen host, with the version that the reader entered where it depends on their setup. */
+export function getHost(options: {
+  rendererTarget?: string;
+  hostVersion?: string;
+}): RendererProfile | undefined {
+  const profile = getRendererById(options.rendererTarget ?? "");
+  const entered = profile?.versionVaries && readMermaidVersion(options.hostVersion);
+  if (!profile || !entered) return profile;
+  return {
+    ...profile,
+    mermaidVersion: entered,
+    mermaidVersionApprox: `${entered} (as entered)`,
+    versionEntered: true,
+  };
+}
+
 /**
  * Derives a compact list of human-readable constraint strings from a renderer
  * profile. Each string describes one capability limitation for that renderer.
@@ -337,8 +364,12 @@ export function buildRendererHeaderComment(rendererId: string): string {
   return `<!-- Target renderer: ${renderer.shortName}${suffix} -->`;
 }
 
-export function rendererToScaffoldSection(rendererId: string, look?: string): string {
-  const renderer = getRendererById(rendererId);
+export function rendererToScaffoldSection(
+  rendererId: string,
+  look?: string,
+  hostVersion?: string
+): string {
+  const renderer = getHost({ rendererTarget: rendererId, hostVersion });
   if (!renderer) return "";
 
   const lookKey = (look ?? "classic") as keyof RendererLookSupport;
