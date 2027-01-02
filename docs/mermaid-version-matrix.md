@@ -42,6 +42,12 @@ When you apply a theme, the app keeps the settings in your diagram. So a feature
 | `LR` and `TD` in timelines | 11.14 | Themed. Write it yourself |
 | Value labels on XY Chart bars (`showDataLabel`) | 11.14 | Themed. Write it yourself |
 
+## Mermaid 11.5
+
+| Feature | In the app |
+|---|---|
+| Names on flowchart arrows, such as `retry@-->`, and classes for them | Kept. Write it yourself. See [Style one arrow by name](style-files.md#style-one-arrow-by-name) |
+
 ---
 
 ## How to keep this up to date

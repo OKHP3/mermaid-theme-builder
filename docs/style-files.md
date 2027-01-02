@@ -30,7 +30,35 @@ A new theme starts with neutral colors, the default typography and Classic look.
 
 The content file keeps the diagram declaration, labels, nodes, edges, class assignments and recognized non-style settings. A mixed configuration stays in the content file in a normalized form without the extracted theme. The paired file carries the original configuration text, selected style statements, their positions and an edit check. It can contain class names, node IDs, URLs and other original settings. Treat both files as diagram data.
 
-A standalone `linkStyle 2` targets a particular edge by order. Moving it to a different diagram could give the wrong arrow the emphasis. A mismatch stops rejoining. If the process changes, edit the combined Mermaid and separate it again. For a different diagram, use a complete theme.
+A standalone `linkStyle 2` targets a particular edge by order. Moving it to a different diagram could give the wrong arrow the emphasis. A mismatch stops rejoining. If the process changes, edit the combined Mermaid and separate it again. For a different diagram, use a complete theme. To keep a style on one arrow as the diagram changes, [name the arrow](#style-one-arrow-by-name).
+
+## Style one arrow by name
+
+`linkStyle 2` means the third arrow in the text. Add an arrow above it and the color moves to another arrow. In Mermaid 11.5 and later, you can name the arrow and give it a class instead:
+
+```mermaid
+flowchart LR
+  draft[Write draft] --> review{Ready?}
+  review retry@-->|No| draft
+  review -->|Yes| publish[Publish]
+  classDef rework stroke:#b45309,stroke-width:3px
+  class retry rework
+```
+
+`retry@-->` names the arrow. `class retry rework` styles it, and the style stays on that arrow when you add, remove or move others. Put the `class` line below the arrow, or it has no effect. Choose a name that no node has and that isn't a Mermaid word such as `end` or `style`.
+
+**Separate style** keeps the name and the class in the content file and moves only the `classDef` line to the style file.
+
+| Case | What to do |
+|---|---|
+| Mermaid 11.4 or older | Use `linkStyle`. The name stops the whole diagram from drawing. |
+| The name is also a node ID | Rename the arrow. If the node first appears on a later line, the diagram does not draw. In Mermaid 13 it draws, but the node goes missing. |
+| `A & B retry@--> C` | Write one line for each arrow. Only one of them gets the name, and it can change when you add a node. |
+| Hand-drawn look in Mermaid 11.5 to 12.4 | Use `linkStyle`. The class does not reach the line. In Mermaid 13 it does. |
+| `linkStyle default`, or `linkStyle` with that arrow's number | Use one or the other. `linkStyle` wins on any property that both set. In Mermaid 11.5 to 12.4 the arrowhead keeps the class color, so the two can differ. |
+| `style retry ...` or `retry@{ class: rework }` | Use `class retry rework`. The other two have no effect on an arrow. |
+
+Checked on 11 Mermaid releases from 10.9 to 13.0.0.
 
 ## Boundaries
 
