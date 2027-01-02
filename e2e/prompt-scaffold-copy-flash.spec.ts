@@ -18,6 +18,7 @@
  */
 
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
+import { allowClipboard } from "./support/clipboard";
 
 // ---------------------------------------------------------------------------
 // Constants — must match PromptScaffoldModal.tsx
@@ -35,7 +36,7 @@ const MODAL_AUTO_CLOSE_MS = 5_000;
 
 /** Grant clipboard write permission so navigator.clipboard.writeText succeeds. */
 async function grantClipboard(context: BrowserContext): Promise<void> {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
 }
 
 /**

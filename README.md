@@ -16,6 +16,8 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 
 **Working with an agent?** Give it [the short instructions](public/llms.txt) or [the agent quickstart](docs/agent-quickstart.md) once. Then try “Ocean Depth for GitHub. Keep the revision loop.” with the [practice chapter](public/guide/review.md).
 
+**Using Claude Code?** `/plugin marketplace add OKHP3/skillz`, then `/plugin install okhp3-mermaid@okhp3-skillz`. That installs the whole Mermaid skill family, including the theme skill.
+
 **Can you change a color without changing a decision?** Try the [field report exercise](docs/mermaid-review/README.md). Separate the style, change one fill, then prove that the return path and the decline outcome survived. The guide includes editable files, an agent checklist and evidence from eight repositories.
 
 ![Mermaid Theme Builder — Apply tab showing the Extract navigation tab, palette picker, %%{init}%% and YAML format toggle, code panel, and live themed preview](docs/screenshot-latest.jpg)
@@ -25,6 +27,8 @@ Build a visual style once and reuse it across Mermaid diagrams. Compose a theme,
 ## Features
 
 - **[Theme a document](docs/document-themes.md)** in Apply. Paste Markdown, compare label contrast and check support at your destination. Switch destinations without repasting. Review flagged diagrams and save only the changes you choose.
+
+- **[Check a repository](docs/theme-check-action.md)** in pull requests. A GitHub Action marks each diagram that lost the team's theme. The same check runs on your computer and can repair them.
 
 - **35 diagram families** detected. A theme styles 34 of them. The other prints the Mermaid version. The registry tracks 10 additional gaps.
 - **3 rendering looks** include Classic, Neo, and Hand-Drawn. The preview reports settings that Mermaid ignores.
@@ -194,6 +198,8 @@ pnpm test:e2e
 ```
 
 `pnpm test:e2e` invokes `scripts/run-e2e.mjs`, which on Windows runs Playwright directly (bypassing the NixOS-specific `LD_LIBRARY_PATH` setup in `scripts/run-e2e.sh` that is only relevant on Replit/NixOS).
+
+`pnpm test:e2e` uses Chromium. CI also runs the tests that depend on the browser in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. A release runs the whole suite in Firefox and WebKit.
 
 ---
 

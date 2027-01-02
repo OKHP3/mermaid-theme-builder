@@ -9,6 +9,8 @@
 
 ---
 
+> **Historical.** This describes the project in May 2026. Its claim that no other tool offers the same thing is out of date. [Product positioning](product-positioning.md) has the current comparison.
+
 ## Executive Summary
 
 ### What this is

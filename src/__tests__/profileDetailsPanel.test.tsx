@@ -349,13 +349,25 @@ describe("ProfileDetailsPanel — slot changes while open", () => {
     closeAfterAnimation(props.onClose);
   });
 
-  it("resets copied-link feedback and copies the replacement slot's link", () => {
+  it("drops the copied message when a second copy fails", async () => {
+    const onCopyShareLink = vi.fn().mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    render(<ProfileDetailsPanel {...makeProps({ onCopyShareLink })} />);
+    const button = screen.getByRole("button", { name: "Copy share link for this profile" });
+    await act(async () => void fireEvent.click(button));
+    expect(screen.getByText("Link Copied!")).toBeDefined();
+    await act(async () => void fireEvent.click(button));
+    expect(screen.queryByText("Link Copied!")).toBeNull();
+  });
+
+  it("resets copied-link feedback and copies the replacement slot's link", async () => {
     vi.useFakeTimers();
-    const props = makeProps({ onCopyShareLink: vi.fn() });
+    const props = makeProps({ onCopyShareLink: vi.fn().mockResolvedValue(true) });
     const replacementSlot = createDefaultMyThemeSlot(2);
     const { rerender } = render(<ProfileDetailsPanel {...props} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Copy share link for this profile" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Copy share link for this profile" }));
+    });
     expect(props.onCopyShareLink).toHaveBeenCalledWith(SLOT_ID);
     expect(screen.getByText("Link Copied!")).toBeDefined();
 
@@ -367,7 +379,9 @@ describe("ProfileDetailsPanel — slot changes while open", () => {
     expect(screen.queryByText("Link Copied!")).toBeNull();
     expect(screen.getByText("Copy Share Link")).toBeDefined();
 
-    fireEvent.click(screen.getByRole("button", { name: "Copy share link for this profile" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Copy share link for this profile" }));
+    });
     expect(props.onCopyShareLink).toHaveBeenLastCalledWith("my-theme-2");
     expect(screen.getByText("Link Copied!")).toBeDefined();
 
