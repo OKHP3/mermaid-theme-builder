@@ -1,6 +1,6 @@
 # Promotion strategy
 
-**Last updated:** 2026-12-31
+**Last updated:** 2027-01-01
 **Status:** Plan of record. It replaces the August 6, 2026 memo, which stays in Git history.
 **Works with:** [`LAUNCH.md`](../LAUNCH.md) for the launch checklist and copy, and [`DISTRIBUTION.md`](../DISTRIBUTION.md) for every submission and its status.
 
@@ -40,7 +40,7 @@ These rows come from product documentation. No rival was installed or tested.
 | Free, MIT licensed, runs in the browser, no account | Yes | Mermaid Studio charges to create your own themes. mermaid.design publishes no open source license |
 | Themes 34 diagram types | Yes | The registry and the gallery examples are tested |
 | Exports for a named destination | Yes | Say that it *targets* GitHub, Notion and the others. Several of them have not been checked by drawing a diagram there |
-| Checks a repository for diagrams that lost the team theme | Yes. Lead with it for teams | `check-drift.mjs` runs locally or in CI and can fix what it finds |
+| Checks a repository for diagrams that lost the team theme | Yes. Lead with it for teams | The [GitHub Action](theme-check-action.md) marks them in a pull request. `check-drift.mjs` runs locally and can fix what it finds |
 | Changes the style and leaves the diagram alone | Yes | The [field report exercise](mermaid-review/README.md) lets a reader prove it |
 | Measures label contrast against WCAG AA | Yes, with the limit | It measures the local preview. It does not certify a diagram, and 10 labels in one gallery example still fail |
 | "We found no other tool that combines a free visual editor, destination profiles, contrast checks and an agent skill" | Only with "checked December 2026" | An absence in documentation is weak evidence. Check again before launch |
@@ -68,7 +68,8 @@ These rows come from product documentation. No rival was installed or tested.
 1. List the skill in the Claude plugin directory. The package is ready to validate. See [`DISTRIBUTION.md`](../DISTRIBUTION.md).
 2. Get listed on Mermaid's community integrations page. [`DISTRIBUTION.md`](../DISTRIBUTION.md) tracks the pull request.
 3. Submit to awesome-claude-code by hand, then github/awesome-copilot.
-4. Publish one build-in-public post a week. Each one is about a single thing that went wrong or surprised us, with the evidence.
+4. Publish the [theme check](theme-check-action.md) in the GitHub Marketplace with the first release that contains it. It is the shortest way for a team to start: one workflow file and one theme file.
+5. Publish one build-in-public post a week. Each one is about a single thing that went wrong or surprised us, with the evidence.
 
 **Done when:** the skill has one listing that installs, and four posts are out.
 

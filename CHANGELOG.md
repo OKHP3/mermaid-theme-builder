@@ -7,12 +7,15 @@
 - Stop announcing every automatic save to screen readers while you type. A save that you ask for is still announced.
 - Give the Reference tables names, column headings and row headings for screen readers. The buttons that expand the code editor and the preflight report now say if they are open.
 - Write plain colors into the publish skill's SVG files. They held CSS variables, so LibreOffice, `rsvg-convert` and other programs that are not browsers drew black shapes. `--live-colors` keeps the variables for a web page that changes them.
+- Show the right picture and description when someone shares a link to the app. The picture was a screenshot of 0.3 with colors the app no longer has, and its address was relative, which many sites can't read.
 
 ### Changed
 - Gather the evidence that the v1.0.0 readiness review asked for on core journeys, palettes and saved profiles, with new browser tests. The release cadence gate now starts at 0.17.0.
 - Draw every format in the publish skill, now 0.5.0, without a browser. PNG used mermaid-cli, which downloads one and cannot draw a type that is new in Mermaid 13. The script also draws `process-map` diagrams, ELK layouts, the Hand-Drawn look and math, and fetches a package only when the diagram needs it. Its third argument, a browser config, is ignored with a note.
 
 ### Added
+- Check the theme of every diagram in a pull request with a GitHub Action. It marks each diagram that has no theme or another one, and lists them in the job summary. See `docs/theme-check-action.md`.
+- Say in the README how to install the Mermaid skills as a Claude Code plugin.
 - Test the nine Mermaid skills as they ship on 18 new requests, twice on each of two models, and test whether the right skill gets chosen. The skills help the smaller model most. Requests, grades and limits are in `docs/skill-release-test/`, and `docs/skill-maturity-review.md` sums them up.
 - Check a change to the theme engine, or a Mermaid update, on about 4,500 real diagrams with `pnpm check:real-diagrams`. It draws those whose code changed, before and after, and lists the ones that got worse.
 - Open Apply or Compose straight from the icon of the installed app.

@@ -1,6 +1,6 @@
 # Product Positioning — Mermaid Theme Builder
 
-**Last updated:** 2026-12-31
+**Last updated:** 2027-01-01
 **Derived from:** Market Research (`docs/market-research.md`), three independent research sessions
 
 > **Research freshness:** This positioning preserves the June proposal. Its
@@ -84,7 +84,7 @@ Read from product documentation on December 31, 2026. No rival was installed or 
 | Diagram types themed | Not stated | All it supports except C4 | Those in Mermaid 12 | 34 |
 | Destination profiles | Not found | Not found | Not found | Eight, with warnings. Some share the same code |
 | Contrast check | Not found | An estimate for flowchart colors | Not found | Measured on labels in the preview. It reports any it can't measure |
-| Checks a repository for theme drift | Not found | Not found | Not found | `check-drift.mjs`, locally or in CI |
+| Checks a repository for theme drift | Not found | Not found | Not found | `check-drift.mjs` locally, or the [GitHub Action](theme-check-action.md) |
 | Help for AI assistants | Agent skill and MCP server, neither for themes | MCP server, no theme tool found | Not found | Prompt scaffold and agent skill |
 | Account | Required | IDE plugin | None | None |
 | Price of making your own theme | Not applicable | Paid edition | No price stated | Free, MIT licensed |
@@ -116,7 +116,7 @@ None of this proves demand. The [promotion strategy](promotion-strategy.md) puts
 
 ### Stage 2 — LLM Workflow Integration
 - MCP server and/or prompt scaffold snippets for Claude, ChatGPT, Cursor, Copilot
-- Shipped: `check-drift.mjs` in the agent skill checks files against a team theme
+- Shipped: `check-drift.mjs` in the agent skill checks files against a team theme, and a [GitHub Action](theme-check-action.md) runs it in pull requests
 - Connects to the skillz layer — agents load `okhp3-mermaid-theme-builder` and apply governance profiles programmatically
 - **Threshold to advance:** Integration adopted by 1+ documentation platform team or cited in 1+ Mermaid GitHub thread as the recommended AI workflow approach
 
