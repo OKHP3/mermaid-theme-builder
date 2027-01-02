@@ -19,7 +19,7 @@ import { generatePromptScaffoldWithFormat, type ScaffoldFormat } from "@/lib/pro
 import { writeToClipboard } from "@/lib/clipboard";
 import { PromptScaffoldModal } from "@/components/PromptScaffoldModal";
 import { isExtractedPaletteId } from "@/lib/extractor";
-import { describeLongLine, findLongLine, getRendererById } from "@/data/renderer-parity";
+import { describeLongLine, findLongLine, getHost } from "@/data/renderer-parity";
 import { getFamilySyntaxHint, isHintDismissed } from "@/lib/family-syntax-hints";
 import { type TypographySettings } from "@/lib/typography";
 import type { AppTab } from "@/App";
@@ -62,6 +62,9 @@ interface ApplyTabProps {
   onFontSizeChange: (v: string) => void;
   typography: TypographySettings;
   rendererTarget: string;
+  /** What the reader entered, by host, for hosts whose version varies. */
+  hostVersions?: Record<string, string>;
+  onHostVersionChange?: (hostId: string, version: string) => void;
   onRendererTargetChange: (v: string) => void;
   onNavigateToRendererExport?: (rendererId: string) => void;
   outputFormat?: "init-directive" | "frontmatter";
@@ -125,6 +128,8 @@ export function ApplyTab({
   onFontSizeChange: _onFontSizeChange,
   typography,
   rendererTarget,
+  hostVersions = {},
+  onHostVersionChange = () => {},
   onRendererTargetChange,
   onNavigateToRendererExport,
   outputFormat = "init-directive",
@@ -166,7 +171,11 @@ export function ApplyTab({
   const [workspaceFocus, setWorkspaceFocus] = useState<"theme" | "preview" | "code">("preview");
   const guidanceRef = useRef<HTMLDivElement>(null);
 
-  const rendererProfile = useMemo(() => getRendererById(rendererTarget), [rendererTarget]);
+  const hostVersion = hostVersions[rendererTarget] ?? "";
+  const rendererProfile = useMemo(
+    () => getHost({ rendererTarget, hostVersion }),
+    [rendererTarget, hostVersion]
+  );
   const rendererLookWarning = useMemo((): string | null => {
     if (!rendererProfile) return null;
     const support =
@@ -247,7 +256,7 @@ export function ApplyTab({
 
   const exportAdvisories = useMemo((): string[] => {
     if (!inputCode.trim() || !rendererTarget) return [];
-    const r = getRendererById(rendererTarget);
+    const r = getHost({ rendererTarget });
     if (!r) return [];
 
     const advisories: string[] = [];
@@ -299,6 +308,7 @@ export function ApplyTab({
       fontSize: fontSize || undefined,
       typography,
       rendererTarget,
+      hostVersion,
       outputFormat,
       strokeWidth,
       advancedMermaidConfig:
@@ -315,6 +325,7 @@ export function ApplyTab({
       fontSize,
       typography,
       rendererTarget,
+      hostVersion,
       outputFormat,
       strokeWidth,
       advancedMermaidConfig,
@@ -432,6 +443,8 @@ export function ApplyTab({
         <DocumentThemes
           input={inputCode}
           options={exportOptions}
+          hostVersions={hostVersions}
+          onHostVersionChange={onHostVersionChange}
           onClose={() => setShowDocument(false)}
         />
       )}
@@ -570,6 +583,8 @@ export function ApplyTab({
               onLookChange={onLookChange}
               rendererTarget={rendererTarget}
               onRendererTargetChange={onRendererTargetChange}
+              hostVersion={hostVersion}
+              onHostVersionChange={onHostVersionChange}
               onNavigateToRendererExport={onNavigateToRendererExport}
               rendererProfile={rendererProfile}
               rendererLookWarning={rendererLookWarning}
@@ -697,6 +712,7 @@ export function ApplyTab({
         onCopy={handleScaffoldCopy}
         generatePreview={handleScaffoldPreview}
         rendererTarget={rendererTarget}
+        hostVersion={hostVersion}
         onRendererTargetChange={onRendererTargetChange}
       />
     </div>

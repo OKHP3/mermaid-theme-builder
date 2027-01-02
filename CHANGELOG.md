@@ -16,6 +16,9 @@
 - Say in the README how to install the Mermaid skills as a Claude Code plugin.
 - Test the nine Mermaid skills as they ship on 18 new requests, twice on each of two models, and test whether the right skill gets chosen. The skills help the smaller model most. Requests, grades and limits are in `docs/skill-release-test/`, and `docs/skill-maturity-review.md` sums them up.
 - Check a change to the theme engine, or a Mermaid update, on about 4,500 real diagrams with `pnpm check:real-diagrams`. It draws those whose code changed, before and after, and lists the ones that got worse.
+- Enter the Mermaid version that your Confluence app or self-managed GitLab runs, under Target in Apply or in the document review. A centered pie legend then gets a color that can be read there, and the checks for diagram types use that version. A diagram that holds only `info` shows the version on any Mermaid host. The app remembers it in this browser only and leaves it out of themes and share links.
+- Ask for `agentflow-beta` in the document review when a host runs Mermaid older than 12.4, such as Notion. Those versions do not read the plain name.
+- Take the same version in the theme builder skill, now 0.7.9: `--mermaid-version` for `check-drift.mjs`, `mermaid-version` for the GitHub Action, and a fourth argument for `apply-theme.mjs`. `validate-theme.mjs` also warns when the words on a flowchart's arrows are hard to read on their own background.
 - Open Apply or Compose straight from the icon of the installed app.
 - Run the tests that depend on the browser in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. A release runs the whole suite in Firefox and WebKit. All tests ran in Chromium only.
 

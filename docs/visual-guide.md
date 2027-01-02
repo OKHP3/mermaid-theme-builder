@@ -279,6 +279,8 @@ the label measurements without sharing the diagram text.
 | Mermaid CLI | `%%{init}%%` directive | Classic, Neo, Hand-Drawn |
 | Microsoft Loop and M365 | `%%{init}%%` directive | Classic. The others are not tested |
 
+For Confluence or a self-managed GitLab, enter the Mermaid version that it runs under **Target** in Apply. To see the version, draw a diagram there that holds only the word `info`. A centered pie legend then gets a color that can be read there.
+
 How each row was checked is in [`renderer-compatibility.md`](renderer-compatibility.md).
 
 A preview in this app cannot confirm what another site has installed. Paste
