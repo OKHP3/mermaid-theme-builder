@@ -23,7 +23,6 @@ Flat pnpm workspace. The Mermaid Theme Builder is the root application package, 
 │   ├── lib/                       ← Core logic (theme-engine, palettes, extractor, etc.)
 │   └── pages/                     ← Tab pages (Apply, Compose, Examples, Extract, Reference)
 ├── .agents/                       ← Committed agent memory and skill packages
-├── .canvas/                       ← Replit Canvas asset metadata
 ├── public/                        ← Static assets (favicon, manifest, Open Graph image, etc.)
 ├── examples/                      ← 75 .mmd authoring reference files (dev only, not built)
 ├── docs/                          ← Project documentation

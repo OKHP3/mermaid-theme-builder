@@ -284,7 +284,7 @@ The folders come from each vendor's documentation, read on December 30, 2026. Th
 | Skill | Description | Version | Category |
 |---|---|---|---|
 | [okhp3-mermaid-architecture](skills/okhp3-mermaid-architecture/SKILL.md) | System and solution architecture diagrams in Mermaid for technical audiences - C4 model (Context/... | 0.4.1 | diagramming |
-| [okhp3-mermaid-bpmn](skills/okhp3-mermaid-bpmn/SKILL.md) | BPMN-informed business process modeling in Mermaid. Use whenever the user wants to diagram a busi... | 0.5.0 | diagramming |
+| [okhp3-mermaid-bpmn](skills/okhp3-mermaid-bpmn/SKILL.md) | BPMN-informed business process modeling in Mermaid. Use whenever the user wants to diagram a busi... | 0.5.1 | diagramming |
 | [okhp3-mermaid-core](skills/okhp3-mermaid-core/SKILL.md) | Foundation skill for ALL Mermaid diagram work. Load this first for any task involving Mermaid syn... | 0.5.0 | diagramming |
 | [okhp3-mermaid-data](skills/okhp3-mermaid-data/SKILL.md) | Data model and relationship diagrams in Mermaid - entity-relationship (ER) diagrams, class diagra... | 0.4.1 | diagramming |
 | [okhp3-mermaid-governance](skills/okhp3-mermaid-governance/SKILL.md) | OverKill Hill P³ Mermaid governance profile manager. Use when establishing a visual and behaviora... | 1.3.1 | developer-tooling |

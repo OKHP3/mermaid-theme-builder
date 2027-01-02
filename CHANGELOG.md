@@ -11,6 +11,7 @@
 ### Changed
 - Shorten `AGENTS.md`. The folder map is now in `docs/repo-map.md`, and the project snapshot and release notes are in `docs/project-context.md`. No rule changed.
 - Gather the evidence that the v1.0.0 readiness review asked for on core journeys, palettes and saved profiles, with new browser tests. The release cadence gate now starts at 0.17.0.
+- The BPMN diagram skill (okhp3-mermaid-bpmn 0.5.1) says in its description that it also covers personal and household processes, such as a morning routine, a move or trip planning.
 
 ### Added
 - Check the theme of every diagram in a pull request with a GitHub Action. It marks each diagram that has no theme or another one, and lists them in the job summary. See `docs/theme-check-action.md`.
@@ -22,6 +23,9 @@
 - Take the same version in the theme builder skill, now 0.7.9: `--mermaid-version` for `check-drift.mjs`, `mermaid-version` for the GitHub Action, and a fourth argument for `apply-theme.mjs`. `validate-theme.mjs` also warns when the words on a flowchart's arrows are hard to read on their own background.
 - Open Apply or Compose straight from the icon of the installed app.
 - Run the tests that depend on the browser in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. A release runs the whole suite in Firefox and WebKit. All tests ran in Chromium only.
+
+### Removed
+- Remove two retired Replit cleanup skills, `okhp3-repl-repo-janitor` and `okhp3-replit-repl-janitor`, and the unused `.canvas/` image. `okhp3-replit-repository-janitor` in OKHP3/skillz replaces both skills.
 
 ---
 
