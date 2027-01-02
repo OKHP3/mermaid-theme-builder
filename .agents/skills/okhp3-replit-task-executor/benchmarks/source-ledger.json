@@ -68,7 +68,10 @@
       "claim_id": "CLM-ROLE",
       "claim": "The revised contract retains Replit planning/design while routing architecture/code externally.",
       "claim_type": "design choice",
-      "evidence_ids": ["SRC-OWNER", "SKILL.md#responsibility-contract"],
+      "evidence_ids": [
+        "SRC-OWNER",
+        "SKILL.md#responsibility-contract"
+      ],
       "status": "supported",
       "consequence": "Wrong executor or lost design intent.",
       "next_test": "Review pm-designer and design-revision decisions."
@@ -77,7 +80,11 @@
       "claim_id": "CLM-MECHANISM",
       "claim": "A receipt or context edit alone is not verified native board completion.",
       "claim_type": "interpretation",
-      "evidence_ids": ["SRC-CONTEXT", "SRC-OBS", "SRC-MCP"],
+      "evidence_ids": [
+        "SRC-CONTEXT",
+        "SRC-OBS",
+        "SRC-MCP"
+      ],
       "status": "supported",
       "consequence": "False completion and incorrect dependencies.",
       "next_test": "Recheck declared capability and observed state for one authorized return."
@@ -86,7 +93,11 @@
       "claim_id": "CLM-RETURN",
       "claim": "A bounded native administrative return might close the workflow if supported effects and ownership can be established.",
       "claim_type": "hypothesis",
-      "evidence_ids": ["SRC-LIFECYCLE", "SRC-OBS", "references/completion-return.md"],
+      "evidence_ids": [
+        "SRC-LIFECYCLE",
+        "SRC-OBS",
+        "references/completion-return.md"
+      ],
       "status": "provisional",
       "consequence": "Queue wakeup, duplicate apply, or unapproved usage.",
       "next_test": "One supervised supported trial with observed before/after effects."
@@ -95,7 +106,9 @@
       "claim_id": "CLM-PERFORMANCE",
       "claim": "The revised skill reduces actual spend or achieves validated cross-host execution.",
       "claim_type": "hypothesis",
-      "evidence_ids": ["SRC-PILOT"],
+      "evidence_ids": [
+        "SRC-PILOT"
+      ],
       "status": "blocked",
       "consequence": "Unsupported maturity or purchasing claims.",
       "next_test": "Matched comparable runs with telemetry, current-version end-to-end pilot and unseen holdout."

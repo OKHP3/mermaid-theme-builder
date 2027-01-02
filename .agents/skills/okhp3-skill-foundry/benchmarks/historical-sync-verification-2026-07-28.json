@@ -8,7 +8,9 @@
   },
   "authorization_for_this_verification": "User requested an additional recursive Foundry pass and authorized up to five equilibrium-role agents in this Codex task on 2026-07-28.",
   "historical_limit": "This record verifies current post-change equality only. It does not reconstruct unrecorded prior authorization, canonical selection, pre-sync Git status, or recovery information.",
-  "self_hash_exclusions": ["benchmarks/sync-verification-2026-07-28.json"],
+  "self_hash_exclusions": [
+    "benchmarks/sync-verification-2026-07-28.json"
+  ],
   "core_file_hashes": {
     "SKILL.md": "0E549FFF561ACCC7BD167439012B3731F0F16CBB02FF9137237257D06DB6EB57",
     "agents/openai.yaml": "6127B6365675DC366434B390D70722D518759DBF9476AFDA2A616BA5CF368429",
