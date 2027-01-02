@@ -451,7 +451,7 @@ export function PaletteSelectorBar({
               onClick={onAddMyThemeSlot}
               title="Add My Theme workspace"
               aria-label="Add My Theme workspace"
-              className="flex-none flex flex-col items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-dashed border-border/60 hover:border-primary/50 hover:bg-primary/5 transition-all text-muted-foreground hover:text-primary"
+              className="flex-none flex flex-col items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-dashed border-border/60 hover:border-primary/50 hover:bg-primary/5 transition-all text-muted-foreground hover:text-accent-foreground"
             >
               <svg viewBox="0 0 16 16" fill="none" className="w-4 h-4" aria-hidden="true">
                 <path
@@ -472,7 +472,7 @@ export function PaletteSelectorBar({
               onClick={() => fileInputRef.current?.click()}
               title="Import JSON as new slot"
               aria-label="Import JSON as new slot"
-              className="flex-none flex flex-col items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-dashed border-border/60 hover:border-primary/50 hover:bg-primary/5 transition-all text-muted-foreground hover:text-primary"
+              className="flex-none flex flex-col items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-dashed border-border/60 hover:border-primary/50 hover:bg-primary/5 transition-all text-muted-foreground hover:text-accent-foreground"
             >
               <svg viewBox="0 0 16 16" fill="none" className="w-4 h-4" aria-hidden="true">
                 <path
@@ -577,7 +577,7 @@ export function PaletteSelectorBar({
                   onDeleteMyThemeSlot(pendingSlot.id);
                   setPendingDeleteId(null);
                 }}
-                className="w-full text-xs px-3 py-2 rounded-md bg-destructive hover:bg-destructive/90 text-destructive-foreground font-semibold transition-colors"
+                className="w-full text-xs px-3 py-2 rounded-md bg-destructive hover:brightness-95 text-destructive-foreground dark:bg-destructive/20 dark:text-foreground dark:hover:bg-destructive/30 font-semibold transition-colors"
               >
                 Delete
               </button>

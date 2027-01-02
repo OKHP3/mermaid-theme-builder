@@ -637,7 +637,7 @@ export function ProfileDetailsPanel({
                   onDelete(slot.id);
                   handleClose();
                 }}
-                className="w-full text-xs px-3 py-2 rounded-md bg-destructive hover:bg-destructive/90 text-destructive-foreground font-semibold transition-colors"
+                className="w-full text-xs px-3 py-2 rounded-md bg-destructive hover:brightness-95 text-destructive-foreground dark:bg-destructive/20 dark:text-foreground dark:hover:bg-destructive/30 font-semibold transition-colors"
               >
                 Delete permanently
               </button>

@@ -455,7 +455,7 @@ export function PreflightPanel({
                 <span className="text-[10px] font-medium text-foreground/90">{item.feature}</span>
                 <span className="text-[10px] text-muted-foreground"> — {item.detail}</span>
                 {item.actionLabel && (
-                  <span className="ml-1.5 text-[9px] font-medium text-primary/80 bg-primary/8 border border-primary/20 rounded px-1 py-px">
+                  <span className="ml-1.5 text-[9px] font-medium text-accent-foreground bg-primary/8 border border-primary/20 rounded px-1 py-px">
                     Fix: {item.actionLabel}
                   </span>
                 )}
@@ -481,7 +481,7 @@ export function PreflightPanel({
                 <button
                   type="button"
                   onClick={() => onOutputFormatChange(report.suggestedFormat!)}
-                  className="text-[10px] px-2 py-0.5 rounded border border-primary/40 bg-primary/8 text-primary font-mono font-medium hover:bg-primary/14 transition-colors"
+                  className="text-[10px] px-2 py-0.5 rounded border border-primary/40 bg-primary/8 text-accent-foreground font-mono font-medium hover:bg-primary/14 transition-colors"
                 >
                   Switch to {report.suggestedFormat === "frontmatter" ? "YAML" : "%%{init}%%"}
                 </button>
