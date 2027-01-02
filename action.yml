@@ -16,6 +16,9 @@ inputs:
   renderer:
     description: The destination the diagrams were themed for, such as github. Leave it empty to use the one saved in the theme file.
     default: ""
+  mermaid-version:
+    description: The Mermaid version that your Confluence app or self-managed GitLab runs, such as 12.1.0. Set it only if the diagrams were themed with it.
+    default: ""
 
 runs:
   using: node24

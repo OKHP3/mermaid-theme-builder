@@ -157,6 +157,7 @@ interface ComposeTabProps {
   typography: TypographySettings;
   onTypographyChange: (t: TypographySettings) => void;
   rendererTarget: string;
+  hostVersion?: string;
   onRendererTargetChange: (v: string) => void;
   strokeWidth?: number;
   onStrokeWidthChange?: (v: number | undefined) => void;
@@ -263,6 +264,7 @@ export function ComposeTab({
   typography,
   onTypographyChange,
   rendererTarget,
+  hostVersion,
   onRendererTargetChange,
   strokeWidth,
   onStrokeWidthChange,
@@ -384,6 +386,7 @@ export function ComposeTab({
       fontSize: fontSize || undefined,
       typography,
       rendererTarget,
+      hostVersion,
       outputFormat: completeTheme?.outputFormat,
       strokeWidth,
       advancedMermaidConfig:
@@ -398,6 +401,7 @@ export function ComposeTab({
       fontSize,
       typography,
       rendererTarget,
+      hostVersion,
       strokeWidth,
       advancedMermaidConfig,
       completeTheme?.outputFormat,
@@ -1975,6 +1979,7 @@ export function ComposeTab({
         onCopy={handleScaffoldCopy}
         generatePreview={handleScaffoldPreview}
         rendererTarget={rendererTarget}
+        hostVersion={hostVersion}
         onRendererTargetChange={onRendererTargetChange}
       />
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { HostVersionField } from "@/components/HostVersionField";
 import { useMenuKeyboard } from "@/hooks/useMenuKeyboard";
 import { DIAGRAM_CAPABILITIES, type DiagramFamily } from "@/data/mermaid-capabilities";
 import { RENDERER_PROFILES, type RendererProfile } from "@/data/renderer-parity";
@@ -14,6 +15,8 @@ interface DiagramDetectHeaderProps {
   onLookChange: (v: MermaidLook) => void;
   rendererTarget: string;
   onRendererTargetChange: (v: string) => void;
+  hostVersion: string;
+  onHostVersionChange: (hostId: string, version: string) => void;
   onNavigateToRendererExport?: (rendererId: string) => void;
   rendererProfile: RendererProfile | undefined;
   rendererLookWarning: string | null;
@@ -33,6 +36,8 @@ export function DiagramDetectHeader({
   onLookChange,
   rendererTarget,
   onRendererTargetChange,
+  hostVersion,
+  onHostVersionChange,
   onNavigateToRendererExport,
   rendererProfile,
   rendererLookWarning,
@@ -213,6 +218,13 @@ export function DiagramDetectHeader({
                 <span aria-hidden="true">→</span>
                 Use in…
               </button>
+            )}
+            {rendererProfile?.versionVaries && (
+              <HostVersionField
+                profile={rendererProfile}
+                value={hostVersion}
+                onChange={(version) => onHostVersionChange(rendererProfile.id, version)}
+              />
             )}
           </div>
         )}

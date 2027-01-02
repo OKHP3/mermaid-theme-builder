@@ -34,6 +34,7 @@ jobs:
 | `theme` | Yes | A theme file from the app, or the id of a built-in palette such as `ocean-depth` |
 | `paths` | No | Files and folders to check, one per line. Patterns such as `*.md` don't work. Without it, the whole repository is checked, except `node_modules` and folders whose names start with a dot. Name such a folder to include it |
 | `renderer` | No | A destination such as `github` or `notion`. Leave it empty to use the one saved in the theme file. Set it when you use a built-in palette, or when you copied the diagrams for a different destination. If it doesn't match how the diagrams were themed, correct diagrams can fail |
+| `mermaid-version` | No | The Mermaid version that your Confluence app or self-managed GitLab runs, such as `12.1.0`. Set it if you entered one in the app or gave one to `apply-theme.mjs` |
 
 ## What you get
 
@@ -51,7 +52,7 @@ The action only reports. To repair the diagrams, run the same check on your comp
 node ../mermaid-theme-builder/skills/okhp3-mermaid-theme-builder/scripts/check-drift.mjs --theme team.theme.json --fix docs README.md
 ```
 
-If your workflow sets `renderer`, add `--renderer` with the same value. Look at the changes before you commit them. The [skill guide](../skills/okhp3-mermaid-theme-builder/README.md#enforce-a-theme) explains what the repair leaves alone.
+If your workflow sets `renderer`, add `--renderer` with the same value, and `--mermaid-version` for `mermaid-version`. Look at the changes before you commit them. The [skill guide](../skills/okhp3-mermaid-theme-builder/README.md#enforce-a-theme) explains what the repair leaves alone.
 
 ## Limits
 
