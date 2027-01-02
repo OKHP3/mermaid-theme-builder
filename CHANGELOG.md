@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Fixed
+- Make small rust text readable in light mode. Six links, badges and buttons, and two more on hover, used the button rust, about 3:1 against the page. They now use the darker text rust that the shared tokens already hold, 4.7:1 or better. The numbers in the preview hints and the delete buttons also meet WCAG AA now.
 - Keep buttons working while the app saves in the background. A click on a button in the clear or theme switch dialog could be lost in that moment.
 - Show the app's standard focus outline on the renderer list.
 - Correct the guides for people and agents. They said that a `process-map` diagram can't take a theme, and it can. They also left out what people ran into: the question when you switch palettes, the target that goes back to Generic, the destination that a theme check needs, and the colors that Obsidian ignores.

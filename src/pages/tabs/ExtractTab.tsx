@@ -464,7 +464,7 @@ export function ExtractTab({
           {/* Source badge + summary */}
           <div className="flex flex-wrap items-center gap-3">
             {sourceLabel && (
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 text-primary border border-primary/20">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 text-accent-foreground border border-primary/20">
                 <svg
                   viewBox="0 0 12 12"
                   fill="currentColor"
