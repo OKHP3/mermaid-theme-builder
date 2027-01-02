@@ -51,7 +51,7 @@ Colors in a governance profile are not arbitrary. Each token should be assigned 
 | Exception or error state | Use a warm accent tone via a named classDef override |
 | Structural boundary | Use neutral or tertiary for background; primary border for the container |
 | Assistive or informational | Lighter secondary or tertiary tone |
-| Critical path | Accent color on the connecting edge via linkStyle |
+| Critical path | Accent color on the connecting edge, by [name and class](style-files.md#style-one-arrow-by-name) or `linkStyle` |
 | Success or completion | Positive tone via a named classDef class |
 
 These are recommended conventions. The governance profile enforces the color tokens that implement your chosen conventions consistently — it does not automatically assign semantic meaning to diagram content.

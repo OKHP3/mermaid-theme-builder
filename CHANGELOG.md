@@ -16,6 +16,7 @@
 ### Added
 - Check the theme of every diagram in a pull request with a GitHub Action. It marks each diagram that has no theme or another one, and lists them in the job summary. See `docs/theme-check-action.md`.
 - Say in the README how to install the Mermaid skills as a Claude Code plugin.
+- Explain how to style one flowchart arrow by name, so the style stays on that arrow when the diagram changes. See `docs/style-files.md`.
 - Test the nine Mermaid skills as they ship on 18 new requests, twice on each of two models, and test whether the right skill gets chosen. The skills help the smaller model most. Requests, grades and limits are in `docs/skill-release-test/`, and `docs/skill-maturity-review.md` sums them up.
 - Check a change to the theme engine, or a Mermaid update, on about 4,500 real diagrams with `pnpm check:real-diagrams`. It draws those whose code changed, before and after, and lists the ones that got worse.
 - Enter the Mermaid version that your Confluence app or self-managed GitLab runs, under Target in Apply or in the document review. A centered pie legend then gets a color that can be read there, and the checks for diagram types use that version. A diagram that holds only `info` shows the version on any Mermaid host. The app remembers it in this browser only and leaves it out of themes and share links.

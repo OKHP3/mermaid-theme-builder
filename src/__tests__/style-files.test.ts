@@ -39,6 +39,23 @@ describe("separate content and style files", () => {
     expect(serialize(source)).toBe(source);
   });
 
+  it("keeps an arrow's name and class in the content file", async () => {
+    const source = [
+      "flowchart LR",
+      "  A --> B",
+      "  B retry@-->|No| A",
+      "  classDef rework stroke:#b45309,stroke-width:3px",
+      "  class retry rework",
+      "",
+    ].join("\n");
+    const { content, style } = separateStyle(source);
+    expect(content).toContain("B retry@-->|No| A");
+    expect(content).toContain("class retry rework");
+    expect(style.sections.map((s) => s.kind)).toEqual(["classDef"]);
+    expect(serialize(source)).toBe(source);
+    expect(await mermaid.parse(content)).toBeTruthy();
+  });
+
   it("round-trips an authored diagram and preserves the loop, class bindings and layout", async () => {
     const { content, style } = separateStyle(diagram);
     expect(content).toContain("title: Returns");
