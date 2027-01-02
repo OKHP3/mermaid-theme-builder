@@ -105,7 +105,7 @@ export const PUBLIC_MERMAID_SKILLS: PublicSkill[] = [
   {
     name: "okhp3-mermaid-publish",
     displayName: "Publish & Export",
-    version: "0.4.1",
+    version: "0.5.0",
     role: "workflow",
     description:
       "Render and publish finished diagrams — local PNG/SVG output, Markdown embedding, and Mermaid Chart MCP for shareable links. Use after passing all three validation gates.",
