@@ -160,7 +160,9 @@ export function DiagramDetectHeader({
                         familyMenu.close();
                       }}
                       className={`w-full text-left px-3 py-1.5 text-xs hover:bg-muted transition-colors ${
-                        active ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground"
+                        active
+                          ? "bg-primary/10 text-accent-foreground font-medium"
+                          : "text-muted-foreground"
                       }`}
                     >
                       {cap.displayName}

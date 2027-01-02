@@ -488,7 +488,7 @@ export function DiagramInventory({
                 <p className="text-sm text-muted-foreground">No results for "{search}"</p>
                 <button
                   onClick={() => setSearch("")}
-                  className="mt-2 text-xs text-primary hover:underline"
+                  className="mt-2 text-xs text-accent-foreground hover:underline"
                 >
                   Clear search
                 </button>
