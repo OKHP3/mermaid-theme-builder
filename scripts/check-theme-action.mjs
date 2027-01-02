@@ -74,6 +74,7 @@ export function main(env) {
   const input = (name) => (env[`INPUT_${name.toUpperCase()}`] ?? "").trim();
   const theme = input("theme");
   const renderer = input("renderer");
+  const hostVersion = input("mermaid-version");
   const paths = input("paths")
     .split("\n")
     .map((path) => path.trim())
@@ -99,6 +100,7 @@ export function main(env) {
       "--theme",
       theme,
       ...(renderer ? ["--renderer", renderer] : []),
+      ...(hostVersion ? ["--mermaid-version", hostVersion] : []),
       "--",
       ...paths,
     ]);
@@ -113,7 +115,12 @@ export function main(env) {
     return code;
   }
 
-  const outcome = checkDrift({ theme: loadTheme(theme), renderer: renderer || undefined, paths });
+  const outcome = checkDrift({
+    theme: loadTheme(theme),
+    renderer: renderer || undefined,
+    hostVersion: hostVersion || undefined,
+    paths,
+  });
   for (const result of outcome.results) {
     if (result.status !== "matches") console.log(annotation(result));
   }

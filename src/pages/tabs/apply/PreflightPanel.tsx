@@ -144,7 +144,7 @@ export function buildPreflightReport(opts: {
       items.push({
         status: "degraded",
         feature: `Centered legend on ${rendererProfile.shortName}`,
-        detail: `The Mermaid version there is not confirmed. If it is ${FIRST_CENTERED_LEGEND} or later, a legend with legendPosition: center can be hard to read. Other legends are fine.`,
+        detail: `The Mermaid version there is not confirmed. Enter yours under Target. If it is ${FIRST_CENTERED_LEGEND} or later, a legend with legendPosition: center can be hard to read. Other legends are fine.`,
       });
       // Listed, but not counted as an issue: most pies do not center the legend.
     }
