@@ -116,7 +116,9 @@ Token definitions are edited in the `@forge-tokens` block of OverKill Hill's `as
 
 ### Action buttons
 
-Defined in the token file. No app component uses them today.
+Defined in `src/index.css`. No app component uses them today: workspaces use `.workspace-button`.
+
+BPMN for Mermaid follows the same rule, so change it in both apps. Where people work, buttons have 6px corners. The main action and the selected view are solid rust-orange with navy text. Pills are only for links on reading pages.
 
 | Class | Action color | Shape |
 |---|---|---|
