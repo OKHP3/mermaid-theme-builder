@@ -9,6 +9,7 @@
 - Show the right picture and description when someone shares a link to the app. The picture was a screenshot of 0.3 with colors the app no longer has, and its address was relative, which many sites can't read.
 
 ### Changed
+- Shorten `AGENTS.md`. The folder map is now in `docs/repo-map.md`, and the project snapshot and release notes are in `docs/project-context.md`. No rule changed.
 - Gather the evidence that the v1.0.0 readiness review asked for on core journeys, palettes and saved profiles, with new browser tests. The release cadence gate now starts at 0.17.0.
 
 ### Added

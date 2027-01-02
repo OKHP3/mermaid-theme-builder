@@ -13,7 +13,7 @@
  *   4. README TypeScript version  vs  typescript devDependency in package.json
  *   5. README and replit.md stack versions  vs  the pins
  *   6. Paths and pnpm scripts named in the current guidance  vs  the repository
- *   7. AGENTS.md inventory  vs  the top-level folders and workflows
+ *   7. docs/repo-map.md inventory  vs  the top-level folders and workflows
  *
  * On mismatch, prints a diff-style report (expected vs found, which files,
  * how to fix) and exits 1.
@@ -374,12 +374,12 @@ if (referenceErrors === 0) {
 }
 
 // ---------------------------------------------------------------------------
-// 7. AGENTS.md inventory vs the top-level folders and workflows
+// 7. docs/repo-map.md inventory vs the top-level folders and workflows
 // ---------------------------------------------------------------------------
 
-const agents = read("AGENTS.md");
-const inventory = agents.match(/#### 2\.2\.1[\s\S]*?\n---\n/)?.[0] ?? "";
-const tree = agents.match(/```\n<repo-root>\/[\s\S]*?```/)?.[0] ?? "";
+const repoMap = read("docs/repo-map.md");
+const inventory = repoMap.match(/## Directory inventory[\s\S]*?(?=\n## |$)/)?.[0] ?? "";
+const tree = repoMap.match(/```\n<repo-root>\/[\s\S]*?```/)?.[0] ?? "";
 
 const listedPaths = findInventoryPaths(inventory);
 const listedWorkflows = findTreeWorkflows(tree);
@@ -408,14 +408,14 @@ const inventoryProblems = [
 ];
 if (inventoryProblems.length > 0) {
   fail(
-    "AGENTS.md inventory",
-    "Section 2.2.1 and the Section 2 tree match the top-level folders and workflows",
+    "docs/repo-map.md inventory",
+    "The directory inventory and folder tree match the top-level folders and workflows",
     inventoryProblems.join("; "),
     ["Add a line that says what it is for, or remove the line of something that is gone"]
   );
 } else {
   pass(
-    "AGENTS.md inventory",
+    "docs/repo-map.md inventory",
     `${topFolders.length} folders and ${workflows.length} workflows listed`
   );
 }
