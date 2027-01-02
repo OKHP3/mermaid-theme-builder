@@ -18,20 +18,10 @@ If you're uncertain whether a reference is safe: omit it.
 
 ---
 
-## Prohibited hex values
+## Prohibited brand colors
 
-Never generate, suggest, or include any of the following hex values anywhere in this codebase.
-They are associated with third-party corporate brands and are excluded on principle:
-
-| Value | Reason |
-|-------|--------|
-| `#00205B` | Prohibited — third-party corporate brand |
-| `#003087` | Prohibited — third-party corporate brand |
-| `#002F86` | Prohibited — third-party corporate brand |
-| `#B3C1DB` | Prohibited — third-party corporate brand |
-| `#D6E5F9` | Prohibited — third-party corporate brand |
-| `#D0D0CE` | Prohibited — third-party corporate brand |
-| `#C8102E` | Prohibited — third-party corporate brand |
+Never generate, suggest, or include a color taken from a third-party corporate brand.
+This covers any employer's brand colors, whether or not the company is named.
 
 If you need to generate a new color, derive it from the approved palette sources below,
 or use a clearly original generic color with no brand association.
