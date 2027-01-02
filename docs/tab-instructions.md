@@ -96,9 +96,9 @@ Open the **Typography** section to set fonts and sizes across five tiers:
 Font family presets include DM Sans, Alfa Slab One, JetBrains Mono, Inter, and Georgia.
 Enter any valid CSS font-family value for a custom typeface.
 
-Gantt charts ignore these sizes, because Mermaid sizes their text with its own settings. To change
-it, add `gantt.fontSize` and `gantt.sectionFontSize` to the diagram's settings yourself. Applying a
-theme keeps them.
+Gantt charts ignore these sizes, because Mermaid sizes their text with its own settings. To change the
+task and section names, add `gantt.fontSize` and `gantt.sectionFontSize` to the diagram's settings
+yourself. Applying a theme keeps them. The title and dates keep their size.
 
 ### 8. Review Typography Hierarchy
 
