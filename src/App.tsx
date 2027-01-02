@@ -368,6 +368,12 @@ export function AppShell() {
   const [activeMyThemeSlotId, setActiveMyThemeSlotId] = useState<string | null>(null);
   const [outputFormat, setOutputFormat] = useState<OutputFormat>("init-directive");
   const [outputFormatOverridden, setOutputFormatOverridden] = useState(false);
+  const [hostVersions, setHostVersions] = useState<Record<string, string>>({});
+  const handleHostVersionChange = useCallback(
+    (hostId: string, version: string) =>
+      setHostVersions((previous) => ({ ...previous, [hostId]: version })),
+    []
+  );
   const [rendererTargetHintDismissed, setRendererTargetHintDismissed] = useState(false);
   const [strokeWidth, setStrokeWidth] = useState<number | undefined>(undefined);
   const [advancedMermaidConfig, setAdvancedMermaidConfig] = useState<
@@ -577,6 +583,15 @@ export function AppShell() {
           ) as Record<string, "flowchart" | "sequence">
         );
       }
+      if (preferences.hostVersions && typeof preferences.hostVersions === "object") {
+        setHostVersions(
+          Object.fromEntries(
+            Object.entries(preferences.hostVersions).filter(
+              ([, value]) => typeof value === "string"
+            )
+          )
+        );
+      }
       if (preferences.rendererTargetHintDismissed === true) setRendererTargetHintDismissed(true);
       if (!hasUrlTab && tabs.includes(preferences.activeTab as AppTab))
         setActiveTab(preferences.activeTab as AppTab);
@@ -744,6 +759,7 @@ export function AppShell() {
         lastExampleType,
         lastSelectedExampleId,
         rendererTargetHintDismissed,
+        hostVersions,
         firstVisitComplete,
         activeTab,
       },
@@ -757,6 +773,7 @@ export function AppShell() {
       lastExampleType,
       lastSelectedExampleId,
       rendererTargetHintDismissed,
+      hostVersions,
       firstVisitComplete,
       activeTab,
       initialLibrary,
@@ -1145,6 +1162,7 @@ export function AppShell() {
         diagramFamily: detectDiagram(inputCode).family,
         outputFormat: format,
         rendererTarget: rendererId,
+        hostVersion: hostVersions[rendererId],
         look: effectiveLook,
         fontSize: effectiveFontSize,
         typography: effectiveTypography,
@@ -1178,6 +1196,7 @@ export function AppShell() {
       effectiveCustomThemeName,
       outputFormat,
       strokeWidth,
+      hostVersions,
     ]
   );
 
@@ -1916,6 +1935,8 @@ export function AppShell() {
                 typography={effectiveTypography}
                 rendererTarget={rendererTarget}
                 onRendererTargetChange={handleRendererTargetChange}
+                hostVersions={hostVersions}
+                onHostVersionChange={handleHostVersionChange}
                 outputFormat={outputFormat}
                 onOutputFormatChange={handleOutputFormatChange}
                 outputFormatOverridden={outputFormatOverridden}
@@ -1995,6 +2016,7 @@ export function AppShell() {
                   typography={effectiveTypography}
                   onTypographyChange={handleTypographyChange}
                   rendererTarget={rendererTarget}
+                  hostVersion={hostVersions[rendererTarget]}
                   onRendererTargetChange={handleRendererTargetChange}
                   strokeWidth={strokeWidth}
                   onStrokeWidthChange={setStrokeWidth}
@@ -2247,6 +2269,7 @@ export function AppShell() {
                 setPreviewMode("themed");
                 setLastExampleType({});
                 setLastSelectedExampleId("");
+                setHostVersions({});
                 setRendererTargetHintDismissed(false);
                 setSettingsResetToken((value) => value + 1);
                 clearAllDismissals();

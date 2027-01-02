@@ -5,7 +5,7 @@ import {
   resolveScaffoldFormat,
   saveScaffoldFormat,
 } from "@/lib/scaffold-prefs";
-import { RENDERER_PROFILES, getRendererConstraints } from "@/data/renderer-parity";
+import { getHost, RENDERER_PROFILES, getRendererConstraints } from "@/data/renderer-parity";
 
 const PREVIEW_LINES = 25;
 
@@ -66,6 +66,7 @@ interface PromptScaffoldModalProps {
   onCopy: (format: ScaffoldFormat) => Promise<boolean>;
   generatePreview: (format: ScaffoldFormat) => string;
   rendererTarget: string;
+  hostVersion?: string;
   onRendererTargetChange: (v: string) => void;
 }
 
@@ -82,6 +83,7 @@ export function PromptScaffoldModal({
   onCopy,
   generatePreview,
   rendererTarget,
+  hostVersion,
   onRendererTargetChange,
 }: PromptScaffoldModalProps) {
   const [copiedFormat, setCopiedFormat] = useState<ScaffoldFormat | null>(null);
@@ -200,7 +202,7 @@ export function PromptScaffoldModal({
   if (!open) return null;
 
   const hasPreference = lastUsedFormat !== null;
-  const selectedRendererProfile = RENDERER_PROFILES.find((r) => r.id === rendererTarget);
+  const selectedRendererProfile = getHost({ rendererTarget, hostVersion });
 
   return (
     <div

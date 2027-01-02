@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MermaidPreview } from "@/components/MermaidPreview";
 import { MERMAID_VERSION_VERIFIED } from "@/data/mermaid-capabilities";
-import { getRendererById, RENDERER_PROFILES } from "@/data/renderer-parity";
+import { HostVersionField } from "@/components/HostVersionField";
+import { getHost, getRendererById, RENDERER_PROFILES } from "@/data/renderer-parity";
 import {
   buildDocumentReport,
   buildStyleBrief,
@@ -124,10 +125,14 @@ function wrapDiagrams(input: string) {
 export function DocumentThemes({
   options: initialOptions,
   input,
+  hostVersions,
+  onHostVersionChange,
   onClose,
 }: {
   options: ExportOptions;
   input: string;
+  hostVersions: Record<string, string>;
+  onHostVersionChange: (hostId: string, version: string) => void;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -144,15 +149,18 @@ export function DocumentThemes({
       (initialOptions.configTarget === "mermaid-13" ? "mermaid-13" : "")
   );
   const [attentionOnly, setAttentionOnly] = useState(false);
+  const hostVersion = hostVersions[destination] ?? "";
+  const host = getHost({ rendererTarget: destination, hostVersion });
   const options = useMemo<ExportOptions>(() => {
     const host = getRendererById(destination);
     return {
       ...initialOptions,
       rendererTarget: destination === "mermaid-13" ? "" : destination,
+      hostVersion,
       configTarget: destination === "mermaid-13" ? "mermaid-13" : undefined,
       outputFormat: host?.prefersInitDirective ? "init-directive" : initialOptions.outputFormat,
     };
-  }, [initialOptions, destination]);
+  }, [initialOptions, destination, hostVersion]);
   const busy = progress !== null;
   const diagrams = useMemo(() => scanMarkdownDiagrams(source), [source]);
   const plan = useMemo(() => planDocument(diagrams, options), [diagrams, options]);
@@ -383,18 +391,30 @@ export function DocumentThemes({
                 </optgroup>
               </select>
             </div>
+            {host?.versionVaries && (
+              <HostVersionField
+                profile={host}
+                value={hostVersion}
+                onChange={(version) => {
+                  reset(source);
+                  onHostVersionChange(host.id, version);
+                }}
+              />
+            )}
             <p className="doc-note">
               {evidence?.hostVersion && evidence.evidence === "observed"
                 ? `${getRendererById(destination)?.checkedApp ?? target} ran Mermaid ${evidence.hostVersion} on ${evidence.checkedOn}. `
-                : destination === "gitlab"
-                  ? "GitLab.com documents Mermaid 12. Self-managed versions vary. "
-                  : destination === "obsidian"
-                    ? "Obsidian uses a different renderer. Test each diagram there. "
-                    : destination && destination !== "mermaid-13"
-                      ? "Destination support is unverified. Choose diagrams individually. "
-                      : !destination
-                        ? "Portable settings cannot add newer syntax to older renderers. "
-                        : ""}
+                : host?.versionEntered
+                  ? `Checked against Mermaid ${host.mermaidVersion}, the version you entered. `
+                  : destination === "gitlab"
+                    ? "GitLab.com documents Mermaid 12. Self-managed versions vary. "
+                    : destination === "obsidian"
+                      ? "Obsidian uses a different renderer. Test each diagram there. "
+                      : destination && destination !== "mermaid-13"
+                        ? "Destination support is unverified. Choose diagrams individually. "
+                        : !destination
+                          ? "Portable settings cannot add newer syntax to older renderers. "
+                          : ""}
               Contrast is checked locally in Mermaid {MERMAID_VERSION_VERIFIED}. Only selected
               headers change.
             </p>
