@@ -328,7 +328,7 @@ export function ExamplesTab({
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="text-xs text-primary hover:underline"
+                className="text-xs text-accent-foreground hover:underline"
               >
                 Clear search
               </button>

@@ -324,7 +324,7 @@
   border-radius: 6px;
   border: 1px solid hsl(var(--primary) / 0.35);
   background-color: hsl(var(--primary) / 0.08);
-  color: hsl(var(--primary));
+  color: hsl(var(--accent-foreground));
   cursor: pointer;
   transition: background-color 0.15s;
 }
