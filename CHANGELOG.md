@@ -3,6 +3,7 @@
 ### Fixed
 - Keep buttons working while the app saves in the background. A click on a button in the clear or theme switch dialog could be lost in that moment.
 - Show the app's standard focus outline on the renderer list.
+- Correct the guides for people and agents. They said that a `process-map` diagram can't take a theme, and it can. They also left out what people ran into: the question when you switch palettes, the target that goes back to Generic, the destination that a theme check needs, and the colors that Obsidian ignores.
 - Say that a copy failed when the browser refuses it. Most copy buttons said "Copied" anyway. The message now says what to do instead.
 - Stop announcing every automatic save to screen readers while you type. A save that you ask for is still announced.
 - Give the Reference tables names, column headings and row headings for screen readers. The buttons that expand the code editor and the preflight report now say if they are open.
@@ -20,6 +21,10 @@
 - Enter the Mermaid version that your Confluence app or self-managed GitLab runs, under Target in Apply or in the document review. A centered pie legend then gets a color that can be read there, and the checks for diagram types use that version. A diagram that holds only `info` shows the version on any Mermaid host. The app remembers it in this browser only and leaves it out of themes and share links.
 - Ask for `agentflow-beta` in the document review when a host runs Mermaid older than 12.4, such as Notion. Those versions do not read the plain name.
 - Take the same version in the theme builder skill, now 0.7.9: `--mermaid-version` for `check-drift.mjs`, `mermaid-version` for the GitHub Action, and a fourth argument for `apply-theme.mjs`. `validate-theme.mjs` also warns when the words on a flowchart's arrows are hard to read on their own background.
+- Recognize `process-map` and `bpmn-beta` diagrams in the theme builder skill, now 0.7.10. `apply-theme.mjs` writes the header that Apply offers for them, where it used to warn that it found no known diagram type. A process map that an older version of the skill themed can now show up as a different theme in `check-drift.mjs`. Run `apply-theme.mjs` on it again.
+- Name a palette as the app shows it, such as "Ocean Depth", in every script of the skill and in the GitHub Action. A name that is unknown gets the list of palettes.
+- Finish short requests, such as "Ocean Depth for GitHub", from `llms.txt` alone. It now has the exact commands, the palette and destination names, and what to do when one isn't given.
+- Run the commands shown in the guides in a test, and compare the names there with the app.
 - Open Apply or Compose straight from the icon of the installed app.
 - Run the tests that depend on the browser in Firefox and in WebKit, the engine of Safari, at desktop and iPhone size. A release runs the whole suite in Firefox and WebKit. All tests ran in Chromium only.
 

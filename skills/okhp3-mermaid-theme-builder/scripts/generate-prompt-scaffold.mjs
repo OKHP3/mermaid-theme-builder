@@ -1,7 +1,7 @@
 /**
  * generate-prompt-scaffold.mjs
  * Write a prompt scaffold that asks a model for consistently themed Mermaid.
- * Usage: node scripts/generate-prompt-scaffold.mjs <theme id or .theme.json> [renderer] [A|B|C]
+ * Usage: node scripts/generate-prompt-scaffold.mjs <palette or theme file> [renderer] [A|B|C]
  */
 
 import { isMain, runScript, UsageError } from "./lib/cli.mjs";
@@ -58,7 +58,7 @@ function main() {
   const [palette, renderer, format] = process.argv.slice(2);
   if (!palette) {
     throw new UsageError(
-      "Usage: node generate-prompt-scaffold.mjs <theme id or .theme.json> [renderer] [A|B|C]"
+      "Usage: node generate-prompt-scaffold.mjs <palette or theme file> [renderer] [A|B|C]"
     );
   }
   const options = { targetRenderer: renderer, format: format?.toUpperCase() || undefined };

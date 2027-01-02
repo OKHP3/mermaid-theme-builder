@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { applyTheme } from "../scripts/apply-theme.mjs";
 import { generatePromptScaffold } from "../scripts/generate-prompt-scaffold.mjs";
 import { dedent, findDiagrams, splitLines } from "../scripts/lib/markdown.mjs";
-import { profileToPortableJson } from "../scripts/lib/theme-core.mjs";
+import { BUILTIN_PALETTES, profileToPortableJson } from "../scripts/lib/theme-core.mjs";
 import { builtinTheme } from "../scripts/lib/theme.mjs";
 import { normalizeMermaid } from "../scripts/normalize-mermaid.mjs";
 import { validateTheme } from "../scripts/validate-theme.mjs";
@@ -219,5 +219,48 @@ test("validate accepts Windows line endings and the Neo look", () => {
       errors: [],
       warnings: [],
     });
+  }
+});
+
+test("a palette can be named as the app shows it, in any case", async () => {
+  const byId = await run("apply-theme", "ocean-depth", flow);
+  for (const name of ["Ocean Depth", "ocean depth", "OCEAN-DEPTH", " Ocean_Depth "]) {
+    assert.deepEqual(await run("apply-theme", name, flow), byId, name);
+    assert.equal(applyTheme("flowchart TD\n  A --> B", name), byId.stdout.trimEnd());
+  }
+  for (const { id, name } of BUILTIN_PALETTES) assert.equal(builtinTheme(name).id, id);
+  assert.equal((await run("generate-prompt-scaffold", "Glee-Fully", "github")).status, 0);
+  assert.equal((await run("check-drift", "--theme", "AskJamie", flow)).status, 1);
+
+  const { status, stderr } = await run("apply-theme", "Ocean Deep", flow);
+  assert.equal(status, 2);
+  assert.match(stderr, /The palettes are: ocean-depth, /);
+});
+
+test("a theme file wins over a palette with the same name", async () => {
+  const path = themeFile("Slate Ember", {});
+  const { stdout } = await runCli(
+    fileURLToPath(new URL("../scripts/apply-theme.mjs", import.meta.url)),
+    ["Slate Ember", flow],
+    folder
+  );
+  assert.equal(stdout, (await run("apply-theme", path, flow)).stdout);
+  assert.equal(stdout, (await run("apply-theme", "overkill-hill", flow)).stdout);
+});
+
+test("a process map gets a theme header, and a note that it was not drawn", async () => {
+  const code = 'process-map LR\n  start s "Go"\n  s --> e\n';
+  const path = file("map.mmd", code);
+  const { status, stdout, stderr } = await run("apply-theme", "askjamie", path, "github");
+  assert.equal(status, 0);
+  assert.ok(stdout.trimEnd().endsWith("---\n" + code.trimEnd()));
+  assert.match(stderr, /^Note: the theme is added\./);
+  assert.doesNotMatch(stderr, /no known diagram type/);
+  assert.deepEqual(validateTheme(stdout), { valid: true, errors: [], warnings: [] });
+  // The plugin needs Mermaid 13, so the settings are the same for every destination.
+  const themed = file("map-themed.mmd", stdout);
+  for (const renderer of [[], ["--renderer", "notion"], ["--renderer", "mermaid-live"]]) {
+    const check = await run("check-drift", "--theme", "askjamie", ...renderer, themed);
+    assert.match(check.stdout, /process-map {2}matches/);
   }
 });

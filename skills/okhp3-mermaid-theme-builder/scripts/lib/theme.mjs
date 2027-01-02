@@ -3,9 +3,12 @@
 import { readFileSync } from "node:fs";
 import { UsageError } from "./cli.mjs";
 import {
+  bpmnPluginNote,
+  bpmnPluginWord,
   BUILTIN_PALETTES,
   completeThemeToPalette,
   createGovernanceProfile,
+  detectDiagram,
   frontmatterEnd,
   generateThemedCode,
   getCopyFormat,
@@ -25,20 +28,30 @@ const COLOR =
   /^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:(?:rgb|hsl)a?|hwb|(?:ok)?(?:lab|lch)|color)\([\d\s.,%/a-z+-]+\)|[a-z]+)$/i;
 const BADGE = /^\s*(?:MTB_ATTR|_mtb_attr)\s*[([]/m;
 
-export function builtinTheme(id) {
-  const palette = BUILTIN_PALETTES.find((entry) => entry.id === id);
+const spelling = (name) => name.toLowerCase().replace(/[\s_-]+/g, "-");
+
+/** A built-in palette by its id or by the name that the app shows, in any case. */
+export function builtinTheme(name) {
+  const wanted = spelling(String(name).trim());
+  const palette = BUILTIN_PALETTES.find(
+    (entry) => entry.id === wanted || spelling(entry.name) === wanted
+  );
   return palette ? paletteToCompleteTheme(palette) : null;
 }
 
-/** The theme that a palette id or a theme file names. */
+/** The theme that a palette or a theme file names. An exact id wins over a file, a file over a name. */
 export function loadTheme(source) {
-  const builtin = builtinTheme(source);
-  if (builtin) return builtin;
+  if (BUILTIN_PALETTES.some(({ id }) => id === source)) return builtinTheme(source);
   let text;
   try {
     text = readFileSync(source, "utf8").replace(/^\uFEFF/, "");
   } catch {
-    throw new UsageError('theme: "' + source + '" is not a palette id or a readable file');
+    const builtin = builtinTheme(source);
+    if (builtin) return builtin;
+    const ids = BUILTIN_PALETTES.map(({ id }) => id).join(", ");
+    throw new UsageError(
+      'theme: "' + source + '" is not a palette id or a readable file. The palettes are: ' + ids
+    );
   }
   const parsed = parseThemeImport(text);
   if (!parsed.ok) throw new UsageError("theme: " + parsed.error);
@@ -95,6 +108,25 @@ export function toTheme(input, caller) {
   });
 }
 
+/**
+ * What the app says a diagram is. The family registry leaves out `process-map` and the older
+ * `bpmn-beta`, because only the BPMN for Mermaid plugin draws them, so their word is the family.
+ */
+export function identifyDiagram(code) {
+  const found = detectDiagram(code);
+  const word = bpmnPluginWord(code);
+  if (!word) return found;
+  // Without a family, the first warning asks for a valid diagram, and this is one.
+  const others = found.family === "unknown" ? found.warnings.slice(1) : found.warnings;
+  return {
+    family: word,
+    label: word,
+    capability: null,
+    bpmnPlugin: word,
+    warnings: [bpmnPluginNote(word), ...others],
+  };
+}
+
 // A theme file can hold anything under these three keys.
 function advancedConfig(config = {}) {
   const safe = {};
@@ -140,8 +172,17 @@ export function exportOptions(theme, family, { renderer, hostVersion, source = "
   };
 }
 
-export function themedCode(source, theme, family, settings) {
-  return generateThemedCode(source, exportOptions(theme, family, { ...settings, source }));
+export function themedCode(source, theme, settings) {
+  const { family, bpmnPlugin } = identifyDiagram(source);
+  const options = exportOptions(theme, family, { ...settings, source });
+  // The header that Apply offers: the plugin draws one look and needs Mermaid 13, on any host.
+  if (bpmnPlugin)
+    Object.assign(options, {
+      diagramFamily: "unknown",
+      configTarget: "mermaid-13",
+      look: "classic",
+    });
+  return generateThemedCode(source, options);
 }
 
 function flatten(value, path, into) {

@@ -35,7 +35,7 @@ docs/new.mmd:1  erDiagram  no theme
 ```
 
 - Meaning is compared, not text. Key order, directive or front matter, metadata comments and the author's own settings are not drift.
-- `--fix` rewrites drifted diagrams only. It leaves unreadable settings, unclosed fences and unknown families for a person.
+- `--fix` rewrites drifted diagrams only. It leaves unreadable settings, unclosed fences, unknown families and `process-map` diagrams for a person. Theme a `process-map` with `apply-theme.mjs`.
 - Give the same `--renderer` in CI as you used to theme the files. Text outside shapes has a color that reads on light and dark pages with `--renderer github`, and the theme's own color without a renderer. `--renderer mermaid-live` leaves out what only older Mermaid versions read.
 - For Confluence and self-managed GitLab, add `--mermaid-version` with the version there if you entered one in the app or gave one to `apply-theme.mjs`. Draw a diagram that holds only `info` to see it.
 - A `mermaid` block that is only a fragment is reported as family `unknown`. Tag it `text` to leave it out.

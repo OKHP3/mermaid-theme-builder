@@ -25,6 +25,7 @@ const EXPORTS = {
   "lib/theme-engine": ["generateThemedCode", "resolveMermaidConfigTarget", "sanitizeMdText"],
   "lib/prompt-scaffold": ["generatePromptScaffoldWithFormat"],
   "lib/detector": ["detectDiagram"],
+  "lib/bpmn-plugin": ["BPMN_PLUGIN_LINK", "bpmnPluginNote", "bpmnPluginWord"],
   "lib/author-settings": ["frontmatterEnd", "readDiagramSource"],
   "lib/extractor": ["extractTheme"],
   "lib/palettes": ["BUILTIN_PALETTES", "REQUIRED_COLOR_KEYS", "KNOWN_COLOR_KEYS"],

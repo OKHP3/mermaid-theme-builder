@@ -311,3 +311,14 @@ test("warns about a line that Loop refuses, and only for Loop", async () => {
   assert.match(applied.stderr, /Loop refuses/);
   assert.ok(applied.stdout.includes("x".repeat(240)));
 });
+
+test("--fix leaves a process map alone and says what to use", async () => {
+  const source = fence('process-map\n  start s "Go"');
+  const root = folder({ "a.md": source + fence(PLAIN) });
+  const { code, results, summary } = await check(root, "--fix", "a.md");
+  assert.equal(code, 1);
+  assert.equal(results[0].family, "process-map");
+  assert.match(results[0].reason, /apply-theme\.mjs/);
+  assert.equal(summary.fixed, 1);
+  assert.ok(read(root, "a.md").startsWith(source));
+});

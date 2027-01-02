@@ -20,7 +20,7 @@ compatibility: >
   Mermaid text.
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "0.7.9"
+  version: "0.7.10"
   category: diagram-governance
   catalog_display_name: "Theme Builder"
   catalog_role: "tooling"
@@ -48,7 +48,7 @@ Visual governance for Mermaid diagram code: apply a palette or team theme, check
 ## When NOT to use
 
 - Software work unrelated to Mermaid styling, or prose editing about a diagram
-- Process or BPMN structure. Use `okhp3-visual-process-modeling` (BPMN symbols, needs a plugin) or `okhp3-mermaid-bpmn` (plain Mermaid) first if one is installed, then style. If neither is, say so and offer styling only.
+- Drawing or changing process or BPMN structure. Use `okhp3-visual-process-modeling` (BPMN symbols, needs a plugin) or `okhp3-mermaid-bpmn` (plain Mermaid) first if one is installed, then style. If neither is, say so and offer styling only. To color a `process-map` that exists, stay here.
 - Raster or image export, rendering, chart data analysis, generic color theory
 - Non-Mermaid tools such as Draw.io, Lucidchart, PlantUML, D2 or Excalidraw
 
@@ -63,11 +63,11 @@ Visual governance for Mermaid diagram code: apply a palette or team theme, check
 ## 6-step workflow
 
 1. **Get the code.** `normalize-mermaid.mjs` strips fences and prose. With no code, ask for it or start from a sample such as `assets/fixtures/flowchart-basic.mmd`.
-2. **Detect the family.** `detect-diagram.mjs` covers the 35 families in the registry. `--list` prints each with its stability and styling level.
-3. **Pick a theme.** A palette ID, a skill palette object, or a theme file exported by the app.
+2. **Detect the family.** `detect-diagram.mjs` covers the 35 families in the registry, plus `process-map` and the older `bpmn-beta`, which only the BPMN for Mermaid plugin draws. `--list` prints each family with its stability and styling level.
+3. **Pick a theme.** A palette by its ID or its name in the app, in any case, a skill palette object, or a theme file exported by the app. If none was named, look for a file whose name ends in `theme.json`, then ask once.
 4. **Pick a renderer.** Omit it for code that works on Mermaid 10 to 13. Name one of the 8 renderer profiles for a specific host. When you omit it, a theme file that records a renderer still uses that one.
 5. **Apply.** `apply-theme.mjs`. Do not hand-write theme blocks or hex values.
-6. **Validate and report.** `validate-theme.mjs`, then tell the user about warnings and renderer caveats.
+6. **Validate and report.** `validate-theme.mjs`, then tell the user about warnings and renderer caveats. Name any `classDef`, `style` or `linkStyle` lines: they keep their own colors, and the scripts don't say so.
 
 ```bash
 node scripts/detect-diagram.mjs --list                  # families, palettes, renderers
@@ -92,7 +92,7 @@ As modules: `applyTheme(code, palette, { renderer })`, `detectDiagramFamily(code
 | Mode | Use when | How |
 |---|---|---|
 | Format A | Paste-ready themed code | `applyTheme` (directive) |
-| Format B | Host prefers front matter | Same. Chosen for the `github` and `mermaid-live` renderers, for sources that already use `config:` front matter, or when the theme file asks. `obsidian`, `confluence`, `notion` and `m365-loop` always get the directive |
+| Format B | Host prefers front matter | Same. Chosen for the `github` and `mermaid-live` renderers, for sources that already use `config:` front matter, or when the theme file asks. `obsidian`, `confluence`, `notion` and `m365-loop` always get the directive. The app writes front matter for Obsidian |
 | Format C | Pre-prompting a model | `generatePromptScaffold` |
 | Format D | Publishable Markdown page | Themed code in a `mermaid` fence, plus theme name and renderer caveats |
 | Format E | Re-theme existing code | `applyTheme` replaces the old theme settings |
@@ -107,7 +107,10 @@ Read the current values from `detect-diagram.mjs --list` or `assets/renderer-pro
 - Promise a feature only when the profile says `full`. State the caveat for `partial`. Leave it out for `none`, and say why. `unknown` means nobody has tested it: say that, not that it is unsupported.
 - When a look parameter is requested, check the `neo` and `handDrawn` columns of `--list` first. For `none`, warn and use Classic. For `unknown`, warn that it is untested.
 - GitHub and GitLab block CSS injection and custom web fonts. Notion, Confluence and Microsoft Loop may apply only part of a theme. Loop refuses a diagram with a line of more than 200 characters. `apply-theme.mjs` and `check-drift.mjs` warn about such a line.
-- The Mermaid version in Confluence and self-managed GitLab depends on the app or server. A diagram that holds only `info` shows it there. Give that version, such as `12.1.0`, and a centered pie legend gets the right color.
+- The Mermaid version in Confluence and self-managed GitLab depends on the app or server. A diagram that holds only `info` shows it there. Give that version, such as `12.1.0`, and a centered pie legend gets the right color. For other diagrams, go ahead without it.
+- The scripts don't check whether a type is too new for the destination. GitHub did not draw ZenUML or `json` diagrams on 2026-12-23. For a type that Mermaid added recently, say that the destination may not draw it, and suggest the app's document review, which checks this.
+- Obsidian 1.15 and later takes only series colors, such as pie slices. A flowchart keeps Obsidian's own colors.
+- A `process-map` gets the same header that Apply offers, whatever the renderer. Say that the result was not drawn. `check-drift.mjs` compares it, and `--fix` leaves it unchanged.
 - For families marked beta or experimental, say the diagram may not render everywhere, especially in Notion and Confluence.
 
 ## Enforce a theme in CI
@@ -116,7 +119,7 @@ Read the current values from `detect-diagram.mjs --list` or `assets/renderer-pro
 node scripts/check-drift.mjs --theme team.theme.json [--renderer confluence [--mermaid-version 12.1.0]] [--fix] [--json] <files or folders>
 ```
 
-`--theme` takes the app's complete-theme JSON, the older palette JSON, or a palette ID. It checks `.mmd`, `.mermaid`, and Mermaid blocks in `.md` and `.mdx`, and reports each diagram as `matches`, `no theme`, `different theme` or `unreadable settings`. Exit code 0 is clean, 1 is drift, 2 is bad usage or input. Copy-paste CI and pre-commit setup is in `README.md`.
+`--theme` takes the app's complete-theme JSON, the older palette JSON, or a palette ID or name. It checks `.mmd`, `.mermaid`, and Mermaid blocks in `.md` and `.mdx`, and reports each diagram as `matches`, `no theme`, `different theme` or `unreadable settings`. Exit code 0 is clean, 1 is drift, 2 is bad usage or input. With a palette, give the `--renderer` that the diagrams were made for, or correct ones are reported as `different theme`. Copy-paste CI and pre-commit setup is in `README.md`.
 
 ## Worked examples
 

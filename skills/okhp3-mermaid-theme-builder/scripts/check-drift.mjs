@@ -2,7 +2,7 @@
  * check-drift.mjs
  * Enforce one theme across the Mermaid diagrams of a repository.
  *
- * node check-drift.mjs --theme <file or palette id> [--renderer <id> [--mermaid-version <x.y.z>]] [--fix] [--json] <paths>
+ * node check-drift.mjs --theme <palette or theme file> [--renderer <id> [--mermaid-version <x.y.z>]] [--fix] [--json] <paths>
  *
  * Exit codes: 0 clean, 1 drift, 2 bad usage or unreadable input.
  */
@@ -18,18 +18,19 @@ import {
 import { extname, join, relative, sep } from "node:path";
 import { isMain, printable, UsageError } from "./lib/cli.mjs";
 import { dedent, findDiagrams, splitLines } from "./lib/markdown.mjs";
+import { describeLongLine, findLongLine, RENDERER_PROFILES } from "./lib/theme-core.mjs";
 import {
-  describeLongLine,
-  detectDiagram,
-  findLongLine,
-  RENDERER_PROFILES,
-} from "./lib/theme-core.mjs";
-import { hostProfile, loadTheme, readThemeSettings, themedCode } from "./lib/theme.mjs";
+  hostProfile,
+  identifyDiagram,
+  loadTheme,
+  readThemeSettings,
+  themedCode,
+} from "./lib/theme.mjs";
 
 export { loadTheme };
 
 const USAGE =
-  "Usage: node check-drift.mjs --theme <theme.json or palette id> [--renderer <id> [--mermaid-version <x.y.z>]] [--fix] [--json] <files or folders>";
+  "Usage: node check-drift.mjs --theme <palette or theme file> [--renderer <id> [--mermaid-version <x.y.z>]] [--fix] [--json] <files or folders>";
 const DIAGRAM_FILES = new Set([".mmd", ".mermaid"]);
 const MARKDOWN_FILES = new Set([".md", ".mdx"]);
 const STATUS = {
@@ -58,13 +59,11 @@ function comparable(path, value) {
 }
 
 export function checkDiagram(code, theme, renderer, hostVersion) {
-  const { family } = detectDiagram(code);
+  const { family } = identifyDiagram(code);
   const actual = readThemeSettings(code);
   if (actual.unreadable) return { family, status: "unreadable-settings", differences: [] };
 
-  const expected = readThemeSettings(
-    themedCode(code, theme, family, { renderer, hostVersion })
-  ).values;
+  const expected = readThemeSettings(themedCode(code, theme, { renderer, hostVersion })).values;
   const differences = [...new Set([...expected.keys(), ...actual.values.keys()])]
     .filter(
       (path) => comparable(path, expected.get(path)) !== comparable(path, actual.values.get(path))
@@ -139,10 +138,12 @@ function processFile(path, { theme, renderer, hostVersion, fix }) {
     let reason;
     if (result.status === "unreadable-settings") reason = "correct the settings by hand";
     else if (result.family === "unknown") reason = "unknown diagram family";
+    // As in the app's document review. Nothing here can draw it to check the result.
+    else if (identifyDiagram(code).bpmnPlugin) reason = "use apply-theme.mjs for this diagram";
     else if (!block.closed) reason = "the fence is not closed";
     else if (!Buffer.from(decoded).equals(bytes)) reason = "the file is not valid UTF-8";
     if (!reason) {
-      const themed = themedCode(code, theme, result.family, { renderer, hostVersion });
+      const themed = themedCode(code, theme, { renderer, hostVersion });
       const replacement = rewrite(lines, block, themed, eol);
       // Never write something that would still fail the check, or that is no longer that diagram.
       const verified = checkDiagram(codeOf(replacement), theme, renderer, hostVersion);

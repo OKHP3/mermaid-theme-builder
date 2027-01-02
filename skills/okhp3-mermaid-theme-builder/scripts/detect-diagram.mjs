@@ -7,12 +7,13 @@
 
 import { isMain, readText, runScript } from "./lib/cli.mjs";
 import {
+  BPMN_PLUGIN_LINK,
   BUILTIN_PALETTES,
   DIAGRAM_CAPABILITIES,
-  detectDiagram,
   MERMAID_VERSION_VERIFIED,
   RENDERER_PROFILES,
 } from "./lib/theme-core.mjs";
+import { identifyDiagram } from "./lib/theme.mjs";
 
 /**
  * @param {string} code - Mermaid code, with or without settings
@@ -22,7 +23,8 @@ export function detectDiagramFamily(code) {
   if (!code || typeof code !== "string") {
     return { family: "unknown", keyword: "", confidence: "low", warnings: ["No code provided"] };
   }
-  const { family, capability, warnings } = detectDiagram(code);
+  const { family, capability, warnings, bpmnPlugin } = identifyDiagram(code);
+  if (bpmnPlugin) return { family, keyword: bpmnPlugin, confidence: "high", warnings };
   const declaration = capability && code.replace(/\r\n?/g, "\n").match(capability.declarations);
   const keyword = declaration?.[0].trim() ?? "";
   return { family, keyword, confidence: capability ? "high" : "low", warnings };
@@ -36,6 +38,9 @@ function list() {
       `${cap.id} | ${cap.displayName} | ${cap.stability} | ${cap.themeConfidence} | ${cap.classDef}`
     );
   }
+  console.log(
+    `\nThemed here, drawn only by ${BPMN_PLUGIN_LINK.label} (${BPMN_PLUGIN_LINK.url}): process-map, and the older bpmn-beta`
+  );
   console.log(`\n${BUILTIN_PALETTES.length} palettes\nid | name | use`);
   for (const palette of BUILTIN_PALETTES) {
     console.log(`${palette.id} | ${palette.name} | ${palette.description}`);

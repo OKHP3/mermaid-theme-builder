@@ -25,19 +25,24 @@ Never infer a missing branch or replace a process diagram with an approximation.
 | Request | Start here | What to return |
 |---|---|---|
 | “Restyle this diagram” | **Apply** | The same Mermaid structure with theme settings applied. Review the diff before copying. |
-| “Check only” | **Diff** and the contrast badge, or the local drift checker for Markdown | Findings and unverified items. Leave every file untouched. |
+| “Check only” | **Diff** and the contrast badge, or `check-drift.mjs` with `--theme` and `--renderer` for files | Findings and unverified items. Leave every file untouched. |
 | “Why is this color stuck?” | **Extract → Separate style** | Identify any local `classDef`, `style` or `linkStyle` override and its scope. |
 | “Can readers see the text?” | **Contrast details** on a rendered preview | The tested background, failures and unmeasured labels. Include a destination check only if performed. |
-| “Make a theme I can reuse” | **Compose** | A saved theme or `.theme.json` file. |
+| “Make a theme I can reuse” | **Compose** | A saved theme, or a theme file. The app names it like `ocean-depth-theme.json`. |
 | “Reuse the colors in this diagram” | **Extract → Extract theme** | An editable starting theme. Check local overrides before saving. |
-| “Keep these node and edge styles separate” | **Extract → Separate style** | A content `.mmd` file, its matching `.mermaid-style.json`, and optionally combined Mermaid. |
-| “Theme the diagrams in this chapter” | **Apply → Theme a document** | Markdown with only selected eligible diagram headers changed. Review preserved and attention blocks. |
+| “Keep these node and edge styles separate” | **Extract → Separate style** | A content `.mmd` file, its matching `.mermaid-style.json`, and optionally combined Mermaid. This needs the browser app. No script does it. |
+| “Theme the diagrams in this chapter” | **Apply → Theme a document** | Markdown with only selected eligible diagram headers changed. Review preserved and attention blocks. A diagram that already has a theme is preserved. Without a browser, run `check-drift.mjs --fix` on a copy. It replaces other themes too. |
 | “Give me a sample” | **Examples** | A working example that can be loaded into Apply. |
 | “Will this work at my destination?” | **Reference** | Known compatibility notes. Check the actual destination before relying on it. |
 | “Keep a model on this theme” | **Prompt Scaffold** export | A thread starter with the chosen theme and optional renderer notes. |
-| “Draw a business process” | **BPMN for Mermaid** or a compatible registered plugin host | Use that tool for native `process-map` diagrams, which began with `bpmn-beta` before plugin version 0.4.0. Apply gives a header with the theme's colors to paste above the diagram, but can't draw it. Document review leaves both unchanged. |
+| “Draw a business process” | **BPMN for Mermaid** or a compatible registered plugin host | A `process-map` diagram from that tool. These began with `bpmn-beta` before plugin version 0.4.0. |
+| “Put our process map on brand” | **Apply → Copy header**, or `apply-theme.mjs` | The same process text under a theme header. Theme Builder can't draw it, so look at it in BPMN for Mermaid. Document review and `check-drift.mjs --fix` leave it unchanged. |
 
-If no theme is named, ask once which palette to use. Use `overkill-hill` only for an OverKill Hill project. If no destination is named, leave the renderer unspecified.
+Ask at most one question, and put everything you need in it.
+
+- **No theme named.** Look for a theme file in the project, with a name that ends in `theme.json`, or for a themed diagram beside this one. Otherwise ask once which palette to use. If nobody can answer, use `ocean-depth`, say that it is a stand-in, and say how to change it. Use `overkill-hill` only for an OverKill Hill project.
+- **“Our” brand.** This means the person's own theme file, never a built-in palette by guess.
+- **No destination named.** Leave the renderer out and say so.
 
 ## Use the browser app
 
@@ -51,20 +56,32 @@ For paired style files, use **Extract → Separate style**. Keep the matching co
 
 ## Use the headless package
 
-Use this route when the skill folder is available and Node.js 20 or newer is installed. Change to `skills/okhp3-mermaid-theme-builder` first. Commands read local input and print results. The scripts have no dependencies and make no network requests.
+Use this route when the skill folder is available and Node.js 20 or newer is installed. To get the folder, clone this repository. In Claude Code, you can also run `/plugin marketplace add OKHP3/skillz` and then `/plugin install okhp3-mermaid@okhp3-skillz`.
+
+Stay in the folder that holds your files and call the scripts by path. Commands read local input and print results. The scripts have no dependencies and make no network requests. Save the diagram as `diagram.mmd` first, without its Markdown fence.
 
 ```sh
-node --version
-node scripts/detect-diagram.mjs diagram.mmd
-node scripts/apply-theme.mjs slate-ember diagram.mmd github > themed.mmd
-node scripts/validate-theme.mjs themed.mmd
-node scripts/generate-prompt-scaffold.mjs slate-ember github C
-node scripts/check-drift.mjs --theme slate-ember --renderer github ../../docs
+S=/path/to/okhp3-mermaid-theme-builder/scripts
+node $S/detect-diagram.mjs diagram.mmd
+node $S/apply-theme.mjs slate-ember diagram.mmd github > themed.mmd
+node $S/validate-theme.mjs themed.mmd
+node $S/generate-prompt-scaffold.mjs slate-ember github C
+node $S/check-drift.mjs --theme slate-ember --renderer github page.md
 ```
 
-Use a UTF-8 shell and an unused output path. The redirection writes the result to `themed.mmd` for validation. `check-drift.mjs` is read-only unless `--fix` is supplied. Use `--fix` only when the person asked to change named files. For available families, palettes, and renderer IDs, run `node scripts/detect-diagram.mjs --list`.
+Use a UTF-8 shell and an unused output path. The redirection writes the result to `themed.mmd` for validation.
 
-The Mermaid version in Confluence and self-managed GitLab depends on the app or server. A diagram that holds only `info` shows it there. Give it as the fourth argument, `node scripts/apply-theme.mjs slate-ember diagram.mmd confluence 12.1.0`, and as `--mermaid-version 12.1.0` next to `--renderer confluence` in `check-drift.mjs`. Ask for it, and never guess it.
+- **Palettes:** `ocean-depth`, `forest-sage`, `slate-ember`, `violet-mist`, `overkill-hill` (shown as OKHP3), `glee-fully` and `askjamie`. Since skill version 0.7.10, the name that the app shows works too, in any case. A theme file from the app works in the same place.
+- **Destinations:** `mermaid-live`, `github`, `gitlab`, `notion`, `obsidian`, `confluence`, `cli` and `m365-loop`. Leave it out for code that works on Mermaid 10 to 13.
+- **Diagram families:** run `node $S/detect-diagram.mjs --list`.
+
+`check-drift.mjs` takes files and folders and is read-only unless `--fix` is supplied. Use `--fix` only when the person asked to change named files. It exits with 0 when every diagram matches, 1 when one doesn't, and 2 when it could not run. With a palette id, give `--renderer` too. Without it, a diagram made for a named destination is reported as `different theme`. `github` stands for every destination except `mermaid-live`. A theme file can hold its own destination.
+
+The scripts don't check whether a destination can draw a type. GitHub did not draw ZenUML or `json` diagrams on 2026-12-23. Document review in the app checks this. Loop refuses a diagram with a line of more than 200 characters, and the scripts warn about one.
+
+The Mermaid version in Confluence and self-managed GitLab depends on the app or server. Leave it out and go ahead, unless the diagram is a pie with a centered legend or a type that is new since Mermaid 11. Then ask for it, and never guess it. A diagram that holds only `info` shows it there. Give it as the fourth argument, `node $S/apply-theme.mjs slate-ember diagram.mmd confluence 12.1.0`, and as `--mermaid-version 12.1.0` next to `--renderer confluence` in `check-drift.mjs`.
+
+To check every diagram in a pull request on GitHub, use the [theme check action](theme-check-action.md).
 
 The functions can also be imported from the package scripts. `applyTheme(code, palette, { renderer, hostVersion })` returns Mermaid text. `detectDiagramFamily(code)` returns family, keyword, confidence, and warnings. `validateTheme(code)` returns validity, errors, and warnings. `generatePromptScaffold(palette, { targetRenderer, format, family })` returns Markdown. These functions do not draw diagrams or test a host.
 
@@ -83,7 +100,7 @@ If Node or the package is unavailable, use the browser app. If the person has no
 
 For browser work, return the output type, palette, destination if selected, and the warnings or preserved blocks the person needs to review. State whether preview or contrast was actually checked. For document work, report how many blocks were included and preserved. For paired files, name both files and explain that the JSON is not loaded by Mermaid hosts.
 
-For headless work, return one fenced Mermaid block for one diagram, or the requested saved artifact. Name the palette and destination used, if any. Include detection and validation results. Report any validation errors or warnings. Do not claim a browser preview, destination rendering, or accessibility review.
+For headless work, return one fenced Mermaid block for one diagram, or the requested saved artifact. Name the palette and destination used, if any. Include detection and validation results. Report any validation errors or warnings. If the source has `classDef`, `style` or `linkStyle` lines, name them and say that they keep their own colors. The scripts don't warn about this. Do not claim a browser preview, destination rendering, or accessibility review.
 
 ## Read more
 
