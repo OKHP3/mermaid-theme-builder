@@ -136,7 +136,7 @@
   },
   "threshold": {
     "recall": 0.85,
-    "precision": 0.8
+    "precision": 0.80
   },
   "passed": true,
   "description_changed": false,

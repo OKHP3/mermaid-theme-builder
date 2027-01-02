@@ -8,7 +8,9 @@
   },
   "authorization_for_this_verification": "Current owner request approves strict plain or quoted SemVer compatibility and synchronization of Skillz canonical and support packages only.",
   "historical_limit": "Only the Skillz support mirror was verified locally for this change. No other repository is asserted current. Archived July receipt preserves prior evidence; no behavioral benchmark was rerun.",
-  "self_hash_exclusions": ["benchmarks/sync-verification-2026-10-11.json"],
+  "self_hash_exclusions": [
+    "benchmarks/sync-verification-2026-10-11.json"
+  ],
   "core_file_hashes": {
     "SKILL.md": "38337B1CDD7F6377EFDC7FBF060BD3C7665B924690D1151A702160612F3A6674",
     "agents/openai.yaml": "6127B6365675DC366434B390D70722D518759DBF9476AFDA2A616BA5CF368429",

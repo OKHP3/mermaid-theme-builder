@@ -17,3 +17,6 @@ src/data/mermaid-css-variables.json
 
 # An unchanged copy of the ReFolDec registry
 src/data/semantic-classes.json
+
+# Exact copies of skills that Skillz owns. Reformatting one makes it differ from its original.
+.agents/skills/

@@ -8,7 +8,9 @@
   },
   "authorization_for_this_verification": "Repository maintenance authorization to reconcile the current canonical package and project-local mirror and run deterministic checks.",
   "historical_limit": "This record verifies listed portable package bytes and mirror equality at this review. It makes no live behavior, host execution, performance, uplift, or production-readiness claim. It also covers the change that replaced one private repository name in the 2026-07-28 historical record with a neutral label.",
-  "self_hash_exclusions": ["benchmarks/sync-verification-2026-12-31.json"],
+  "self_hash_exclusions": [
+    "benchmarks/sync-verification-2026-12-31.json"
+  ],
   "core_file_hashes": {
     "SKILL.md": "9661C3D45A88736B2CB915713CC68A8E929A0CBA8F1F6FDE35B5272B77EABE8E",
     "agents/openai.yaml": "6127B6365675DC366434B390D70722D518759DBF9476AFDA2A616BA5CF368429",

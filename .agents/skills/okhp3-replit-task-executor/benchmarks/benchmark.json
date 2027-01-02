@@ -11,7 +11,11 @@
     ]
   },
   "runs": [],
-  "reviews": ["pass-1-review.json", "pass-2-review.json", "pass-3-review.json"],
+  "reviews": [
+    "pass-1-review.json",
+    "pass-2-review.json",
+    "pass-3-review.json"
+  ],
   "development_evidence": "pass-3-development-review.json",
   "live_benchmark_status": "not-run",
   "holdout": {

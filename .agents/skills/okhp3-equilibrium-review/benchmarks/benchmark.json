@@ -16,8 +16,8 @@
   },
   "runs": [],
   "run_summary": {
-    "with_skill": { "pass_rate": null },
-    "without_skill": { "pass_rate": null },
+    "with_skill": {"pass_rate": null},
+    "without_skill": {"pass_rate": null},
     "delta": null
   },
   "acceptance_criteria": {
@@ -25,5 +25,7 @@
     "skill_uplift": "not-set",
     "rationale": "Set criteria before a comparable live run."
   },
-  "notes": ["This is an analytical design-ready record, not evidence of production readiness."]
+  "notes": [
+    "This is an analytical design-ready record, not evidence of production readiness."
+  ]
 }

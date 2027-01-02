@@ -4,7 +4,9 @@
   "version_note": "Cases carried over from 1.0.0. No case has run against 1.1.0; any recorded result predates it.",
   "release_status": "not-run",
   "review_decision": "defer-for-evidence",
-  "blockers": ["No executed evaluation exists for the initial package version."],
+  "blockers": [
+    "No executed evaluation exists for the initial package version."
+  ],
   "evals": [
     {
       "id": 1,
