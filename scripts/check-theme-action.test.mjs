@@ -55,6 +55,19 @@ test("passes once the diagram has the theme", () => {
   });
 });
 
+test("checks a centered pie against the version that the host runs", () => {
+  const pie = '```mermaid\n%%{init: {"pie": {"legendPosition": "center"}}}%%\npie\n  "A": 1\n```\n';
+  inFolder({ "pie.md": pie }, (run, cwd) => {
+    const host = ["--renderer", "confluence", "--mermaid-version", "12.1.0"];
+    const args = [apply, "--theme", "ocean-depth", ...host, "--fix", "pie.md"];
+    spawnSync(process.execPath, args, { cwd });
+    const inputs = { theme: "ocean-depth", renderer: "confluence" };
+    assert.equal(run({ ...inputs, "mermaid-version": "12.1.0" }).status, 0);
+    assert.equal(run(inputs).status, 1);
+    assert.equal(run({ ...inputs, "mermaid-version": "12" }).status, 2);
+  });
+});
+
 test("reads several paths, one per line", () => {
   inFolder({ "a.md": PLAIN, "b.md": PLAIN, "c.md": PLAIN }, (run) => {
     const result = run({ theme: "ocean-depth", paths: "a.md\n  b.md  \n" });
