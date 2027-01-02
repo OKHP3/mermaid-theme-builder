@@ -70,21 +70,9 @@ This is a very high bar. A developer applying a palette resembling a corporate b
 
 Mermaid Theme Builder does not ship palettes named after companies ("Walmart Blue", "Apple Silver", "Home Depot Orange"). Generic palette names like "Ocean Depth" or "Forest Sage" do not create consumer confusion about brand affiliation.
 
-### 4.2 No prohibited hex values
+### 4.2 No third-party brand colors
 
-The following hex values are excluded from this codebase because they are associated with identifiable third-party corporate trade dress. Including them by name would create an unnecessary association risk:
-
-| Value | Excluded because |
-|-------|-----------------|
-| `#00205B` | Associated with third-party corporate brand |
-| `#003087` | Associated with third-party corporate brand |
-| `#002F86` | Associated with third-party corporate brand |
-| `#B3C1DB` | Associated with third-party corporate brand |
-| `#D6E5F9` | Associated with third-party corporate brand |
-| `#D0D0CE` | Associated with third-party corporate brand |
-| `#C8102E` | Associated with third-party corporate brand |
-
-These values may not appear in any built-in palette, classDef default, or example file. See `AGENTS.md` and `.github/copilot-instructions.md` for enforcement.
+Colors that belong to an identifiable third-party corporate brand are kept out of this codebase, even when the brand is not named. They may not appear in any built-in palette, classDef default, or example file. See `AGENTS.md` and `.github/copilot-instructions.md` for enforcement.
 
 ### 4.3 OKHP3-only brand presets
 
