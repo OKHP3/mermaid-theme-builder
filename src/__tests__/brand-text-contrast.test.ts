@@ -69,7 +69,7 @@ describe("rust text on the app's own surfaces", () => {
   /** The button rust may color these icons. Each one sits next to text or fills a large shape. */
   const ICONS: Record<string, number> = {
     "src/components/MermaidPreview.tsx": 1, // loading spinner
-    "src/components/PaletteSelectorBar.tsx": 2, // rename and delete icons, on hover
+    "src/components/PaletteSelectorBar.tsx": 2, // rename and profile details icons, on hover
     "src/components/PromptScaffoldModal.tsx": 1, // option icon
     "src/components/RouteSelector.tsx": 3, // start screen icons
   };
