@@ -35,6 +35,7 @@ How each row was checked:
 | Mermaid Plus Diagrams for Confluence, 3.9.0 | Cloud | 12, no exact version given | [Marketplace page](https://marketplace.atlassian.com/apps/1236814/mermaid-plus-diagrams-for-confluence?tab=overview) |
 | Mermaid diagrams viewer | Cloud | 11.10.0 (2025-08-27) | [Developer community](https://community.developer.atlassian.com/t/mermaid-diagrams-viewer-mermaid-version-support-information/94825) |
 
+To see the version on your own site, draw a diagram there that holds only the word `info`. Mermaid 10 to 13 answer with their version number. Enter it under Target in Apply for Confluence or a self-managed GitLab. It is what you report, not something this project checked.
 
 ---
 
@@ -46,7 +47,7 @@ How each row was checked:
 - GitHub, GitLab, Notion, Confluence and Microsoft 365 block web fonts, so the reader gets the next font in the list. End the list with a common one, such as `sans-serif`.
 - Loop refuses a diagram that has a line of more than 200 characters. Code for Microsoft 365 spreads the theme over several lines. Keep your own labels under that too.
 - Notion puts its own light or dark theme in front of a diagram's code. A theme in an init directive keeps its colors. In front matter, Notion's theme changes some colors in most of the examples.
-- A pie with `legendPosition: center` can be hard to read in Confluence if the app there runs Mermaid 11.16 or later. The version depends on the app, so the code assumes that the legend is beside the pie. Apply lists this under its checks. Any other legend position is fine.
+- A pie with `legendPosition: center` can be hard to read in Confluence if the app there runs Mermaid 11.16 or later. The version depends on the app, so the code assumes that the legend is beside the pie until you enter your version under Target. Apply lists this under its checks. Any other legend position is fine.
 - External CSS does not reach diagrams on these hosts. Use the theme and `classDef`.
 - For Notion and Microsoft 365, use the init directive.
 

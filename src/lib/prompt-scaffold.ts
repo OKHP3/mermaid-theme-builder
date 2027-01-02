@@ -425,7 +425,7 @@ ${colorLines}
 
 ---
 
-${optionalSection(options.typography ? typographyToScaffoldSection(options.typography) : "")}${optionalSection(options.rendererTarget ? rendererToScaffoldSection(options.rendererTarget, options.look) : "")}## Rules
+${optionalSection(options.typography ? typographyToScaffoldSection(options.typography) : "")}${optionalSection(options.rendererTarget ? rendererToScaffoldSection(options.rendererTarget, options.look, options.hostVersion) : "")}## Rules
 
 ${numbered(rules)}
 
