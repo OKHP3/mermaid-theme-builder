@@ -15,7 +15,7 @@ Update this file whenever a new submission is made or a status changes.
 | **Target file** | `packages/docs/ecosystem/integrations-community.md` in [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid) |
 | **PR** | [#9633](https://github.com/mermaid-js/mermaid/pull/9633) |
 | **Submitted** | 2026-12-30 |
-| **Status** | ⏳ Pending review, checked 2026-12-30 |
+| **Status** | ⏳ Open, checked 2027-01-01 |
 | **Earlier PR** | [#8034](https://github.com/mermaid-js/mermaid/pull/8034), submitted 2026-08-06. It closed on 2026-11-25 when the fork was deleted, before anyone had reviewed it. |
 | **Entry added** | `### Other` section, alphabetically after `mermaid-server` |
 | **Entry text** | `- [Mermaid Theme Builder: Apply and check color themes for Mermaid diagrams](https://github.com/OKHP3/mermaid-theme-builder)` |
@@ -102,6 +102,21 @@ A pull request to `main` that adds the skill folder. Their rules ask for 🤖�
 | **Folder** | `skills/okhp3-mermaid-theme-builder/` |
 | **Title** | Add a skill that themes Mermaid diagrams |
 | **Description** | Applies a palette to Mermaid diagrams, targets a named destination, and checks a repository for diagrams that lost the team theme. |
+
+### 4. GitHub Marketplace
+
+Lists the [theme check](docs/theme-check-action.md) as a GitHub Action, which is where teams look for checks to add to pull requests. It can go out with the first release that contains `action.yml`.
+
+| Field | Value |
+|-------|-------|
+| **Where** | Draft a release on GitHub and tick the box that publishes the action to the GitHub Marketplace |
+| **Needs** | The Marketplace agreement accepted by the repository owner, two-factor sign-in, and a name that no other action, GitHub account or Marketplace category uses |
+| **Decide first** | GitHub asks that the repository hold only what the action needs, and this one holds the whole app. If that is a problem, a small separate repository for the action is the alternative |
+| **Name** | Mermaid theme check |
+| **Category** | Code quality |
+| **Before publishing** | Change `@main` to the release tag in `docs/theme-check-action.md` |
+
+Requirements were read on January 1, 2027, in [GitHub's publishing guide](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace). The release form says whether the name is free.
 
 ### Not yet, or not at all
 
