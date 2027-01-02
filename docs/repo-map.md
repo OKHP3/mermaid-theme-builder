@@ -1,7 +1,7 @@
 # Repository map
 
 This page says what each folder and workflow in this repo is for. It was Sections
-2 and 2.2.1 of [`AGENTS.md`](../AGENTS.md), which keeps the placement rules. Any
+2, 2.2.1 and 9.6 of [`AGENTS.md`](../AGENTS.md), which keeps the placement rules. Any
 section number on this page refers to `AGENTS.md`.
 
 `pnpm check:doc-truth` compares this page with the repo. Update it in the same
@@ -35,7 +35,7 @@ change when you add, rename or remove a top-level folder or a workflow.
 |-- .python-version           CI Python pin
 |-- .replit
 |-- .replitignore
-|-- AGENTS.md                 this file
+|-- AGENTS.md                 agent rules
 |-- CHANGELOG.md
 |-- CONTRIBUTING.md
 |-- DECISIONS_NEEDED.md       owner decisions, open and settled
