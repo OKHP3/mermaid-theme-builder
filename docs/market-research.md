@@ -10,7 +10,7 @@ preserves the May findings, including claims corrected by that review.
 
 ## Executive Summary
 
-Three independent research sessions converged on the same strategic conclusion: **the "visual governance for AI-generated Mermaid diagrams" product category is real, unoccupied, and defensible** — but only in its sharpened form. The naive form (palette picker + themeVariables export) is already covered by at least ten free tools and two paid products. The differentiated wedge is the *cross-family theme contract + renderer parity matrix + LLM prompt scaffold* combination, which no existing competitor ships end-to-end.
+Three independent research sessions converged on the same strategic conclusion: **the "visual governance for AI-generated Mermaid diagrams" product category is real, unoccupied, and defensible** — but only in its sharpened form. The naive form (palette picker + themeVariables export) is already covered by at least ten free tools and two paid products. The differentiated wedge is the *cross-family theme contract + renderer parity matrix + LLM prompt scaffold* combination, which no existing competitor ships end-to-end. *("Unoccupied" and this last claim were withdrawn January 1, 2027. See the [current comparison](product-positioning.md#competitive-differentiation).)*
 
 ---
 
@@ -142,7 +142,7 @@ Suggested alternatives (not decisions): "Theme Forge for Mermaid," "MermaidTheme
 **Three durable advantages of the sharpened framing:**
 
 1. **The diagram-family parity problem is Mermaid's own gap** — Neo look ships incrementally, C4/mindmap themes are broken. An external governance layer that accounts for this is genuinely useful.
-2. **The LLM-reuse layer is unique** — no other product packages a Mermaid theme as a *prompt-injectable artifact*.
+2. ~~**The LLM-reuse layer is unique** — no other product packages a Mermaid theme as a *prompt-injectable artifact*.~~ *(Withdrawn January 1, 2027. See the [current comparison](product-positioning.md#competitive-differentiation).)*
 3. **The renderer-divergence matrix is a knowledge moat** — validating across GitHub, GitLab, Notion, Obsidian, Confluence, Docusaurus, Hugo, VS Code and publishing the results is something a $7.5M-funded team won't do first because it isn't their core product motion.
 
 **Verdict: build the sharpened version, position around "AI-ready theme governance for Mermaid diagrams," and ship the renderer parity matrix as the visible-from-day-one moat.**
